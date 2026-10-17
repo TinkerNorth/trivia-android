@@ -33,6 +33,7 @@ import com.tinkernorth.trivia.core.portrait.PortraitPlan
 import com.tinkernorth.trivia.core.portrait.portraitPlanFor
 import com.tinkernorth.trivia.core.session.ASSETS_FILE
 import com.tinkernorth.trivia.core.session.DownloadBudget
+import com.tinkernorth.trivia.core.session.LoadedSession
 import com.tinkernorth.trivia.core.session.MediaFile
 import com.tinkernorth.trivia.core.session.MediaKind
 import com.tinkernorth.trivia.core.session.MediaOutcome
@@ -240,15 +241,16 @@ class PreparationCoordinator internal constructor(
             )
         files.write(sessionId, ASSETS_FILE, encodeSessionAssets(assets, json))
         progressState.value = PreparationProgress(PreparationStage.Done, summary = report)
-        return PreparedSession(
-            metadata = metadataOf(sessionId, request, fetched),
-            pack = fetched.pack,
-            slides = timelineFor(questionDurationsOf(fetched.pack), request.secondsPerSlide),
-            packTheme = choices.packTheme,
-            music = music,
-            assets = assets,
-            folder = files.folderOf(sessionId),
-        )
+        val session =
+            LoadedSession(
+                metadata = metadataOf(sessionId, request, fetched),
+                pack = fetched.pack,
+                packTheme = choices.packTheme,
+                music = music,
+                assets = assets,
+                folder = files.folderOf(sessionId),
+            )
+        return PreparedSession(session, timelineFor(questionDurationsOf(fetched.pack), request.secondsPerSlide))
     }
 
     private fun metadataOf(
@@ -441,7 +443,7 @@ private fun factsOf(
 
 private fun PreparationResult.summary(): String =
     when (this) {
-        is PreparationResult.Prepared -> "${session.pack.questions.size} questions, ${session.assets.report}"
+        is PreparationResult.Prepared -> "${session.session.pack.questions.size} questions, ${session.session.assets.report}"
         is PreparationResult.Failed -> "failed ($failure)"
     }
 

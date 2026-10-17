@@ -1,0 +1,78 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
+// Copyright (C) 2026 Trivia contributors.
+
+package com.tinkernorth.trivia.core.session
+
+import com.tinkernorth.trivia.core.content.parsePack
+import com.tinkernorth.trivia.core.content.readStoredAudioTrack
+import com.tinkernorth.trivia.core.content.readStoredTheme
+import com.tinkernorth.trivia.core.model.AudioTrack
+import com.tinkernorth.trivia.core.model.Pack
+import com.tinkernorth.trivia.core.model.Parsed
+import com.tinkernorth.trivia.core.model.SlideTheme
+import com.tinkernorth.trivia.core.slideshow.SessionMetadata
+import com.tinkernorth.trivia.core.slideshow.SessionSnapshot
+import com.tinkernorth.trivia.core.slideshow.metadataOf
+import kotlinx.serialization.json.Json
+import java.io.File
+
+/**
+ * A session the slideshow can play: what it is, its pack, the theme and track the pack asked for, and
+ * where its files are. [music] is the pack's own track only when its file arrived; otherwise the
+ * bundled track plays.
+ */
+data class LoadedSession(
+    val metadata: SessionMetadata,
+    val pack: Pack,
+    val packTheme: SlideTheme,
+    val music: AudioTrack?,
+    val assets: SessionAssets,
+    val folder: File,
+) {
+    /** The file the media at [url] was kept as, or null when it did not arrive. */
+    fun fileFor(url: String?): File? = url?.let(assets.files::get)?.let { File(folder, it) }
+
+    /** The session file named [name], as assets.json names portrait files. */
+    fun fileNamed(name: String?): File? = name?.let { File(folder, it) }
+
+    /** The session's own track, or null for the bundled one. */
+    val musicFile: File? get() = music?.let { fileFor(it.url) }
+}
+
+/**
+ * The session [snapshot] stands for, read back from its folder: [packBytes] must still be the pack the
+ * snapshot fingerprinted, and the pack, its assets, theme and track must all still read under the rules
+ * this build applies. Null otherwise: a session that cannot be shown as it was prepared is not shown.
+ */
+fun keptSessionOf(
+    snapshot: SessionSnapshot,
+    packBytes: ByteArray?,
+    assetsBytes: ByteArray?,
+    folder: File,
+    json: Json,
+    allowCleartext: Boolean,
+): LoadedSession? {
+    if (packBytes == null || assetsBytes == null || sha256Hex(packBytes) != snapshot.packVersionHash) return null
+    val assets = decodeSessionAssets(assetsBytes, json) ?: return null
+    val content = keptContentOf(packBytes, assets, json, allowCleartext) ?: return null
+    return LoadedSession(metadataOf(snapshot), content.pack, content.theme, content.music, assets, folder)
+}
+
+private class KeptContent(
+    val pack: Pack,
+    val theme: SlideTheme,
+    val music: AudioTrack?,
+)
+
+private fun keptContentOf(
+    packBytes: ByteArray,
+    assets: SessionAssets,
+    json: Json,
+    allowCleartext: Boolean,
+): KeptContent? {
+    val pack = (parsePack(packBytes, assets.packUrl, json, allowCleartext) as? Parsed.Ok)?.model ?: return null
+    val theme = readStoredTheme(assets.theme, assets.packUrl, json, allowCleartext) ?: return null
+    val stored = assets.music ?: return KeptContent(pack, theme, music = null)
+    val music = readStoredAudioTrack(stored, assets.packUrl, json, allowCleartext) ?: return null
+    return KeptContent(pack, theme, music)
+}

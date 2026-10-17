@@ -18,6 +18,7 @@ import com.tinkernorth.trivia.core.net.DocumentGateway
 import com.tinkernorth.trivia.core.net.urlOf
 import com.tinkernorth.trivia.core.session.ASSETS_FILE
 import com.tinkernorth.trivia.core.session.DegradeReport
+import com.tinkernorth.trivia.core.session.LoadedSession
 import com.tinkernorth.trivia.core.session.PACK_FILE
 import com.tinkernorth.trivia.core.session.ReadyLinePart
 import com.tinkernorth.trivia.core.session.StoredPortrait
@@ -98,7 +99,9 @@ class PreparationCoordinatorTest {
         secondsPerSlide: Int? = null,
     ) = PreparationRequest(entry(id), catalog, themeChoice, secondsPerSlide)
 
-    private suspend fun prepared(request: PreparationRequest): PreparedSession {
+    private suspend fun prepared(request: PreparationRequest): LoadedSession = preparedWithSlides(request).session
+
+    private suspend fun preparedWithSlides(request: PreparationRequest): PreparedSession {
         val result = coordinator.prepare(request)
         return (result as? PreparationResult.Prepared)?.session ?: throw AssertionError("expected a prepared session, got $result")
     }
@@ -119,10 +122,11 @@ class PreparationCoordinatorTest {
     @Test
     fun `the movie night sample is prepared with its questions, its skip and its one missing picture`() =
         runTest {
-            val session = prepared(request(MOVIE_NIGHT))
+            val prepared = preparedWithSlides(request(MOVIE_NIGHT))
+            val session = prepared.session
 
             assertEquals(11, session.pack.questions.size)
-            assertEquals(22, session.slides.size)
+            assertEquals(22, prepared.slides.size)
             val expectedReport = DegradeReport(unknownTypeQuestions = 1, failedPictures = 1, emojiWithoutGlyphs = 1)
             assertEquals(expectedReport, session.assets.report)
             assertEquals(listOf(ReadyLinePart.NeedNewerApp(1), ReadyLinePart.PicturesMissing(1)), readyLineParts(session.assets.report))
@@ -237,8 +241,8 @@ class PreparationCoordinatorTest {
     @Test
     fun `the pack's own seconds shape its slides unless the host chose others`() =
         runTest {
-            val own = prepared(request(SPACE))
-            val chosen = prepared(request(SPACE, secondsPerSlide = 15))
+            val own = preparedWithSlides(request(SPACE))
+            val chosen = preparedWithSlides(request(SPACE, secondsPerSlide = 15))
 
             assertEquals(listOf(40_000L, 25_000L, 30_000L, 25_000L), own.slides.take(4).map { it.durationMs })
             assertEquals(List(12) { 15_000L }, chosen.slides.map { it.durationMs })

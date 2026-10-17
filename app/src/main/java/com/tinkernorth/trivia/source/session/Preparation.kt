@@ -3,21 +3,16 @@
 
 package com.tinkernorth.trivia.source.session
 
-import com.tinkernorth.trivia.core.model.AudioTrack
 import com.tinkernorth.trivia.core.model.Catalog
-import com.tinkernorth.trivia.core.model.Pack
 import com.tinkernorth.trivia.core.model.PackEntry
 import com.tinkernorth.trivia.core.model.Parsed
 import com.tinkernorth.trivia.core.model.RejectReason
-import com.tinkernorth.trivia.core.model.SlideTheme
 import com.tinkernorth.trivia.core.net.FetchFailure
 import com.tinkernorth.trivia.core.net.isTransient
 import com.tinkernorth.trivia.core.session.DegradeReport
-import com.tinkernorth.trivia.core.session.SessionAssets
-import com.tinkernorth.trivia.core.slideshow.SessionMetadata
+import com.tinkernorth.trivia.core.session.LoadedSession
 import com.tinkernorth.trivia.core.slideshow.Slide
 import com.tinkernorth.trivia.core.slideshow.SlideThemeChoice
-import java.io.File
 
 /**
  * What a preparation starts from: the pack the host picked, the catalog it is listed in (for the themes
@@ -32,19 +27,13 @@ data class PreparationRequest(
 )
 
 /**
- * A pack prepared for offline play: what it is, its slides, the theme and track it asked for, and what
- * became of its files. Its [folder] stays out of the sweep's reach until whoever takes the session
- * releases it, once the session's snapshot is on the disk.
+ * A pack prepared for offline play, and its slides with the seconds the host chose. Its folder stays out
+ * of the sweep's reach until whoever takes the session releases it, once the session's snapshot is on
+ * the disk.
  */
 data class PreparedSession(
-    val metadata: SessionMetadata,
-    val pack: Pack,
+    val session: LoadedSession,
     val slides: List<Slide>,
-    val packTheme: SlideTheme,
-    // The pack's own track from the catalog; null for the app's bundled one.
-    val music: AudioTrack?,
-    val assets: SessionAssets,
-    val folder: File,
 )
 
 sealed interface PreparationResult {
