@@ -1,0 +1,125 @@
+{
+    "schemaVersion": 1,
+    "id": "sample-movie-night",
+    "title": "Sample: movie night",
+    "credits": [
+        "Questions and pictograms: the Trivia sample, public domain (CC0 1.0).",
+        "Emoji art: Twemoji 15.1 by Twitter, Inc and other contributors, CC BY 4.0 (creativecommons.org/licenses/by/4.0), rendered as PNG images."
+    ],
+    "questions": [
+        {
+            "id": "nemo-fish",
+            "type": "multiple_choice",
+            "round": "standard",
+            "prompt": "In Finding Nemo, what kind of fish is Nemo?",
+            "options": ["A clownfish", "A blue tang", "A pufferfish", "A goldfish"],
+            "answer": 0,
+            "funFact": "Real clownfish make their homes in stinging sea anemones.",
+            "movie": "Finding Nemo",
+            "image": "../media/movie-night/fish.png"
+        },
+        {
+            "id": "dwarfs-odd-one-out",
+            "type": "multiple_choice",
+            "round": "odd_one_out",
+            "prompt": "Which of these is not one of the Seven Dwarfs in Snow White?",
+            "options": ["Sleepy", "Sneezy", "Snowy", "Bashful"],
+            "answer": 2,
+            "funFact": "Snow White and the Seven Dwarfs, from 1937, was Disney's first full-length animated film.",
+            "movie": "Snow White and the Seven Dwarfs",
+            "image": "../media/movie-night/missing-castle.png"
+        },
+        {
+            "id": "ratatouille-city",
+            "type": "multiple_choice",
+            "round": "where_in_the_world",
+            "prompt": "In Ratatouille, Remy the rat cooks in a famous restaurant in which city?",
+            "options": ["Rome", "Paris", "London", "Madrid"],
+            "answer": 1,
+            "funFact": "Ratatouille is also a real dish: a vegetable stew from the south of France.",
+            "movie": "Ratatouille",
+            "image": "../media/movie-night/globe.png"
+        },
+        {
+            "id": "buzz-quote",
+            "type": "multiple_choice",
+            "round": "who_said_it",
+            "prompt": "To infinity and beyond!",
+            "options": ["Woody", "Rex", "Jessie", "Buzz Lightyear"],
+            "answer": 3,
+            "funFact": "Toy Story, from 1995, was the first feature film made entirely with computer animation.",
+            "movie": "Toy Story",
+            "image": "../media/movie-night/rocket.png"
+        },
+        {
+            "id": "lion-king-father",
+            "type": "true_false",
+            "statement": "In The Lion King, Simba's father is named Mufasa.",
+            "answer": true,
+            "funFact": "Mufasa's younger brother is Scar.",
+            "movie": "The Lion King",
+            "image": "../media/movie-night/crown.png"
+        },
+        {
+            "id": "up-kites",
+            "type": "true_false",
+            "statement": "In Up, Carl's house is lifted into the sky by kites.",
+            "answer": false,
+            "funFact": "It is lifted by thousands of balloons.",
+            "movie": "Up",
+            "image": "../media/movie-night/balloons.png",
+            "questionSeconds": 20,
+            "answerSeconds": 15
+        },
+        {
+            "id": "frozen-snowman",
+            "type": "finish_the_line",
+            "line": "Do you want to build a ____?",
+            "answer": "snowman",
+            "fullLine": "Do you want to build a snowman?",
+            "speaker": "Anna",
+            "funFact": "Anna sings it to her sister Elsa through a closed door.",
+            "movie": "Frozen",
+            "image": "../media/movie-night/snowflake.png"
+        },
+        {
+            "id": "moana-title",
+            "type": "mixed_up_title",
+            "title": "MOANA",
+            "scrambled": "NAMOA",
+            "hint": "She sails across the ocean with Maui",
+            "movie": "Moana"
+        },
+        {
+            "id": "incredibles-title",
+            "type": "mixed_up_title",
+            "title": "THE INCREDIBLES",
+            "hint": "A family of superheroes",
+            "funFact": "The family's last name is Parr.",
+            "movie": "The Incredibles"
+        },
+        {
+            "id": "cars-emoji",
+            "type": "emoji",
+            "emoji": "🏎️⚡",
+            "images": ["../media/movie-night/emoji/1f3ce.png", "../media/movie-night/emoji/26a1.png"],
+            "answer": "Cars",
+            "funFact": "The race car at the heart of the film is called Lightning McQueen.",
+            "movie": "Cars"
+        },
+        {
+            "id": "pooh-emoji",
+            "type": "emoji",
+            "emoji": "🐻🍯🎈",
+            "answer": "Winnie the Pooh",
+            "funFact": "Winnie the Pooh first appeared in books by A. A. Milne in the 1920s.",
+            "movie": "Winnie the Pooh"
+        },
+        {
+            "id": "castle-picture",
+            "type": "picture_round",
+            "picture": "../media/movie-night/castle.png",
+            "answer": "Cinderella"
+        }
+    ]
+}

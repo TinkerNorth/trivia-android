@@ -1,0 +1,93 @@
+{
+    "schemaVersion": 1,
+    "id": "sample-space-explorers",
+    "title": "Sample: space explorers",
+    "questionSeconds": 30,
+    "answerSeconds": 25,
+    "theme": "sample-space",
+    "audio": "sample-chime",
+    "credits": [
+        "Portraits: NASA, public domain, via Wikimedia Commons.",
+        "Questions, theme art and music: the Trivia sample, public domain (CC0 1.0).",
+        "Display font: Roboto Mono by The Roboto Mono Project Authors, SIL Open Font License 1.1."
+    ],
+    "questions": [
+        {
+            "id": "star-armstrong",
+            "type": "mystery_star",
+            "name": "Neil Armstrong",
+            "clues": [
+                "I was a test pilot and flew the X-15 rocket plane.",
+                "I was the commander of Apollo 11.",
+                "In 1969 I became the first person to walk on the Moon."
+            ],
+            "reveal": "He stepped onto the Moon in July 1969.",
+            "portrait": {
+                "silhouette": "../media/space/neil-armstrong-silhouette.png",
+                "cutout": "../media/space/neil-armstrong-cutout.png",
+                "credit": "Photo: NASA, public domain, via Wikimedia Commons"
+            },
+            "questionSeconds": 40
+        },
+        {
+            "id": "star-jemison",
+            "type": "mystery_star",
+            "name": "Mae Jemison",
+            "clues": [
+                "I am a doctor, and I worked in the Peace Corps in West Africa.",
+                "I flew on the Space Shuttle Endeavour in 1992.",
+                "I was the first African American woman to travel to space."
+            ],
+            "reveal": "She studied chemical engineering before she became a doctor.",
+            "portrait": {
+                "cutout": "../media/space/mae-jemison-cutout.webp",
+                "credit": "Photo: NASA, public domain, via Wikimedia Commons"
+            }
+        },
+        {
+            "id": "star-ride",
+            "type": "mystery_star",
+            "name": "Sally Ride",
+            "clues": [
+                "I studied physics at Stanford University.",
+                "I flew on the Space Shuttle Challenger in 1983.",
+                "I was the first American woman in space."
+            ],
+            "reveal": "She flew to space twice, in 1983 and 1984.",
+            "portrait": {
+                "original": "../media/space/sally-ride-original.jpg",
+                "focus": { "x": 0.51, "y": 0.35 },
+                "credit": "Photo: NASA, public domain, via Wikimedia Commons"
+            }
+        },
+        {
+            "id": "star-glenn",
+            "type": "mystery_star",
+            "name": "John Glenn",
+            "clues": [
+                "I served as a United States senator for 24 years.",
+                "In 1998, at the age of 77, I flew on the Space Shuttle Discovery.",
+                "In 1962 I became the first American to orbit the Earth."
+            ],
+            "reveal": "His capsule was called Friendship 7."
+        },
+        {
+            "id": "walle-cubes",
+            "type": "multiple_choice",
+            "round": "standard",
+            "prompt": "In WALL-E, what does the little robot squash into neat cubes?",
+            "options": ["Rocks", "Trash", "Snow", "Toys"],
+            "answer": 1,
+            "funFact": "WALL-E stands for Waste Allocation Load Lifter: Earth-Class.",
+            "movie": "WALL-E"
+        },
+        {
+            "id": "stitch-experiment",
+            "type": "true_false",
+            "statement": "In Lilo & Stitch, Stitch is an alien experiment with the number 626.",
+            "answer": true,
+            "funFact": "Lilo finds Stitch at an animal shelter and thinks he is a dog.",
+            "movie": "Lilo & Stitch"
+        }
+    ]
+}

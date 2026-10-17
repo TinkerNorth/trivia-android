@@ -1,0 +1,83 @@
+{
+    "schemaVersion": 1,
+    "defaults": { "theme": "tinkernorth", "audio": "sneaky-snitch" },
+    "packs": [
+        {
+            "id": "sample-movie-night",
+            "title": "Sample: movie night",
+            "description": "One question of every kind about well-known family films, to try the app with.",
+            "url": "packs/sample-movie-night.json",
+            "questionCount": 12,
+            "language": "en",
+            "audience": "Ages 6 and up",
+            "cover": "media/movie-night/cover.png",
+            "updated": "2026-10-17"
+        },
+        {
+            "id": "sample-space-explorers",
+            "title": "Sample: space explorers",
+            "description": "Mystery stars of the space age and two films set among the stars, in a theme of their own.",
+            "url": "packs/sample-space-explorers.json",
+            "questionCount": 6,
+            "language": "en",
+            "audience": "Ages 8 and up",
+            "cover": "media/space/cover.png",
+            "theme": "sample-space",
+            "audio": "sample-chime",
+            "updated": "2026-10-17"
+        }
+    ],
+    "themes": [
+        {
+            "id": "sample-space",
+            "name": "Sample space",
+            "colors": {
+                "background": "#0B1026",
+                "backgroundGradientEnd": "#1B1F4A",
+                "surface": "#1C2350",
+                "surfaceStroke": "#2E3A78",
+                "onBackground": "#F5F3FF",
+                "onSurface": "#F5F3FF",
+                "muted": "#A9B1D6",
+                "accent": "#FFB547",
+                "onAccent": "#0B1026",
+                "correct": "#5EE6A8",
+                "onCorrect": "#0B1026",
+                "incorrect": "#FF6B81",
+                "onIncorrect": "#0B1026",
+                "options": ["#FF8C61", "#6C8CFF", "#4FD1C5", "#FFD166"],
+                "timerQuestion": "#FFD166",
+                "timerAnswer": "#5EE6A8",
+                "timerTrack": "#1C2350",
+                "silhouette": "#0B1026",
+                "silhouetteBackdrop": "#FFD166",
+                "rounds": {
+                    "standard": "#6C8CFF",
+                    "odd_one_out": "#C792EA",
+                    "where_in_the_world": "#4FD1C5",
+                    "who_said_it": "#89A4FF",
+                    "true_false": "#FF8C61",
+                    "finish_the_line": "#E0E4FF",
+                    "mixed_up_title": "#7F6CFF",
+                    "emoji": "#FFD166",
+                    "mystery_star": "#FF6B81"
+                }
+            },
+            "glowAlpha": 0.3,
+            "fonts": { "display": "media/fonts/space-display.ttf" },
+            "backgrounds": { "default": "media/themes/sample-space/starfield.png" },
+            "decorations": ["media/themes/sample-space/star.png"]
+        }
+    ],
+    "audio": [
+        {
+            "id": "sample-chime",
+            "title": "Sample chime",
+            "artist": "The Trivia sample",
+            "url": "media/audio/sample-chime.ogg",
+            "license": "CC0 1.0",
+            "attribution": "Sample chime, synthesised for the Trivia sample server. Public domain (CC0 1.0).",
+            "gainDb": -3
+        }
+    ]
+}

@@ -626,5 +626,54 @@
             "client": { "outcome": "Ok", "defaulted": ["/gainDb"] }
         }
     ],
-    "sample": []
+    "sample": [
+        {
+            "file": "v1/catalog.json",
+            "kind": "catalog",
+            "baseUrl": "https://example.com/v1/catalog.json",
+            "schemaValid": true,
+            "client": {
+                "outcome": "Ok", "packs": 2, "themes": 1, "audio": 1,
+                "resolvedUrls": {
+                    "/packs/0/url": "https://example.com/v1/packs/sample-movie-night.json",
+                    "/packs/1/cover": "https://example.com/v1/media/space/cover.png",
+                    "/themes/0/fonts/display": "https://example.com/v1/media/fonts/space-display.ttf",
+                    "/audio/0/url": "https://example.com/v1/media/audio/sample-chime.ogg"
+                }
+            }
+        },
+        {
+            "file": "v1/packs/sample-movie-night.json",
+            "kind": "pack",
+            "baseUrl": "https://example.com/v1/packs/sample-movie-night.json",
+            "schemaValid": true,
+            "client": {
+                "outcome": "Ok", "questions": 11,
+                "skipped": [{ "at": "/questions/11", "id": "castle-picture", "reason": "UnknownType" }],
+                "resolvedUrls": {
+                    "/questions/0/image": "https://example.com/v1/media/movie-night/fish.png",
+                    "/questions/1/image": "https://example.com/v1/media/movie-night/missing-castle.png",
+                    "/questions/9/images/1": "https://example.com/v1/media/movie-night/emoji/26a1.png"
+                }
+            }
+        },
+        {
+            "file": "v1/packs/sample-space-explorers.json",
+            "kind": "pack",
+            "baseUrl": "https://example.com/v1/packs/sample-space-explorers.json",
+            "schemaValid": true,
+            "client": {
+                "outcome": "Ok", "questions": 6,
+                "portraits": {
+                    "star-armstrong": "Prepared",
+                    "star-jemison": "Derived",
+                    "star-ride": "OnDevice",
+                    "star-glenn": "Placeholder"
+                },
+                "resolvedUrls": {
+                    "/questions/2/portrait/original": "https://example.com/v1/media/space/sally-ride-original.jpg"
+                }
+            }
+        }
+    ]
 }
