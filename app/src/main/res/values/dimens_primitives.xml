@@ -16,6 +16,7 @@
 -->
 <resources>
     <!-- ===== dp scale ===== -->
+    <dimen name="size_3">3dp</dimen>
     <dimen name="size_24">24dp</dimen>
     <dimen name="size_27">27dp</dimen>
     <dimen name="size_48">48dp</dimen>

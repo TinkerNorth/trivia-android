@@ -104,6 +104,11 @@
     <color name="colorOnSurfaceStrong">@color/nord6</color>
     <color name="colorMuted">@color/tn_text_secondary_dark</color>
 
+    <!-- ===== Focus =====
+         The focus ring, in the accent as on tinkernorth.com (6.24:1 on the page, 5.03:1 on a
+         card). Its own name so the ring can change without touching the accent. -->
+    <color name="colorFocus">@color/nord8</color>
+
     <!-- ===== Status and support =====
          Declared with the palette, ahead of their first screens (the connection check's
          status line, the donate screens and the support reminder), so each carries

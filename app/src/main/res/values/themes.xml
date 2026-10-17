@@ -15,7 +15,8 @@
          colour so no widget derives a tone of its own from Material's default palette.
       2. Type slots: every Material 3 text-appearance attribute, mapped onto the closed
          TextAppearance.Trivia.* set (text_appearance.xml).
-      3. Window chrome.
+      3. Focus ring: the brand ring every FocusRings drawable paints.
+      4. Window chrome.
 -->
 <resources xmlns:tools="http://schemas.android.com/tools">
     <style name="Theme.Trivia" parent="Theme.Material3Expressive.DayNight.NoActionBar.FocusRings">
@@ -92,7 +93,21 @@
         <item name="textAppearanceLabelMedium">@style/TextAppearance.Trivia.Label</item>
         <item name="textAppearanceLabelSmall">@style/TextAppearance.Trivia.Label</item>
 
-        <!-- ── 3. Window chrome ──
+        <!-- ── 3. Focus ring ──
+             FocusRings paints every ring with Material's FocusRingDrawable, on each Material
+             widget and on selectableItemBackground, and the drawable reads these attributes
+             (Material's defaults are colorSecondary and colorOnSecondary). The brand ring is
+             3dp of colorFocus with a 3dp gap between it and the widget. The drawable paints
+             inside the widget's bounds, so the gap is painted as well, in the page colour:
+             against the page it reads as a gap, and on a filled accent button it is what
+             keeps the ring visible against the fill. -->
+        <item name="focusRingsOuterStrokeColor">@color/colorFocus</item>
+        <item name="focusRingsOuterStrokeWidth">@dimen/focus_ring_width</item>
+        <item name="focusRingsInnerStrokeColor">@color/colorBackground</item>
+        <item name="focusRingsInnerStrokeWidth">@dimen/focus_ring_gap</item>
+        <item name="focusRingsInnerStrokeInset">@dimen/focus_ring_width</item>
+
+        <!-- ── 4. Window chrome ──
              Status and navigation bar colours are not set here: applyTriviaSystemBars
              (ActivityExtensions.kt) draws edge to edge with transparent bars. -->
         <item name="android:windowBackground">@color/colorBackground</item>

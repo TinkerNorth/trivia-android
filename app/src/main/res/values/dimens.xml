@@ -24,6 +24,15 @@
     <dimen name="screen_safe_margin_vertical">0dp</dimen>
 
     <!-- ============================================================
+         FOCUS RING: the brand ring Theme.Trivia hands to Material's
+         FocusRings, a 3dp stroke with a 3dp gap between it and the
+         focused widget (tinkernorth.com's 2px outline and 2px offset,
+         scaled up for a TV).
+         ============================================================ -->
+    <dimen name="focus_ring_width">@dimen/size_3</dimen>
+    <dimen name="focus_ring_gap">@dimen/size_3</dimen>
+
+    <!-- ============================================================
          TEXT SIZES: role-named, mapped to the sp scale. text_appearance.xml is the one
          consumer; see it for the role each size belongs to.
          ============================================================ -->
