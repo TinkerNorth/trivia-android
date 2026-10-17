@@ -23,9 +23,21 @@ internal const val TEST_READ_TIMEOUT_MS = 500
 // Longer than the test read timeout, so a server that waits this long is never heard from in time.
 internal const val UNHEARD_DELAY_MS = 3_000L
 
-/** A client like the app's, with short timeouts and, unless told otherwise, http allowed for the plain test server. */
-internal fun testClient(allowCleartext: Boolean = true): TriviaHttpClient =
-    TriviaHttpClient(allowCleartext, userAgentFor(BuildConfig.VERSION_NAME), TEST_CONNECT_TIMEOUT_MS, TEST_READ_TIMEOUT_MS)
+/**
+ * A client like the app's, with short timeouts and, unless told otherwise, http allowed for the plain test
+ * server, with no network security config in the way.
+ */
+internal fun testClient(
+    allowCleartext: Boolean = true,
+    cleartextPermitted: (String) -> Boolean = { true },
+): TriviaHttpClient =
+    TriviaHttpClient(
+        allowCleartext,
+        userAgentFor(BuildConfig.VERSION_NAME),
+        cleartextPermitted,
+        TEST_CONNECT_TIMEOUT_MS,
+        TEST_READ_TIMEOUT_MS,
+    )
 
 internal fun MockWebServer.urlOf(path: String): String = url(path).toString()
 

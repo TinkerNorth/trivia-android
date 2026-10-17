@@ -3,6 +3,7 @@
 
 package com.tinkernorth.trivia.core.net
 
+import android.security.NetworkSecurityPolicy
 import android.util.Log
 import com.tinkernorth.trivia.BuildConfig
 import com.tinkernorth.trivia.di.AllowCleartext
@@ -74,13 +75,15 @@ internal fun isEchoableEtag(etag: String): Boolean = etag.length in 1..MAX_ETAG_
 class TriviaHttpClient internal constructor(
     private val allowCleartext: Boolean,
     private val userAgent: String,
+    // Whether the platform lets plain HTTP reach a host: on a device, the network security config.
+    private val cleartextPermitted: (host: String) -> Boolean,
     private val connectTimeoutMs: Int = CONNECT_TIMEOUT_MS,
     private val readTimeoutMs: Int = READ_TIMEOUT_MS,
 ) {
     @Inject
     constructor(
         @AllowCleartext allowCleartext: Boolean,
-    ) : this(allowCleartext, userAgentFor(BuildConfig.VERSION_NAME))
+    ) : this(allowCleartext, userAgentFor(BuildConfig.VERSION_NAME), ::isCleartextPermittedByPlatform)
 
     /**
      * The document at [url], read into memory when it is at most [maxBytes] long. With an [etag], the one
@@ -167,6 +170,9 @@ class TriviaHttpClient internal constructor(
                 is RequestUrl.Refused -> return Landing.Stopped(checked.failure)
                 is RequestUrl.Usable -> checked.url
             }
+        if (target.protocol == CLEARTEXT_PROTOCOL && !cleartextPermitted(target.host.removeSurrounding("[", "]"))) {
+            return Landing.Stopped(FetchFailure.SchemeNotAllowed)
+        }
         val connection = target.openConnection() as HttpURLConnection
         trail.connection = connection
         connection.prepare(etag)
@@ -361,12 +367,16 @@ class TriviaHttpClient internal constructor(
     }
 }
 
+// Asked before every plain HTTP request, because Android's own stack reports the config's refusal as
+// a plain IOException, which would read as a dropped connection worth a retry.
+private fun isCleartextPermittedByPlatform(host: String): Boolean = NetworkSecurityPolicy.getInstance().isCleartextTrafficPermitted(host)
+
 /** The kind of failure an exception from the HTTP stack stands for. */
 internal fun failureOf(error: Exception): FetchFailure =
     when {
         error is SocketTimeoutException -> FetchFailure.Timeout
         error.causes().any { it is SSLException || it is CertificateException } -> FetchFailure.Tls
-        // How Android's network security config refuses cleartext to a host it does not allow it for.
+        // How OkHttp refuses cleartext that a network security config does not allow.
         error is UnknownServiceException -> FetchFailure.SchemeNotAllowed
         else -> FetchFailure.Io
     }
@@ -403,3 +413,4 @@ private const val HEADER_IF_NONE_MATCH = "If-None-Match"
 private const val HEADER_ETAG = "ETag"
 private const val HEADER_LOCATION = "Location"
 private const val IDENTITY_ENCODING = "identity"
+private const val CLEARTEXT_PROTOCOL = "http"

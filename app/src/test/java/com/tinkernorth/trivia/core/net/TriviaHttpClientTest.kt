@@ -58,7 +58,7 @@ class TriviaHttpClientTest {
     fun `every request is a get that names the app and asks for the body uncompressed`() {
         server.enqueue(okResponse(CATALOG_BODY))
 
-        TriviaHttpClient(allowCleartext = true).fetchDocument(server.urlOf(CATALOG_PATH), MAX_DOCUMENT_BYTES)
+        client.fetchDocument(server.urlOf(CATALOG_PATH), MAX_DOCUMENT_BYTES)
 
         val request = server.takeRequest()
         assertEquals("GET", request.method)
@@ -298,6 +298,37 @@ class TriviaHttpClientTest {
 
         assertEquals(FetchFailure.SchemeNotAllowed, reply.failure)
         assertEquals(0, server.requestCount)
+    }
+
+    @Test
+    fun `plain http to a host the platform keeps it from is refused without a request`() {
+        val askedAbout = mutableListOf<String>()
+        val guarded =
+            testClient(cleartextPermitted = { host ->
+                askedAbout += host
+                false
+            })
+
+        val reply = guarded.fetchDocument(server.urlOf(CATALOG_PATH), MAX_DOCUMENT_BYTES)
+
+        assertEquals(FetchFailure.SchemeNotAllowed, reply.failure)
+        assertEquals(listOf("localhost"), askedAbout)
+        assertEquals(0, server.requestCount)
+    }
+
+    @Test
+    fun `https never asks about cleartext`() {
+        val askedAbout = mutableListOf<String>()
+        val guarded =
+            testClient(cleartextPermitted = { host ->
+                askedAbout += host
+                false
+            })
+
+        val reply = guarded.fetchDocument(refusedUrl(CATALOG_PATH).replace("http://", "https://"), MAX_DOCUMENT_BYTES)
+
+        assertEquals(FetchFailure.Io, reply.failure)
+        assertEquals(emptyList<String>(), askedAbout)
     }
 
     @Test
