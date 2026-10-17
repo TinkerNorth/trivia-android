@@ -11,7 +11,9 @@ import androidx.activity.viewModels
 import androidx.lifecycle.lifecycleScope
 import com.tinkernorth.trivia.databinding.ActivityPlayerBinding
 import com.tinkernorth.trivia.databinding.ViewSlideBackgroundBinding
+import com.tinkernorth.trivia.databinding.ViewSlideChromeBinding
 import com.tinkernorth.trivia.di.IoDispatcher
+import com.tinkernorth.trivia.di.MonotonicClock
 import com.tinkernorth.trivia.source.media.BitmapLoader
 import com.tinkernorth.trivia.source.media.TypefaceLoader
 import com.tinkernorth.trivia.source.music.MusicGateway
@@ -25,8 +27,8 @@ import javax.inject.Inject
 
 /**
  * The trivia, full screen: a pure view of the session coordinator, drawn from PlayerViewModel's state:
- * the pack being got ready, a failure with Retry, the ready card and its Start, over the slide theme's
- * background. The screen stays on while the host is watching something move (getting ready, the ready
+ * the pack being got ready, a failure with Retry, the ready card and its Start, then the slides as the
+ * show plays them. The screen stays on while the host is watching something move (getting ready, the ready
  * card, a playing show). Leaving the screen for good (Home, another app, the TV turned off) pauses the
  * show where it is; being made again for a configuration change does not.
  */
@@ -37,6 +39,8 @@ class PlayerActivity : BaseImmersiveActivity() {
     @Inject lateinit var bitmaps: BitmapLoader
 
     @Inject lateinit var typefaces: TypefaceLoader
+
+    @Inject lateinit var clock: MonotonicClock
 
     @Inject @IoDispatcher
     lateinit var io: CoroutineDispatcher
@@ -49,9 +53,11 @@ class PlayerActivity : BaseImmersiveActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         binding = setImmersiveContent(ActivityPlayerBinding::inflate)
-        // The background is merged into the artboard, so it binds to it.
+        // The background and the chrome are merged into the artboard, so they bind to it.
         val background = ViewSlideBackgroundBinding.bind(binding.slideArtboard)
-        slides = SlideRenderer(binding.slideCanvas, background, SlideMedia(lifecycleScope, io, bitmaps, typefaces))
+        val chrome = ViewSlideChromeBinding.bind(binding.slideArtboard)
+        val media = SlideMedia(lifecycleScope, io, bitmaps, typefaces)
+        slides = SlideRenderer(binding.slideCanvas, background, binding.slideContent, chrome, media, clock::nowMs)
         overlays = PlayerOverlays(binding, ContextStringLookup(this))
         bindOverlayButtons()
         onBackPressedDispatcher.addCallback(this) { onBackKey() }

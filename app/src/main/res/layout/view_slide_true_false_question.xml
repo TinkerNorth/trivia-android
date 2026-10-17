@@ -1,0 +1,140 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    A true or false question on the 960 by 540 artboard: the statement on a card, the TRUE and
+    FALSE cards under it, and the question's pictogram in a medallion whose centre sits on the
+    background's glow, 77% across and halfway down. Without a pictogram the medallion is gone
+    and the column takes the whole width (goneMarginEnd). Card fills, inks, fonts and the
+    medallion's ring come from the slide theme, in code.
+-->
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <FrameLayout
+        android:id="@+id/medallion"
+        android:layout_width="@dimen/slide_medallion_size"
+        android:layout_height="@dimen/slide_medallion_size"
+        android:layout_marginEnd="@dimen/slide_medallion_margin_end"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintTop_toTopOf="parent">
+
+        <ImageView
+            android:id="@+id/pictogram"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:layout_margin="@dimen/slide_medallion_inset"
+            android:importantForAccessibility="no"
+            android:scaleType="fitCenter" />
+    </FrameLayout>
+
+    <LinearLayout
+        android:id="@+id/column"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:layout_marginStart="@dimen/slide_margin_horizontal"
+        android:layout_marginTop="@dimen/slide_content_top"
+        android:layout_marginEnd="@dimen/slide_gap"
+        android:layout_marginBottom="@dimen/slide_content_bottom"
+        android:orientation="vertical"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toStartOf="@id/medallion"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_goneMarginEnd="@dimen/slide_margin_horizontal">
+
+        <FrameLayout
+            android:id="@+id/statementCard"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:padding="@dimen/slide_card_padding">
+
+            <TextView
+                android:id="@+id/statement"
+                style="@style/TextAppearance.Trivia.Slide.Question"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:gravity="center_vertical|start"
+                app:autoSizeMaxTextSize="@dimen/text_slide_question"
+                app:autoSizeMinTextSize="@dimen/text_slide_question_min"
+                app:autoSizeTextType="uniform"
+                tools:text="In The Lion King, Simba's father is named Mufasa." />
+        </FrameLayout>
+
+        <LinearLayout
+            android:id="@+id/choices"
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/slide_choice_height"
+            android:layout_marginTop="@dimen/slide_gap"
+            android:baselineAligned="false"
+            android:orientation="horizontal">
+
+            <!-- tools:ignore reason: the icon is drawn larger than its 24dp artwork, which a
+                 compound drawable cannot do. -->
+            <LinearLayout
+                android:id="@+id/choiceTrue"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:gravity="center"
+                android:orientation="vertical"
+                android:paddingHorizontal="@dimen/slide_card_padding_small"
+                tools:ignore="UseCompoundDrawables">
+
+                <ImageView
+                    android:id="@+id/choiceTrueIcon"
+                    android:layout_width="@dimen/slide_choice_icon_size"
+                    android:layout_height="@dimen/slide_choice_icon_size"
+                    android:importantForAccessibility="no"
+                    android:src="@drawable/ic_check" />
+
+                <TextView
+                    android:id="@+id/choiceTrueLabel"
+                    style="@style/TextAppearance.Trivia.Slide.Choice"
+                    android:layout_width="match_parent"
+                    android:layout_height="@dimen/slide_choice_label_height"
+                    android:gravity="center"
+                    android:maxLines="1"
+                    android:text="@string/slide_true"
+                    app:autoSizeMaxTextSize="@dimen/text_slide_choice"
+                    app:autoSizeMinTextSize="@dimen/text_slide_choice_min"
+                    app:autoSizeTextType="uniform" />
+            </LinearLayout>
+
+            <!-- tools:ignore reason: as for choiceTrue. -->
+            <LinearLayout
+                android:id="@+id/choiceFalse"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_marginStart="@dimen/slide_gap"
+                android:layout_weight="1"
+                android:gravity="center"
+                android:orientation="vertical"
+                android:paddingHorizontal="@dimen/slide_card_padding_small"
+                tools:ignore="UseCompoundDrawables">
+
+                <ImageView
+                    android:id="@+id/choiceFalseIcon"
+                    android:layout_width="@dimen/slide_choice_icon_size"
+                    android:layout_height="@dimen/slide_choice_icon_size"
+                    android:importantForAccessibility="no"
+                    android:src="@drawable/ic_cross" />
+
+                <TextView
+                    android:id="@+id/choiceFalseLabel"
+                    style="@style/TextAppearance.Trivia.Slide.Choice"
+                    android:layout_width="match_parent"
+                    android:layout_height="@dimen/slide_choice_label_height"
+                    android:gravity="center"
+                    android:maxLines="1"
+                    android:text="@string/slide_false"
+                    app:autoSizeMaxTextSize="@dimen/text_slide_choice"
+                    app:autoSizeMinTextSize="@dimen/text_slide_choice_min"
+                    app:autoSizeTextType="uniform" />
+            </LinearLayout>
+        </LinearLayout>
+    </LinearLayout>
+</androidx.constraintlayout.widget.ConstraintLayout>

@@ -12,6 +12,18 @@
     <string name="slide_round_mixed_up_title">MIXED-UP TITLE</string>
     <string name="slide_round_emoji">EMOJI MOVIE</string>
     <string name="slide_round_mystery_star">MYSTERY STAR</string>
+    <!-- The chip beside the round chip on every answer slide. -->
+    <string name="slide_answer">ANSWER</string>
+    <!-- The two cards of a true or false question, and the verdict on its answer slide. -->
+    <string name="slide_true">TRUE</string>
+    <string name="slide_false">FALSE</string>
+    <!-- The badge on the verdict card: a playful "yes" when the statement was true, "no" when it
+         was false. -->
+    <string name="slide_verdict_true">YEP</string>
+    <string name="slide_verdict_false">NOPE</string>
+    <string name="slide_fun_fact">FUN FACT</string>
+    <!-- Shown for a kind of question this version cannot draw yet; the trivia plays on through it. -->
+    <string name="slide_coming_soon">This round is coming soon</string>
 
     <!-- Player: getting a pack ready to play (overlay_prepare.xml). -->
     <string name="player_preparing_title">Getting the show ready…</string>

@@ -1,0 +1,115 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    A true or false answer on the 960 by 540 artboard: the statement again, quieter; the verdict
+    card in the correct or incorrect colour with a YEP or NOPE badge over its top end corner;
+    and the fun fact on a card, which is gone when the question has none. The badge is offset
+    by the card's margins rather than by negative ones, so nothing draws outside its parent.
+-->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:paddingStart="@dimen/slide_margin_horizontal"
+    android:paddingTop="@dimen/slide_content_top"
+    android:paddingEnd="@dimen/slide_margin_horizontal"
+    android:paddingBottom="@dimen/slide_content_bottom">
+
+    <TextView
+        android:id="@+id/recap"
+        style="@style/TextAppearance.Trivia.Slide.Recap"
+        android:layout_width="match_parent"
+        android:layout_height="@dimen/slide_recap_height"
+        android:gravity="top|start"
+        app:autoSizeMaxTextSize="@dimen/text_slide_recap"
+        app:autoSizeMinTextSize="@dimen/text_slide_recap_min"
+        app:autoSizeTextType="uniform"
+        tools:text="In The Lion King, Simba's father is named Mufasa." />
+
+    <FrameLayout
+        android:id="@+id/verdict"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/slide_gap_small">
+
+        <!-- tools:ignore reason: the icon is drawn larger than its 24dp artwork, which a
+             compound drawable cannot do. -->
+        <LinearLayout
+            android:id="@+id/verdictCard"
+            android:layout_width="@dimen/slide_verdict_width"
+            android:layout_height="@dimen/slide_verdict_height"
+            android:layout_marginTop="@dimen/slide_badge_offset_top"
+            android:layout_marginEnd="@dimen/slide_badge_offset_end"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingHorizontal="@dimen/slide_verdict_padding_horizontal"
+            tools:ignore="UseCompoundDrawables">
+
+            <ImageView
+                android:id="@+id/verdictIcon"
+                android:layout_width="@dimen/slide_verdict_icon_size"
+                android:layout_height="@dimen/slide_verdict_icon_size"
+                android:importantForAccessibility="no"
+                tools:src="@drawable/ic_check" />
+
+            <TextView
+                android:id="@+id/verdictLabel"
+                style="@style/TextAppearance.Trivia.Slide.Verdict"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_marginStart="@dimen/slide_card_padding_small"
+                android:layout_weight="1"
+                android:gravity="center_vertical|start"
+                android:maxLines="1"
+                app:autoSizeMaxTextSize="@dimen/text_slide_verdict"
+                app:autoSizeMinTextSize="@dimen/text_slide_verdict_min"
+                app:autoSizeTextType="uniform"
+                tools:text="@string/slide_true" />
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/verdictBadge"
+            style="@style/TextAppearance.Trivia.Slide.Badge"
+            android:layout_width="wrap_content"
+            android:layout_height="@dimen/slide_badge_height"
+            android:layout_gravity="top|end"
+            android:gravity="center"
+            android:maxLines="1"
+            android:paddingHorizontal="@dimen/slide_card_padding_small"
+            android:rotation="-6"
+            tools:text="@string/slide_verdict_true" />
+    </FrameLayout>
+
+    <LinearLayout
+        android:id="@+id/funFactCard"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_marginTop="@dimen/slide_gap"
+        android:layout_weight="1"
+        android:orientation="vertical"
+        android:paddingHorizontal="@dimen/slide_card_padding"
+        android:paddingVertical="@dimen/slide_card_padding_small">
+
+        <TextView
+            android:id="@+id/funFactLabel"
+            style="@style/TextAppearance.Trivia.Slide.Label"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/slide_fun_fact" />
+
+        <!-- The last child of a vertical LinearLayout: match_parent fills the height its siblings
+             leave, without a second weight inside the card's own. -->
+        <TextView
+            android:id="@+id/funFact"
+            style="@style/TextAppearance.Trivia.Slide.FunFact"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:layout_marginTop="@dimen/slide_gap_small"
+            android:gravity="top|start"
+            app:autoSizeMaxTextSize="@dimen/text_slide_fun_fact"
+            app:autoSizeMinTextSize="@dimen/text_slide_fun_fact_min"
+            app:autoSizeTextType="uniform"
+            tools:text="Mufasa's younger brother is Scar." />
+    </LinearLayout>
+</LinearLayout>

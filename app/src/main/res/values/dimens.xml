@@ -77,12 +77,48 @@
          that SlideCanvasLayout scales to the screen, so these sizes are the
          same on every device and values-television never overrides them.
          Content keeps to the 5% overscan margins (48 by 27 dp); the
-         background and its glow are full-bleed.
+         background and its glow are full-bleed. Content starts below the
+         chip row (27 + 40 + 29) and stops above the countdown bar (27 + 8
+         + 25).
          ============================================================ -->
     <dimen name="slide_margin_horizontal">@dimen/size_48</dimen>
     <dimen name="slide_margin_vertical">@dimen/size_27</dimen>
+    <dimen name="slide_content_top">@dimen/size_96</dimen>
+    <dimen name="slide_content_bottom">@dimen/size_60</dimen>
+    <dimen name="slide_gap">@dimen/size_24</dimen>
+    <dimen name="slide_gap_small">@dimen/size_12</dimen>
+    <dimen name="slide_card_corner">@dimen/size_16</dimen>
+    <dimen name="slide_card_stroke">@dimen/size_2</dimen>
+    <dimen name="slide_card_padding">@dimen/size_24</dimen>
+    <dimen name="slide_card_padding_small">@dimen/size_16</dimen>
+    <!-- The round chip and the answer chip, top start; decorations, top end. -->
+    <dimen name="slide_chip_height">@dimen/size_40</dimen>
+    <dimen name="slide_chip_padding_horizontal">@dimen/size_16</dimen>
+    <dimen name="slide_chip_icon_gap">@dimen/size_8</dimen>
+    <dimen name="slide_chip_gap">@dimen/size_12</dimen>
     <dimen name="slide_decoration_size">@dimen/size_40</dimen>
     <dimen name="slide_decoration_gap">@dimen/size_8</dimen>
+    <dimen name="slide_countdown_height">@dimen/size_8</dimen>
+    <!-- True or false: the TRUE and FALSE cards, and the pictogram medallion, whose end margin
+         puts its centre 77% across, on the background's glow. -->
+    <dimen name="slide_choice_height">@dimen/size_104</dimen>
+    <dimen name="slide_choice_icon_size">@dimen/size_40</dimen>
+    <dimen name="slide_choice_label_height">@dimen/size_48</dimen>
+    <dimen name="slide_medallion_size">@dimen/size_200</dimen>
+    <dimen name="slide_medallion_margin_end">@dimen/size_120</dimen>
+    <dimen name="slide_medallion_ring">@dimen/size_4</dimen>
+    <dimen name="slide_medallion_inset">@dimen/size_36</dimen>
+    <!-- True or false answer: the recap, the verdict card and its badge, which sits over the
+         card's top end corner by the card's offset. -->
+    <dimen name="slide_recap_height">@dimen/size_72</dimen>
+    <dimen name="slide_verdict_width">@dimen/size_400</dimen>
+    <dimen name="slide_verdict_height">@dimen/size_112</dimen>
+    <dimen name="slide_verdict_icon_size">@dimen/size_56</dimen>
+    <dimen name="slide_verdict_padding_horizontal">@dimen/size_32</dimen>
+    <dimen name="slide_badge_height">@dimen/size_40</dimen>
+    <dimen name="slide_badge_offset_top">@dimen/size_18</dimen>
+    <dimen name="slide_badge_offset_end">@dimen/size_28</dimen>
+    <dimen name="slide_notice_max_width">@dimen/size_560</dimen>
 
     <!-- ============================================================
          PLAYER OVERLAYS: the cards over the artboard (getting ready, ready,
@@ -109,6 +145,24 @@
     <dimen name="text_title">@dimen/text_18</dimen>
     <dimen name="text_headline">@dimen/text_24</dimen>
     <dimen name="text_display">@dimen/text_36</dimen>
+
+    <!-- Slide roles (TextAppearance.Trivia.Slide.*), artboard sizes: the brand's type for a
+         room-viewed slideshow. Where a slide sizes text to fit its box, the *_min size is the
+         smallest it shrinks to. -->
+    <dimen name="text_slide_chip">@dimen/text_18</dimen>
+    <dimen name="text_slide_question">@dimen/text_40</dimen>
+    <dimen name="text_slide_question_min">@dimen/text_24</dimen>
+    <dimen name="text_slide_choice">@dimen/text_36</dimen>
+    <dimen name="text_slide_choice_min">@dimen/text_24</dimen>
+    <dimen name="text_slide_verdict">@dimen/text_56</dimen>
+    <dimen name="text_slide_verdict_min">@dimen/text_32</dimen>
+    <dimen name="text_slide_recap">@dimen/text_24</dimen>
+    <dimen name="text_slide_recap_min">@dimen/text_16</dimen>
+    <dimen name="text_slide_badge">@dimen/text_22</dimen>
+    <dimen name="text_slide_label">@dimen/text_16</dimen>
+    <dimen name="text_slide_fun_fact">@dimen/text_22</dimen>
+    <dimen name="text_slide_fun_fact_min">@dimen/text_16</dimen>
+    <dimen name="text_slide_notice">@dimen/text_32</dimen>
 
     <!-- Dialog title and body (ThemeOverlay.Trivia.MaterialAlertDialog). -->
     <dimen name="text_dialog_title">@dimen/text_22</dimen>

@@ -6,6 +6,21 @@ package com.tinkernorth.trivia.ui.player
 import com.tinkernorth.trivia.R
 import com.tinkernorth.trivia.core.model.RoundKey
 
+/** The icon on a round's chip, or null for a round whose chip has a label alone. */
+fun roundIconOf(round: RoundKey): Int? =
+    when (round) {
+        RoundKey.TrueFalse -> R.drawable.ic_round_true_false
+        RoundKey.Standard,
+        RoundKey.OddOneOut,
+        RoundKey.WhereInTheWorld,
+        RoundKey.WhoSaidIt,
+        RoundKey.FinishTheLine,
+        RoundKey.MixedUpTitle,
+        RoundKey.Emoji,
+        RoundKey.MysteryStar,
+        -> null
+    }
+
 /** The chip label of a round. */
 fun roundLabelOf(round: RoundKey): Int =
     when (round) {

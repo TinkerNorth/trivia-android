@@ -7,6 +7,8 @@
     Naming:
       TextAppearance.Trivia.<Role>
         Role = Display / Headline / Title / Body / Label / Button / Chip
+      TextAppearance.Trivia.Slide.<Role>
+        Role = Chip / Question / Choice / Verdict / Recap / Badge / Label / FunFact / Notice
 
     Families follow tinkernorth.com: Roboto Mono for anything title-like (the product title,
     screen titles, labels, chips, the wordmark lockup), Inter for reading (card titles, body
@@ -114,6 +116,92 @@
         <item name="android:textColor">@color/colorOnSurface</item>
         <item name="android:fontFamily">@font/roboto_mono_semibold</item>
         <item name="android:textStyle">normal</item>
+    </style>
+
+    <!-- ============================================================
+         SLIDE ROLES: the slides' type, set on the 960 by 540 dp artboard
+         that SlideCanvasLayout scales to the screen, so their sizes are the
+         same on every device and values-television never overrides them.
+         The colours here only stand in: a slide paints all of its text in
+         its theme's colours, and a theme's own fonts take the place of these
+         families in code. Questions and verdicts are Inter Bold, chips,
+         badges and labels Roboto Mono, as on the brand's type scale.
+         ============================================================ -->
+    <style name="TextAppearance.Trivia.Slide.Chip" parent="">
+        <item name="android:textSize">@dimen/text_slide_chip</item>
+        <item name="android:textColor">@color/colorOnSurfaceStrong</item>
+        <item name="android:fontFamily">@font/roboto_mono_semibold</item>
+        <item name="android:textStyle">normal</item>
+        <item name="android:letterSpacing">0.08</item>
+    </style>
+
+    <style name="TextAppearance.Trivia.Slide.Question" parent="">
+        <item name="android:textSize">@dimen/text_slide_question</item>
+        <item name="android:textColor">@color/colorOnSurfaceStrong</item>
+        <item name="android:fontFamily">@font/inter</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:lineSpacingMultiplier">1.2</item>
+    </style>
+
+    <!-- TRUE and FALSE on the question cards. -->
+    <style name="TextAppearance.Trivia.Slide.Choice" parent="">
+        <item name="android:textSize">@dimen/text_slide_choice</item>
+        <item name="android:textColor">@color/colorOnSurfaceStrong</item>
+        <item name="android:fontFamily">@font/inter</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:letterSpacing">0.02</item>
+    </style>
+
+    <!-- The answer itself, the largest type on a slide. -->
+    <style name="TextAppearance.Trivia.Slide.Verdict" parent="">
+        <item name="android:textSize">@dimen/text_slide_verdict</item>
+        <item name="android:textColor">@color/colorOnSurfaceStrong</item>
+        <item name="android:fontFamily">@font/inter</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:letterSpacing">0.02</item>
+    </style>
+
+    <!-- The question again, quieter, above its answer. -->
+    <style name="TextAppearance.Trivia.Slide.Recap" parent="">
+        <item name="android:textSize">@dimen/text_slide_recap</item>
+        <item name="android:textColor">@color/colorMuted</item>
+        <item name="android:fontFamily">@font/inter_semibold</item>
+        <item name="android:textStyle">normal</item>
+        <item name="android:lineSpacingMultiplier">1.25</item>
+    </style>
+
+    <style name="TextAppearance.Trivia.Slide.Badge" parent="">
+        <item name="android:textSize">@dimen/text_slide_badge</item>
+        <item name="android:textColor">@color/colorOnSurfaceStrong</item>
+        <item name="android:fontFamily">@font/roboto_mono</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:letterSpacing">0.08</item>
+    </style>
+
+    <!-- Eyebrows on slide cards: "FUN FACT". -->
+    <style name="TextAppearance.Trivia.Slide.Label" parent="">
+        <item name="android:textSize">@dimen/text_slide_label</item>
+        <item name="android:textColor">@color/colorMuted</item>
+        <item name="android:fontFamily">@font/roboto_mono_semibold</item>
+        <item name="android:textStyle">normal</item>
+        <item name="android:letterSpacing">0.08</item>
+    </style>
+
+    <style name="TextAppearance.Trivia.Slide.FunFact" parent="">
+        <item name="android:textSize">@dimen/text_slide_fun_fact</item>
+        <item name="android:textColor">@color/colorOnSurfaceStrong</item>
+        <item name="android:fontFamily">@font/inter</item>
+        <item name="android:textStyle">normal</item>
+        <item name="android:lineSpacingMultiplier">1.4</item>
+    </style>
+
+    <!-- A line of its own on an otherwise empty slide. -->
+    <style name="TextAppearance.Trivia.Slide.Notice" parent="">
+        <item name="android:textSize">@dimen/text_slide_notice</item>
+        <item name="android:textColor">@color/colorOnSurfaceStrong</item>
+        <item name="android:fontFamily">@font/inter_semibold</item>
+        <item name="android:textStyle">normal</item>
+        <item name="android:lineSpacingMultiplier">1.2</item>
     </style>
 
 </resources>

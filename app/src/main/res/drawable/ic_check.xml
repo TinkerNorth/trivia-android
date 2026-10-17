@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A check mark: one round-capped 2.5dp stroke on the 24dp grid, heavy enough to read on a
+     slide across a room. Tinted in code with the ink of whatever it sits on. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:pathData="M4.5,12.5L9.5,17.5L19.5,7"
+        android:strokeWidth="2.5"
+        android:strokeColor="@color/colorOnSurface"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+</vector>
