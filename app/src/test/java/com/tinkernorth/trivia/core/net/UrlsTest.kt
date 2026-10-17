@@ -129,6 +129,8 @@ class UrlsTest {
                 "x.json?v=2" to "https://example.com/a/b/x.json?v=2",
                 "x.json#top" to "https://example.com/a/b/x.json",
                 "https://cdn.example.com/x.json" to "https://cdn.example.com/x.json",
+                "https://cdn.example.com/c/../x.json" to "https://cdn.example.com/x.json",
+                "c//d/x.json" to "https://example.com/a/b/c//d/x.json",
             )
         table.forEach { (field, expected) -> assertEquals(field, expected, resolved(field)) }
     }

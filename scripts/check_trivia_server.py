@@ -60,6 +60,8 @@ MAX_QUESTIONS = 500
 MAX_CREDITS = 50
 MAX_DECORATIONS = 4
 MAX_URL_LENGTH = 2048
+MAX_JSON_DEPTH = 1000
+MAX_LANGUAGE_TAG_LENGTH = 35
 
 KNOWN_TYPES = ("multiple_choice", "true_false", "finish_the_line", "mixed_up_title", "emoji", "mystery_star")
 ROUNDS = ("standard", "odd_one_out", "where_in_the_world", "who_said_it")
@@ -121,11 +123,69 @@ def resolve_url(value, base, policy):
         return None
     if not (URL_HTTP_TOO if policy.http_hosts else URL_HTTPS).fullmatch(value):
         return None
-    resolved, _fragment = urllib.parse.urldefrag(urllib.parse.urljoin(base, value))
-    parts = urllib.parse.urlsplit(resolved)
+    resolved = rfc3986_join(base, value)
+    try:
+        parts = urllib.parse.urlsplit(resolved)
+    except ValueError:
+        return None
     if not parts.hostname or "@" in parts.netloc or not policy.allows(resolved):
         return None
     return resolved
+
+
+# RFC 3986 section 5, which docs/api.md names. urllib.parse.urljoin differs from it: it drops empty
+# path segments ("a//b") when it merges paths, and keeps "." and ".." in absolute and //host
+# references, so it would resolve some URLs differently from the app.
+_URI_REFERENCE = re.compile(r"(?:([^:/?#]+):)?(?://([^/?#]*))?([^?#]*)(?:\?([^#]*))?(?:#(.*))?", re.S)
+
+
+def rfc3986_join(base, reference):
+    """reference resolved against base (RFC 3986 section 5.2.2, strict), without its fragment."""
+    b_scheme, b_authority, b_path, b_query, _ = _URI_REFERENCE.fullmatch(base).groups()
+    scheme, authority, path, query, _ = _URI_REFERENCE.fullmatch(reference).groups()
+    if scheme is not None:
+        path = _remove_dot_segments(path)
+    elif authority is not None:
+        scheme, path = b_scheme, _remove_dot_segments(path)
+    elif not path:
+        scheme, authority, path = b_scheme, b_authority, b_path
+        query = b_query if query is None else query
+    else:
+        merged = path if path.startswith("/") else _merge_paths(b_authority, b_path, path)
+        scheme, authority, path = b_scheme, b_authority, _remove_dot_segments(merged)
+    return (
+        (f"{scheme.lower()}:" if scheme is not None else "")
+        + (f"//{authority}" if authority is not None else "")
+        + path
+        + (f"?{query}" if query is not None else "")
+    )
+
+
+def _merge_paths(base_authority, base_path, path):
+    if base_authority is not None and not base_path:
+        return "/" + path
+    return base_path[: base_path.rfind("/") + 1] + path
+
+
+def _remove_dot_segments(path):
+    output = ""
+    while path:
+        if path.startswith("../"):
+            path = path[3:]
+        elif path.startswith("./") or path.startswith("/./"):
+            path = path[2:]
+        elif path == "/.":
+            path = "/"
+        elif path.startswith("/../") or path == "/..":
+            path = "/" + path[4:]
+            output = output[: max(output.rfind("/"), 0)]
+        elif path in (".", ".."):
+            path = ""
+        else:
+            end = path.find("/", 1)
+            end = len(path) if end < 0 else end
+            output, path = output + path[:end], path[end:]
+    return output
 
 
 class Skip(Exception):
@@ -254,12 +314,32 @@ def _no_constants(name):
     raise ValueError(f"{name} is not JSON")
 
 
+_JSON_STRING = re.compile(r'"(?:[^"\\]|\\.)*"', re.S)
+
+
+def _nests_deeper_than(text, limit):
+    """Whether arrays and objects nest deeper than limit, outside strings. The app refuses such a
+    document as NotJson whatever this Python's json module would make of it."""
+    depth = 0
+    for character in _JSON_STRING.sub("", text):
+        if character in "[{":
+            depth += 1
+            if depth > limit:
+                return True
+        elif character in "]}":
+            depth -= 1
+    return False
+
+
 def read_document(data):
     """Bytes to a JSON object, checking size, JSON and schemaVersion, in that order."""
     if len(data) > DOCUMENT_MAX_BYTES:
         raise Rejected("TooLarge")
     try:
-        doc = json.loads(data.decode("utf-8"), parse_constant=_no_constants)
+        text = data.decode("utf-8")
+        if _nests_deeper_than(text, MAX_JSON_DEPTH):
+            raise ValueError("nested too deep")
+        doc = json.loads(text, parse_constant=_no_constants)
     except (UnicodeDecodeError, ValueError, RecursionError):
         raise Rejected("NotJson") from None
     if not isinstance(doc, dict):
@@ -561,6 +641,8 @@ def parse_pack(doc, report):
         if index >= MAX_CREDITS:
             report.truncated.append("/credits")
             break
+        if credit is None:
+            continue
         if not isinstance(credit, str) or not credit:
             report.defaulted.append(f"/credits/{index}")
         elif len(credit) > 200:
@@ -599,7 +681,9 @@ def read_entry(entry, at, url, report, app_version):
     count = entry.get("questionCount")
     if count is not None and not (is_integer(count) and 0 <= count <= MAX_QUESTIONS):
         report.defaulted.append(f"{at}/questionCount")
-    report.matching(entry, "language", LANGUAGE, at)
+    language = entry.get("language")
+    if language is not None and not (isinstance(language, str) and len(language) <= MAX_LANGUAGE_TAG_LENGTH and LANGUAGE.fullmatch(language)):
+        report.defaulted.append(f"{at}/language")
     report.text(entry, "audience", 40, at)
     report.url(entry, "cover", at, kind="image", role="cover")
     report.matching(entry, "theme", SLUG, at)
@@ -795,7 +879,7 @@ def catalog_url(address):
     if parts.path.lower().endswith(".json"):
         return text
     path = parts.path if parts.path.endswith("/") else parts.path + "/"
-    return urllib.parse.urljoin(urllib.parse.urlunsplit((parts.scheme, parts.netloc, path, "", "")), "v1/catalog.json")
+    return rfc3986_join(urllib.parse.urlunsplit((parts.scheme, parts.netloc, path, "", "")), "v1/catalog.json")
 
 
 class _NoRedirects(urllib.request.HTTPRedirectHandler):
@@ -861,7 +945,7 @@ def fetch(url, policy, max_bytes, probe_bytes=None, document=None):
             if not location:
                 response.error = f"{error.code} redirect without a Location"
                 return response
-            target = urllib.parse.urljoin(response.url, location)
+            target = rfc3986_join(response.url, location)
             if response.url.lower().startswith("https:") and target.lower().startswith("http:"):
                 response.error = f"redirects from https to http ({target}), which the app never follows"
                 return response

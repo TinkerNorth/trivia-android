@@ -126,6 +126,21 @@
             }
         },
         {
+            "file": "valid/catalog-url-dot-segments.json",
+            "kind": "catalog",
+            "baseUrl": "https://example.com/trivia//v1/catalog.json",
+            "schemaValid": true,
+            "client": {
+                "outcome": "Ok", "packs": 4, "themes": 0, "audio": 0,
+                "resolvedUrls": {
+                    "/packs/0/url": "https://example.com/trivia//v1/x.json",
+                    "/packs/1/url": "https://cdn.example.com/x.json",
+                    "/packs/2/url": "https://cdn.example.com/a/x.json",
+                    "/packs/3/url": "https://example.com/trivia//v1/a//x.json"
+                }
+            }
+        },
+        {
             "file": "invalid/catalog-optional-fields.json",
             "kind": "catalog",
             "schemaValid": false,

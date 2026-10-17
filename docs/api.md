@@ -137,6 +137,12 @@ For a document whose final URL is `https://example.com/a/b/catalog.json`:
 | `x.json?v=2` | `https://example.com/a/b/x.json?v=2` |
 | `x.json#top` | `https://example.com/a/b/x.json` |
 | `https://cdn.example.com/x.json` | `https://cdn.example.com/x.json` |
+| `https://cdn.example.com/c/../x.json` | `https://cdn.example.com/x.json` |
+| `c//d/x.json` | `https://example.com/a/b/c//d/x.json` |
+
+The app follows RFC 3986 to the letter, which some URL libraries do not:
+it removes `.` and `..` segments from absolute and `//host` URLs too, and
+it keeps empty segments such as the one in `c//d`.
 
 Relative URLs keep a server easy to move. The sample in `api/sample/v1/`
 uses nothing else, so it works from any address.
@@ -211,6 +217,7 @@ storage. Here 1 MB is 1,048,576 bytes.
 | What | Limit | Over the limit |
 |---|---|---|
 | A JSON document | 2 MB | The document is rejected (`TooLarge`). |
+| Nesting in a JSON document | 1000 arrays and objects deep | The document is rejected (`NotJson`). |
 | An image | 8 MB, at most 4096 pixels on either side and 16 million pixels in all | Counts as missing. |
 | A font | 2 MB | Counts as missing. |
 | An audio track | 25 MB | Counts as missing. |
@@ -339,7 +346,7 @@ A pack entry:
 
 Versions compare number by number, so `1.10.0` is newer than `1.9.0`. A
 language tag is two or three letters, then optional `-` parts of 1 to 8
-letters or digits.
+letters or digits, 35 characters at most.
 
 ### Pack
 
@@ -767,7 +774,7 @@ this order and stops at the first that applies.
 | `RejectReason` | Document | When |
 |---|---|---|
 | `TooLarge` | catalog, pack | The body is over 2 MB. |
-| `NotJson` | catalog, pack | The body is not JSON in UTF-8, or its top level is not an object. |
+| `NotJson` | catalog, pack | The body is not JSON in UTF-8, nests arrays and objects more than 1000 deep, or its top level is not an object. |
 | `MissingSchemaVersion` | catalog, pack | `schemaVersion` is missing, `null` or not a number. |
 | `UnsupportedSchemaVersion` | catalog, pack | `schemaVersion` is a number other than 1. Above 1, the app asks for a newer version of itself. |
 | `PacksNotArray` | catalog | `packs` is missing or not an array. |
@@ -838,7 +845,8 @@ lists such fields as defaulted. In detail:
 - Optional text of the wrong type is ignored. Optional text over its limit
   is shortened.
 - `credits` items after the 50th and `decorations` after the 4th are
-  dropped, and so is any item among them that is invalid.
+  dropped, and so is any item among them that is invalid. A `null` item
+  counts as no item.
 - An optional object or list of the wrong type, such as a `colors` that is
   a string, is ignored as a whole.
 
@@ -867,11 +875,13 @@ language; `check_trivia_server.py` prints it in English.
 because it repairs and skips. One rule ties the two together, and the
 app's tests check it against every file in `api/fixtures/` and
 `api/sample/`: the app never rejects a document that is valid against the
-schemas, and skips none of its questions or entries, except questions of
-a type it does not know and later copies of a repeated `id` (JSON Schema
-cannot require unique ids). A document that the app has to repair, such
-as one with an invalid colour or an over-long fun fact, is not valid
-against the schemas.
+schemas and within the [size limits](#sizes), and skips none of its
+questions or entries, except questions of a type it does not know and
+later copies of a repeated `id` (JSON Schema cannot require unique ids).
+A document that the app has to repair, such as one with an invalid colour
+or an over-long fun fact, is not valid against the schemas. The one
+exception is a date that does not exist, such as an `updated` of
+`2026-02-30`: the schemas check only its form, and the app ignores it.
 
 ## Versioning
 

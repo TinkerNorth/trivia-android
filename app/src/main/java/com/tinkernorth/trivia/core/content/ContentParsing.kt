@@ -168,15 +168,16 @@ private fun readPack(
     return Parsed.Ok(pack, reader.report())
 }
 
-// Credits past the 50th are dropped, and so is an item that is not text or is empty.
+// Credits past the 50th are dropped, and so is an item that is not text or is empty; a null item
+// counts as no item at all.
 private fun creditsOf(
     credits: List<JsonElement>,
     fields: FieldReader,
 ): List<String> {
     if (credits.size > MAX_CREDITS) fields.noteTruncated("/credits")
     return credits.take(MAX_CREDITS).mapIndexedNotNull { index, item ->
-        val credit = item.textOrNull()
-        if (credit.isNullOrEmpty()) fields.noteDefaulted("/credits/$index")
-        credit?.ifEmpty { null }?.let { fields.text(it, MAX_CREDIT_LENGTH, "/credits/$index") }
+        val credit = item.textOrNull()?.ifEmpty { null }
+        if (credit == null && !item.isAbsent()) fields.noteDefaulted("/credits/$index")
+        credit?.let { fields.text(it, MAX_CREDIT_LENGTH, "/credits/$index") }
     }
 }

@@ -1,0 +1,9 @@
+{
+    "schemaVersion": 1,
+    "packs": [
+        { "id": "empty-segment", "title": "Next to a catalog in a folder with an empty segment", "url": "x.json" },
+        { "id": "dots-in-absolute", "title": "Dot segments in an absolute URL", "url": "https://cdn.example.com/a/../x.json" },
+        { "id": "dots-after-host", "title": "Dot segments after //host", "url": "//cdn.example.com/a/./x.json" },
+        { "id": "dots-and-empty", "title": "Dot segments next to an empty segment", "url": "a//b/../x.json" }
+    ]
+}

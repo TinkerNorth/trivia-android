@@ -77,3 +77,6 @@ const val MAX_DESCRIPTION_LENGTH = 200
 const val MAX_AUDIENCE_LENGTH = 40
 const val MAX_CREDIT_LENGTH = 200
 const val MAX_PORTRAIT_CREDIT_LENGTH = 200
+
+// A longer language tag is ignored, like any other invalid one.
+const val MAX_LANGUAGE_TAG_LENGTH = 35

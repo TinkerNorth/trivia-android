@@ -146,11 +146,13 @@ class CatalogParsingTest {
     }
 
     @Test
-    fun `language tags are two or three letters and optional parts`() {
-        val tags = listOf("en", "fr-CA", "pt-BR", "zh-Hant-TW", "e", "english", "en_CA", "en-")
+    fun `language tags are two or three letters and optional parts, 35 characters at most`() {
+        val longest = "en" + "-abcdefgh".repeat(3) + "-abcde"
+        val tags = listOf("en", "fr-CA", "pt-BR", "zh-Hant-TW", longest, "${longest}g", "e", "english", "en_CA", "en-")
         val packs = tags.mapIndexed { index, tag -> entry("p$index", """, "language": "$tag"""") }
         val languages = acceptedCatalog(catalogText(*packs.toTypedArray())).model.packs.map { it.language }
-        assertEquals(listOf("en", "fr-CA", "pt-BR", "zh-Hant-TW", null, null, null, null), languages)
+        assertEquals(35, longest.length)
+        assertEquals(listOf("en", "fr-CA", "pt-BR", "zh-Hant-TW", longest, null, null, null, null, null), languages)
     }
 
     @Test

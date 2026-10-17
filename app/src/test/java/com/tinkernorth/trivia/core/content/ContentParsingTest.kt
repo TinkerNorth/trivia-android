@@ -104,12 +104,12 @@ class ContentParsingTest {
     }
 
     @Test
-    fun `credits keep 50 usable items, shortened to 200`() {
+    fun `credits keep 50 usable items, shortened to 200, and a null item is no item`() {
         val credits = listOf("\"Fine.\"", "\"${"c".repeat(201)}\"", "7", "\"\"", "null") + (5..51).map { "\"Credit $it.\"" }
         val pack = acceptedPack(fields = """"credits": [${credits.joinToString(",")}],""")
         assertEquals(47, pack.model.credits.size)
         assertEquals("c".repeat(199) + "…", pack.model.credits[1])
-        assertEquals(setOf("/credits/2", "/credits/3", "/credits/4"), pack.report.defaulted.toSet())
+        assertEquals(setOf("/credits/2", "/credits/3"), pack.report.defaulted.toSet())
         assertEquals(setOf("/credits/1", "/credits"), pack.report.truncated.toSet())
     }
 

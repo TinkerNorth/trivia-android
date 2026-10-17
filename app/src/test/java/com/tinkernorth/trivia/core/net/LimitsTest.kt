@@ -63,5 +63,6 @@ class LimitsTest {
                 MAX_PORTRAIT_CREDIT_LENGTH,
             )
         assertEquals(listOf(240, 120, 120, 260, 60, 60, 60, 60, 60, 240, 200, 40, 200, 200), optional)
+        assertEquals(35, MAX_LANGUAGE_TAG_LENGTH)
     }
 }

@@ -23,6 +23,7 @@ import com.tinkernorth.trivia.core.net.MAX_CATALOG_AUDIO_TRACKS
 import com.tinkernorth.trivia.core.net.MAX_CATALOG_THEMES
 import com.tinkernorth.trivia.core.net.MAX_DESCRIPTION_LENGTH
 import com.tinkernorth.trivia.core.net.MAX_ENTRY_TITLE_LENGTH
+import com.tinkernorth.trivia.core.net.MAX_LANGUAGE_TAG_LENGTH
 import com.tinkernorth.trivia.core.net.MAX_PACK_ENTRIES
 import com.tinkernorth.trivia.core.net.MAX_QUESTIONS
 import kotlinx.serialization.json.JsonArray
@@ -160,7 +161,7 @@ private fun buildEntry(
         url = candidate.url,
         description = fields.text(entry.description, MAX_DESCRIPTION_LENGTH, "$at/description"),
         questionCount = fields.wholeNumberIn(entry.questionCount, 0..MAX_QUESTIONS, "$at/questionCount"),
-        language = fields.matching(entry.language, LANGUAGE_TAG, "$at/language"),
+        language = fields.parsed(entry.language, "$at/language") { it.takeIf(::isLanguageTag) },
         audience = fields.text(entry.audience, MAX_AUDIENCE_LENGTH, "$at/audience"),
         cover = fields.url(entry.cover, "$at/cover"),
         theme = fields.matching(entry.theme, SLUG, "$at/theme"),
@@ -170,6 +171,8 @@ private fun buildEntry(
         disabled = minAppVersion != null && minAppVersion > appVersion,
     )
 }
+
+private fun isLanguageTag(text: String): Boolean = text.length <= MAX_LANGUAGE_TAG_LENGTH && LANGUAGE_TAG.matches(text)
 
 // YYYY-MM-DD naming a day that exists, from year 1, as check_trivia_server.py's date check reads it.
 private fun isCalendarDate(text: String): Boolean {
@@ -194,7 +197,8 @@ private val ENTRY_REQUIRED = listOf(RequiredField("title", FieldShape.Text), Req
 private val AUDIO_REQUIRED = listOf(RequiredField(URL, FieldShape.Text))
 private val GAIN_DB_RANGE = -20.0..0.0
 
-// Two or three letters, then parts of 1 to 8 letters or digits after a hyphen: en, fr-CA, pt-BR.
+// Two or three letters, then parts of 1 to 8 letters or digits after a hyphen: en, fr-CA, pt-BR;
+// 35 characters at most.
 private val LANGUAGE_TAG = Regex("[A-Za-z]{2,3}(?:-[A-Za-z0-9]{1,8})*")
 private val DATE = Regex("([0-9]{4})-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])")
 private const val LEAP_EVERY = 4
