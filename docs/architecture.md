@@ -71,6 +71,15 @@ backup and device transfer.
   and sweeps away every folder no session needs.
 - `SessionStore` keeps that snapshot, one session at a time; a snapshot
   it cannot read counts as no session.
+- `SessionCoordinator` runs the session for the whole process, on the
+  app's coroutine scope, so turning the screen or a TV switching display
+  modes never stops or doubles the clock. It owns the slideshow machine's
+  state, runs its effects (the slide on screen, the snapshot, the music,
+  one delayed tick per slide end on the monotonic clock, decoding pictures
+  ahead), adopts what preparation makes, and reads a kept session back,
+  paused where it stood. A new session's snapshot reaches the disk before
+  the session it replaces is deleted. `SessionEnvironment` is not a role
+  but the clock, dispatcher and content rules it is given as one.
 - `PreparationCoordinator` turns a pack the host picked into a session
   folder: it fetches and reads the pack, chooses its theme and music,
   checks for room, downloads every file three at a time, decides how each
