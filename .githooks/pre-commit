@@ -1,0 +1,71 @@
+#!/bin/bash
+# Trivia Android pre-commit hook.
+#
+# Two fast checks, each gated on what's actually staged:
+#   1. SPDX licence header on staged Kotlin files: the licence line and the
+#      copyright line, then a blank line. LicenseHeaderTest enforces the same
+#      rule (plus the package line) in CI.
+#   2. Translation completeness and the dash rule when any strings*.xml file
+#      is staged. Mirrors the MissingTranslation lint check that CI runs via
+#      ./gradlew lintGithubDebug lintPlayDebug, but ~30× faster (Python,
+#      no Gradle warmup).
+#
+# The translation check gracefully skips if python3 is missing so devs who
+# haven't installed it aren't blocked locally. CI enforces the same checks
+# definitively.
+set -euo pipefail
+
+REPO_ROOT="$(git rev-parse --show-toplevel)"
+
+SPDX_LINE='// SPDX-License-Identifier: LGPL-3.0-or-later'
+COPYRIGHT_LINE='// Copyright (C) 2026 Trivia contributors.'
+
+# ── SPDX header ──────────────────────────────────────────────────────────
+# Reads the staged copy, not the working tree, so what is checked is what
+# gets committed. sed reads to the end of the blob, so the pipe never breaks.
+staged_kotlin=$(git diff --cached --name-only --diff-filter=ACMR -z -- '*.kt' \
+    | tr '\0' '\n' | sed '/^$/d')
+
+if [ -n "$staged_kotlin" ]; then
+    expected_header="$(printf '%s\n%s' "$SPDX_LINE" "$COPYRIGHT_LINE")"
+    missing=0
+    while IFS= read -r file; do
+        header="$(git show ":$file" | sed -n '1,3p')"
+        if [ "$header" != "$expected_header" ]; then
+            echo "✗ $file: missing the SPDX licence header"
+            missing=1
+        fi
+    done <<< "$staged_kotlin"
+
+    if [ "$missing" -ne 0 ]; then
+        echo
+        echo "✗ commit blocked: every Kotlin file starts with"
+        echo "    $SPDX_LINE"
+        echo "    $COPYRIGHT_LINE"
+        echo "  then a blank line, then its package declaration."
+        exit 1
+    fi
+fi
+
+# ── translations and dashes ──────────────────────────────────────────────
+# Triggered only when a strings*.xml file is touched, in any source set
+# (main or a flavor) and any values folder (the source or a locale).
+staged_strings=$(git diff --cached --name-only --diff-filter=ACMR \
+    | grep -E '^app/src/[^/]+/res/values[^/]*/strings[^/]*\.xml$' || true)
+
+if [ -n "$staged_strings" ]; then
+    if command -v python3 >/dev/null 2>&1; then
+        echo "▶ check-translations (staged strings*.xml)"
+        if ! python3 "$REPO_ROOT/scripts/check-translations.py"; then
+            echo
+            echo "✗ commit blocked: a string in values/strings.xml is not"
+            echo "  translated in every locale, or a user-facing string carries"
+            echo "  an em dash or a spaced en dash. Fix the strings above, mark a"
+            echo "  brand constant or URL translatable=\"false\", or rerun the"
+            echo "  commit with --no-verify if you know what you're doing."
+            exit 1
+        fi
+    else
+        echo "⚠  python3 not installed, skipping translation check"
+    fi
+fi
