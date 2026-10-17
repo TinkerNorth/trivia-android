@@ -94,6 +94,7 @@ own numbering, plus the values tinkernorth.com adds around it:
 | `tn_red_text_light` | `#9C434B` | light slide theme only |
 | `tn_logo` | `#82CADF` | the logo artwork's own colour |
 | `tn_green_text_light` | `#597542` | light slide theme only |
+| `nord0_a80` | `#CC2E3440` | the page colour at 80%: the scrim |
 
 Entries nothing in the chrome paints with yet carry
 `tools:ignore="UnusedResources"` and say why; the first chrome consumer of
@@ -120,6 +121,7 @@ attributes they back, and the app roles below.
 | `colorSupport` | `nord11` | the support heart and stroke |
 | `colorSupportFill` | `tn_red_fill` | the solid support button |
 | `colorSupportText` | `tn_red_text_dark` | red text at body size |
+| `colorScrim` | `nord0_a80` | dims the paused slide under the pause card; no text sits on it |
 
 **Material slots.** `Theme.Trivia` pins all 46 Material 3 colour
 attributes (primary, secondary and tertiary with their containers and
@@ -157,8 +159,8 @@ disables the widget.
 
 ### Spacing and sizing → `values/dimens_primitives.xml` + `values/dimens.xml`
 
-**Primitives** (value-encoded): dp `size_1` to `size_480`, sp `text_14` to
-`text_48`, only the values in use. `0dp` is deliberately not a primitive:
+**Primitives** (value-encoded): dp `size_1` to `size_816`, sp `text_14` to
+`text_56`, only the values in use. `0dp` is deliberately not a primitive:
 it is Android's own "let the weight or constraint decide" sentinel. The sp
 scale starts at 14sp because the smallest text still has to read from a
 sofa; `DesignTokenRulesTest` fails on anything smaller in any values
@@ -176,6 +178,8 @@ folder.
 | main menu | `menu_column_max_width` (480) |
 | button | `button_min_height` (48 [56]), `button_padding_horizontal` (24 [32]) |
 | chip | `chip_min_height` (40 [48]), `chip_padding_horizontal` (16 [20]) |
+| slide artboard | `slide_*`: margins (48, 27), content top and bottom (96, 60), gaps, card corner, stroke and padding, chips, decorations, the countdown bar, the true or false cards, medallion, recap, verdict and badge; artboard dp, never overridden for TV |
+| player overlays | `overlay_margin_horizontal` (24 [48]), `overlay_margin_vertical` (24 [27]), `overlay_card_max_width` (560 [816]), `overlay_card_padding` (24), `overlay_gap` (16 [20]), `overlay_button_gap` (12), `overlay_progress_thickness` (8) |
 | text sizes | role-named `text_*`, see "Typography" |
 
 The spacing names and values are Dish's T-shirt scale (`xs` 4, `sm` 6,
@@ -191,8 +195,11 @@ A 1080p TV is a 960x540dp canvas watched from a sofa. The tablet qualifier
 hangs off the `television` UI-mode qualifier instead.
 `values-television/dimens.xml` overrides, under the same names, the tokens
 a TV needs larger or different: the type scale (a step or two up), the
-components that hold text (button and chip heights and paddings) and the
-screen safe margins. Spacing keeps its phone values. A
+components that hold text (button and chip heights and paddings), the
+screen safe margins and the player's overlay cards (wider, inside the
+overscan margins). Spacing keeps its phone values. The `slide_*` tokens
+are the exception: a slide is laid out on its own 960 by 540 dp artboard
+and scaled to the screen, so its sizes are the same everywhere. A
 `layout-television/` variant is for a screen whose structure differs on a
 TV; none does yet.
 
@@ -276,10 +283,26 @@ silently drops. No inline `textSize`, `fontFamily`, `textColor`,
 keeps every role reading its size from a role-named `text_*` token and its
 colour from a semantic colour.
 
-**Slides** are typeset on the 960x540dp slide artboard rather than the
-chrome scale (questions in Inter Bold, options in Inter SemiBold, chips,
-badges and letter tiles in Roboto Mono), so their roles join this set
-with the slide canvas.
+**Slide roles.** Slides are typeset on the 960x540dp slide artboard rather
+than the chrome scale, so their roles have one size everywhere
+(`values-television` never overrides a `text_slide_*` token) and the
+artboard is scaled as a whole. Their colours are placeholders: a slide
+paints every text in its theme's colours, and a theme's own fonts take the
+place of these families in code (display for chips, badges and labels,
+body for everything read). Text in a fixed box sizes itself down to its
+`*_min` token (AppCompat autosize, uniform).
+
+| Style | Size (min) | Face | Use |
+|---|---|---|---|
+| `Slide.Chip` | 18sp | Roboto Mono SemiBold, 0.08 | round and ANSWER chips |
+| `Slide.Question` | 40sp (24) | Inter Bold, line 1.2 | the question or statement |
+| `Slide.Choice` | 36sp (24) | Inter Bold, 0.02 | TRUE and FALSE on the question's cards |
+| `Slide.Verdict` | 56sp (32) | Inter Bold, 0.02 | the answer itself |
+| `Slide.Recap` | 24sp (16) | Inter SemiBold, line 1.25, muted | the question again above its answer |
+| `Slide.Badge` | 22sp | Roboto Mono Bold, 0.08 | the YEP or NOPE badge |
+| `Slide.Label` | 16sp | Roboto Mono SemiBold, 0.08, muted | "FUN FACT" |
+| `Slide.FunFact` | 22sp (16) | Inter Regular, line 1.4 | the fun fact |
+| `Slide.Notice` | 32sp | Inter SemiBold, line 1.2 | a line alone on a slide |
 
 ---
 
@@ -290,7 +313,7 @@ with the slide canvas.
 | Style | Where | Role |
 |---|---|---|
 | `Theme.Trivia` | `values/themes.xml` | the app theme, in five blocks: colour slots, type slots, focus ring, shape ramp, window chrome and default widget styles |
-| `Theme.Trivia.Overlay` | `values/themes.xml`, cutout modes in `values-v28/` and `values-v30/` | full-screen screens (the slideshow) |
+| `Theme.Trivia.Overlay` | `values/themes.xml`, cutout modes in `values-v28/` and `values-v30/` | full-screen screens (the player) |
 | `Theme.App.Starting` | `values/themes.xml` | the launcher activity's splash: `colorBackground` and the launcher icon's foreground layer, then `Theme.Trivia` |
 | `ThemeOverlay.Trivia.MaterialAlertDialog` | `values/themes.xml` | every `MaterialAlertDialogBuilder` dialog: the dialog type styles, a filled positive button and outlined negative and neutral ones |
 
@@ -349,7 +372,7 @@ list is what keeps them working.
 |---|---|---|---|---|
 | `Widget.Trivia.Button` | `themes.xml` | `Widget.Material3.Button` | pill, `Button` type, sentence case, `button_min_height`, `button_padding_horizontal`, no insets; colours from Material's selectors over the pinned accent | every filled button (the `materialButtonStyle` default) |
 | `Widget.Trivia.Button.Outlined` | `themes.xml` | `Widget.Material3.Button.OutlinedButton` | the same, with Material's outline and accent text | secondary actions (`materialButtonOutlinedStyle`) |
-| `Widget.Trivia.Button.Dialog`, `Widget.Trivia.Button.Outlined.Dialog` | `themes.xml` | the two above | a start margin, so adjacent pills never touch | the dialog button bar |
+| `Widget.Trivia.Button.Dialog`, `Widget.Trivia.Button.Outlined.Dialog` | `themes.xml` | the two above | start and top margins, so adjacent pills never touch, side by side or stacked (a three-button bar stacks on a TV) | the dialog button bar |
 | `Widget.Trivia.Card` | `styles_widgets.xml` | `Widget.Material3.CardView.Outlined` | the card surface, a 2dp `card_trivia_stroke` hairline, no elevation | every `MaterialCardView` (`materialCardViewStyle`) |
 | `Widget.Trivia.Card.Focusable` | `styles_widgets.xml` | `Widget.Trivia.Card` | content padding for a title | a card the viewer picks: the layout sets `clickable` and `focusable`, the screen calls `scaleOnFocus()` |
 | `Widget.Trivia.Chip` | `styles_widgets.xml` | `Widget.Material3.Chip.Filter` | the `chip_trivia_*` selectors, pill, `Chip` type, no check mark | every `Chip`, an option among mutually exclusive choices (`chipStyle`) |
@@ -478,9 +501,10 @@ A new focusable card:
 
 ## What's deliberately not in the design system
 
-- **Slide styling.** Slides take colours from the slide theme at run time
-  and are typeset on their own artboard; the chrome tokens never reach a
-  slide, so a server theme cannot break a menu.
+- **Slide colours.** Slides take every colour from the slide theme at run
+  time; the chrome's colours never reach a slide, so a server theme cannot
+  break a menu. Their type and spacing are in the token files, as the
+  `Slide.*` roles and the `slide_*` tokens of the slide artboard.
 - **Vector drawable canvas sizes.** A `<vector>`'s `width` and `height` are
   artwork geometry; the `ImageView` placing it sizes it with an `icon_*`
   token. Single-tone icons paint with a semantic colour

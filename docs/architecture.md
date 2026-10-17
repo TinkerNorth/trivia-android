@@ -100,12 +100,37 @@ backup and device transfer.
   picture over the pixel limits before decoding any of it, decodes the
   rest no larger than needed into a cache sized in bytes, and decodes
   only the current slide and the next ahead of time.
+- `TypefaceLoader` loads the fonts a slide theme brings from the
+  session's folder, off the main thread, and keeps them; a font that does
+  not load leaves the app's own in its place.
 - `MusicGateway` is the boundary to the music: the session coordinator
   says what the music should be doing and the gateway remembers it, so
-  `ExoMusicGateway`'s one player, which exists only while the player
+  `ExoMusicGateway`'s one player, which exists only while a player
   screen is started, picks up from there. It loops the session's own
   track or the bundled one, and reports losing the audio to another app
-  so the trivia pauses with it.
+  so the trivia pauses with it. A new player screen can start before the
+  old one stops, so the gateway counts started screens (`PlayerScreens`)
+  rather than pairing a player with a screen.
+
+### The player
+
+- `PlayerActivity` is a pure view of the session coordinator, drawn from
+  `PlayerViewModel`'s state, which `playerUiStateOf` maps from the
+  coordinator's: the slide, the overlay with its words, whether the leave
+  dialog is up and whether the screen stays on. The remote's keys go
+  through one pure function, `playerActionFor`, so the key table is
+  tested without a device.
+- `SlideCanvasLayout` lays the slide artboard out at 960 by 540 dp, a
+  1080p TV's own size, and scales it to fit the screen, centred, with bars
+  in the slide theme's background colour. Slides are designed once, on
+  that artboard; the overlays over it are app chrome on the screen's own
+  scale.
+- `SlideRenderer` draws the artboard: the background (`SlideBackgroundView`:
+  gradient, theme picture, glow), the chips and the countdown bar
+  (`CountdownBarView`), and the slide's own content through a
+  `SlideBinder`, one per kind of slide, inflated once. Binders paint
+  their views from the slide theme in code; `inkOn` picks the readable
+  ink for a theme colour that comes without one.
 
 ## Where Trivia departs from Dish
 
@@ -118,3 +143,16 @@ backup and device transfer.
   each. `PreparationCoordinator` and `SessionCoordinator` need more of
   them than detekt allows a constructor, so each takes its small ones as
   one object, `PreparationEnvironment` and `SessionEnvironment`.
+- Dish's `*Copy` mappers each return a data class of string resource ids
+  and arguments. Trivia's return one shared type, `UiText`
+  (`ui/common/UiText.kt`), because the player's lines nest: parts joined
+  by middle dots, a list inside a sentence. The screen resolves it with
+  its own resources, and the tests resolve it against the strings files
+  themselves, so they read the words the host reads.
+- Dish's screens all lay out on the device's own scale. The slides do
+  not: they are a fixed 960 by 540 dp artboard scaled to fit, so a slide
+  looks the same on any TV and is letterboxed on a phone.
+- Dish shows a dialog where an event asks for it. The player's leave
+  dialog is part of its state instead, so a screen made again (a TV
+  switching display modes) shows the dialog again rather than leaving the
+  show paused with nothing on screen.
