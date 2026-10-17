@@ -25,7 +25,7 @@ data class PackDto(
 )
 
 /** The fields every question type shares (question.schema.json `$defs/common`). */
-interface QuestionDto {
+sealed interface QuestionDto {
     val id: String
     val type: String
     val funFact: String?
