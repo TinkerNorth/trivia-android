@@ -243,10 +243,16 @@
     <!-- core-splashscreen: the platform splash on Android 12+, a faithful backport below it, so
          a cold start looks the same across the whole minSdk range. The system draws this
          window from the device's configuration before the app runs, which is why
-         colorBackground has a single, dark value. -->
+         colorBackground has a single, dark value.
+
+         The icon is the launcher icon's foreground layer rather than the adaptive icon. The
+         backport draws the icon 288dp wide and hides everything outside a 192dp circle; an
+         adaptive icon spends those 288dp on its central 72dp, so only the middle 48dp of its
+         108dp canvas would show and the gear would lose its teeth. A plain 108dp drawable
+         shows its central 72dp, the same part Android 12+ shows of the launcher icon. -->
     <style name="Theme.App.Starting" parent="Theme.SplashScreen">
         <item name="windowSplashScreenBackground">@color/colorBackground</item>
-        <item name="windowSplashScreenAnimatedIcon">@mipmap/ic_launcher</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_launcher_foreground</item>
         <item name="postSplashScreenTheme">@style/Theme.Trivia</item>
     </style>
 </resources>

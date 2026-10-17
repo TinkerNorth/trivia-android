@@ -291,7 +291,7 @@ with the slide canvas.
 |---|---|---|
 | `Theme.Trivia` | `values/themes.xml` | the app theme, in five blocks: colour slots, type slots, focus ring, shape ramp, window chrome and default widget styles |
 | `Theme.Trivia.Overlay` | `values/themes.xml`, cutout modes in `values-v28/` and `values-v30/` | full-screen screens (the slideshow) |
-| `Theme.App.Starting` | `values/themes.xml` | the launcher activity's splash: `colorBackground` and the launcher icon, then `Theme.Trivia` |
+| `Theme.App.Starting` | `values/themes.xml` | the launcher activity's splash: `colorBackground` and the launcher icon's foreground layer, then `Theme.Trivia` |
 | `ThemeOverlay.Trivia.MaterialAlertDialog` | `values/themes.xml` | every `MaterialAlertDialogBuilder` dialog: the dialog type styles, a filled positive button and outlined negative and neutral ones |
 
 **Shape ramp.** The brand has two radii, as on tinkernorth.com: 8dp for
@@ -534,6 +534,8 @@ regular) are not "large" under that definition, so body pairs are held to
 | `colorOnErrorContainer` (`nord6`) | `colorErrorContainer` (`tn_red_fill`) | 4.55:1 | AA |
 | `colorOnSurfaceInverse` (`nord0`) | `colorSurfaceInverse` (`nord5`) | 10.26:1 | AAA |
 | `colorPrimaryInverse` (`#3F6491`) | `colorSurfaceInverse` (`nord5`) | 5.01:1 | AA |
+| TV banner title (`nord6`) | the banner's `nord0` to `nord1` gradient and `nord8` glow, darkest pixel under the text | 8.69:1 | AAA |
+| TV banner wordmark (`nord8`) | the same, under the wordmark | 5.00:1 | AA |
 
 ### Large text and fills only
 
@@ -571,7 +573,7 @@ signals a selected state), it must be revisited.
 
 - Slides: their colours come from the slide theme, whose own contrast
   rules belong to the content contract.
-- The launcher icon and the banner: artwork, with no text to read.
+- The launcher icon: artwork, with no text to read.
 - Material's pressed and hovered state layers, sized by Material against
   the pinned colours.
 
@@ -610,6 +612,8 @@ signals a selected state), it must be revisited.
 | Corners | five radii from 4dp to 20dp | 8dp, 16dp and pills | the website's radii |
 | Feedback | a Snackbar notification bus | inline status rows and dialogs | a Snackbar cannot take D-pad focus |
 | Toolbar arrow | focusable | not focusable on a TV | the remote's Back key does its job |
+| Launcher art | a PNG foreground per density | vector foreground and monochrome layers, Android 7 PNGs, TV banner and Play graphics, all rendered by `scripts/render_brand_assets.py` | one geometry for every size, so they cannot drift apart |
+| Splash icon | the adaptive launcher icon | the launcher icon's foreground layer | below Android 12 the backport shows only the middle 48dp of an adaptive icon, which would cut off the gear's teeth |
 
 ---
 
@@ -637,6 +641,7 @@ signals a selected state), it must be revisited.
 | Activity extensions | `app/src/main/java/com/tinkernorth/trivia/ui/common/ActivityExtensions.kt` |
 | Focus lift | `app/src/main/java/com/tinkernorth/trivia/ui/common/FocusScale.kt` |
 | Resource rule tests | `app/src/test/java/com/tinkernorth/trivia/res/LayoutResourceRulesTest.kt`, `DesignTokenRulesTest.kt` |
+| Launcher icon, TV banner, Play graphics | `scripts/render_brand_assets.py`, which writes `res/drawable/ic_launcher_*.xml`, `res/mipmap-*/ic_launcher.*`, `res/drawable-*dpi/banner.png` and `play/metadata/android/en-US/images/` |
 
 ## Naming
 

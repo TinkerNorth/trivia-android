@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Written by scripts/render_brand_assets.py: change the script and run it again.
+     The adaptive icon's background: the nord0 primitive rather than a semantic colour,
+     because the icon is artwork with its own palette (docs/design-system.md). -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android">
+    <solid android:color="@color/nord0" />
+</shape>
