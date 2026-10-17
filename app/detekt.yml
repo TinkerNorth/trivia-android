@@ -1,0 +1,36 @@
+# Trivia: detekt configuration
+# Tuned for an Android TV trivia slideshow app.
+
+complexity:
+  LongMethod:
+    threshold: 100
+  CyclomaticComplexMethod:
+    threshold: 20
+  LargeClass:
+    threshold: 1500
+  TooManyFunctions:
+    thresholdInClasses: 60
+    thresholdInObjects: 20
+  LongParameterList:
+    functionThreshold: 10
+    constructorThreshold: 10
+  ComplexCondition:
+    threshold: 5
+
+style:
+  MagicNumber:
+    active: false
+  ReturnCount:
+    max: 5
+  LoopWithTooManyJumpStatements:
+    maxJumpCount: 3
+  MaxLineLength:
+    maxLineLength: 140
+
+exceptions:
+  # Best-effort JSON parsing falls back to null/empty when the payload is
+  # malformed; those failure modes are the contract, not bugs.
+  SwallowedException:
+    ignoredExceptionTypes:
+      - SerializationException
+      - IllegalArgumentException
