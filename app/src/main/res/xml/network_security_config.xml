@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Release config: every request the app makes through the platform URL stack (catalog,
+    packs, media) must be TLS and is checked against the system certificate store only.
+
+    This is also a belt-and-braces signal to Play's pre-launch security checks: even if a
+    future change forgets to keep `usesCleartextTraffic` off, this config still wins.
+
+    Debug builds replace this file with src/debug/res/xml/network_security_config.xml,
+    which additionally allows plain HTTP to this device's own loopback address.
+-->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="false">
+        <trust-anchors>
+            <certificates src="system" />
+        </trust-anchors>
+    </base-config>
+</network-security-config>

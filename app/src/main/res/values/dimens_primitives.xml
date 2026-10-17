@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    PRIMITIVES: raw sizes. Referenced only from dimens.xml, never from layouts or Kotlin.
+-->
+<resources>
+    <dimen name="size_24">24dp</dimen>
+</resources>

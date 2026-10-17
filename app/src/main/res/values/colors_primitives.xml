@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    PRIMITIVES: raw palette values (TinkerNorth = Nord). Referenced only from colors.xml and
+    from launcher-icon drawables, never from layouts or Kotlin.
+-->
+<resources>
+    <!-- ===== Nord: Polar Night ===== -->
+    <color name="nord0">#FF2E3440</color>
+
+    <!-- ===== Nord: Frost ===== -->
+    <color name="nord8">#FF88C0D0</color>
+</resources>

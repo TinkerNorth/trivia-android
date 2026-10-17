@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    SEMANTIC TOKENS: sizes named by use and mapped to primitives. This is the file every
+    layout and Kotlin source references; if a size is missing, add its primitive first and
+    point a semantic name at it.
+-->
+<resources>
+    <!-- ============================================================
+         SPACING (T-shirt scale for margins, gaps, and generic padding)
+         ============================================================ -->
+    <dimen name="spacing_6xl">@dimen/size_24</dimen>
+</resources>

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Trivia</string>
+
+    <!-- Main menu (activity_main.xml). -->
+    <string name="menu_start_new">Start new trivia</string>
+</resources>

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Legacy auto-backup rules (API < 31; superseded by data_extraction_rules.xml on newer
+    devices). Same policy: the session snapshot stays on the device, because the pack files
+    it points at are never backed up.
+-->
+<full-backup-content>
+    <exclude domain="sharedpref" path="session_store.xml" />
+</full-backup-content>

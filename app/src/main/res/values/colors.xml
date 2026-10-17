@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    SEMANTIC COLOURS: roles mapped to primitives. Layouts, themes and Kotlin reference only
+    these names.
+-->
+<resources>
+    <color name="colorBackground">@color/nord0</color>
+</resources>

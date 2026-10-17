@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Theme.Trivia for standard screens, Theme.Trivia.Overlay for full-screen screens (its
+    display-cutout handling lives in values-v28 / values-v30) and Theme.App.Starting for the
+    launcher activity's splash. The app chrome is dark only (TriviaApplication pins night
+    mode before any screen inflates), so the window and the splash both sit on
+    colorBackground.
+
+    FocusRings swaps every selectableItemBackground and platform button style for a variant
+    that draws a visible focus ring, which is how a D-pad user sees where they are.
+-->
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <style name="Theme.Trivia" parent="Theme.Material3Expressive.DayNight.NoActionBar.FocusRings">
+        <item name="android:windowBackground">@color/colorBackground</item>
+    </style>
+
+    <!-- The theme of every full-screen screen, declared with the bases so BaseImmersiveActivity
+         and its cutout handling exist together. No full-screen screen exists yet, so nothing
+         references it; the first one to arrive takes it in the manifest and drops this ignore.
+         tools:ignore reason: declared ahead of its first screen. -->
+    <style name="Theme.Trivia.Overlay" parent="Theme.Trivia" tools:ignore="UnusedResources" />
+
+    <!-- core-splashscreen: the platform splash on Android 12+, a faithful backport below it,
+         so a cold start looks the same across the whole minSdk range. -->
+    <style name="Theme.App.Starting" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/colorBackground</item>
+        <item name="windowSplashScreenAnimatedIcon">@mipmap/ic_launcher</item>
+        <item name="postSplashScreenTheme">@style/Theme.Trivia</item>
+    </style>
+</resources>
