@@ -1,0 +1,13 @@
+{
+    "schemaVersion": 1,
+    "questions": [
+        { "id": "q1", "type": "true_false", "statement": "In Coco, Miguel plays the guitar.", "answer": true },
+        { "id": "q2", "type": "multiple_choice", "prompt": "The options are one string.", "options": "Sven, Olaf, Hans", "answer": 0 },
+        { "id": "q3", "type": "true_false", "statement": "The answer is the string true.", "answer": "true" },
+        { "id": "q4", "type": "multiple_choice", "prompt": "The answer is not a whole number.", "options": ["A", "B"], "answer": 1.5 },
+        { "id": "q5", "type": "finish_the_line", "line": 42, "answer": "forty-two" },
+        { "id": "q6", "type": "mystery_star", "name": "A number for a clue", "clues": ["A clue.", 3] },
+        { "id": "q7", "type": "multiple_choice", "prompt": ["A prompt in a list"], "options": ["A", "B"], "answer": 0 },
+        { "id": "q8", "type": "mystery_star", "name": "One clue, not in a list", "clues": "A clue." }
+    ]
+}

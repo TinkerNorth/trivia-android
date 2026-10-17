@@ -264,6 +264,145 @@
                     { "at": "/questions/5", "id": "q6", "reason": "UnknownType" }
                 ]
             }
+        },
+        {
+            "file": "invalid/pack-answer-out-of-range.json",
+            "kind": "pack",
+            "schemaValid": false,
+            "client": {
+                "outcome": "Ok", "questions": 1,
+                "skipped": [
+                    { "at": "/questions/1", "id": "q2", "reason": "AnswerOutOfRange" },
+                    { "at": "/questions/2", "id": "q3", "reason": "AnswerOutOfRange" },
+                    { "at": "/questions/3", "id": "q4", "reason": "AnswerOutOfRange" }
+                ]
+            }
+        },
+        {
+            "file": "invalid/pack-option-count.json",
+            "kind": "pack",
+            "schemaValid": false,
+            "client": {
+                "outcome": "Ok", "questions": 1,
+                "skipped": [
+                    { "at": "/questions/1", "id": "q2", "reason": "OptionCount" },
+                    { "at": "/questions/2", "id": "q3", "reason": "OptionCount" },
+                    { "at": "/questions/3", "id": "q4", "reason": "OptionCount" }
+                ]
+            }
+        },
+        {
+            "file": "invalid/pack-duplicate-options.json",
+            "kind": "pack",
+            "schemaValid": false,
+            "client": {
+                "outcome": "Ok", "questions": 2,
+                "skipped": [{ "at": "/questions/1", "id": "q2", "reason": "DuplicateOptions" }]
+            }
+        },
+        {
+            "file": "invalid/pack-finish-the-line-blanks.json",
+            "kind": "pack",
+            "schemaValid": false,
+            "client": {
+                "outcome": "Ok", "questions": 1,
+                "skipped": [
+                    { "at": "/questions/1", "id": "q2", "reason": "BlankCount" },
+                    { "at": "/questions/2", "id": "q3", "reason": "BlankCount" },
+                    { "at": "/questions/3", "id": "q4", "reason": "BlankCount" },
+                    { "at": "/questions/4", "id": "q5", "reason": "BlankCount" },
+                    { "at": "/questions/5", "id": "q6", "reason": "BlankCount" }
+                ]
+            }
+        },
+        {
+            "file": "invalid/pack-mixed-up-title-too-long.json",
+            "kind": "pack",
+            "schemaValid": false,
+            "client": {
+                "outcome": "Ok", "questions": 2,
+                "skipped": [
+                    { "at": "/questions/1", "id": "q2", "reason": "TooLong" },
+                    { "at": "/questions/2", "id": "q3", "reason": "TooLong" }
+                ]
+            }
+        },
+        {
+            "file": "invalid/pack-emoji-missing-text.json",
+            "kind": "pack",
+            "schemaValid": false,
+            "client": {
+                "outcome": "Ok", "questions": 1,
+                "skipped": [
+                    { "at": "/questions/1", "id": "q2", "reason": "MissingField" },
+                    { "at": "/questions/2", "id": "q3", "reason": "MissingField" }
+                ]
+            }
+        },
+        {
+            "file": "invalid/pack-mystery-star-clue-count.json",
+            "kind": "pack",
+            "schemaValid": false,
+            "client": {
+                "outcome": "Ok", "questions": 1,
+                "portraits": { "q1": "Placeholder" },
+                "skipped": [
+                    { "at": "/questions/1", "id": "q2", "reason": "TooFewItems" },
+                    { "at": "/questions/2", "id": "q3", "reason": "TooManyItems" }
+                ]
+            }
+        },
+        {
+            "file": "invalid/pack-text-too-long.json",
+            "kind": "pack",
+            "schemaValid": false,
+            "client": {
+                "outcome": "Ok", "questions": 2,
+                "skipped": [
+                    { "at": "/questions/1", "id": "prompt-201", "reason": "TooLong" },
+                    { "at": "/questions/2", "id": "option-61", "reason": "TooLong" },
+                    { "at": "/questions/3", "id": "clue-121", "reason": "TooLong" },
+                    { "at": "/questions/4", "id": "name-61", "reason": "TooLong" },
+                    { "at": "/questions/5", "id": "statement-201", "reason": "TooLong" },
+                    { "at": "/questions/6", "id": "emoji-65", "reason": "TooLong" },
+                    { "at": "/questions/8", "id": "answer-61", "reason": "TooLong" }
+                ]
+            }
+        },
+        {
+            "file": "invalid/pack-wrong-field-types.json",
+            "kind": "pack",
+            "schemaValid": false,
+            "client": {
+                "outcome": "Ok", "questions": 1,
+                "skipped": [
+                    { "at": "/questions/1", "id": "q2", "reason": "WrongFieldType" },
+                    { "at": "/questions/2", "id": "q3", "reason": "WrongFieldType" },
+                    { "at": "/questions/3", "id": "q4", "reason": "WrongFieldType" },
+                    { "at": "/questions/4", "id": "q5", "reason": "WrongFieldType" },
+                    { "at": "/questions/5", "id": "q6", "reason": "WrongFieldType" },
+                    { "at": "/questions/6", "id": "q7", "reason": "WrongFieldType" },
+                    { "at": "/questions/7", "id": "q8", "reason": "WrongFieldType" }
+                ]
+            }
+        },
+        {
+            "file": "invalid/pack-missing-fields.json",
+            "kind": "pack",
+            "schemaValid": false,
+            "client": {
+                "outcome": "Ok", "questions": 1,
+                "skipped": [
+                    { "at": "/questions/1", "id": "q2", "reason": "MissingField" },
+                    { "at": "/questions/2", "id": "q3", "reason": "MissingField" },
+                    { "at": "/questions/3", "id": "q4", "reason": "MissingField" },
+                    { "at": "/questions/4", "id": "q5", "reason": "MissingField" },
+                    { "at": "/questions/5", "id": "q6", "reason": "MissingField" },
+                    { "at": "/questions/6", "id": "q7", "reason": "MissingField" },
+                    { "at": "/questions/7", "id": "q8", "reason": "MissingField" },
+                    { "at": "/questions/8", "id": "q9", "reason": "MissingField" }
+                ]
+            }
         }
     ],
     "sample": []

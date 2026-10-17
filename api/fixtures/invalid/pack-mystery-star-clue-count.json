@@ -1,0 +1,17 @@
+{
+    "schemaVersion": 1,
+    "questions": [
+        {
+            "id": "q1",
+            "type": "mystery_star",
+            "name": "Mae Jemison",
+            "clues": [
+                "I am a doctor.",
+                "I flew on the Space Shuttle Endeavour.",
+                "I was the first African American woman in space."
+            ]
+        },
+        { "id": "q2", "type": "mystery_star", "name": "No clues", "clues": [] },
+        { "id": "q3", "type": "mystery_star", "name": "Four clues", "clues": ["One.", "Two.", "Three.", "Four."] }
+    ]
+}

@@ -1,0 +1,9 @@
+{
+    "schemaVersion": 1,
+    "questions": [
+        { "id": "q1", "type": "mixed_up_title", "title": "THE INCREDIBLES", "hint": "A family of superheroes" },
+        { "id": "q2", "type": "mixed_up_title", "title": "WILLY WONKA AND THE CHOCOLATE FACTORY" },
+        { "id": "q3", "type": "mixed_up_title", "title": "SUPERCALIFRAGILISTICEXPIALIDOCIOUS" },
+        { "id": "q4", "type": "mixed_up_title", "title": "ABCDEFGHIJKLMNOP QRSTUVWXYZABCDEF" }
+    ]
+}

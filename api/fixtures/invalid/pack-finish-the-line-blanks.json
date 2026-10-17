@@ -1,0 +1,11 @@
+{
+    "schemaVersion": 1,
+    "questions": [
+        { "id": "q1", "type": "finish_the_line", "line": "Just keep ____.", "answer": "swimming", "speaker": "Dory" },
+        { "id": "q2", "type": "finish_the_line", "line": "There is no blank in this line.", "answer": "none" },
+        { "id": "q3", "type": "finish_the_line", "line": "____ and ____", "answer": "two" },
+        { "id": "q4", "type": "finish_the_line", "line": "A blank that is too long: _____", "answer": "five" },
+        { "id": "q5", "type": "finish_the_line", "line": "A blank that is too short: ___", "answer": "three" },
+        { "id": "q6", "type": "finish_the_line", "line": "An under_score and a blank: ____", "answer": "extra" }
+    ]
+}

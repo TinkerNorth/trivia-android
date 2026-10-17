@@ -1,0 +1,14 @@
+{
+    "schemaVersion": 1,
+    "questions": [
+        {
+            "id": "q1",
+            "type": "multiple_choice",
+            "prompt": "In The Lion King, what kind of animal is Pumbaa?",
+            "options": ["A warthog", "A meerkat", "A hyena", "A baboon"],
+            "answer": 0
+        },
+        { "id": "q2", "type": "multiple_choice", "prompt": "The same option twice.", "options": ["Paris", "Rome", "Paris"], "answer": 0 },
+        { "id": "q3", "type": "multiple_choice", "prompt": "Options that differ only in case are different.", "options": ["Paris", "paris"], "answer": 0 }
+    ]
+}

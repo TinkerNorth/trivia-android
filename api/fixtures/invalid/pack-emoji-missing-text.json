@@ -1,0 +1,8 @@
+{
+    "schemaVersion": 1,
+    "questions": [
+        { "id": "q1", "type": "emoji", "emoji": "❄️⛄", "images": ["emoji/2744.png", "emoji/26c4.png"], "answer": "Frozen" },
+        { "id": "q2", "type": "emoji", "images": ["emoji/1f388.png", "emoji/1f3e0.png"], "answer": "Up" },
+        { "id": "q3", "type": "emoji", "emoji": "", "answer": "Up" }
+    ]
+}

@@ -1,0 +1,15 @@
+{
+    "schemaVersion": 1,
+    "questions": [
+        {
+            "id": "q1",
+            "type": "multiple_choice",
+            "prompt": "In Frozen, what is the name of Kristoff's reindeer?",
+            "options": ["Sven", "Olaf", "Hans", "Marshmallow"],
+            "answer": 0
+        },
+        { "id": "q2", "type": "multiple_choice", "prompt": "Only one option.", "options": ["Just this one"], "answer": 0 },
+        { "id": "q3", "type": "multiple_choice", "prompt": "Five options.", "options": ["A", "B", "C", "D", "E"], "answer": 0 },
+        { "id": "q4", "type": "multiple_choice", "prompt": "No options at all.", "options": [], "answer": 0 }
+    ]
+}
