@@ -1,0 +1,15 @@
+{
+    "id": "bad-colours",
+    "colors": {
+        "accent": "#FFF",
+        "background": "#FF2E3440",
+        "muted": "#AAB4C4FF",
+        "surface": "red",
+        "onAccent": "#GGGGGG",
+        "correct": 10724236,
+        "onBackground": "rgb(236, 239, 244)",
+        "timerTrack": " #3B4252",
+        "incorrect": "#bf616a",
+        "rounds": { "emoji": "yellow", "mystery_star": "#BF616A" }
+    }
+}

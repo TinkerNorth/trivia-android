@@ -1,0 +1,53 @@
+{
+    "id": "space",
+    "name": "Space",
+    "colors": {
+        "background": "#0B1026",
+        "backgroundGradientEnd": "#1B1F4A",
+        "surface": "#1C2350",
+        "surfaceStroke": "#2E3A78",
+        "onBackground": "#F5F3FF",
+        "onSurface": "#F5F3FF",
+        "muted": "#A9B1D6",
+        "accent": "#FFB547",
+        "onAccent": "#0B1026",
+        "correct": "#5EE6A8",
+        "onCorrect": "#0B1026",
+        "incorrect": "#FF6B81",
+        "onIncorrect": "#0B1026",
+        "options": ["#FF8C61", "#6C8CFF", "#4FD1C5", "#FFD166"],
+        "timerQuestion": "#FFD166",
+        "timerAnswer": "#5EE6A8",
+        "timerTrack": "#1C2350",
+        "silhouette": "#0B1026",
+        "silhouetteBackdrop": "#FFD166",
+        "rounds": {
+            "standard": "#6C8CFF",
+            "odd_one_out": "#C792EA",
+            "where_in_the_world": "#4FD1C5",
+            "who_said_it": "#89A4FF",
+            "true_false": "#FF8C61",
+            "finish_the_line": "#E0E4FF",
+            "mixed_up_title": "#7F6CFF",
+            "emoji": "#FFD166",
+            "mystery_star": "#FF6B81"
+        }
+    },
+    "glowAlpha": 0.3,
+    "fonts": { "display": "fonts/space-display.ttf", "body": "fonts/space-body.otf" },
+    "backgrounds": {
+        "default": "themes/space/default.png",
+        "question": "themes/space/question.png",
+        "answer": "themes/space/answer.png",
+        "standard": "themes/space/standard.png",
+        "odd_one_out": "themes/space/odd-one-out.png",
+        "where_in_the_world": "themes/space/where-in-the-world.png",
+        "who_said_it": "themes/space/who-said-it.png",
+        "true_false": "themes/space/true-false.png",
+        "finish_the_line": "themes/space/finish-the-line.png",
+        "mixed_up_title": "themes/space/mixed-up-title.png",
+        "emoji": "themes/space/emoji.png",
+        "mystery_star": "themes/space/mystery-star.png"
+    },
+    "decorations": ["themes/space/star.png", "themes/space/planet.png", "themes/space/comet.png", "themes/space/moon.png"]
+}

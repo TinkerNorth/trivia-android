@@ -1,0 +1,9 @@
+{
+    "id": "chime",
+    "title": "Chime",
+    "artist": "Example Band",
+    "url": "audio/chime.ogg",
+    "license": "CC0 1.0",
+    "attribution": "Chime by Example Band, dedicated to the public domain (CC0 1.0).",
+    "gainDb": -3.5
+}

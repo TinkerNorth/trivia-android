@@ -1,0 +1,10 @@
+{
+    "id": "bad-media",
+    "fonts": "fonts/display.ttf",
+    "backgrounds": {
+        "default": "themes/night.webp",
+        "question": "javascript:void(0)",
+        "picture_round": "themes/future.webp"
+    },
+    "decorations": ["themes/bat.png", "ftp://example.com/web.png", "themes/moon.png", "themes/star.png", "themes/owl.png"]
+}

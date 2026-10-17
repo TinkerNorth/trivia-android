@@ -530,6 +530,100 @@
                     "/questions/5/portrait/credit"
                 ]
             }
+        },
+        {
+            "file": "valid/theme-minimal.json",
+            "kind": "theme",
+            "schemaValid": true,
+            "client": { "outcome": "Ok" }
+        },
+        {
+            "file": "valid/theme-full.json",
+            "kind": "theme",
+            "schemaValid": true,
+            "client": {
+                "outcome": "Ok",
+                "resolvedUrls": {
+                    "/fonts/display": "https://example.com/v1/fonts/space-display.ttf",
+                    "/backgrounds/mystery_star": "https://example.com/v1/themes/space/mystery-star.png",
+                    "/decorations/3": "https://example.com/v1/themes/space/moon.png"
+                }
+            }
+        },
+        {
+            "file": "invalid/theme-invalid-colours.json",
+            "kind": "theme",
+            "schemaValid": false,
+            "client": {
+                "outcome": "Ok",
+                "defaulted": [
+                    "/colors/accent",
+                    "/colors/background",
+                    "/colors/muted",
+                    "/colors/surface",
+                    "/colors/onAccent",
+                    "/colors/correct",
+                    "/colors/onBackground",
+                    "/colors/timerTrack",
+                    "/colors/rounds/emoji"
+                ]
+            }
+        },
+        {
+            "file": "invalid/theme-three-option-colours.json",
+            "kind": "theme",
+            "schemaValid": false,
+            "client": { "outcome": "Ok", "defaulted": ["/colors/options"] }
+        },
+        {
+            "file": "invalid/theme-option-with-invalid-colour.json",
+            "kind": "theme",
+            "schemaValid": false,
+            "client": { "outcome": "Ok", "defaulted": ["/colors/options"] }
+        },
+        {
+            "file": "invalid/theme-glow-alpha-above-one.json",
+            "kind": "theme",
+            "schemaValid": false,
+            "client": { "outcome": "Ok", "clamped": ["/glowAlpha"] }
+        },
+        {
+            "file": "invalid/theme-media-fields.json",
+            "kind": "theme",
+            "schemaValid": false,
+            "client": {
+                "outcome": "Ok",
+                "defaulted": ["/fonts", "/backgrounds/question", "/decorations/1"],
+                "truncated": ["/decorations"],
+                "resolvedUrls": {
+                    "/backgrounds/default": "https://example.com/v1/themes/night.webp",
+                    "/decorations/3": "https://example.com/v1/themes/star.png"
+                }
+            }
+        },
+        {
+            "file": "valid/audio-full.json",
+            "kind": "audio",
+            "schemaValid": true,
+            "client": { "outcome": "Ok", "resolvedUrls": { "/url": "https://example.com/v1/audio/chime.ogg" } }
+        },
+        {
+            "file": "invalid/audio-gain-above-zero.json",
+            "kind": "audio",
+            "schemaValid": false,
+            "client": { "outcome": "Ok", "clamped": ["/gainDb"] }
+        },
+        {
+            "file": "invalid/audio-gain-below-range.json",
+            "kind": "audio",
+            "schemaValid": false,
+            "client": { "outcome": "Ok", "clamped": ["/gainDb"] }
+        },
+        {
+            "file": "invalid/audio-gain-not-a-number.json",
+            "kind": "audio",
+            "schemaValid": false,
+            "client": { "outcome": "Ok", "defaulted": ["/gainDb"] }
         }
     ],
     "sample": []
