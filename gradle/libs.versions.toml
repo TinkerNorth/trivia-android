@@ -34,6 +34,7 @@ junit = "4.13.2"
 mockk = "1.14.11"
 turbine = "1.2.1"
 okhttp = "5.5.0"
+okio = "3.18.1"
 jsonSchemaValidator = "3.0.8"
 
 # Instrumented test
@@ -80,6 +81,7 @@ turbine = { group = "app.cash.turbine", name = "turbine", version.ref = "turbine
 kotlinx-coroutines-test = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-test", version.ref = "coroutines" }
 okhttp-mockwebserver3 = { group = "com.squareup.okhttp3", name = "mockwebserver3", version.ref = "okhttp" }
 okhttp-tls = { group = "com.squareup.okhttp3", name = "okhttp-tls", version.ref = "okhttp" }
+okio = { group = "com.squareup.okio", name = "okio", version.ref = "okio" }
 json-schema-validator = { group = "com.networknt", name = "json-schema-validator", version.ref = "jsonSchemaValidator" }
 
 # Instrumented test

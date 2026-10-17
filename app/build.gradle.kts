@@ -251,7 +251,17 @@ dependencies {
     androidTestImplementation(libs.androidx.test.core)
     androidTestImplementation(libs.androidx.test.runner)
     androidTestImplementation(libs.androidx.test.rules)
+    // The same in-process server, run on the device so the client is checked against Android's own
+    // HttpURLConnection rather than the JDK's.
+    androidTestImplementation(libs.okhttp.mockwebserver3)
     androidTestUtil(libs.androidx.test.orchestrator)
+    constraints {
+        // Firebase brings okio 3.4.0, older than the in-process test server needs (OkHttp 5 uses okio
+        // 3.16's Socket), and an instrumented test runs on the okio the app ships: a test APK cannot carry
+        // its own copy of a library the app has. Debug builds, the ones instrumented, take the okio OkHttp
+        // asks for; release builds keep Firebase's.
+        add("debugImplementation", libs.okio)
+    }
 }
 
 ktlint {
