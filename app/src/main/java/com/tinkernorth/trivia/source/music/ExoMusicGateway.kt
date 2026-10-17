@@ -132,7 +132,7 @@ class ExoMusicGateway
 
 // android.resource://<package>/raw/sneaky_snitch_loop, built from the resource itself so the shrinker
 // and lint see it used.
-private fun bundledTrackUri(context: Context): Uri =
+internal fun bundledTrackUri(context: Context): Uri =
     Uri
         .Builder()
         .scheme(ContentResolver.SCHEME_ANDROID_RESOURCE)
