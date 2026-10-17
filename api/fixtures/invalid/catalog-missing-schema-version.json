@@ -1,0 +1,5 @@
+{
+    "packs": [
+        { "id": "family-night", "title": "Family movie night", "url": "packs/family-night.json" }
+    ]
+}

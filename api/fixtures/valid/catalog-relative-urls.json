@@ -1,0 +1,19 @@
+{
+    "schemaVersion": 1,
+    "packs": [
+        { "id": "same-folder", "title": "Same folder", "url": "packs/x.json" },
+        { "id": "parent-folder", "title": "Parent folder", "url": "../x.json" },
+        { "id": "above-the-root", "title": "Above the root", "url": "../../../x.json" },
+        { "id": "from-the-root", "title": "From the root", "url": "/x.json" },
+        { "id": "other-host", "title": "Other host, same scheme", "url": "//cdn.example.com/x.json" },
+        { "id": "with-query", "title": "With a query", "url": "x.json?v=2" },
+        { "id": "with-fragment", "title": "With a fragment", "url": "x.json#top" },
+        { "id": "absolute", "title": "Absolute", "url": "https://cdn.example.com/x.json" }
+    ],
+    "themes": [
+        { "id": "relative-font", "fonts": { "display": "fonts/display.ttf" } }
+    ],
+    "audio": [
+        { "id": "relative-track", "url": "../audio/loop.ogg" }
+    ]
+}

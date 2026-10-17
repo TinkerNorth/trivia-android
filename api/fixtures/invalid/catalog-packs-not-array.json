@@ -1,0 +1,6 @@
+{
+    "schemaVersion": 1,
+    "packs": {
+        "family-night": { "title": "Family movie night", "url": "packs/family-night.json" }
+    }
+}

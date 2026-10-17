@@ -1,0 +1,84 @@
+{
+    "schemaVersion": 1,
+    "defaults": { "theme": "tinkernorth", "audio": "sneaky-snitch" },
+    "packs": [
+        {
+            "id": "halloween-2026",
+            "title": "Halloween movie night",
+            "description": "Spooky, silly questions for the whole family.",
+            "url": "packs/halloween-2026.json",
+            "questionCount": 60,
+            "language": "en",
+            "audience": "Ages 6 to 12",
+            "cover": "packs/halloween-2026/cover.webp",
+            "theme": "pumpkin",
+            "audio": "spooky-loop",
+            "updated": "2026-10-16",
+            "minAppVersion": "1.0.0"
+        },
+        {
+            "id": "nuit-de-cinema",
+            "title": "Nuit de cinéma",
+            "url": "https://cdn.example.org/trivia/nuit-de-cinema.json",
+            "language": "fr-CA"
+        }
+    ],
+    "themes": [
+        {
+            "id": "pumpkin",
+            "name": "Pumpkin patch",
+            "colors": {
+                "background": "#1F1A24",
+                "backgroundGradientEnd": "#2B2233",
+                "surface": "#2B2233",
+                "surfaceStroke": "#3A2F45",
+                "onBackground": "#FFF4E6",
+                "onSurface": "#FFF4E6",
+                "muted": "#C9B8D6",
+                "accent": "#F28C28",
+                "onAccent": "#1F1A24",
+                "correct": "#8BC34A",
+                "onCorrect": "#1F1A24",
+                "incorrect": "#E5534B",
+                "onIncorrect": "#1F1A24",
+                "options": ["#F28C28", "#7E57C2", "#43A047", "#FDD835"],
+                "timerQuestion": "#FDD835",
+                "timerAnswer": "#8BC34A",
+                "timerTrack": "#2B2233",
+                "silhouette": "#1F1A24",
+                "silhouetteBackdrop": "#F28C28",
+                "rounds": {
+                    "standard": "#F28C28",
+                    "odd_one_out": "#AB47BC",
+                    "where_in_the_world": "#26A69A",
+                    "who_said_it": "#7E57C2",
+                    "true_false": "#FF7043",
+                    "finish_the_line": "#FFF4E6",
+                    "mixed_up_title": "#5C6BC0",
+                    "emoji": "#FDD835",
+                    "mystery_star": "#E5534B"
+                }
+            },
+            "glowAlpha": 0.3,
+            "fonts": { "display": "fonts/pumpkin-display.ttf", "body": "fonts/pumpkin-body.otf" },
+            "backgrounds": {
+                "default": "themes/pumpkin/night.webp",
+                "question": "themes/pumpkin/question.webp",
+                "answer": "themes/pumpkin/answer.webp",
+                "mystery_star": "themes/pumpkin/moon.webp"
+            },
+            "decorations": ["themes/pumpkin/bat.png", "themes/pumpkin/web.png"]
+        }
+    ],
+    "audio": [
+        {
+            "id": "spooky-loop",
+            "title": "Spooky loop",
+            "artist": "Example Band",
+            "url": "audio/spooky-loop.ogg",
+            "license": "CC0 1.0",
+            "attribution": "Spooky loop by Example Band, dedicated to the public domain (CC0 1.0).",
+            "gainDb": -6
+        }
+    ]
+}

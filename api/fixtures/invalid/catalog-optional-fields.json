@@ -1,0 +1,19 @@
+{
+    "schemaVersion": 1,
+    "defaults": { "theme": "Spooky Theme", "audio": "sneaky-snitch" },
+    "packs": [
+        {
+            "id": "family-night",
+            "title": "Family movie night",
+            "url": "packs/family-night.json",
+            "description": "Fifty questions about the films everyone has seen at least twice: talking toys, singing lions, brave princesses, lost fish, flying houses, racing cars, superhero families, snowmen who love warm hugs and many more. Bring snacks.",
+            "questionCount": -1,
+            "language": "english",
+            "audience": "Kids, parents, grandparents, cousins and the dog",
+            "cover": "ftp://example.com/cover.png",
+            "theme": "Pumpkin",
+            "updated": "16 Oct 2026",
+            "minAppVersion": "2.0"
+        }
+    ]
+}

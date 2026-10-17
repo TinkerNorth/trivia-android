@@ -1,0 +1,148 @@
+{
+    "$comment": "The outcome the app must produce for every fixture and sample document. api/README.md explains each field.",
+    "appVersion": "1.0.0",
+    "allowCleartext": false,
+    "baseUrls": {
+        "catalog": "https://example.com/v1/catalog.json",
+        "pack": "https://example.com/v1/packs/fixture.json",
+        "theme": "https://example.com/v1/catalog.json",
+        "audio": "https://example.com/v1/catalog.json"
+    },
+    "fixtures": [
+        {
+            "file": "valid/catalog-minimal.json",
+            "kind": "catalog",
+            "schemaValid": true,
+            "client": {
+                "outcome": "Ok", "packs": 1, "themes": 0, "audio": 0,
+                "resolvedUrls": { "/packs/0/url": "https://example.com/v1/packs/family-night.json" }
+            }
+        },
+        {
+            "file": "valid/catalog-full.json",
+            "kind": "catalog",
+            "schemaValid": true,
+            "client": {
+                "outcome": "Ok", "packs": 2, "themes": 1, "audio": 1,
+                "resolvedUrls": {
+                    "/packs/0/url": "https://example.com/v1/packs/halloween-2026.json",
+                    "/packs/0/cover": "https://example.com/v1/packs/halloween-2026/cover.webp",
+                    "/packs/1/url": "https://cdn.example.org/trivia/nuit-de-cinema.json",
+                    "/themes/0/fonts/display": "https://example.com/v1/fonts/pumpkin-display.ttf",
+                    "/themes/0/backgrounds/mystery_star": "https://example.com/v1/themes/pumpkin/moon.webp",
+                    "/audio/0/url": "https://example.com/v1/audio/spooky-loop.ogg"
+                }
+            }
+        },
+        {
+            "file": "valid/catalog-empty.json",
+            "kind": "catalog",
+            "schemaValid": true,
+            "client": { "outcome": "Ok", "packs": 0, "themes": 0, "audio": 0 }
+        },
+        {
+            "file": "invalid/catalog-schema-version-2.json",
+            "kind": "catalog",
+            "schemaValid": false,
+            "client": { "outcome": "Rejected", "reason": "UnsupportedSchemaVersion" }
+        },
+        {
+            "file": "invalid/catalog-missing-schema-version.json",
+            "kind": "catalog",
+            "schemaValid": false,
+            "client": { "outcome": "Rejected", "reason": "MissingSchemaVersion" }
+        },
+        {
+            "file": "invalid/catalog-packs-not-array.json",
+            "kind": "catalog",
+            "schemaValid": false,
+            "client": { "outcome": "Rejected", "reason": "PacksNotArray" }
+        },
+        {
+            "file": "invalid/catalog-not-json.json",
+            "kind": "catalog",
+            "schemaValid": false,
+            "client": { "outcome": "Rejected", "reason": "NotJson" }
+        },
+        {
+            "file": "invalid/catalog-entry-missing-url.json",
+            "kind": "catalog",
+            "schemaValid": false,
+            "client": {
+                "outcome": "Ok", "packs": 1, "themes": 0, "audio": 0,
+                "skipped": [
+                    { "at": "/packs/1", "id": "no-url", "reason": "MissingField" },
+                    { "at": "/packs/2", "id": "script-url", "reason": "MissingField" }
+                ]
+            }
+        },
+        {
+            "file": "invalid/catalog-entry-ids.json",
+            "kind": "catalog",
+            "schemaValid": false,
+            "client": {
+                "outcome": "Ok", "packs": 1, "themes": 0, "audio": 0,
+                "skipped": [
+                    { "at": "/packs/1", "id": "Halloween 2026", "reason": "InvalidId" },
+                    { "at": "/packs/2", "reason": "WrongFieldType" },
+                    { "at": "/packs/3", "reason": "MissingField" }
+                ]
+            }
+        },
+        {
+            "file": "valid/catalog-duplicate-ids.json",
+            "kind": "catalog",
+            "schemaValid": true,
+            "client": {
+                "outcome": "Ok", "packs": 1, "themes": 0, "audio": 0,
+                "skipped": [{ "at": "/packs/1", "id": "family-night", "reason": "DuplicateId" }]
+            }
+        },
+        {
+            "file": "valid/catalog-min-app-version.json",
+            "kind": "catalog",
+            "schemaValid": true,
+            "client": { "outcome": "Ok", "packs": 4, "themes": 0, "audio": 0, "disabled": ["newer", "much-newer"] }
+        },
+        {
+            "file": "valid/catalog-relative-urls.json",
+            "kind": "catalog",
+            "baseUrl": "https://example.com/a/b/catalog.json",
+            "schemaValid": true,
+            "client": {
+                "outcome": "Ok", "packs": 8, "themes": 1, "audio": 1,
+                "resolvedUrls": {
+                    "/packs/0/url": "https://example.com/a/b/packs/x.json",
+                    "/packs/1/url": "https://example.com/a/x.json",
+                    "/packs/2/url": "https://example.com/x.json",
+                    "/packs/3/url": "https://example.com/x.json",
+                    "/packs/4/url": "https://cdn.example.com/x.json",
+                    "/packs/5/url": "https://example.com/a/b/x.json?v=2",
+                    "/packs/6/url": "https://example.com/a/b/x.json",
+                    "/packs/7/url": "https://cdn.example.com/x.json",
+                    "/themes/0/fonts/display": "https://example.com/a/b/fonts/display.ttf",
+                    "/audio/0/url": "https://example.com/a/audio/loop.ogg"
+                }
+            }
+        },
+        {
+            "file": "invalid/catalog-optional-fields.json",
+            "kind": "catalog",
+            "schemaValid": false,
+            "client": {
+                "outcome": "Ok", "packs": 1, "themes": 0, "audio": 0,
+                "defaulted": [
+                    "/defaults/theme",
+                    "/packs/0/questionCount",
+                    "/packs/0/language",
+                    "/packs/0/cover",
+                    "/packs/0/theme",
+                    "/packs/0/updated",
+                    "/packs/0/minAppVersion"
+                ],
+                "truncated": ["/packs/0/description", "/packs/0/audience"]
+            }
+        }
+    ],
+    "sample": []
+}

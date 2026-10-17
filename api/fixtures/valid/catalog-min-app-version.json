@@ -1,0 +1,9 @@
+{
+    "schemaVersion": 1,
+    "packs": [
+        { "id": "older", "title": "Needs 0.9.12", "url": "packs/older.json", "minAppVersion": "0.9.12" },
+        { "id": "same", "title": "Needs 1.0.0", "url": "packs/same.json", "minAppVersion": "1.0.0" },
+        { "id": "newer", "title": "Needs 1.0.1", "url": "packs/newer.json", "minAppVersion": "1.0.1" },
+        { "id": "much-newer", "title": "Needs 10.0.0", "url": "packs/much-newer.json", "minAppVersion": "10.0.0" }
+    ]
+}

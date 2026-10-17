@@ -1,0 +1,9 @@
+{
+    "schemaVersion": 1,
+    "packs": [
+        { "id": "family-night", "title": "Family movie night", "url": "packs/family-night.json" },
+        { "id": "Halloween 2026", "title": "Halloween movie night", "url": "packs/halloween.json" },
+        { "id": 2026, "title": "Movie night 2026", "url": "packs/2026.json" },
+        { "title": "A pack without an id", "url": "packs/no-id.json" }
+    ]
+}

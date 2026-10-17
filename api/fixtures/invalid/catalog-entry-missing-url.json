@@ -1,0 +1,8 @@
+{
+    "schemaVersion": 1,
+    "packs": [
+        { "id": "family-night", "title": "Family movie night", "url": "packs/family-night.json" },
+        { "id": "no-url", "title": "A pack without a url" },
+        { "id": "script-url", "title": "A pack whose url is a script", "url": "javascript:alert(1)" }
+    ]
+}
