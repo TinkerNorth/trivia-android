@@ -239,6 +239,7 @@ dependencies {
     testImplementation(libs.junit)
     testImplementation(libs.kotlinx.coroutines.test)
     testImplementation(libs.mockk)
+    testImplementation(libs.turbine)
     // An in-process HTTP server (and certificates for its HTTPS side) to hold the HTTP client to
     // the contract's transport rules; never on the app's classpath.
     testImplementation(libs.okhttp.mockwebserver3)
