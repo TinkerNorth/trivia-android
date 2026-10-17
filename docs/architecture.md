@@ -69,3 +69,5 @@ backup and device transfer.
 - `SessionFilesGateway` is the boundary to the session folders: it writes
   each file whole or not at all, names media by the SHA-256 of their URL,
   and sweeps away every folder no session needs.
+- `SessionStore` keeps that snapshot, one session at a time; a snapshot
+  it cannot read counts as no session.
