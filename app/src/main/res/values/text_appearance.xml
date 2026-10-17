@@ -6,11 +6,11 @@
 
     Naming:
       TextAppearance.Trivia.<Role>
-        Role = Display / Headline / Title / Body / Label / Button
+        Role = Display / Headline / Title / Body / Label / Button / Chip
 
     Families follow tinkernorth.com: Roboto Mono for anything title-like (the product title,
-    screen titles, labels, the wordmark lockup), Inter for reading (card titles, body copy,
-    buttons). Regular and bold resolve through the family XMLs (@font/inter, @font/roboto_mono
+    screen titles, labels, chips, the wordmark lockup), Inter for reading (card titles, body
+    copy, buttons). Regular and bold resolve through the family XMLs (@font/inter, @font/roboto_mono
     plus textStyle); medium and semibold name their own file, because picking an in-between
     weight out of a family needs textFontWeight, which Android honours only from API 28.
 
@@ -103,6 +103,17 @@
         <item name="android:fontFamily">@font/inter_medium</item>
         <item name="android:textStyle">normal</item>
         <item name="android:textAllCaps">false</item>
+    </style>
+
+    <!-- ============================================================
+         CHIP: option chip labels, Roboto Mono like the website's tags.
+         The chip style sets the colour per state over this one.
+         ============================================================ -->
+    <style name="TextAppearance.Trivia.Chip" parent="">
+        <item name="android:textSize">@dimen/text_chip</item>
+        <item name="android:textColor">@color/colorOnSurface</item>
+        <item name="android:fontFamily">@font/roboto_mono_semibold</item>
+        <item name="android:textStyle">normal</item>
     </style>
 
 </resources>

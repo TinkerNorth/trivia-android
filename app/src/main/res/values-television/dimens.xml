@@ -22,11 +22,18 @@
     <dimen name="button_padding_horizontal">@dimen/size_32</dimen>
 
     <!-- ============================================================
+         CHIP: room for 18sp labels.
+         ============================================================ -->
+    <dimen name="chip_min_height">@dimen/size_48</dimen>
+    <dimen name="chip_padding_horizontal">@dimen/size_20</dimen>
+
+    <!-- ============================================================
          TEXT SIZES
          ============================================================ -->
     <dimen name="text_label">@dimen/text_16</dimen>
     <dimen name="text_body">@dimen/text_18</dimen>
     <dimen name="text_button">@dimen/text_20</dimen>
+    <dimen name="text_chip">@dimen/text_18</dimen>
     <dimen name="text_title">@dimen/text_22</dimen>
     <dimen name="text_headline">@dimen/text_32</dimen>
     <dimen name="text_display">@dimen/text_48</dimen>

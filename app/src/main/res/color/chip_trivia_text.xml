@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Chip label for Widget.Trivia.Chip, legible on each fill chip_trivia_background.xml sets:
+     page-coloured text on the accent, the strongest text on the focused lift, body text at
+     rest. -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_checked="true" android:color="@color/colorOnPrimary" />
+    <item android:state_focused="true" android:color="@color/colorOnSurfaceStrong" />
+    <item android:color="@color/colorOnSurface" />
+</selector>

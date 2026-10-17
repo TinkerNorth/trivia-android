@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
     WIDGET STYLES: component-level closure for repeated Material widget configurations. Each
-    MaterialCardView adopts one of these, by default through Theme.Trivia or explicitly via
-    style="@style/Widget.Trivia.X".
+    MaterialCardView and Chip adopts one of these, by default through Theme.Trivia or
+    explicitly via style="@style/Widget.Trivia.X".
 
     The button styles live in themes.xml next to Theme.Trivia, because the theme wires
     materialButtonStyle to Widget.Trivia.Button as the app-wide default.
@@ -29,6 +29,30 @@
         <item name="cardElevation">@dimen/elevation_none</item>
         <item name="strokeColor">@color/card_trivia_stroke</item>
         <item name="strokeWidth">@dimen/border_card</item>
+    </style>
+
+    <!-- ============================================================
+         CHIP
+         Every Chip (chipStyle on Theme.Trivia): the option chip, one of
+         a row of mutually exclusive choices. A filter chip without its
+         check mark. Checked fills with the accent; unchecked is a pill on
+         the card surface with an outline, and focus lifts that fill one
+         step so a focused chip stands apart from its row under the ring.
+         Every colour comes from a res/color/chip_trivia_* selector.
+         ============================================================ -->
+    <style name="Widget.Trivia.Chip" parent="Widget.Material3.Chip.Filter">
+        <item name="android:textAppearance">@style/TextAppearance.Trivia.Chip</item>
+        <item name="android:textColor">@color/chip_trivia_text</item>
+        <item name="chipBackgroundColor">@color/chip_trivia_background</item>
+        <item name="chipStrokeColor">@color/chip_trivia_stroke</item>
+        <item name="chipStrokeWidth">@dimen/border_thin</item>
+        <item name="shapeAppearance">@style/ShapeAppearance.Trivia.Corner.Pill</item>
+        <item name="chipMinHeight">@dimen/chip_min_height</item>
+        <item name="chipStartPadding">@dimen/chip_padding_horizontal</item>
+        <item name="chipEndPadding">@dimen/chip_padding_horizontal</item>
+        <item name="textStartPadding">0dp</item>
+        <item name="textEndPadding">0dp</item>
+        <item name="checkedIconVisible">false</item>
     </style>
 
 </resources>
