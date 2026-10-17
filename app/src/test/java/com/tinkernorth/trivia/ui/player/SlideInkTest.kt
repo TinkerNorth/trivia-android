@@ -1,0 +1,57 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
+// Copyright (C) 2026 Trivia contributors.
+
+package com.tinkernorth.trivia.ui.player
+
+import com.tinkernorth.trivia.core.model.RoundKey
+import com.tinkernorth.trivia.core.model.TINKERNORTH_SLIDE_THEME
+import org.junit.Assert.assertEquals
+import org.junit.Test
+
+class SlideInkTest {
+    private val colors = TINKERNORTH_SLIDE_THEME.colors
+
+    @Test
+    fun `luminance runs from black to white`() {
+        assertEquals(0.0, relativeLuminance(BLACK), DELTA)
+        assertEquals(1.0, relativeLuminance(WHITE), DELTA)
+        assertEquals(21.0, contrastRatio(BLACK, WHITE), DELTA)
+        assertEquals(1.0, contrastRatio(NORD0, NORD0), DELTA)
+    }
+
+    @Test
+    fun `contrast matches the brand's measured pairs`() {
+        assertEquals(10.84, contrastRatio(NORD6, NORD0), 0.01)
+        assertEquals(4.39, contrastRatio(0xFFD08770.toInt(), NORD0), 0.01)
+        assertEquals(3.50, contrastRatio(0xFF5E81AC.toInt(), NORD6), 0.01)
+    }
+
+    @Test
+    fun `the answer badges take the ink the brand lists for them`() {
+        val expected = listOf(NORD0, NORD6, NORD0, NORD0)
+        assertEquals(expected, colors.options.map { inkOn(it, colors) })
+    }
+
+    @Test
+    fun `the round chips take the ink the brand lists for them`() {
+        val light = setOf(RoundKey.MixedUpTitle, RoundKey.MysteryStar)
+        for ((round, fill) in colors.rounds) {
+            assertEquals(round.name, if (round in light) NORD6 else NORD0, inkOn(fill, colors))
+        }
+    }
+
+    @Test
+    fun `the rule reads any theme's own neutrals, whichever way round they are`() {
+        val light = colors.copy(background = NORD6, backgroundGradientEnd = NORD6, surface = WHITE, onBackground = NORD0, onSurface = NORD0)
+        assertEquals(NORD0, inkOn(0xFFEBCB8B.toInt(), light))
+        assertEquals(WHITE, inkOn(0xFF5E81AC.toInt(), light))
+    }
+
+    private companion object {
+        const val DELTA = 0.0001
+        const val BLACK = 0xFF000000.toInt()
+        const val WHITE = 0xFFFFFFFF.toInt()
+        const val NORD0 = 0xFF2E3440.toInt()
+        const val NORD6 = 0xFFECEFF4.toInt()
+    }
+}

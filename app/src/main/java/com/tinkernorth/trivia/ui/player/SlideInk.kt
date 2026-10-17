@@ -1,0 +1,60 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
+// Copyright (C) 2026 Trivia contributors.
+
+package com.tinkernorth.trivia.ui.player
+
+import com.tinkernorth.trivia.core.model.SlideColors
+import kotlin.math.max
+import kotlin.math.min
+import kotlin.math.pow
+
+/**
+ * The ink for text and icons on a [fill] the theme gives no ink of its own (a round chip, an answer
+ * badge): of the theme's darkest and lightest neutrals, whichever has the higher contrast with the
+ * fill. It works for any theme a server sends, with no extra fields: on TinkerNorth's orange chip it
+ * picks the dark page colour, on its deep blue one the light text colour.
+ */
+fun inkOn(
+    fill: Int,
+    colors: SlideColors,
+): Int {
+    val neutrals = listOf(colors.background, colors.backgroundGradientEnd, colors.surface, colors.onBackground, colors.onSurface)
+    val darkest = neutrals.minBy(::relativeLuminance)
+    val lightest = neutrals.maxBy(::relativeLuminance)
+    return if (contrastRatio(fill, darkest) >= contrastRatio(fill, lightest)) darkest else lightest
+}
+
+/** WCAG 2 contrast between two opaque colours: from 1 (the same) to 21 (black on white). */
+fun contrastRatio(
+    first: Int,
+    second: Int,
+): Double {
+    val a = relativeLuminance(first)
+    val b = relativeLuminance(second)
+    return (max(a, b) + FLARE) / (min(a, b) + FLARE)
+}
+
+/** WCAG 2 relative luminance of an ARGB colour, its alpha ignored: 0 for black, 1 for white. */
+fun relativeLuminance(color: Int): Double =
+    RED_WEIGHT * linear(color shr RED_SHIFT) + GREEN_WEIGHT * linear(color shr GREEN_SHIFT) + BLUE_WEIGHT * linear(color)
+
+// One sRGB channel (the low 8 bits of [channel]) as linear light.
+private fun linear(channel: Int): Double {
+    val value = (channel and CHANNEL_MASK) / CHANNEL_MAX
+    return if (value <= LINEAR_KNEE) value / LINEAR_SLOPE else ((value + GAMMA_OFFSET) / (1 + GAMMA_OFFSET)).pow(GAMMA)
+}
+
+private const val RED_SHIFT = 16
+private const val GREEN_SHIFT = 8
+private const val CHANNEL_MASK = 0xFF
+private const val CHANNEL_MAX = 255.0
+private const val RED_WEIGHT = 0.2126
+private const val GREEN_WEIGHT = 0.7152
+private const val BLUE_WEIGHT = 0.0722
+private const val LINEAR_KNEE = 0.04045
+private const val LINEAR_SLOPE = 12.92
+private const val GAMMA_OFFSET = 0.055
+private const val GAMMA = 2.4
+
+// The viewing flare WCAG adds to both luminances.
+private const val FLARE = 0.05
