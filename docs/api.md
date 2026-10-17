@@ -205,7 +205,13 @@ does not decode, counts as a missing file.
 The app ignores `Content-Type` and `Cache-Control`. It recognises every
 format from the bytes themselves, so a static host needs no configuration.
 It keeps the catalog's `ETag` exactly as sent, weak or strong, and sends it
-back in `If-None-Match`.
+back in `If-None-Match`. An `ETag` that is not printable ASCII, or is
+longer than 1024 characters, cannot travel back in a request header, so
+the app does not keep it and fetches that catalog in full each time.
+
+The app also keeps the last catalog it could read from each server. When
+the server fails, or sends something that is not a catalog, the pack list
+shows that copy with a note that it is the last list the app could load.
 
 ## Limits
 
