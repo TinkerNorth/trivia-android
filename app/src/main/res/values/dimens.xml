@@ -12,7 +12,9 @@
     <!-- ============================================================
          SPACING (T-shirt scale for margins, gaps, and generic padding)
          ============================================================ -->
+    <dimen name="spacing_xs">@dimen/size_4</dimen>
     <dimen name="spacing_md">@dimen/size_8</dimen>
+    <dimen name="spacing_3xl">@dimen/size_16</dimen>
     <dimen name="spacing_6xl">@dimen/size_24</dimen>
 
     <!-- ============================================================
@@ -43,6 +45,20 @@
          ============================================================ -->
     <dimen name="focus_ring_width">@dimen/size_3</dimen>
     <dimen name="focus_ring_gap">@dimen/size_3</dimen>
+
+    <!-- ============================================================
+         CARD (Widget.Trivia.Card.Focusable)
+         ============================================================ -->
+    <dimen name="card_padding_horizontal">@dimen/size_24</dimen>
+    <dimen name="card_padding_vertical">@dimen/size_20</dimen>
+
+    <!-- ============================================================
+         MAIN MENU (activity_main.xml): the card column stops widening
+         here, so a TV's wide canvas does not stretch three short titles
+         across the room. On a phone the column is narrower than this and
+         simply fills the width.
+         ============================================================ -->
+    <dimen name="menu_column_max_width">@dimen/size_480</dimen>
 
     <!-- ============================================================
          BUTTON (Widget.Trivia.Button and its variants)

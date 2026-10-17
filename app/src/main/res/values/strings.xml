@@ -1,6 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Trivia</string>
+    <!-- Wordmark lockup above the product title on the main menu. Not translated: a brand
+         mark, the same in every locale, like the rest of TinkerNorth's brand usage. -->
+    <string name="brand_lockup" translatable="false">TINKERNORTH · TRIVIA</string>
 
     <!-- Shared actions. -->
     <!-- Spoken for the toolbar's back arrow, which has no visible label. -->
@@ -8,4 +11,6 @@
 
     <!-- Main menu (activity_main.xml). -->
     <string name="menu_start_new">Start new trivia</string>
+    <string name="menu_settings">Settings</string>
+    <string name="menu_support">Support</string>
 </resources>

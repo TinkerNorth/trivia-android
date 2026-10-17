@@ -31,6 +31,18 @@
         <item name="strokeWidth">@dimen/border_card</item>
     </style>
 
+    <!-- A card the viewer picks with the remote (a menu entry, and the pack and settings rows to
+         come): Widget.Trivia.Card plus the room its title needs. The layout marks it clickable
+         and focusable; being clickable is what gives a MaterialCardView its ripple and focus
+         ring, and the screen calls scaleOnFocus() on it for the 1.05x lift. The padding is
+         symmetric, so CardView's Left/Right attributes are safe in a right-to-left layout. -->
+    <style name="Widget.Trivia.Card.Focusable">
+        <item name="contentPaddingLeft">@dimen/card_padding_horizontal</item>
+        <item name="contentPaddingRight">@dimen/card_padding_horizontal</item>
+        <item name="contentPaddingTop">@dimen/card_padding_vertical</item>
+        <item name="contentPaddingBottom">@dimen/card_padding_vertical</item>
+    </style>
+
     <!-- ============================================================
          CHIP
          Every Chip (chipStyle on Theme.Trivia): the option chip, one of

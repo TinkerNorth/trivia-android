@@ -16,8 +16,8 @@ import javax.xml.parsers.DocumentBuilderFactory
 
 /**
  * Resource invariants the design system states as rules. They are tests rather than review notes
- * because a layout is the one place a magic number, a hard-coded direction or a literal word can
- * land without a compiler or a linter objecting.
+ * because a layout is the one place a magic number, a hard-coded direction, a literal word, an
+ * inline font or colour, or a primitive token can land without a compiler or a linter objecting.
  */
 class LayoutResourceRulesTest {
     private val resRoots = SOURCE_SETS.map { File(appModuleDir(), "src/$it/res") }
@@ -38,6 +38,13 @@ class LayoutResourceRulesTest {
             .flatMap { DIMEN_DECL.findAll(it.readText()).map { m -> m.groupValues[1] }.toList() }
             .toSet()
 
+    // The primitives are declared once, in src/main's *_primitives.xml files.
+    private fun primitiveNames(): Set<String> =
+        PRIMITIVE_FILES
+            .map { File(appModuleDir(), "src/main/res/values/$it") }
+            .flatMap { file -> PRIMITIVE_DECL.findAll(file.readText()).map { it.groupValues[1] }.toList() }
+            .toSet()
+
     private fun layoutElements(): List<LayoutElement> =
         layouts().flatMap { file ->
             elementsOf(file.readText()).map { LayoutElement(file, it) }
@@ -55,9 +62,11 @@ class LayoutResourceRulesTest {
         assertTrue("no layout files were read", layouts().size >= MIN_LAYOUTS)
         assertTrue("no dimens were read", declaredDimens().isNotEmpty())
         assertTrue("no focusable view was read", layoutElements().any { it.element.isTrue("focusable") })
+        assertTrue("no text view was read", layoutElements().any { it.element.tagName in TEXT_VIEW_TAGS })
+        assertTrue("no primitive was read", primitiveNames().containsAll(listOf("nord0", "size_24")))
     }
 
-    // ── Sizes ───────────────────────────────────────────────────────────────
+    // ── Sizes and tokens ────────────────────────────────────────────────────
 
     @Test
     fun `the raw size rule catches every unit and sign a literal can take`() {
@@ -92,6 +101,29 @@ class LayoutResourceRulesTest {
                     .map { "${file.name}: @dimen/$it" }
             }
         assertEquals(emptyList<String>(), missing.distinct())
+    }
+
+    @Test
+    fun `the primitive rule catches a layout reaching past the semantic names`() {
+        val primitives = setOf("nord8", "size_24")
+        assertEquals(
+            listOf("@color/nord8", "@dimen/size_24"),
+            primitiveRefs("""android:textColor="@color/nord8" android:padding="@dimen/size_24"""", primitives),
+        )
+        assertEquals(
+            emptyList<String>(),
+            primitiveRefs("""android:padding="@dimen/spacing_6xl" app:tint="@color/colorMuted"""", primitives),
+        )
+    }
+
+    @Test
+    fun `no layout references a primitive, because callsites use the semantic names`() {
+        val primitives = primitiveNames()
+        val offenders =
+            layouts().flatMap { file ->
+                primitiveRefs(file.readText(), primitives).map { "${file.name}: $it" }
+            }
+        assertEquals("a layout takes colours and sizes from the semantic tier", emptyList<String>(), offenders)
     }
 
     // ── Direction ───────────────────────────────────────────────────────────
@@ -161,6 +193,19 @@ class LayoutResourceRulesTest {
     }
 
     @Test
+    fun `the text appearance rule catches a text view without a TextAppearance style`() {
+        assertEquals(1, unstyledText(textViewWith("")).size)
+        assertEquals(1, unstyledText(textViewWith("""style="@style/Widget.Trivia.Card"""")).size)
+        assertEquals(emptyList<String>(), unstyledText(textViewWith("""style="@style/TextAppearance.Trivia.Body"""")))
+        assertEquals(emptyList<String>(), unstyledText(viewWith("")))
+    }
+
+    @Test
+    fun `every text view takes its type from a TextAppearance style, set with style=`() {
+        assertEquals(emptyList<String>(), offenders(::unstyledText))
+    }
+
+    @Test
     fun `no layout handles clicks or insets in XML, because screens wire both in code`() {
         assertEquals(emptyList<String>(), offenders(::wiredInXml))
     }
@@ -184,8 +229,24 @@ class LayoutResourceRulesTest {
             .map { it.value }
             .toList()
 
-    private fun viewWith(attributes: String): Element =
-        elementsOf("""<View xmlns:android="$ANDROID_NS" xmlns:app="$APP_NS" xmlns:tools="$TOOLS_NS" $attributes />""").single()
+    private fun primitiveRefs(
+        xml: String,
+        primitives: Set<String>,
+    ): List<String> =
+        RESOURCE_REF
+            .findAll(xml)
+            .filter { it.groupValues[1] in primitives }
+            .map { it.value }
+            .toList()
+
+    private fun viewWith(attributes: String): Element = elementWith("View", attributes)
+
+    private fun textViewWith(attributes: String): Element = elementWith("TextView", attributes)
+
+    private fun elementWith(
+        tag: String,
+        attributes: String,
+    ): Element = elementsOf("""<$tag xmlns:android="$ANDROID_NS" xmlns:app="$APP_NS" xmlns:tools="$TOOLS_NS" $attributes />""").single()
 
     private data class LayoutElement(
         val file: File,
@@ -202,6 +263,9 @@ class LayoutResourceRulesTest {
         val RAW_SIZE = Regex("""="(?!0dp")-?(?:\d+(?:\.\d+)?|\.\d+)(?:dp|dip|sp|px|pt|mm|in)"""")
         val DIMEN_REF = Regex("""@dimen/([a-zA-Z0-9_]+)""")
         val DIMEN_DECL = Regex("""<dimen name="([a-zA-Z0-9_]+)"""")
+        val RESOURCE_REF = Regex("""@(?:color|dimen)/([a-zA-Z0-9_]+)""")
+        val PRIMITIVE_DECL = Regex("""<(?:color|dimen) name="([a-zA-Z0-9_]+)"""")
+        val PRIMITIVE_FILES = listOf("colors_primitives.xml", "dimens_primitives.xml")
 
         val LEFT_RIGHT_FORMS =
             listOf(
@@ -239,6 +303,14 @@ class LayoutResourceRulesTest {
                 """android:fontFamily="@font/x"""",
                 """app:fontFamily="@font/x"""",
                 """android:textAppearance="@style/x"""",
+                """android:textColor="@color/x"""",
+                """android:textStyle="bold"""",
+                """android:typeface="monospace"""",
+                """android:textFontWeight="500"""",
+                """android:letterSpacing="0.1"""",
+                """android:lineSpacingMultiplier="1.2"""",
+                """android:lineSpacingExtra="@dimen/x"""",
+                """app:textAllCaps="true"""",
                 """android:onClick="start"""",
                 """android:fitsSystemWindows="true"""",
             )
@@ -280,6 +352,14 @@ private fun inlineStyling(element: Element): List<String> =
         .filter { it.namespaceURI in LAYOUT_NAMESPACES && it.localName in INLINE_TYPE_ATTRIBUTES }
         .map { it.name }
 
+// Type reaches a text view through one door: a TextAppearance style set with style=, which, unlike
+// android:textAppearance, carries line spacing too.
+private fun unstyledText(element: Element): List<String> {
+    if (element.tagName !in TEXT_VIEW_TAGS) return emptyList()
+    val style = element.getAttribute("style")
+    return if (style.startsWith(TEXT_APPEARANCE_STYLE)) emptyList() else listOf("style=\"$style\"")
+}
+
 private fun wiredInXml(element: Element): List<String> =
     element
         .attributeList()
@@ -312,6 +392,7 @@ private const val APP_NS = "http://schemas.android.com/apk/res-auto"
 private const val TOOLS_NS = "http://schemas.android.com/tools"
 private const val DISALLOW_DOCTYPE = "http://apache.org/xml/features/disallow-doctype-decl"
 private const val NEW_ID_PREFIX = "@+id/"
+private const val TEXT_APPEARANCE_STYLE = "@style/TextAppearance.Trivia."
 
 private val SOURCE_SETS = listOf("main", "github", "play", "debug")
 private val LAYOUT_NAMESPACES = setOf(ANDROID_NS, APP_NS)
@@ -323,6 +404,25 @@ private val LEFT_RIGHT_NAME =
             """|^layout_to(?:Left|Right)Of$|^layout_constraint(?:Left|Right)_to(?:Left|Right)Of$""",
     )
 private val TEXT_ATTRIBUTES = listOf("text", "hint", "contentDescription")
-private val INLINE_TYPE_ATTRIBUTES = setOf("textSize", "fontFamily", "textAppearance")
+private val INLINE_TYPE_ATTRIBUTES =
+    setOf(
+        "textSize",
+        "fontFamily",
+        "textAppearance",
+        "textColor",
+        "textStyle",
+        "typeface",
+        "textFontWeight",
+        "letterSpacing",
+        "lineSpacingMultiplier",
+        "lineSpacingExtra",
+        "textAllCaps",
+    )
+private val TEXT_VIEW_TAGS =
+    setOf(
+        "TextView",
+        "androidx.appcompat.widget.AppCompatTextView",
+        "com.google.android.material.textview.MaterialTextView",
+    )
 private val CODE_ONLY_ATTRIBUTES = setOf("onClick", "fitsSystemWindows")
 private val CAMEL_CASE_ID = Regex("""^[a-z][a-zA-Z0-9]*$""")

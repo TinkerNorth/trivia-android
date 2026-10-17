@@ -1,23 +1,100 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Placeholder main menu: the app name and one focusable action, so the launch path, the
-     D-pad focus ring and the layout rules have something real to run against. -->
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<!-- Placeholder main menu: the wordmark lockup over the product title, then the three
+     top-level cards. The cards do nothing yet; they give the launch path, the brand focus
+     treatment and the TV margins a real screen to run on, and "Start new trivia" takes the
+     initial focus. Neither the root nor the column clips, so a focused card can grow past its
+     bounds into the padding. -->
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:gravity="center"
-    android:orientation="vertical">
+    android:clipChildren="false"
+    android:clipToPadding="false"
+    android:padding="@dimen/spacing_6xl">
+
+    <TextView
+        android:id="@+id/tvBrandLockup"
+        style="@style/TextAppearance.Trivia.Label"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="@string/brand_lockup"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
 
     <TextView
         android:id="@+id/tvTitle"
+        style="@style/TextAppearance.Trivia.Display"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:text="@string/app_name" />
+        android:layout_marginTop="@dimen/spacing_xs"
+        android:accessibilityHeading="true"
+        android:text="@string/app_name"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/tvBrandLockup"
+        tools:targetApi="28" />
 
-    <Button
-        android:id="@+id/btnStart"
-        android:layout_width="wrap_content"
+    <LinearLayout
+        android:id="@+id/menuCards"
+        android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:layout_marginTop="@dimen/spacing_6xl"
-        android:focusable="true"
-        android:text="@string/menu_start_new" />
-</LinearLayout>
+        android:clipChildren="false"
+        android:clipToPadding="false"
+        android:orientation="vertical"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintHorizontal_bias="0"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/tvTitle"
+        app:layout_constraintWidth_max="@dimen/menu_column_max_width">
+
+        <com.google.android.material.card.MaterialCardView
+            android:id="@+id/cardStartNew"
+            style="@style/Widget.Trivia.Card.Focusable"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:clickable="true"
+            android:focusable="true"
+            android:focusedByDefault="true"
+            tools:targetApi="26">
+
+            <TextView
+                style="@style/TextAppearance.Trivia.Title"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/menu_start_new" />
+        </com.google.android.material.card.MaterialCardView>
+
+        <com.google.android.material.card.MaterialCardView
+            android:id="@+id/cardSettings"
+            style="@style/Widget.Trivia.Card.Focusable"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/spacing_3xl"
+            android:clickable="true"
+            android:focusable="true">
+
+            <TextView
+                style="@style/TextAppearance.Trivia.Title"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/menu_settings" />
+        </com.google.android.material.card.MaterialCardView>
+
+        <com.google.android.material.card.MaterialCardView
+            android:id="@+id/cardSupport"
+            style="@style/Widget.Trivia.Card.Focusable"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/spacing_3xl"
+            android:clickable="true"
+            android:focusable="true">
+
+            <TextView
+                style="@style/TextAppearance.Trivia.Title"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/menu_support" />
+        </com.google.android.material.card.MaterialCardView>
+    </LinearLayout>
+</androidx.constraintlayout.widget.ConstraintLayout>

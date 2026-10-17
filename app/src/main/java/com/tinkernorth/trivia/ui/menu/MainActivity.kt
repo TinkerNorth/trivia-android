@@ -7,6 +7,7 @@ import android.os.Bundle
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import com.tinkernorth.trivia.databinding.ActivityMainBinding
 import com.tinkernorth.trivia.ui.common.BaseScreenActivity
+import com.tinkernorth.trivia.ui.common.scaleOnFocus
 import dagger.hilt.android.AndroidEntryPoint
 
 @AndroidEntryPoint
@@ -17,6 +18,14 @@ class MainActivity : BaseScreenActivity() {
         // inflates against the wrong attrs.
         installSplashScreen()
         super.onCreate(savedInstanceState)
-        setScaffoldContent(ActivityMainBinding::inflate)
+        bindMenuCards(setScaffoldContent(ActivityMainBinding::inflate))
+    }
+
+    // The cards are placeholders: clickable for the ripple and the focus ring, with nothing behind
+    // the click yet.
+    private fun bindMenuCards(content: ActivityMainBinding) {
+        listOf(content.cardStartNew, content.cardSettings, content.cardSupport).forEach { it.scaleOnFocus() }
+        // focusedByDefault places the initial focus from API 26; API 24 and 25 need the request.
+        content.cardStartNew.requestFocus()
     }
 }
