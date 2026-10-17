@@ -75,4 +75,4 @@ fun List<Slide>.remainingAfter(index: Int): Long = drop((index + 1).coerceAtLeas
 /** How many questions the show holds. */
 fun List<Slide>.questionCount(): Int = count { it.kind == SlideKind.Question }
 
-private const val MS_PER_SECOND = 1_000L
+internal const val MS_PER_SECOND = 1_000L
