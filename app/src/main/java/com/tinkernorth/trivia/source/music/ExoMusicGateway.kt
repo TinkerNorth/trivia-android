@@ -19,7 +19,7 @@ import javax.inject.Inject
 import javax.inject.Singleton
 
 /**
- * The music on Media3's ExoPlayer, through its stable API only. One player exists while the player
+ * The music on Media3's ExoPlayer, through its stable API only. One player exists while a player
  * screen is started and none otherwise, so nothing holds a decoder or the audio while the app is in the
  * background. The player loops its track and handles audio focus itself; losing the audio to another
  * app or to the assistant, for good or for a moment, is reported so the trivia pauses with it (being
@@ -36,6 +36,7 @@ class ExoMusicGateway
         private var focusLossListener: (() -> Unit)? = null
 
         // Touched on the main thread only.
+        private val screens = PlayerScreens()
         private var player: ExoPlayer? = null
         private var applied: MusicState? = null
         private var bundledTrack: Uri? = null
@@ -71,8 +72,11 @@ class ExoMusicGateway
         }
 
         override fun attach(context: Context) {
-            if (player != null) return
-            bundledTrack = bundledTrackUri(context)
+            if (!screens.started()) return
+            // The application's context: the player can outlive the screen that made it, while the next
+            // screen takes over.
+            val app = context.applicationContext
+            bundledTrack = bundledTrackUri(app)
             val music =
                 AudioAttributes
                     .Builder()
@@ -81,7 +85,7 @@ class ExoMusicGateway
                     .build()
             player =
                 ExoPlayer
-                    .Builder(context)
+                    .Builder(app)
                     .setAudioAttributes(music, true)
                     .build()
                     .apply {
@@ -93,6 +97,7 @@ class ExoMusicGateway
         }
 
         override fun detach() {
+            if (!screens.stopped()) return
             val released = player ?: return
             val stoodAt = released.currentPosition
             synchronized(lock) {

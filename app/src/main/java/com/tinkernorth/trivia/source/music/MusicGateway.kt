@@ -32,11 +32,33 @@ interface MusicGateway {
     /** [listener] hears when another app or the assistant takes the audio away; null stops it hearing. */
     fun setFocusLossListener(listener: (() -> Unit)?)
 
-    /** Makes the one player for the player screen in [context], already doing what the music should be. */
+    /**
+     * A player screen in [context] started: the first makes the one player, already doing what the music
+     * should be. Two screens can overlap for a moment (a new one starts before the old one stops), so the
+     * calls are counted rather than paired with a screen.
+     */
     fun attach(context: Context)
 
-    /** Releases the player; what the music should be doing is kept for the next attach. */
+    /** A player screen stopped: the last releases the player; what the music should be doing is kept for the next attach. */
     fun detach()
+}
+
+/** Counts the player screens started at once: the player is made with the first and released with the last. */
+class PlayerScreens {
+    private var started = 0
+
+    /** A screen started; true when it is the first, which makes the player. */
+    fun started(): Boolean {
+        started += 1
+        return started == 1
+    }
+
+    /** A screen stopped; true when it was the last, which releases the player. A stop with none started counts for nothing. */
+    fun stopped(): Boolean {
+        if (started == 0) return false
+        started -= 1
+        return started == 0
+    }
 }
 
 /**
