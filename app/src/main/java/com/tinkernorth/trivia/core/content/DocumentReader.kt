@@ -70,6 +70,22 @@ internal class DocumentReader(
     }
 
     /**
+     * An item stored on its own document (a bundled theme): checked like a list item, with paths that
+     * start at the item itself; null when it fails a check.
+     */
+    fun <C, T> readAlone(
+        item: JsonObject,
+        idPattern: Regex,
+        check: (JsonObject, FieldReader, String) -> ItemCheck<C>,
+        build: (C, FieldReader, String) -> T,
+    ): T? {
+        val fields = fieldReader()
+        val outcome = idProblem(item, idPattern)?.let { ItemCheck.Failed(it) } ?: check(item, fields, "")
+        val passed = outcome as? ItemCheck.Passed ?: return null
+        return build(passed.value, fields, "").also { keep(fields) }
+    }
+
+    /**
      * The kept items of the list at `/[key]`, in order. Each item is checked in the documented order:
      * its position against [limit], that it is an object, its `id` against [idPattern], then [check];
      * an item that passes and whose id no kept item has is turned into a model by [build].

@@ -3,11 +3,15 @@
 
 package com.tinkernorth.trivia.core.content
 
+import com.tinkernorth.trivia.core.model.AppVersion
+import com.tinkernorth.trivia.core.model.AudioTrack
+import com.tinkernorth.trivia.core.model.Catalog
 import com.tinkernorth.trivia.core.model.Pack
 import com.tinkernorth.trivia.core.model.PackDto
 import com.tinkernorth.trivia.core.model.Parsed
 import com.tinkernorth.trivia.core.model.RejectReason
 import com.tinkernorth.trivia.core.model.SlideSeconds
+import com.tinkernorth.trivia.core.model.SlideTheme
 import com.tinkernorth.trivia.core.net.MAX_CREDITS
 import com.tinkernorth.trivia.core.net.MAX_CREDIT_LENGTH
 import com.tinkernorth.trivia.core.net.MAX_DOCUMENT_BYTES
@@ -26,6 +30,24 @@ import java.nio.CharBuffer
 // exception escapes: whatever a server sends ends as Ok with a report, or Rejected with a reason.
 
 /**
+ * A catalog as the app reads it. Rejected when the body is over 2 MB, is not a JSON object, has a
+ * `schemaVersion` other than 1 or has no `packs` list; otherwise Ok with every usable entry, theme and
+ * audio track, entries newer than [appVersion] shown disabled. URLs in the catalog's own themes and
+ * tracks resolve against [finalUrl] too.
+ */
+fun parseCatalog(
+    bytes: ByteArray,
+    finalUrl: String,
+    appVersion: AppVersion,
+    json: Json,
+    allowCleartext: Boolean,
+): Parsed<Catalog> =
+    when (val document = readVersionedDocument(bytes)) {
+        is DocumentRead.Refused -> document.rejection
+        is DocumentRead.Accepted -> readCatalog(document.root, DocumentReader(finalUrl, json, allowCleartext), appVersion)
+    }
+
+/**
  * A pack as the app reads it. Rejected when the body is over 2 MB, is not a JSON object, has a
  * `schemaVersion` other than 1, has no `questions` list, or keeps no question; otherwise Ok with the
  * usable questions in order. [finalUrl], the URL the body came from after redirects, is the base of
@@ -41,6 +63,37 @@ fun parsePack(
         is DocumentRead.Refused -> document.rejection
         is DocumentRead.Accepted -> readPack(document.root, DocumentReader(finalUrl, json, allowCleartext))
     }
+
+/**
+ * A theme stored on its own, as the app's bundled themes are, read with the rules of a theme in a
+ * catalog and merged over [base]; the report's paths start at the theme. Null when [bytes] is not a
+ * JSON object of at most 2 MB with a usable `id`: such a theme has nothing to fall back on but [base].
+ */
+fun parseThemeDocument(
+    bytes: ByteArray,
+    finalUrl: String,
+    base: SlideTheme,
+    json: Json,
+    allowCleartext: Boolean,
+): Parsed.Ok<SlideTheme>? {
+    val root = (readJsonDocument(bytes) as? DocumentRead.Accepted)?.root ?: return null
+    val reader = DocumentReader(finalUrl, json, allowCleartext)
+    val theme = reader.readAlone(root, SLUG, reader::checkTheme) { dto, fields, at -> mergeTheme(dto, base, fields, at) }
+    return theme?.let { Parsed.Ok(it, reader.report()) }
+}
+
+/** An audio track stored on its own, read with the rules of a track in a catalog; null when it fails them. */
+internal fun parseAudioTrackDocument(
+    bytes: ByteArray,
+    finalUrl: String,
+    json: Json,
+    allowCleartext: Boolean,
+): Parsed.Ok<AudioTrack>? {
+    val root = (readJsonDocument(bytes) as? DocumentRead.Accepted)?.root ?: return null
+    val reader = DocumentReader(finalUrl, json, allowCleartext)
+    val track = reader.readAlone(root, SLUG, reader::checkAudioTrack, ::buildAudioTrack)
+    return track?.let { Parsed.Ok(it, reader.report()) }
+}
 
 /** Ids of packs, themes and audio tracks. */
 internal val SLUG = Regex("[a-z0-9-]{1,64}")

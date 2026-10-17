@@ -9,7 +9,8 @@ import kotlinx.serialization.json.JsonElement
 
 // A theme as sent (api/schema/theme.schema.json): every field optional, merged over the built-in
 // theme key by key. Colours stay text until they are checked one by one, so one bad colour only
-// costs itself; `options` and `decorations` stay raw JSON because their items are judged together.
+// costs itself. `options` stays raw JSON because its four colours count only together, and
+// `decorations` because an item that is not a usable URL is dropped on its own.
 
 @Serializable
 data class ThemeDto(
@@ -19,7 +20,7 @@ data class ThemeDto(
     val glowAlpha: Double? = null,
     val fonts: ThemeFontsDto? = null,
     val backgrounds: ThemeBackgroundsDto? = null,
-    val decorations: List<JsonElement> = emptyList(),
+    val decorations: List<JsonElement>? = null,
 )
 
 @Serializable

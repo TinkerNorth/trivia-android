@@ -67,21 +67,35 @@ internal class FieldReader(
         value: String?,
         pattern: Regex,
         at: String,
-    ): String? {
-        val matches = value == null || pattern.matches(value)
-        if (!matches) noteDefaulted(at)
-        return value.takeIf { matches }
+    ): String? = parsed(value, at) { it.takeIf(pattern::matches) }
+
+    /** An optional value read by [parse]; one that [parse] cannot read is defaulted. */
+    fun <T : Any> parsed(
+        value: String?,
+        at: String,
+        parse: (String) -> T?,
+    ): T? {
+        val result = value?.let(parse)
+        if (value != null && result == null) noteDefaulted(at)
+        return result
+    }
+
+    /** An optional whole number that must lie in [range]; any other is defaulted. */
+    fun wholeNumberIn(
+        value: Int?,
+        range: IntRange,
+        at: String,
+    ): Int? {
+        val isValid = value == null || value in range
+        if (!isValid) noteDefaulted(at)
+        return value.takeIf { isValid }
     }
 
     /** An optional slide duration: a whole number of seconds from 5 to 300, else defaulted. */
     fun seconds(
         value: Int?,
         at: String,
-    ): Int? {
-        val isValid = value == null || isValidSlideSeconds(value)
-        if (!isValid) noteDefaulted(at)
-        return value.takeIf { isValid }
-    }
+    ): Int? = wholeNumberIn(value, MIN_SLIDE_SECONDS..MAX_SLIDE_SECONDS, at)
 
     /** An optional number clamped into [range]. */
     fun clamp(

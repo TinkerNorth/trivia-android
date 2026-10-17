@@ -3,6 +3,8 @@
 
 package com.tinkernorth.trivia.core.content
 
+import com.tinkernorth.trivia.core.model.AppVersion
+import com.tinkernorth.trivia.core.model.Catalog
 import com.tinkernorth.trivia.core.model.Pack
 import com.tinkernorth.trivia.core.model.Parsed
 import com.tinkernorth.trivia.core.model.Question
@@ -37,3 +39,12 @@ internal fun acceptedPack(
 
 /** The second question of a pack holding [question] after the valid one. */
 internal fun readQuestion(question: String): Question = acceptedPack(question).model.questions[1]
+
+internal const val CATALOG_URL = "https://example.com/v1/catalog.json"
+
+internal val APP_VERSION = AppVersion(1, 0, 0)
+
+internal fun parseCatalogText(text: String): Parsed<Catalog> = parseCatalog(text.toByteArray(), CATALOG_URL, APP_VERSION, APP_JSON, false)
+
+internal fun acceptedCatalog(text: String): Parsed.Ok<Catalog> =
+    parseCatalogText(text) as? Parsed.Ok ?: throw AssertionError("expected the catalog to be accepted, got ${parseCatalogText(text)}")
