@@ -178,8 +178,8 @@ Every request is a plain `GET` with these headers:
 
 For example `Trivia/1.0.0 (Android; +https://github.com/TinkerNorth/trivia-android)`.
 There are no cookies, no query parameters, no `Accept-Language` and no
-identifiers of any kind. Media are downloaded once, while a pack is
-prepared.
+identifiers of any kind. A pack's media are downloaded once, while the
+pack is prepared, so nothing is fetched while it plays.
 
 ### Responses
 
