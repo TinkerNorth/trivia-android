@@ -1,0 +1,71 @@
+# Architecture
+
+A map of the codebase aimed at people working in it. The content contract
+the app reads is [`api.md`](api.md); the design-system tokens are in
+[`design-system.md`](design-system.md).
+
+The structure is Dish's, TinkerNorth's other Android app: the same base
+classes, the same role names and the same per-Activity navigation. This
+page names the roles Trivia adds, one sentence each, and the few places
+where it departs from Dish.
+
+## Top-level packages
+
+```
+com.tinkernorth.trivia/
+  TriviaApplication     Hilt entry point: process-wide defaults, StrictMode
+                        on debug builds, the startup sweep of session folders
+  architecture/         base classes (abstracts/)
+  core/                 pure code: models, content parsing, the HTTP client,
+                        the slideshow machine, portrait and session rules
+  di/                   Hilt modules
+  source/               stateful wrappers and boundaries: stores, the catalog,
+                        sessions, music, decoded images
+  ui/                   Activities, adapters, custom views
+```
+
+`core/` imports nothing from `source/` or `ui/`, so everything in it runs
+in a plain JVM test. Shared constants live in `core/`, never in `ui/`.
+
+## Base classes and patterns
+
+- `AbstractStateSource<S>` owns one piece of state and exposes it read-only
+  as a `StateFlow<S>`. A `*Store` is one backed by `SharedPreferences`.
+- `AbstractComposer<S>` derives one `StateFlow<S>` from upstream flows and
+  nothing else.
+- `AbstractController<S>` turns each value of one upstream flow into a side
+  effect while its lifecycle owner is started.
+- A coordinator orchestrates sources, stores and gateways. It may read
+  flows and call commands, but it never becomes the source of truth for
+  state another class already owns.
+- A gateway (or client) is the boundary to something outside the process,
+  behind a narrow Kotlin surface. It holds no domain state, so a test
+  swaps in a fake.
+- A reducer is a pure `(state, event) -> (next, effects)` function. Its
+  caller runs the effects; `SlideshowMachine.kt` is the one in the app.
+- A mapper is a pure function from domain state to a UI shape, with no
+  Android view types.
+
+## Roles Trivia adds
+
+### Content
+
+- `DocumentGateway` fetches a server's JSON documents, the catalog and the
+  packs, with the one automatic retry the contract promises; media go
+  straight through `TriviaHttpClient`, because a missing file only
+  degrades a slide.
+- `CatalogCache` is not a role but a helper of `HttpCatalogGateway`: the
+  last catalog each server sent, kept so the pack list has something to
+  show when the server cannot be reached.
+
+### Sessions
+
+A session is one pack prepared for offline playback: its own folder of
+files, and one snapshot in the `session_store` preferences file that says
+where the show stands. Neither leaves the device: the folder is under the
+no-backup files folder, and the preferences file is excluded from cloud
+backup and device transfer.
+
+- `SessionFilesGateway` is the boundary to the session folders: it writes
+  each file whole or not at all, names media by the SHA-256 of their URL,
+  and sweeps away every folder no session needs.
