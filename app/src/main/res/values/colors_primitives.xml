@@ -1,12 +1,73 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-    PRIMITIVES: raw palette values (TinkerNorth = Nord). Referenced only from colors.xml and
-    from launcher-icon drawables, never from layouts or Kotlin.
--->
-<resources>
-    <!-- ===== Nord: Polar Night ===== -->
-    <color name="nord0">#FF2E3440</color>
+    PRIMITIVE COLOUR TOKENS: the raw palette. Every hex value the app paints its chrome with
+    appears here exactly once. Layouts, drawables and Kotlin never reference these: they use
+    the semantic names in colors.xml. The launcher icon's drawables are the one exception,
+    because an icon is artwork with its own palette.
 
-    <!-- ===== Nord: Frost ===== -->
+    TinkerNorth's palette is Nord (Arctic Ice Studio, https://www.nordtheme.com, MIT
+    License), copied hex for hex as nord0 to nord15 under Nord's own numbering and group
+    names. The tn_* entries are the values tinkernorth.com adds around Nord, named by the
+    website role they come from.
+
+    Entries marked tools:ignore="UnusedResources" are part of the brand palette but nothing
+    in the chrome paints with them yet: the answer-badge and round-chip colours belong to
+    the slide themes, which slides read from theme JSON at run time, the *_light values
+    belong to the light slide theme, and tn_logo is the logo artwork's own colour. They are
+    declared so this file holds the whole palette in one place. The first chrome consumer of
+    an entry drops its ignore.
+-->
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <!-- ===== Nord: Polar Night =====
+         The dark ramp: page background (nord0), surfaces (nord1), raised surfaces and
+         hairlines (nord2) and the highest container tone (nord3). -->
+    <color name="nord0">#FF2E3440</color>
+    <color name="nord1">#FF3B4252</color>
+    <color name="nord2">#FF434C5E</color>
+    <color name="nord3">#FF4C566A</color>
+
+    <!-- ===== Nord: Snow Storm =====
+         Text on the dark ramp (nord4 for body text, nord6 for the strongest text) and the
+         light surface behind Material's inverse slots (nord5). -->
+    <color name="nord4">#FFD8DEE9</color>
+    <color name="nord5">#FFE5E9F0</color>
+    <color name="nord6">#FFECEFF4</color>
+
+    <!-- ===== Nord: Frost =====
+         nord8 is the brand accent (links, headings, the wordmark, the focus ring), nord9 the
+         website's secondary accent. nord7 is the C answer badge and a round-chip colour on
+         slides. -->
+    <color name="nord7" tools:ignore="UnusedResources">#FF8FBCBB</color>
     <color name="nord8">#FF88C0D0</color>
+    <color name="nord9">#FF81A1C1</color>
+    <color name="nord10">#FF5E81AC</color>
+
+    <!-- ===== Nord: Aurora =====
+         nord11 is the error and support red, nord13 the spotlight yellow. nord12 (orange),
+         nord14 (green) and nord15 (purple) paint answer badges, round chips and the
+         correct-answer accents on slides; the chrome's success role (colorSuccess) is
+         nord14 too, ahead of its first screen. -->
+    <color name="nord11">#FFBF616A</color>
+    <color name="nord12" tools:ignore="UnusedResources">#FFD08770</color>
+    <color name="nord13">#FFEBCB8B</color>
+    <color name="nord14">#FFA3BE8C</color>
+    <color name="nord15" tools:ignore="UnusedResources">#FFB48EAD</color>
+
+    <!-- ===== TinkerNorth extras =====
+         tn_text_secondary_dark: muted text on the dark ramp, between nord3 and nord4.
+         tn_accent_light: the accent on light surfaces (a darkened nord10), which is what
+           Material's inverse-primary slot asks for.
+         tn_red_fill: the solid support button fill, also the error container.
+         tn_red_text_dark / tn_red_text_light: red text that still reads at body size on the
+           dark ramp / on the light slide theme (nord11 is only safe as a fill or large text).
+         tn_logo: the TinkerNorth logo artwork's own frost blue.
+         tn_green_text_light: green text on the light slide theme (nord14 darkened to 4.5:1
+           on nord6). -->
+    <color name="tn_text_secondary_dark">#FFAAB4C4</color>
+    <color name="tn_accent_light">#FF3F6491</color>
+    <color name="tn_red_fill">#FFAD4E57</color>
+    <color name="tn_red_text_dark">#FFE89BA3</color>
+    <color name="tn_red_text_light" tools:ignore="UnusedResources">#FF9C434B</color>
+    <color name="tn_logo" tools:ignore="UnusedResources">#FF82CADF</color>
+    <color name="tn_green_text_light" tools:ignore="UnusedResources">#FF597542</color>
 </resources>

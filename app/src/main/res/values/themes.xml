@@ -2,15 +2,76 @@
 <!--
     Theme.Trivia for standard screens, Theme.Trivia.Overlay for full-screen screens (its
     display-cutout handling lives in values-v28 / values-v30) and Theme.App.Starting for the
-    launcher activity's splash. The app chrome is dark only (TriviaApplication pins night
-    mode before any screen inflates), so the window and the splash both sit on
-    colorBackground.
+    launcher activity's splash.
 
-    FocusRings swaps every selectableItemBackground and platform button style for a variant
-    that draws a visible focus ring, which is how a D-pad user sees where they are.
+    The parent is Material 3 Expressive with FocusRings. FocusRings swaps the near-invisible
+    focus state of every Material widget and of selectableItemBackground for a drawn ring,
+    which is how a D-pad user sees where they are from across the room. DayNight stays the
+    parent because TriviaApplication pins night mode, so every activity resolves the dark
+    base; the colours themselves have no light variant (see colors.xml).
+
+    Theme.Trivia is organised in numbered blocks:
+      1. Colour slots: every Material 3 colour attribute, pinned to the same-named semantic
+         colour so no widget derives a tone of its own from Material's default palette.
+      2. Window chrome.
 -->
 <resources xmlns:tools="http://schemas.android.com/tools">
     <style name="Theme.Trivia" parent="Theme.Material3Expressive.DayNight.NoActionBar.FocusRings">
+        <!-- ── 1. Colour slots ── -->
+        <item name="colorPrimary">@color/colorPrimary</item>
+        <item name="colorOnPrimary">@color/colorOnPrimary</item>
+        <item name="colorPrimaryContainer">@color/colorPrimaryContainer</item>
+        <item name="colorOnPrimaryContainer">@color/colorOnPrimaryContainer</item>
+        <item name="colorPrimaryInverse">@color/colorPrimaryInverse</item>
+        <item name="colorPrimaryFixed">@color/colorPrimaryFixed</item>
+        <item name="colorPrimaryFixedDim">@color/colorPrimaryFixedDim</item>
+        <item name="colorOnPrimaryFixed">@color/colorOnPrimaryFixed</item>
+        <item name="colorOnPrimaryFixedVariant">@color/colorOnPrimaryFixedVariant</item>
+        <item name="colorSecondary">@color/colorSecondary</item>
+        <item name="colorOnSecondary">@color/colorOnSecondary</item>
+        <item name="colorSecondaryContainer">@color/colorSecondaryContainer</item>
+        <item name="colorOnSecondaryContainer">@color/colorOnSecondaryContainer</item>
+        <item name="colorSecondaryFixed">@color/colorSecondaryFixed</item>
+        <item name="colorSecondaryFixedDim">@color/colorSecondaryFixedDim</item>
+        <item name="colorOnSecondaryFixed">@color/colorOnSecondaryFixed</item>
+        <item name="colorOnSecondaryFixedVariant">@color/colorOnSecondaryFixedVariant</item>
+        <item name="colorTertiary">@color/colorTertiary</item>
+        <item name="colorOnTertiary">@color/colorOnTertiary</item>
+        <item name="colorTertiaryContainer">@color/colorTertiaryContainer</item>
+        <item name="colorOnTertiaryContainer">@color/colorOnTertiaryContainer</item>
+        <item name="colorTertiaryFixed">@color/colorTertiaryFixed</item>
+        <item name="colorTertiaryFixedDim">@color/colorTertiaryFixedDim</item>
+        <item name="colorOnTertiaryFixed">@color/colorOnTertiaryFixed</item>
+        <item name="colorOnTertiaryFixedVariant">@color/colorOnTertiaryFixedVariant</item>
+        <item name="android:colorBackground">@color/colorBackground</item>
+        <item name="colorOnBackground">@color/colorOnBackground</item>
+        <item name="colorSurface">@color/colorSurface</item>
+        <item name="colorOnSurface">@color/colorOnSurface</item>
+        <item name="colorSurfaceVariant">@color/colorSurfaceVariant</item>
+        <item name="colorOnSurfaceVariant">@color/colorOnSurfaceVariant</item>
+        <item name="colorSurfaceInverse">@color/colorSurfaceInverse</item>
+        <item name="colorOnSurfaceInverse">@color/colorOnSurfaceInverse</item>
+        <item name="colorSurfaceDim">@color/colorSurfaceDim</item>
+        <item name="colorSurfaceBright">@color/colorSurfaceBright</item>
+        <item name="colorSurfaceContainerLowest">@color/colorSurfaceContainerLowest</item>
+        <item name="colorSurfaceContainerLow">@color/colorSurfaceContainerLow</item>
+        <item name="colorSurfaceContainer">@color/colorSurfaceContainer</item>
+        <item name="colorSurfaceContainerHigh">@color/colorSurfaceContainerHigh</item>
+        <item name="colorSurfaceContainerHighest">@color/colorSurfaceContainerHighest</item>
+        <item name="colorOutline">@color/colorOutline</item>
+        <item name="colorOutlineVariant">@color/colorOutlineVariant</item>
+        <item name="colorError">@color/colorError</item>
+        <item name="colorOnError">@color/colorOnError</item>
+        <item name="colorErrorContainer">@color/colorErrorContainer</item>
+        <item name="colorOnErrorContainer">@color/colorOnErrorContainer</item>
+        <!-- Material's tonal elevation overlay would wash raised surfaces with the frost
+             primary as their elevation rises. Every surface here is flat, and switching the
+             mechanism off keeps a later elevation bump from bringing the wash back. -->
+        <item name="elevationOverlayEnabled">false</item>
+
+        <!-- ── 2. Window chrome ──
+             Status and navigation bar colours are not set here: applyTriviaSystemBars
+             (ActivityExtensions.kt) draws edge to edge with transparent bars. -->
         <item name="android:windowBackground">@color/colorBackground</item>
     </style>
 
@@ -20,8 +81,10 @@
          tools:ignore reason: declared ahead of its first screen. -->
     <style name="Theme.Trivia.Overlay" parent="Theme.Trivia" tools:ignore="UnusedResources" />
 
-    <!-- core-splashscreen: the platform splash on Android 12+, a faithful backport below it,
-         so a cold start looks the same across the whole minSdk range. -->
+    <!-- core-splashscreen: the platform splash on Android 12+, a faithful backport below it, so
+         a cold start looks the same across the whole minSdk range. The system draws this
+         window from the device's configuration before the app runs, which is why
+         colorBackground has a single, dark value. -->
     <style name="Theme.App.Starting" parent="Theme.SplashScreen">
         <item name="windowSplashScreenBackground">@color/colorBackground</item>
         <item name="windowSplashScreenAnimatedIcon">@mipmap/ic_launcher</item>

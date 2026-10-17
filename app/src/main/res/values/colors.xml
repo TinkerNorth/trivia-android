@@ -1,8 +1,110 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-    SEMANTIC COLOURS: roles mapped to primitives. Layouts, themes and Kotlin reference only
-    these names.
+    SEMANTIC COLOUR TOKENS: names by role, mapped to primitives in colors_primitives.xml.
+    This is the file layouts, drawables, styles and Kotlin consult. If you are tempted to put
+    a literal #… in a layout, look here first: a new semantic name with a primitive behind it
+    is almost always the right answer.
+
+    Dark only, and deliberately without a values-night/ copy. The system draws the starting
+    window from the device's own configuration before any app code runs, and most TVs report
+    "not night", so a light palette here would flash a light splash into a dark room before
+    every movie night. TriviaApplication still pins night mode, which keeps the DayNight
+    parent theme on its dark base.
+
+    Two families:
+      - Material slots, named exactly like the Material 3 theme attributes they back
+        (colorPrimary, colorSurfaceContainerHigh, …). Theme.Trivia pins every one, so no
+        Material widget computes an off-brand tone from its own default palette.
+      - App roles, named for the intent at the callsite.
+
+    Contrast for every pair the app paints is tabulated in docs/design-system.md.
 -->
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <!-- ===== Background and surfaces =====
+         The page is nord0 and cards are nord1, as on tinkernorth.com. The inverse pair is
+         the website's light surface and text, for the rare widget that inverts. -->
     <color name="colorBackground">@color/nord0</color>
+    <color name="colorOnBackground">@color/nord4</color>
+    <color name="colorSurface">@color/nord1</color>
+    <color name="colorOnSurface">@color/nord4</color>
+    <color name="colorSurfaceVariant">@color/nord2</color>
+    <color name="colorOnSurfaceVariant">@color/tn_text_secondary_dark</color>
+    <color name="colorSurfaceInverse">@color/nord5</color>
+    <color name="colorOnSurfaceInverse">@color/nord0</color>
+
+    <!-- ===== Surface containers =====
+         Material's depth ramp, walked up Polar Night: Lowest and Dim are the page, Low and
+         the default container are the card surface, High is the raised surface dialogs sit
+         on, Highest and Bright are nord3. -->
+    <color name="colorSurfaceDim">@color/nord0</color>
+    <color name="colorSurfaceBright">@color/nord3</color>
+    <color name="colorSurfaceContainerLowest">@color/nord0</color>
+    <color name="colorSurfaceContainerLow">@color/nord1</color>
+    <color name="colorSurfaceContainer">@color/nord1</color>
+    <color name="colorSurfaceContainerHigh">@color/nord2</color>
+    <color name="colorSurfaceContainerHighest">@color/nord3</color>
+
+    <!-- ===== Outlines =====
+         colorOutline draws boundaries a viewer has to find (an empty text field, an outlined
+         button), so it uses the muted text tone, which clears 3:1 on every surface.
+         colorOutlineVariant is the quiet structural hairline (dividers). -->
+    <color name="colorOutline">@color/tn_text_secondary_dark</color>
+    <color name="colorOutlineVariant">@color/nord2</color>
+
+    <!-- ===== Primary =====
+         The frost accent with page-coloured text on it, the website's primary button. Nord
+         has one frost tone per role, so the fixed variants (which stay put across light and
+         dark in Material's model) repeat the primary. The container is the deeper frost,
+         nord10. The inverse primary is the website's light-theme accent. -->
+    <color name="colorPrimary">@color/nord8</color>
+    <color name="colorOnPrimary">@color/nord0</color>
+    <color name="colorPrimaryContainer">@color/nord10</color>
+    <color name="colorOnPrimaryContainer">@color/nord6</color>
+    <color name="colorPrimaryInverse">@color/tn_accent_light</color>
+    <color name="colorPrimaryFixed">@color/nord8</color>
+    <color name="colorPrimaryFixedDim">@color/nord8</color>
+    <color name="colorOnPrimaryFixed">@color/nord0</color>
+    <color name="colorOnPrimaryFixedVariant">@color/nord1</color>
+
+    <!-- ===== Secondary =====
+         The website's secondary accent. Its container is a neutral lift (nord3) with the
+         strongest text on it. -->
+    <color name="colorSecondary">@color/nord9</color>
+    <color name="colorOnSecondary">@color/nord0</color>
+    <color name="colorSecondaryContainer">@color/nord3</color>
+    <color name="colorOnSecondaryContainer">@color/nord6</color>
+    <color name="colorSecondaryFixed">@color/nord9</color>
+    <color name="colorSecondaryFixedDim">@color/nord9</color>
+    <color name="colorOnSecondaryFixed">@color/nord0</color>
+    <color name="colorOnSecondaryFixedVariant">@color/nord1</color>
+
+    <!-- ===== Tertiary =====
+         The spotlight yellow, the warm complement to the frost accent. -->
+    <color name="colorTertiary">@color/nord13</color>
+    <color name="colorOnTertiary">@color/nord0</color>
+    <color name="colorTertiaryContainer">@color/nord3</color>
+    <color name="colorOnTertiaryContainer">@color/nord13</color>
+    <color name="colorTertiaryFixed">@color/nord13</color>
+    <color name="colorTertiaryFixedDim">@color/nord13</color>
+    <color name="colorOnTertiaryFixed">@color/nord0</color>
+    <color name="colorOnTertiaryFixedVariant">@color/nord1</color>
+
+    <!-- ===== Error =====
+         nord11 reads only as a fill, a border or large text (3.05:1 on the page). Red text at
+         body size uses the lighter support-text tone instead. -->
+    <color name="colorError">@color/nord11</color>
+    <color name="colorOnError">@color/nord6</color>
+    <color name="colorErrorContainer">@color/tn_red_fill</color>
+    <color name="colorOnErrorContainer">@color/nord6</color>
+
+    <!-- ===== Status and support =====
+         Declared with the palette, ahead of their first screens (the connection check's
+         status line, the donate screens and the support reminder), so each carries
+         tools:ignore="UnusedResources" until a layout or style first paints with it.
+         colorSupport is the heart and the support stroke, colorSupportFill the solid
+         support button, colorSupportText red text that reads at body size. -->
+    <color name="colorSuccess" tools:ignore="UnusedResources">@color/nord14</color>
+    <color name="colorSupport" tools:ignore="UnusedResources">@color/nord11</color>
+    <color name="colorSupportFill" tools:ignore="UnusedResources">@color/tn_red_fill</color>
+    <color name="colorSupportText" tools:ignore="UnusedResources">@color/tn_red_text_dark</color>
 </resources>
