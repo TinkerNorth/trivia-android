@@ -22,11 +22,12 @@ class ActivityBaseClassTest {
 
     private val bases: Set<Class<*>> = setOf(BaseScreenActivity::class.java, BaseImmersiveActivity::class.java)
 
+    // Every source set's manifest: a flavor's or the debug build's own screens are declared in theirs.
     private fun manifestActivities(): List<String> =
-        ACTIVITY_NAME
-            .findAll(File(moduleDir, "src/main/AndroidManifest.xml").readText())
-            .map { qualified(it.groupValues[1]) }
-            .toList()
+        PRODUCTION_SOURCE_SETS
+            .map { File(moduleDir, "src/$it/AndroidManifest.xml") }
+            .filter { it.isFile }
+            .flatMap { manifest -> ACTIVITY_NAME.findAll(manifest.readText()).map { qualified(it.groupValues[1]) }.toList() }
 
     private fun sourceActivities(): List<Class<*>> =
         PRODUCTION_SOURCE_SETS
@@ -40,8 +41,9 @@ class ActivityBaseClassTest {
     private fun load(name: String): Class<*> = Class.forName(name, false, javaClass.classLoader)
 
     @Test
-    fun `the manifest and the sources are read, so an empty sweep cannot pass by accident`() {
+    fun `the manifests and the sources are read, so an empty sweep cannot pass by accident`() {
         assertTrue("no manifest activity was read", manifestActivities().isNotEmpty())
+        assertTrue("the debug manifest was not read", manifestActivities().any { it.endsWith(".debug.DebugLaunchActivity") })
         assertTrue("the two screen bases were not found in the sources", sourceActivities().containsAll(bases))
     }
 

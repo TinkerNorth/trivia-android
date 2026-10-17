@@ -47,6 +47,21 @@ adb reverse tcp:8787 tcp:8787
 Debug builds accept `http` for `localhost` and `127.0.0.1` only. Release
 builds read `https` servers only.
 
+Debug builds can also start a pack without going through the menus, which
+suits trying a server and automating a check:
+
+```sh
+adb shell am start -n com.tinkernorth.trivia/.debug.DebugLaunchActivity \
+    --es server http://127.0.0.1:8787 --es pack sample-movie-night
+```
+
+`server` sets the server address, as Settings does, and `pack` is the `id`
+of the catalog entry to prepare; the player opens on its preparation. Leave
+out `pack` to open the player on the trivia in progress instead. If the app
+is already showing the player, add `--activity-clear-task`: Android
+otherwise brings the running app to the front and the launcher never sees
+the new request. The launcher exists in debug builds only.
+
 ## Checking a server
 
 `scripts/check_trivia_server.py` reads a server the way the app does and

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The debug launcher's status lines (activity_debug_launch.xml). Debug builds only: a developer
+     tool that never ships, so none of it is translated. -->
+<resources>
+    <string name="debug_launch_loading" translatable="false">Loading the catalog…</string>
+    <string name="debug_launch_bad_server" translatable="false">Not a server address: %1$s</string>
+    <string name="debug_launch_no_pack" translatable="false">No playable pack with the id %1$s on this server.</string>
+    <string name="debug_launch_catalog_failed" translatable="false">The catalog did not load: %1$s.</string>
+</resources>

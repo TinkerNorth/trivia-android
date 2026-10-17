@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The debug launcher: one status line while the catalog loads, or why the pack could not start. -->
+<TextView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/tvStatus"
+    style="@style/TextAppearance.Trivia.Body"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    tools:text="@string/debug_launch_loading" />

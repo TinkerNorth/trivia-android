@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <application>
+        <!-- Debug builds only: starts a pack straight from adb (see api/README.md), for trying a
+             server and for automation. Exported so adb can start it; release builds have no such
+             entry point. -->
+        <activity
+            android:name=".debug.DebugLaunchActivity"
+            android:exported="true"
+            android:resizeableActivity="true"
+            android:configChanges="keyboard|keyboardHidden|navigation" />
+    </application>
+</manifest>
