@@ -1,0 +1,108 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    CANONICAL TYPOGRAPHY: the closed set of TextAppearance.Trivia.* styles. Every TextView in
+    res/layout adopts one via style="@style/…", and Theme.Trivia maps Material's type slots
+    onto the same set, so Material widgets speak in the same voice.
+
+    Naming:
+      TextAppearance.Trivia.<Role>
+        Role = Display / Headline / Title / Body / Label / Button
+
+    Families follow tinkernorth.com: Roboto Mono for anything title-like (the product title,
+    screen titles, labels, the wordmark lockup), Inter for reading (card titles, body copy,
+    buttons). Regular and bold resolve through the family XMLs (@font/inter, @font/roboto_mono
+    plus textStyle); medium and semibold name their own file, because picking an in-between
+    weight out of a family needs textFontWeight, which Android honours only from API 28.
+
+    Sizes come from the role-named text_* dimens: phone sizes in values/dimens.xml, ten-foot
+    sizes in values-television/dimens.xml. Nothing is set under 14sp.
+
+    Application:
+      style="@style/TextAppearance.Trivia.X", NOT android:textAppearance. The style form
+      applies every attribute including lineSpacingMultiplier; android:textAppearance
+      silently drops line spacing. LayoutResourceRulesTest enforces both halves.
+
+    Letter-spacing canon: 0.08 on Label (mono eyebrows, set in capitals in the string), 0.01
+    on the Roboto Mono titles (the website's slight heading tracking), the platform default
+    of 0 everywhere else.
+
+    Every style has parent="" so its attribute list is fully enumerated here: no surprise
+    inheritance from Material or AppCompat text-appearance defaults.
+-->
+<resources>
+
+    <!-- ============================================================
+         DISPLAY: the product title on the main menu, the largest type in
+         the chrome. Roboto Mono Bold in the accent, like the wordmark.
+         ============================================================ -->
+    <style name="TextAppearance.Trivia.Display" parent="">
+        <item name="android:textSize">@dimen/text_display</item>
+        <item name="android:textColor">@color/colorPrimary</item>
+        <item name="android:fontFamily">@font/roboto_mono</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:letterSpacing">0.01</item>
+        <item name="android:lineSpacingMultiplier">1.1</item>
+    </style>
+
+    <!-- ============================================================
+         HEADLINE: screen titles. Roboto Mono SemiBold in the accent, the
+         website's h1 to h3 treatment.
+         ============================================================ -->
+    <style name="TextAppearance.Trivia.Headline" parent="">
+        <item name="android:textSize">@dimen/text_headline</item>
+        <item name="android:textColor">@color/colorPrimary</item>
+        <item name="android:fontFamily">@font/roboto_mono_semibold</item>
+        <item name="android:textStyle">normal</item>
+        <item name="android:letterSpacing">0.01</item>
+        <item name="android:lineSpacingMultiplier">1.15</item>
+    </style>
+
+    <!-- ============================================================
+         TITLE: card and row titles, the things a viewer picks with the
+         remote. Inter Medium in the strongest text colour.
+         ============================================================ -->
+    <style name="TextAppearance.Trivia.Title" parent="">
+        <item name="android:textSize">@dimen/text_title</item>
+        <item name="android:textColor">@color/colorOnSurfaceStrong</item>
+        <item name="android:fontFamily">@font/inter_medium</item>
+        <item name="android:textStyle">normal</item>
+        <item name="android:lineSpacingMultiplier">1.2</item>
+    </style>
+
+    <!-- ============================================================
+         BODY: descriptions and supporting copy. Muted, with the line
+         height a few lines of prose need at a distance.
+         ============================================================ -->
+    <style name="TextAppearance.Trivia.Body" parent="">
+        <item name="android:textSize">@dimen/text_body</item>
+        <item name="android:textColor">@color/colorMuted</item>
+        <item name="android:fontFamily">@font/inter</item>
+        <item name="android:textStyle">normal</item>
+        <item name="android:lineSpacingMultiplier">1.35</item>
+    </style>
+
+    <!-- ============================================================
+         LABEL: eyebrows, section headers and the wordmark lockup. Strings
+         supply their own capitals, so translations decide their own case.
+         ============================================================ -->
+    <style name="TextAppearance.Trivia.Label" parent="">
+        <item name="android:textSize">@dimen/text_label</item>
+        <item name="android:textColor">@color/colorMuted</item>
+        <item name="android:fontFamily">@font/roboto_mono_semibold</item>
+        <item name="android:textStyle">normal</item>
+        <item name="android:letterSpacing">0.08</item>
+    </style>
+
+    <!-- ============================================================
+         BUTTON: button labels, sentence case. Each button style sets its
+         own text colour over this one.
+         ============================================================ -->
+    <style name="TextAppearance.Trivia.Button" parent="">
+        <item name="android:textSize">@dimen/text_button</item>
+        <item name="android:textColor">@color/colorOnSurface</item>
+        <item name="android:fontFamily">@font/inter_medium</item>
+        <item name="android:textStyle">normal</item>
+        <item name="android:textAllCaps">false</item>
+    </style>
+
+</resources>

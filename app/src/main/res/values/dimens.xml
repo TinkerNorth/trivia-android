@@ -1,12 +1,27 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
     SEMANTIC TOKENS: sizes named by use and mapped to primitives. This is the file every
-    layout and Kotlin source references; if a size is missing, add its primitive first and
-    point a semantic name at it.
+    layout, style and Kotlin source references; if a size is missing, add its primitive first
+    and point a semantic name at it.
+
+    Values here are the phone and tablet sizes. values-television/dimens.xml overrides the
+    tokens a ten-foot screen needs larger (the type scale) or different (the overscan-safe
+    margins), under the same names, so no layout or style knows which one it got.
 -->
 <resources>
     <!-- ============================================================
          SPACING (T-shirt scale for margins, gaps, and generic padding)
          ============================================================ -->
     <dimen name="spacing_6xl">@dimen/size_24</dimen>
+
+    <!-- ============================================================
+         TEXT SIZES: role-named, mapped to the sp scale. text_appearance.xml is the one
+         consumer; see it for the role each size belongs to.
+         ============================================================ -->
+    <dimen name="text_label">@dimen/text_14</dimen>
+    <dimen name="text_body">@dimen/text_16</dimen>
+    <dimen name="text_button">@dimen/text_16</dimen>
+    <dimen name="text_title">@dimen/text_18</dimen>
+    <dimen name="text_headline">@dimen/text_24</dimen>
+    <dimen name="text_display">@dimen/text_36</dimen>
 </resources>

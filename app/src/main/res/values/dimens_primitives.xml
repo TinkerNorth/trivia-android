@@ -1,7 +1,31 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-    PRIMITIVES: raw sizes. Referenced only from dimens.xml, never from layouts or Kotlin.
+    PRIMITIVES: the raw scale. Every unique dp/sp value used as a dimension lives here exactly
+    once. Referenced only from dimens.xml (and its values-television override), never from
+    layouts or Kotlin.
+
+    Naming: size_N for dp and text_N for sp, where N is the value. The name is value-encoded so
+    a grep for the literal number still finds the token, and a redesign repoints a semantic
+    name at a different primitive instead of renaming callsites.
+
+    Not here: 0dp (Android's own "let the weight or constraint decide" sentinel), and vector
+    drawable canvas sizes (artwork geometry, scaled at every callsite).
+
+    The sp scale starts at 14sp on purpose: nothing in the app is set smaller, because the
+    smallest text still has to read from a sofa three metres from the TV.
 -->
 <resources>
+    <!-- ===== dp scale ===== -->
     <dimen name="size_24">24dp</dimen>
+
+    <!-- ===== sp scale ===== -->
+    <dimen name="text_14">14sp</dimen>
+    <dimen name="text_16">16sp</dimen>
+    <dimen name="text_18">18sp</dimen>
+    <dimen name="text_20">20sp</dimen>
+    <dimen name="text_22">22sp</dimen>
+    <dimen name="text_24">24sp</dimen>
+    <dimen name="text_32">32sp</dimen>
+    <dimen name="text_36">36sp</dimen>
+    <dimen name="text_48">48sp</dimen>
 </resources>

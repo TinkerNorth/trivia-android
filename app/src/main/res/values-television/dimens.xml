@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    TEN-FOOT OVERRIDES: the tokens a TV needs larger or different, under the names
+    values/dimens.xml declares. A 1080p TV is a 960x540dp canvas watched from a sofa, so the
+    type scale moves up a step or two (brand sizes for a room-viewed screen; nothing under
+    14sp) while spacing and component sizes keep their phone values.
+-->
+<resources>
+    <!-- ============================================================
+         TEXT SIZES
+         ============================================================ -->
+    <dimen name="text_label">@dimen/text_16</dimen>
+    <dimen name="text_body">@dimen/text_18</dimen>
+    <dimen name="text_button">@dimen/text_20</dimen>
+    <dimen name="text_title">@dimen/text_22</dimen>
+    <dimen name="text_headline">@dimen/text_32</dimen>
+    <dimen name="text_display">@dimen/text_48</dimen>
+</resources>

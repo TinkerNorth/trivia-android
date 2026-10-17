@@ -97,6 +97,13 @@
     <color name="colorErrorContainer">@color/tn_red_fill</color>
     <color name="colorOnErrorContainer">@color/nord6</color>
 
+    <!-- ===== Text roles =====
+         colorOnSurfaceStrong is the strongest text, for the titles a viewer picks (nord6:
+         crisper than body text at a distance, without pure-white glare). colorMuted is
+         secondary text, the website's text-secondary. -->
+    <color name="colorOnSurfaceStrong">@color/nord6</color>
+    <color name="colorMuted">@color/tn_text_secondary_dark</color>
+
     <!-- ===== Status and support =====
          Declared with the palette, ahead of their first screens (the connection check's
          status line, the donate screens and the support reminder), so each carries

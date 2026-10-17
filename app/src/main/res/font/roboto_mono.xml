@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Roboto Mono 3.001 (SIL Open Font License 1.1, assets/licenses/fonts/RobotoMono-OFL.txt),
+     the title face. One static file per weight, subset to Latin; the semibold file is the
+     variable font instanced at wght 600, the weight tinkernorth.com sets its headings in.
+     Both the android: and the app: attributes are declared: AppCompat reads the app: copy on
+     every API level, the platform reads the android: copy from API 26 (hence
+     tools:targetApi). -->
+<font-family xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    tools:targetApi="26">
+    <font
+        android:font="@font/roboto_mono_regular"
+        android:fontStyle="normal"
+        android:fontWeight="400"
+        app:font="@font/roboto_mono_regular"
+        app:fontStyle="normal"
+        app:fontWeight="400" />
+    <font
+        android:font="@font/roboto_mono_semibold"
+        android:fontStyle="normal"
+        android:fontWeight="600"
+        app:font="@font/roboto_mono_semibold"
+        app:fontStyle="normal"
+        app:fontWeight="600" />
+    <font
+        android:font="@font/roboto_mono_bold"
+        android:fontStyle="normal"
+        android:fontWeight="700"
+        app:font="@font/roboto_mono_bold"
+        app:fontStyle="normal"
+        app:fontWeight="700" />
+</font-family>
