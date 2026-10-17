@@ -20,7 +20,7 @@ import com.tinkernorth.trivia.core.model.SkipReason
 import com.tinkernorth.trivia.core.model.SlideTheme
 import com.tinkernorth.trivia.core.model.TINKERNORTH_SLIDE_THEME
 import com.tinkernorth.trivia.core.model.parseAppVersion
-import com.tinkernorth.trivia.core.model.preferredMode
+import com.tinkernorth.trivia.core.portrait.preferredMode
 import com.tinkernorth.trivia.di.AppModule
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray

@@ -28,16 +28,3 @@ enum class PortraitMode {
     OnDevice,
     Placeholder,
 }
-
-/**
- * The mode the sources ask for before anything downloads: the first of silhouette and cutout
- * together, cutout alone, then the original photo. Preparation moves a portrait further down the
- * list when one of its files fails.
- */
-fun PortraitSources.preferredMode(): PortraitMode =
-    when {
-        silhouette != null && cutout != null -> PortraitMode.Prepared
-        cutout != null -> PortraitMode.Derived
-        original != null -> PortraitMode.OnDevice
-        else -> PortraitMode.Placeholder
-    }
