@@ -1,0 +1,15 @@
+{
+    "schemaVersion": 1,
+    "questions": [
+        { "id": "file", "type": "true_false", "statement": "In Cinderella, a pumpkin becomes a coach.", "answer": true, "image": "file:///etc/passwd" },
+        { "id": "ftp", "type": "true_false", "statement": "In Cinderella, a pumpkin becomes a coach.", "answer": true, "image": "ftp://example.com/pictures/castle.png" },
+        { "id": "user-info", "type": "true_false", "statement": "In Cinderella, a pumpkin becomes a coach.", "answer": true, "image": "https://user:secret@example.com/pictures/castle.png" },
+        { "id": "javascript", "type": "true_false", "statement": "In Cinderella, a pumpkin becomes a coach.", "answer": true, "image": "javascript:alert(1)" },
+        { "id": "http", "type": "true_false", "statement": "In Cinderella, a pumpkin becomes a coach.", "answer": true, "image": "http://example.com/pictures/castle.png" },
+        { "id": "empty", "type": "true_false", "statement": "In Cinderella, a pumpkin becomes a coach.", "answer": true, "image": "" },
+        { "id": "space", "type": "true_false", "statement": "In Cinderella, a pumpkin becomes a coach.", "answer": true, "image": "pictures/a castle.png" },
+        { "id": "data", "type": "true_false", "statement": "In Cinderella, a pumpkin becomes a coach.", "answer": true, "image": "data:image/png;base64,iVBORw0KGgo=" },
+        { "id": "relative", "type": "true_false", "statement": "In Cinderella, a pumpkin becomes a coach.", "answer": true, "image": "pictures/castle.png" },
+        { "id": "same-scheme", "type": "true_false", "statement": "In Cinderella, a pumpkin becomes a coach.", "answer": true, "image": "//cdn.example.com/pictures/castle.png" }
+    ]
+}

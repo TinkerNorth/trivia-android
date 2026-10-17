@@ -1,0 +1,23 @@
+{
+    "schemaVersion": 1,
+    "questionSeconds": 2,
+    "answerSeconds": 400,
+    "questions": [
+        {
+            "id": "q1",
+            "type": "true_false",
+            "statement": "In Toy Story, Woody is a cowboy.",
+            "answer": true,
+            "questionSeconds": 4.5,
+            "answerSeconds": "20"
+        },
+        {
+            "id": "q2",
+            "type": "true_false",
+            "statement": "In Toy Story, Buzz Lightyear is a space ranger.",
+            "answer": true,
+            "questionSeconds": 5,
+            "answerSeconds": 300
+        }
+    ]
+}

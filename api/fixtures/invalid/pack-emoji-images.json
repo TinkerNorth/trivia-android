@@ -1,0 +1,19 @@
+{
+    "schemaVersion": 1,
+    "questions": [
+        { "id": "q1", "type": "emoji", "emoji": "🎈🏠", "images": [], "answer": "Up" },
+        {
+            "id": "q2",
+            "type": "emoji",
+            "emoji": "🏎️⚡",
+            "images": [
+                "emoji/1.png", "emoji/2.png", "emoji/3.png", "emoji/4.png", "emoji/5.png",
+                "emoji/6.png", "emoji/7.png", "emoji/8.png", "emoji/9.png"
+            ],
+            "answer": "Cars"
+        },
+        { "id": "q3", "type": "emoji", "emoji": "🎈🏠", "images": ["emoji/1f388.png", "ftp://example.com/emoji/1f3e0.png"], "answer": "Up" },
+        { "id": "q4", "type": "emoji", "emoji": "❄️⛄", "images": "emoji/2744.png", "answer": "Frozen" },
+        { "id": "q5", "type": "emoji", "emoji": "🎈🏠", "images": ["emoji/1f388.png", "emoji/1f3e0.png"], "answer": "Up" }
+    ]
+}

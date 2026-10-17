@@ -1,0 +1,47 @@
+{
+    "schemaVersion": 1,
+    "questions": [
+        {
+            "id": "portrait-is-text",
+            "type": "mystery_star",
+            "name": "Neil Armstrong",
+            "clues": ["I commanded Apollo 11."],
+            "portrait": "stars/armstrong.png"
+        },
+        {
+            "id": "bad-cutout",
+            "type": "mystery_star",
+            "name": "Neil Armstrong",
+            "clues": ["I commanded Apollo 11."],
+            "portrait": { "silhouette": "stars/armstrong-silhouette.png", "cutout": "ftp://example.com/armstrong-cutout.png" }
+        },
+        {
+            "id": "bad-silhouette",
+            "type": "mystery_star",
+            "name": "Mae Jemison",
+            "clues": ["I flew on the Space Shuttle Endeavour in 1992."],
+            "portrait": { "silhouette": "javascript:void(0)", "cutout": "stars/jemison-cutout.webp" }
+        },
+        {
+            "id": "focus-out-of-range",
+            "type": "mystery_star",
+            "name": "Sally Ride",
+            "clues": ["I was the first American woman in space."],
+            "portrait": { "original": "stars/ride.jpg", "focus": { "x": 1.5, "y": 0.4 } }
+        },
+        {
+            "id": "focus-without-y",
+            "type": "mystery_star",
+            "name": "Sally Ride",
+            "clues": ["I was the first American woman in space."],
+            "portrait": { "original": "stars/ride.jpg", "focus": { "x": 0.5 } }
+        },
+        {
+            "id": "credit-is-a-number",
+            "type": "mystery_star",
+            "name": "Mae Jemison",
+            "clues": ["I flew on the Space Shuttle Endeavour in 1992."],
+            "portrait": { "cutout": "stars/jemison-cutout.webp", "original": "stars/jemison.jpg", "credit": 42 }
+        }
+    ]
+}

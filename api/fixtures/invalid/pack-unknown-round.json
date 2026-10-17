@@ -1,0 +1,9 @@
+{
+    "schemaVersion": 1,
+    "questions": [
+        { "id": "q1", "type": "multiple_choice", "round": "lightning", "prompt": "In Up, what is the name of the talking dog?", "options": ["Dug", "Rex", "Bolt"], "answer": 0 },
+        { "id": "q2", "type": "multiple_choice", "round": 3, "prompt": "In Cars, what number is Lightning McQueen?", "options": ["95", "43", "86"], "answer": 0 },
+        { "id": "q3", "type": "multiple_choice", "round": "Standard", "prompt": "In Finding Nemo, what is the name of Nemo's dad?", "options": ["Marlin", "Gill", "Crush"], "answer": 0 },
+        { "id": "q4", "type": "multiple_choice", "round": null, "prompt": "In The Incredibles, what is the name of the baby?", "options": ["Dash", "Jack-Jack"], "answer": 1 }
+    ]
+}

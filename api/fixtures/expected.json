@@ -403,6 +403,133 @@
                     { "at": "/questions/8", "id": "q9", "reason": "MissingField" }
                 ]
             }
+        },
+        {
+            "file": "invalid/pack-seconds-out-of-range.json",
+            "kind": "pack",
+            "schemaValid": false,
+            "client": {
+                "outcome": "Ok", "questions": 2,
+                "defaulted": [
+                    "/questionSeconds",
+                    "/answerSeconds",
+                    "/questions/0/questionSeconds",
+                    "/questions/0/answerSeconds"
+                ]
+            }
+        },
+        {
+            "file": "invalid/pack-long-optional-text.json",
+            "kind": "pack",
+            "schemaValid": false,
+            "client": {
+                "outcome": "Ok", "questions": 5,
+                "portraits": { "reveal-121": "Placeholder" },
+                "truncated": [
+                    "/title",
+                    "/questions/0/funFact",
+                    "/questions/0/movie",
+                    "/questions/1/fullLine",
+                    "/questions/1/speaker",
+                    "/questions/2/hint",
+                    "/questions/3/reveal",
+                    "/questions/3/portrait/credit"
+                ]
+            }
+        },
+        {
+            "file": "invalid/pack-credits.json",
+            "kind": "pack",
+            "schemaValid": false,
+            "client": {
+                "outcome": "Ok", "questions": 1,
+                "defaulted": ["/credits/2", "/credits/3"],
+                "truncated": ["/credits/1", "/credits"]
+            }
+        },
+        {
+            "file": "invalid/pack-unknown-round.json",
+            "kind": "pack",
+            "schemaValid": false,
+            "client": {
+                "outcome": "Ok", "questions": 4,
+                "defaulted": ["/questions/0/round", "/questions/1/round", "/questions/2/round"]
+            }
+        },
+        {
+            "file": "invalid/pack-scrambled.json",
+            "kind": "pack",
+            "schemaValid": false,
+            "client": {
+                "outcome": "Ok", "questions": 8,
+                "defaulted": [
+                    "/questions/0/scrambled",
+                    "/questions/1/scrambled",
+                    "/questions/2/scrambled",
+                    "/questions/5/scrambled",
+                    "/questions/6/scrambled",
+                    "/questions/7/scrambled"
+                ]
+            }
+        },
+        {
+            "file": "invalid/pack-emoji-images.json",
+            "kind": "pack",
+            "schemaValid": false,
+            "client": {
+                "outcome": "Ok", "questions": 5,
+                "defaulted": ["/questions/0/images", "/questions/1/images", "/questions/2/images", "/questions/3/images"],
+                "resolvedUrls": {
+                    "/questions/4/images/0": "https://example.com/v1/packs/emoji/1f388.png",
+                    "/questions/4/images/1": "https://example.com/v1/packs/emoji/1f3e0.png"
+                }
+            }
+        },
+        {
+            "file": "invalid/pack-url-schemes.json",
+            "kind": "pack",
+            "schemaValid": false,
+            "client": {
+                "outcome": "Ok", "questions": 10,
+                "defaulted": [
+                    "/questions/0/image",
+                    "/questions/1/image",
+                    "/questions/2/image",
+                    "/questions/3/image",
+                    "/questions/4/image",
+                    "/questions/5/image",
+                    "/questions/6/image",
+                    "/questions/7/image"
+                ],
+                "resolvedUrls": {
+                    "/questions/8/image": "https://example.com/v1/packs/pictures/castle.png",
+                    "/questions/9/image": "https://cdn.example.com/pictures/castle.png"
+                }
+            }
+        },
+        {
+            "file": "invalid/pack-portrait-fields.json",
+            "kind": "pack",
+            "schemaValid": false,
+            "client": {
+                "outcome": "Ok", "questions": 6,
+                "portraits": {
+                    "portrait-is-text": "Placeholder",
+                    "bad-cutout": "Placeholder",
+                    "bad-silhouette": "Derived",
+                    "focus-out-of-range": "OnDevice",
+                    "focus-without-y": "OnDevice",
+                    "credit-is-a-number": "Derived"
+                },
+                "defaulted": [
+                    "/questions/0/portrait",
+                    "/questions/1/portrait/cutout",
+                    "/questions/2/portrait/silhouette",
+                    "/questions/3/portrait/focus",
+                    "/questions/4/portrait/focus",
+                    "/questions/5/portrait/credit"
+                ]
+            }
         }
     ],
     "sample": []
