@@ -10,7 +10,8 @@ import androidx.viewbinding.ViewBinding
 import com.tinkernorth.trivia.databinding.ScreenScaffoldBinding
 
 // Standard screens inflate their content into @layout/screen_scaffold, so the shared chrome, the
-// system-bar insets and the screen transitions are set up here once and no screen repeats them.
+// system-bar insets, the TV safe margins and the screen transitions are set up here once and no
+// screen repeats them.
 abstract class BaseScreenActivity : AppCompatActivity() {
     protected fun <B : ViewBinding> setScaffoldContent(inflate: (LayoutInflater, ViewGroup, Boolean) -> B): B {
         val scaffold = ScreenScaffoldBinding.inflate(layoutInflater)

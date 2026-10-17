@@ -1,12 +1,22 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Shared chrome for standard screens: content inflates into screenContent via
-     BaseScreenActivity.setScaffoldContent, which pads this root clear of the system bars. -->
+     BaseScreenActivity.setScaffoldContent. The root takes the system-bar insets as padding
+     (applyTriviaSystemBars), and screenContent adds the safe margins inside them: zero on
+     phones and tablets, the overscan-safe margins on a TV. Neither clips its children, so
+     content that grows past its bounds (a focused card at 1.05x) or scrolls under a margin
+     draws into the padding instead of being cut at its edge. -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
-    android:layout_height="match_parent">
+    android:layout_height="match_parent"
+    android:clipChildren="false"
+    android:clipToPadding="false">
 
     <FrameLayout
         android:id="@+id/screenContent"
         android:layout_width="match_parent"
-        android:layout_height="match_parent" />
+        android:layout_height="match_parent"
+        android:clipChildren="false"
+        android:clipToPadding="false"
+        android:paddingHorizontal="@dimen/screen_safe_margin_horizontal"
+        android:paddingVertical="@dimen/screen_safe_margin_vertical" />
 </FrameLayout>

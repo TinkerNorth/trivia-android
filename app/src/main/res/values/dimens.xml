@@ -15,6 +15,15 @@
     <dimen name="spacing_6xl">@dimen/size_24</dimen>
 
     <!-- ============================================================
+         SCREEN SAFE MARGINS: applied by screen_scaffold.xml around every
+         standard screen, inside the system-bar insets. Zero on phones and
+         tablets, where the insets already keep content off the edge;
+         values-television sets the TV's overscan-safe margins.
+         ============================================================ -->
+    <dimen name="screen_safe_margin_horizontal">0dp</dimen>
+    <dimen name="screen_safe_margin_vertical">0dp</dimen>
+
+    <!-- ============================================================
          TEXT SIZES: role-named, mapped to the sp scale. text_appearance.xml is the one
          consumer; see it for the role each size belongs to.
          ============================================================ -->

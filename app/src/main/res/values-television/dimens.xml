@@ -3,9 +3,18 @@
     TEN-FOOT OVERRIDES: the tokens a TV needs larger or different, under the names
     values/dimens.xml declares. A 1080p TV is a 960x540dp canvas watched from a sofa, so the
     type scale moves up a step or two (brand sizes for a room-viewed screen; nothing under
-    14sp) while spacing and component sizes keep their phone values.
+    14sp), the screen gains overscan-safe margins, and spacing and component sizes keep their
+    phone values.
 -->
 <resources>
+    <!-- ============================================================
+         SCREEN SAFE MARGINS: 5% of the 960x540dp canvas on each side, the
+         band a TV may crop (overscan). There are no system bars to inset
+         from, so these alone keep content on the panel.
+         ============================================================ -->
+    <dimen name="screen_safe_margin_horizontal">@dimen/size_48</dimen>
+    <dimen name="screen_safe_margin_vertical">@dimen/size_27</dimen>
+
     <!-- ============================================================
          TEXT SIZES
          ============================================================ -->
