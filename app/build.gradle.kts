@@ -182,6 +182,17 @@ android {
     testOptions {
         unitTests {
             isReturnDefaultValues = true
+            // The API contract tests read the schemas, fixtures and sample server under api/
+            // at the repository root. The folder is a declared input as well as a system
+            // property, so editing a fixture reruns them instead of leaving them up to date.
+            val apiDirectory = rootProject.layout.projectDirectory.dir("api")
+            all { test ->
+                test.inputs
+                    .dir(apiDirectory)
+                    .withPathSensitivity(PathSensitivity.RELATIVE)
+                    .withPropertyName("apiContract")
+                test.systemProperty("trivia.apiDir", apiDirectory.asFile.absolutePath)
+            }
         }
         // Run each instrumented test in its own process via Android Test Orchestrator,
         // clearing app state between them, so one test's session and stores never leak
@@ -217,6 +228,8 @@ dependencies {
     "playImplementation"(libs.billing)
     testImplementation(libs.junit)
     testImplementation(libs.kotlinx.coroutines.test)
+    // Validates api/fixtures and api/sample against api/schema; never on the app's classpath.
+    testImplementation(libs.json.schema.validator)
     androidTestImplementation(libs.androidx.junit)
     androidTestImplementation(libs.androidx.espresso.core)
     androidTestImplementation(libs.androidx.test.core)
