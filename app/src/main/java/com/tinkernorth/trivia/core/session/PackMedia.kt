@@ -1,0 +1,124 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
+// Copyright (C) 2026 Trivia contributors.
+
+package com.tinkernorth.trivia.core.session
+
+import com.tinkernorth.trivia.core.model.AudioTrack
+import com.tinkernorth.trivia.core.model.Pack
+import com.tinkernorth.trivia.core.model.Question
+import com.tinkernorth.trivia.core.model.SlideTheme
+import com.tinkernorth.trivia.core.net.MAX_AUDIO_BYTES
+import com.tinkernorth.trivia.core.net.MAX_FONT_BYTES
+import com.tinkernorth.trivia.core.net.MAX_IMAGE_BYTES
+import com.tinkernorth.trivia.core.net.MAX_PACK_DOWNLOAD_BYTES
+
+/** What a downloaded file must be, and the most it may weigh (docs/api.md, Sizes). */
+enum class MediaKind(
+    val maxBytes: Long,
+) {
+    Image(MAX_IMAGE_BYTES.toLong()),
+    Font(MAX_FONT_BYTES.toLong()),
+    Audio(MAX_AUDIO_BYTES.toLong()),
+}
+
+/**
+ * One file a session downloads. A URL names one file however many times the pack uses it; its first
+ * use decides its kind. [needsAlpha] says some use is a portrait's silhouette or cutout, which count as
+ * missing without transparency.
+ */
+data class MediaFile(
+    val url: String,
+    val kind: MediaKind,
+    val needsAlpha: Boolean = false,
+)
+
+/**
+ * Every file a session of [pack] downloads, each once, in a fixed order: each question's pictogram,
+ * emoji pictures and portrait pictures in pack order, then [theme]'s fonts, backgrounds and
+ * decorations, then [music]'s track (null for the bundled one, which needs no download). Every portrait
+ * picture is fetched, the original too, so the order of portrait modes can fall back without a second
+ * trip to the server.
+ */
+fun mediaOf(
+    pack: Pack,
+    theme: SlideTheme,
+    music: AudioTrack?,
+): List<MediaFile> {
+    val track = listOfNotNull(music?.let { MediaFile(it.url, MediaKind.Audio) })
+    val uses = pack.questions.flatMap(::mediaUsesOf) + themeMediaOf(theme) + track
+    return uses
+        .groupBy(MediaFile::url)
+        .map { (_, sameUrl) -> sameUrl.first().copy(needsAlpha = sameUrl.any(MediaFile::needsAlpha)) }
+}
+
+/**
+ * The most a session of [packBytes] of pack document and [media] can write: every file at its limit, but
+ * never more than the 250 MB a pack may download. A preparation needs this much space and 50 MB more.
+ */
+fun preparationEstimateBytes(
+    packBytes: Long,
+    media: List<MediaFile>,
+): Long = (packBytes + media.sumOf { it.kind.maxBytes }).coerceAtMost(MAX_PACK_DOWNLOAD_BYTES)
+
+/** The emoji questions that show their emoji as text: those without `images`, or with a picture that failed. */
+fun emojiWithoutPictures(
+    pack: Pack,
+    keptUrls: Set<String>,
+): List<Question.Emoji> =
+    pack.questions
+        .filterIsInstance<Question.Emoji>()
+        .filter { it.images.isEmpty() || !keptUrls.containsAll(it.images) }
+
+/**
+ * What is left of the 250 MB one pack may download, shared by downloads that run at the same time. Each
+ * download reserves the most it may take before it starts and gives back what it did not use when it
+ * ends, so together they never pass the limit; a file that would is cut off and counts as missing.
+ * Safe from any thread.
+ */
+class DownloadBudget(
+    limitBytes: Long,
+) {
+    private val lock = Any()
+    private var left = limitBytes.coerceAtLeast(0)
+
+    /** Reserves room for a file of at most [maxBytes] and returns the cap its download gets: 0 when nothing is left. */
+    fun reserve(maxBytes: Long): Long =
+        synchronized(lock) {
+            val granted = maxBytes.coerceIn(0, left)
+            left -= granted
+            granted
+        }
+
+    /** Ends a download that reserved [reservedBytes] and wrote [writtenBytes], giving back the difference. */
+    fun settle(
+        reservedBytes: Long,
+        writtenBytes: Long,
+    ) {
+        synchronized(lock) { left += (reservedBytes - writtenBytes.coerceIn(0, reservedBytes)) }
+    }
+
+    val leftBytes: Long get() = synchronized(lock) { left }
+}
+
+private fun mediaUsesOf(question: Question): List<MediaFile> {
+    val pictogram = listOfNotNull(question.common.image?.let { MediaFile(it, MediaKind.Image) })
+    val pictures =
+        when (question) {
+            is Question.Emoji -> question.images.map { MediaFile(it, MediaKind.Image) }
+            is Question.MysteryStar ->
+                listOfNotNull(
+                    question.portrait.silhouette?.let { MediaFile(it, MediaKind.Image, needsAlpha = true) },
+                    question.portrait.cutout?.let { MediaFile(it, MediaKind.Image, needsAlpha = true) },
+                    question.portrait.original?.let { MediaFile(it, MediaKind.Image) },
+                )
+            is Question.MultipleChoice, is Question.TrueFalse, is Question.FinishTheLine, is Question.MixedUpTitle -> emptyList()
+        }
+    return pictogram + pictures
+}
+
+private fun themeMediaOf(theme: SlideTheme): List<MediaFile> {
+    val fonts = listOfNotNull(theme.fonts.display, theme.fonts.body).map { MediaFile(it, MediaKind.Font) }
+    val backgrounds = theme.backgrounds
+    val backgroundUrls = listOfNotNull(backgrounds.default, backgrounds.question, backgrounds.answer) + backgrounds.rounds.values
+    return fonts + (backgroundUrls + theme.decorations).map { MediaFile(it, MediaKind.Image) }
+}
