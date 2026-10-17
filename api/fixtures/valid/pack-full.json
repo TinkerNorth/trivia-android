@@ -1,0 +1,93 @@
+{
+    "schemaVersion": 1,
+    "id": "every-type",
+    "title": "Every type and round",
+    "questionSeconds": 25,
+    "answerSeconds": 20,
+    "theme": "tinkernorth",
+    "audio": "sneaky-snitch",
+    "credits": [
+        "Emoji art: Twemoji by Twitter, Inc and other contributors, CC BY 4.0.",
+        "Portrait: NASA, public domain, via Wikimedia Commons."
+    ],
+    "questions": [
+        {
+            "id": "mc-standard",
+            "type": "multiple_choice",
+            "round": "standard",
+            "prompt": "In Finding Nemo, what kind of fish is Nemo?",
+            "options": ["A clownfish", "A blue tang", "A pufferfish", "A goldfish"],
+            "answer": 0,
+            "funFact": "Real clownfish make their homes in stinging sea anemones.",
+            "movie": "Finding Nemo",
+            "image": "pictures/fish.png",
+            "questionSeconds": 40,
+            "answerSeconds": 15
+        },
+        {
+            "id": "mc-odd",
+            "type": "multiple_choice",
+            "round": "odd_one_out",
+            "prompt": "Which of these is not one of the Seven Dwarfs?",
+            "options": ["Sleepy", "Sneezy", "Snowy", "Bashful"],
+            "answer": 2
+        },
+        {
+            "id": "mc-where",
+            "type": "multiple_choice",
+            "round": "where_in_the_world",
+            "prompt": "In Ratatouille, Remy cooks in which city?",
+            "options": ["Rome", "Paris"],
+            "answer": 1
+        },
+        {
+            "id": "mc-who",
+            "type": "multiple_choice",
+            "round": "who_said_it",
+            "prompt": "To infinity and beyond!",
+            "options": ["Woody", "Rex", "Buzz Lightyear"],
+            "answer": 2
+        },
+        {
+            "id": "tf",
+            "type": "true_false",
+            "statement": "In Up, Carl's house is lifted into the sky by kites.",
+            "answer": false,
+            "funFact": "It is lifted by thousands of balloons."
+        },
+        {
+            "id": "ftl",
+            "type": "finish_the_line",
+            "line": "Do you want to build a ____?",
+            "answer": "snowman",
+            "fullLine": "Do you want to build a snowman?",
+            "speaker": "Anna"
+        },
+        { "id": "mut", "type": "mixed_up_title", "title": "TOY STORY", "scrambled": "YOT YTROS", "hint": "Woody and Buzz" },
+        {
+            "id": "emoji",
+            "type": "emoji",
+            "emoji": "🏎️⚡",
+            "images": ["emoji/1f3ce.png", "emoji/26a1.png"],
+            "answer": "Cars"
+        },
+        {
+            "id": "star",
+            "type": "mystery_star",
+            "name": "Sally Ride",
+            "clues": [
+                "I studied physics at Stanford University.",
+                "I flew on the Space Shuttle Challenger in 1983.",
+                "I was the first American woman in space."
+            ],
+            "reveal": "She flew to space twice.",
+            "portrait": {
+                "silhouette": "stars/ride-silhouette.png",
+                "cutout": "stars/ride-cutout.png",
+                "original": "stars/ride.jpg",
+                "credit": "Photo: NASA, public domain, via Wikimedia Commons",
+                "focus": { "x": 0.51, "y": 0.35 }
+            }
+        }
+    ]
+}

@@ -1,0 +1,7 @@
+{
+    "schemaVersion": 1,
+    "questions": [
+        { "id": "q1", "type": "picture_round", "picture": "pictures/castle.png" },
+        { "id": "q2", "type": "sound_round", "sound": "sounds/roar.ogg" }
+    ]
+}

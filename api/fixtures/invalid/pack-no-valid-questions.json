@@ -1,0 +1,7 @@
+{
+    "schemaVersion": 1,
+    "questions": [
+        { "id": "q1", "type": "true_false", "statement": "This statement has no answer." },
+        { "id": "q2", "type": "multiple_choice", "prompt": "Only one option?", "options": ["Just this one"], "answer": 0 }
+    ]
+}

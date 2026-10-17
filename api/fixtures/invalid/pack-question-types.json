@@ -1,0 +1,11 @@
+{
+    "schemaVersion": 1,
+    "questions": [
+        { "id": "q1", "type": "true_false", "statement": "In Frozen, Elsa has icy powers.", "answer": true },
+        { "id": "q2", "statement": "This question has no type.", "answer": true },
+        { "id": "q3", "type": "", "statement": "This type is empty.", "answer": true },
+        { "id": "q4", "type": 2, "statement": "This type is a number.", "answer": true },
+        "This question is not an object.",
+        { "id": "q6", "type": "True_False", "statement": "Types are case-sensitive.", "answer": true }
+    ]
+}

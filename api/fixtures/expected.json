@@ -142,6 +142,128 @@
                 ],
                 "truncated": ["/packs/0/description", "/packs/0/audience"]
             }
+        },
+        {
+            "file": "valid/pack-minimal.json",
+            "kind": "pack",
+            "schemaValid": true,
+            "client": { "outcome": "Ok", "questions": 1 }
+        },
+        {
+            "file": "valid/pack-full.json",
+            "kind": "pack",
+            "schemaValid": true,
+            "client": {
+                "outcome": "Ok", "questions": 9,
+                "portraits": { "star": "Prepared" },
+                "resolvedUrls": {
+                    "/questions/0/image": "https://example.com/v1/packs/pictures/fish.png",
+                    "/questions/7/images/0": "https://example.com/v1/packs/emoji/1f3ce.png",
+                    "/questions/8/portrait/cutout": "https://example.com/v1/packs/stars/ride-cutout.png"
+                }
+            }
+        },
+        {
+            "file": "valid/pack-unknown-type.json",
+            "kind": "pack",
+            "schemaValid": true,
+            "client": {
+                "outcome": "Ok", "questions": 1,
+                "skipped": [{ "at": "/questions/1", "id": "q2", "reason": "UnknownType" }]
+            }
+        },
+        {
+            "file": "valid/pack-duplicate-ids.json",
+            "kind": "pack",
+            "schemaValid": true,
+            "client": {
+                "outcome": "Ok", "questions": 3,
+                "skipped": [
+                    { "at": "/questions/2", "id": "q1", "reason": "DuplicateId" },
+                    { "at": "/questions/3", "id": "q3", "reason": "UnknownType" }
+                ]
+            }
+        },
+        {
+            "file": "valid/pack-integers-as-decimals.json",
+            "kind": "pack",
+            "schemaValid": true,
+            "client": { "outcome": "Ok", "questions": 1 }
+        },
+        {
+            "file": "valid/pack-portraits.json",
+            "kind": "pack",
+            "schemaValid": true,
+            "client": {
+                "outcome": "Ok", "questions": 5,
+                "portraits": {
+                    "prepared": "Prepared",
+                    "cutout-only": "Derived",
+                    "original-only": "OnDevice",
+                    "no-portrait": "Placeholder",
+                    "silhouette-only": "Placeholder"
+                }
+            }
+        },
+        {
+            "file": "invalid/pack-only-unknown-types.json",
+            "kind": "pack",
+            "schemaValid": false,
+            "client": { "outcome": "Rejected", "reason": "NoValidQuestions" }
+        },
+        {
+            "file": "invalid/pack-missing-questions.json",
+            "kind": "pack",
+            "schemaValid": false,
+            "client": { "outcome": "Rejected", "reason": "MissingQuestions" }
+        },
+        {
+            "file": "invalid/pack-no-valid-questions.json",
+            "kind": "pack",
+            "schemaValid": false,
+            "client": { "outcome": "Rejected", "reason": "NoValidQuestions" }
+        },
+        {
+            "file": "invalid/pack-top-level-array.json",
+            "kind": "pack",
+            "schemaValid": false,
+            "client": { "outcome": "Rejected", "reason": "NotJson" }
+        },
+        {
+            "file": "invalid/pack-schema-version-string.json",
+            "kind": "pack",
+            "schemaValid": false,
+            "client": { "outcome": "Rejected", "reason": "MissingSchemaVersion" }
+        },
+        {
+            "file": "invalid/pack-question-ids.json",
+            "kind": "pack",
+            "schemaValid": false,
+            "client": {
+                "outcome": "Ok", "questions": 1,
+                "skipped": [
+                    { "at": "/questions/1", "reason": "MissingField" },
+                    { "at": "/questions/2", "id": "", "reason": "MissingField" },
+                    { "at": "/questions/3", "reason": "WrongFieldType" },
+                    { "at": "/questions/4", "id": "q 5", "reason": "InvalidId" },
+                    { "at": "/questions/5", "id": "q6-ü", "reason": "InvalidId" }
+                ]
+            }
+        },
+        {
+            "file": "invalid/pack-question-types.json",
+            "kind": "pack",
+            "schemaValid": false,
+            "client": {
+                "outcome": "Ok", "questions": 1,
+                "skipped": [
+                    { "at": "/questions/1", "id": "q2", "reason": "MissingField" },
+                    { "at": "/questions/2", "id": "q3", "reason": "MissingField" },
+                    { "at": "/questions/3", "id": "q4", "reason": "WrongFieldType" },
+                    { "at": "/questions/4", "reason": "WrongFieldType" },
+                    { "at": "/questions/5", "id": "q6", "reason": "UnknownType" }
+                ]
+            }
         }
     ],
     "sample": []

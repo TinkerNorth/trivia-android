@@ -1,0 +1,7 @@
+{
+    "schemaVersion": 1,
+    "questions": [
+        { "id": "q1", "type": "true_false", "statement": "In Up, Carl's house flies with the help of balloons.", "answer": true },
+        { "id": "q2", "type": "picture_round", "picture": "pictures/castle.png", "answer": "Cinderella" }
+    ]
+}

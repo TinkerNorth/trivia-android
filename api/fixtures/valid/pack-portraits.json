@@ -1,0 +1,39 @@
+{
+    "schemaVersion": 1,
+    "questions": [
+        {
+            "id": "prepared",
+            "type": "mystery_star",
+            "name": "Neil Armstrong",
+            "clues": ["I commanded Apollo 11."],
+            "portrait": { "silhouette": "stars/armstrong-silhouette.png", "cutout": "stars/armstrong-cutout.png" }
+        },
+        {
+            "id": "cutout-only",
+            "type": "mystery_star",
+            "name": "Mae Jemison",
+            "clues": ["I flew on the Space Shuttle Endeavour in 1992."],
+            "portrait": { "cutout": "stars/jemison-cutout.webp" }
+        },
+        {
+            "id": "original-only",
+            "type": "mystery_star",
+            "name": "Sally Ride",
+            "clues": ["I was the first American woman in space."],
+            "portrait": { "original": "stars/ride.jpg", "focus": { "x": 0.51, "y": 0.35 } }
+        },
+        {
+            "id": "no-portrait",
+            "type": "mystery_star",
+            "name": "John Glenn",
+            "clues": ["I was the first American to orbit the Earth."]
+        },
+        {
+            "id": "silhouette-only",
+            "type": "mystery_star",
+            "name": "Yuri Gagarin",
+            "clues": ["I was the first person in space."],
+            "portrait": { "silhouette": "stars/gagarin-silhouette.png" }
+        }
+    ]
+}

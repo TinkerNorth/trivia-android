@@ -1,0 +1,10 @@
+{
+    "schemaVersion": 1,
+    "questions": [
+        { "id": "q1", "type": "true_false", "statement": "In Cars, Lightning McQueen is a race car.", "answer": true },
+        { "id": "q2", "type": "true_false", "statement": "In Frozen, Olaf is a snowman.", "answer": true },
+        { "id": "q1", "type": "true_false", "statement": "In Moana, Moana sails with the demigod Maui.", "answer": true },
+        { "id": "q3", "type": "picture_round", "picture": "pictures/castle.png" },
+        { "id": "q3", "type": "true_false", "statement": "In Coco, Miguel plays the guitar.", "answer": true }
+    ]
+}

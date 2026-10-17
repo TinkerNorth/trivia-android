@@ -1,0 +1,11 @@
+{
+    "schemaVersion": 1,
+    "questions": [
+        { "id": "q1", "type": "true_false", "statement": "In Frozen, Elsa has icy powers.", "answer": true },
+        { "type": "true_false", "statement": "This question has no id.", "answer": true },
+        { "id": "", "type": "true_false", "statement": "This id is empty.", "answer": true },
+        { "id": 7, "type": "true_false", "statement": "This id is a number.", "answer": true },
+        { "id": "q 5", "type": "true_false", "statement": "This id has a space.", "answer": true },
+        { "id": "q6-ü", "type": "true_false", "statement": "This id has a letter outside A to Z.", "answer": true }
+    ]
+}
