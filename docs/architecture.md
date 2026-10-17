@@ -71,3 +71,11 @@ backup and device transfer.
   and sweeps away every folder no session needs.
 - `SessionStore` keeps that snapshot, one session at a time; a snapshot
   it cannot read counts as no session.
+
+### Pictures and music
+
+- `BitmapLoader` decodes every picture a slide draws, within what a TV
+  with little memory can afford: it reads the size first, refuses a
+  picture over the pixel limits before decoding any of it, decodes the
+  rest no larger than needed into a cache sized in bytes, and decodes
+  only the current slide and the next ahead of time.
