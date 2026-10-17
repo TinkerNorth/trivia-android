@@ -7,14 +7,44 @@ import android.app.Application
 import android.content.pm.ApplicationInfo
 import android.os.StrictMode
 import androidx.appcompat.app.AppCompatDelegate
+import com.tinkernorth.trivia.di.IoDispatcher
+import com.tinkernorth.trivia.source.session.SessionFilesGateway
+import com.tinkernorth.trivia.source.store.SessionStore
+import dagger.Lazy
 import dagger.hilt.android.HiltAndroidApp
+import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.launch
+import javax.inject.Inject
 
 @HiltAndroidApp
 class TriviaApplication : Application() {
+    @Inject lateinit var processScope: CoroutineScope
+
+    @Inject @IoDispatcher
+    lateinit var io: CoroutineDispatcher
+
+    @Inject lateinit var sessionFiles: SessionFilesGateway
+
+    // Lazy: the store reads its file when it is made, which belongs on the IO dispatcher, not here.
+    @Inject lateinit var sessionStore: Lazy<SessionStore>
+
     override fun onCreate() {
         super.onCreate()
         installStrictModeIfDebuggable()
         installProcessWideDefaults()
+        sweepSessionFolders()
+    }
+
+    // What sessions left behind (stopped, replaced, or cut short by a crash or a kill mid-preparation)
+    // goes at every start: every folder but the kept session's, and every partial file.
+    private fun sweepSessionFolders() {
+        processScope.launch(io) { sessionFiles.sweep(::keptSessionId) }
+    }
+
+    private fun keptSessionId(): String? {
+        val kept = sessionStore.get().state.value
+        return kept?.sessionId
     }
 
     private fun installProcessWideDefaults() {

@@ -17,6 +17,9 @@ import org.junit.Test
 import org.junit.rules.TemporaryFolder
 import java.io.File
 import java.io.IOException
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
+import kotlin.concurrent.thread
 
 class SessionFilesGatewayTest {
     @get:Rule
@@ -168,7 +171,7 @@ class SessionFilesGatewayTest {
         keptSession(ACTIVE)
         keptSession(OTHER)
 
-        files.sweep(ACTIVE)
+        files.sweep { ACTIVE }
 
         assertEquals(setOf(ACTIVE), namesIn(root))
         assertArrayEquals(PACK_BYTES, files.read(ACTIVE, PACK_FILE))
@@ -180,7 +183,7 @@ class SessionFilesGatewayTest {
         File(root, "$ACTIVE/$PARTIAL").writeBytes(PACK_BYTES)
         File(root, "$ACTIVE/$PACK_FILE$TMP").writeBytes(PACK_BYTES)
 
-        files.sweep(ACTIVE)
+        files.sweep { ACTIVE }
 
         assertEquals(setOf(PACK_FILE), namesIn(File(root, ACTIVE)))
     }
@@ -190,7 +193,7 @@ class SessionFilesGatewayTest {
         keptSession(ACTIVE)
         keptSession(OTHER)
 
-        files.sweep(activeId = null)
+        files.sweep { null }
 
         assertEquals(emptySet<String>(), namesIn(root))
     }
@@ -200,7 +203,7 @@ class SessionFilesGatewayTest {
         preparingSession(PREPARING)
         File(root, "$PREPARING/$PARTIAL").writeBytes(PACK_BYTES)
 
-        files.sweep(ACTIVE)
+        files.sweep { ACTIVE }
 
         assertEquals(setOf(PACK_FILE, PARTIAL), namesIn(File(root, PREPARING)))
     }
@@ -209,7 +212,7 @@ class SessionFilesGatewayTest {
     fun `a released folder is swept like any other`() {
         keptSession(PREPARING)
 
-        files.sweep(ACTIVE)
+        files.sweep { ACTIVE }
 
         assertFalse(File(root, PREPARING).exists())
     }
@@ -220,7 +223,7 @@ class SessionFilesGatewayTest {
         files.delete(PREPARING)
         File(root, PREPARING).mkdirs()
 
-        files.sweep(ACTIVE)
+        files.sweep { ACTIVE }
 
         assertFalse(File(root, PREPARING).exists())
     }
@@ -231,14 +234,44 @@ class SessionFilesGatewayTest {
         File(root, "stray$TMP").writeBytes(PACK_BYTES)
         File(root, "notes").writeBytes(PACK_BYTES)
 
-        files.sweep(ACTIVE)
+        files.sweep { ACTIVE }
 
         assertEquals(setOf(ACTIVE), namesIn(root))
     }
 
     @Test
+    fun `a session that takes over just as the sweep asks is the one kept`() {
+        keptSession(ACTIVE)
+
+        files.sweep {
+            // A new session is adopted at the very moment the sweep asks which one is active.
+            keptSession(OTHER)
+            OTHER
+        }
+
+        assertEquals(setOf(OTHER), namesIn(root))
+    }
+
+    @Test
+    fun `the active session is asked while the sweep holds the folders, so no session can take over in between`() {
+        keptSession(ACTIVE)
+        val released = CountDownLatch(1)
+
+        files.sweep {
+            thread {
+                files.release(OTHER)
+                released.countDown()
+            }
+            assertFalse(released.await(HELD_MS, TimeUnit.MILLISECONDS))
+            ACTIVE
+        }
+
+        assertTrue(released.await(WAIT_SECONDS, TimeUnit.SECONDS))
+    }
+
+    @Test
     fun `sweeping before any session exists does nothing`() {
-        files.sweep(ACTIVE)
+        files.sweep { ACTIVE }
 
         assertFalse(root.exists())
     }
@@ -294,6 +327,8 @@ class SessionFilesGatewayTest {
 
         // sha256 of MEDIA_URL, worked out apart from the app (Python's hashlib).
         const val MEDIA_URL_SHA256 = "9c3ee0c823415f821b3bb872570df29c8c5175b180d7f3ee79d5590ab0be89ff"
+        const val HELD_MS = 200L
+        const val WAIT_SECONDS = 5L
         const val ESTIMATE = 100L * BYTES_PER_MB
         const val MARGIN = 50L * BYTES_PER_MB
         val PACK_BYTES = """{"schemaVersion": 1}""".toByteArray()

@@ -149,14 +149,17 @@ class SessionFilesGateway internal constructor(
     }
 
     /**
-     * Deletes what no session needs: every folder but [activeId]'s and those being prepared, the partial
-     * files in the active folder (a write or a download a crash cut short), and anything else in the root.
+     * Deletes what no session needs: every folder but the active session's and those being prepared, the
+     * partial files in the active folder (a write or a download a crash cut short), and anything else in
+     * the root. [activeId] is asked once the sweep holds the folders, so a session that takes over while
+     * the sweep waits is never taken for a leftover.
      */
-    fun sweep(activeId: String?) {
+    fun sweep(activeId: () -> String?) {
         synchronized(lock) {
+            val active = activeId()
             root.listFiles().orEmpty().forEach { entry ->
                 when {
-                    entry.isDirectory && entry.name == activeId -> deletePartialFiles(entry)
+                    entry.isDirectory && entry.name == active -> deletePartialFiles(entry)
                     entry.isDirectory && entry.name in inUse -> Unit
                     else -> entry.deleteRecursively()
                 }

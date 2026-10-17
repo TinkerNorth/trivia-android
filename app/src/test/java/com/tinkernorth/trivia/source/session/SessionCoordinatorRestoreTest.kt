@@ -209,9 +209,9 @@ class SessionCoordinatorRestoreTest {
             val rig = rig()
             rig.ready()
 
-            rig.files.sweep(activeId = "session-1")
+            rig.files.sweep { "session-1" }
             assertTrue(rig.folderOf("session-1").isDirectory)
-            rig.files.sweep(activeId = null)
+            rig.files.sweep { null }
             assertFalse(rig.folderOf("session-1").exists())
         }
 
