@@ -1,0 +1,486 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
+// Copyright (C) 2026 Trivia contributors.
+
+package com.tinkernorth.trivia.source.session
+
+import com.tinkernorth.trivia.core.content.APP_JSON
+import com.tinkernorth.trivia.core.content.APP_VERSION
+import com.tinkernorth.trivia.core.content.parseCatalog
+import com.tinkernorth.trivia.core.model.Catalog
+import com.tinkernorth.trivia.core.model.Focus
+import com.tinkernorth.trivia.core.model.PackEntry
+import com.tinkernorth.trivia.core.model.Parsed
+import com.tinkernorth.trivia.core.model.PortraitMode
+import com.tinkernorth.trivia.core.model.RejectReason
+import com.tinkernorth.trivia.core.model.TINKERNORTH_SLIDE_THEME
+import com.tinkernorth.trivia.core.net.BYTES_PER_MB
+import com.tinkernorth.trivia.core.net.DocumentGateway
+import com.tinkernorth.trivia.core.net.urlOf
+import com.tinkernorth.trivia.core.session.ASSETS_FILE
+import com.tinkernorth.trivia.core.session.DegradeReport
+import com.tinkernorth.trivia.core.session.PACK_FILE
+import com.tinkernorth.trivia.core.session.ReadyLinePart
+import com.tinkernorth.trivia.core.session.StoredPortrait
+import com.tinkernorth.trivia.core.session.decodeSessionAssets
+import com.tinkernorth.trivia.core.session.mediaFileName
+import com.tinkernorth.trivia.core.session.readyLineParts
+import com.tinkernorth.trivia.core.session.sha256Hex
+import com.tinkernorth.trivia.core.slideshow.SlideThemeChoice
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
+import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.withContext
+import mockwebserver3.MockResponse
+import mockwebserver3.MockWebServer
+import org.junit.After
+import org.junit.Assert.assertArrayEquals
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Before
+import org.junit.Rule
+import org.junit.Test
+import org.junit.rules.TemporaryFolder
+import java.io.File
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
+
+// The api/sample server through the real HTTP client, preparing into a temporary folder; only
+// segmentation and the device's glyphs are fakes. What each rule decides is pinned by the core tests;
+// this one pins that preparation applies them to a whole pack, end to end.
+class PreparationCoordinatorTest {
+    @get:Rule
+    val folder = TemporaryFolder()
+
+    private val server = MockWebServer()
+    private val sample = SampleDispatcher()
+    private val root: File get() = File(folder.root, "sessions")
+    private var usable = 10_000L * BYTES_PER_MB
+    private val files = SessionFilesGateway({ root }) { usable }
+    private var segmentation = FakeSegmentation()
+    private val glyphs = FakeGlyphs(missing = setOf("🐻🍯🎈"))
+    private var localNetworkAllowed = true
+    private var sessions = 0
+
+    private val coordinator: PreparationCoordinator by lazy {
+        PreparationCoordinator(
+            documents = DocumentGateway(patientClient(), Dispatchers.IO) {},
+            client = patientClient(),
+            files = files,
+            segmentation = segmentation,
+            glyphs = glyphs,
+            json = APP_JSON,
+            io = Dispatchers.IO,
+            environment =
+                PreparationEnvironment(
+                    allowCleartext = true,
+                    localNetworkAllowed = { localNetworkAllowed },
+                    builtInTheme = ::builtInTheme,
+                    newSessionId = { "session-${++sessions}" },
+                    wallClockMs = { WALL_CLOCK_MS },
+                ),
+        )
+    }
+
+    private val catalog: Catalog by lazy {
+        val bytes = File(sampleDir(), "v1/catalog.json").readBytes()
+        (parseCatalog(bytes, server.urlOf("/v1/catalog.json"), APP_VERSION, APP_JSON, allowCleartext = true) as Parsed.Ok).model
+    }
+
+    private fun entry(id: String): PackEntry = catalog.packs.single { it.id == id }
+
+    private fun url(path: String): String = server.urlOf("/v1/$path")
+
+    private fun request(
+        id: String,
+        themeChoice: SlideThemeChoice = SlideThemeChoice.PackDefault,
+        secondsPerSlide: Int? = null,
+    ) = PreparationRequest(entry(id), catalog, themeChoice, secondsPerSlide)
+
+    private suspend fun prepared(request: PreparationRequest): PreparedSession {
+        val result = coordinator.prepare(request)
+        return (result as? PreparationResult.Prepared)?.session ?: throw AssertionError("expected a prepared session, got $result")
+    }
+
+    @Before
+    fun startServer() {
+        server.dispatcher = sample
+        server.start()
+    }
+
+    @After
+    fun stopServer() {
+        server.close()
+    }
+
+    // ── The movie night sample ──────────────────────────────────────────────
+
+    @Test
+    fun `the movie night sample is prepared with its questions, its skip and its one missing picture`() =
+        runTest {
+            val session = prepared(request(MOVIE_NIGHT))
+
+            assertEquals(11, session.pack.questions.size)
+            assertEquals(22, session.slides.size)
+            val expectedReport = DegradeReport(unknownTypeQuestions = 1, failedPictures = 1, emojiWithoutGlyphs = 1)
+            assertEquals(expectedReport, session.assets.report)
+            assertEquals(listOf(ReadyLinePart.NeedNewerApp(1), ReadyLinePart.PicturesMissing(1)), readyLineParts(session.assets.report))
+            assertEquals(PreparationProgress(PreparationStage.Done, summary = expectedReport), coordinator.progress.value)
+        }
+
+    @Test
+    fun `the session is named, dated and fingerprinted from its own pack`() =
+        runTest {
+            val session = prepared(request(MOVIE_NIGHT))
+
+            val packBytes = File(sampleDir(), "v1/packs/sample-movie-night.json").readBytes()
+            with(session.metadata) {
+                assertEquals("session-1", sessionId)
+                assertEquals(MOVIE_NIGHT, packId)
+                assertEquals("Sample: movie night", packTitle)
+                assertEquals(sha256Hex(packBytes), packVersionHash)
+                assertEquals(WALL_CLOCK_MS, createdAtMs)
+                assertEquals("pack", themeChoice)
+            }
+        }
+
+    @Test
+    fun `the folder holds the pack as downloaded, the assets and every picture that arrived`() =
+        runTest {
+            val session = prepared(request(MOVIE_NIGHT))
+
+            val folder = File(root, "session-1")
+            assertEquals(folder, session.folder)
+            assertArrayEquals(File(sampleDir(), "v1/packs/sample-movie-night.json").readBytes(), File(folder, PACK_FILE).readBytes())
+            assertEquals(session.assets, decodeSessionAssets(File(folder, ASSETS_FILE).readBytes(), APP_JSON))
+            val expectedFiles = MOVIE_NIGHT_PICTURES.associate { url(it) to mediaFileName(url(it), "png") }
+            assertEquals(expectedFiles, session.assets.files)
+            assertEquals(expectedFiles.values.toSet() + PACK_FILE + ASSETS_FILE, folder.list().orEmpty().toSet())
+            val fish = File(folder, expectedFiles.getValue(url(FISH)))
+            assertArrayEquals(File(sampleDir(), "v1/media/movie-night/fish.png").readBytes(), fish.readBytes())
+        }
+
+    @Test
+    fun `the movie night sample plays in the built-in theme with the bundled track`() =
+        runTest {
+            val session = prepared(request(MOVIE_NIGHT))
+
+            assertEquals(TINKERNORTH_SLIDE_THEME, session.packTheme)
+            assertNull(session.music)
+            assertNull(session.assets.music)
+        }
+
+    @Test
+    fun `only emoji shown as text are checked for glyphs`() =
+        runTest {
+            val session = prepared(request(MOVIE_NIGHT))
+
+            assertEquals(listOf("🐻🍯🎈"), glyphs.asked)
+            assertEquals(listOf("pooh-emoji"), session.assets.emojiWithoutGlyphs)
+        }
+
+    // ── The space explorers sample ──────────────────────────────────────────
+
+    @Test
+    fun `the space sample plays in its own theme with its own track, fonts and backgrounds`() =
+        runTest {
+            val session = prepared(request(SPACE))
+
+            assertEquals("sample-space", session.packTheme.id)
+            assertEquals(catalog.themes.getValue("sample-space"), session.packTheme)
+            assertEquals(catalog.audio.getValue("sample-chime"), session.music)
+            assertEquals(DegradeReport(), session.assets.report)
+            val kept = session.assets.files
+            assertEquals(mediaFileName(url(FONT), "ttf"), kept[url(FONT)])
+            assertEquals(mediaFileName(url(CHIME), "ogg"), kept[url(CHIME)])
+            assertEquals(mediaFileName(url(STARFIELD), "png"), kept[url(STARFIELD)])
+            assertEquals(mediaFileName(url(STAR), "png"), kept[url(STAR)])
+        }
+
+    @Test
+    fun `every portrait mode is decided from the pictures that arrived`() =
+        runTest {
+            val session = prepared(request(SPACE))
+
+            val portraits = session.assets.portraits
+            val armstrong = StoredPortrait(PortraitMode.Prepared, mediaFileName(url(SILHOUETTE), "png"), mediaFileName(url(CUTOUT), "png"))
+            assertEquals(armstrong, portraits["star-armstrong"])
+            val jemison = mediaFileName(url(WEBP_CUTOUT), "webp")
+            assertEquals(StoredPortrait(PortraitMode.Derived, jemison, jemison), portraits["star-jemison"])
+            assertEquals(StoredPortrait(PortraitMode.Placeholder, reveal = mediaFileName(url(ORIGINAL), "jpg")), portraits["star-ride"])
+            assertEquals(StoredPortrait(PortraitMode.Placeholder), portraits["star-glenn"])
+        }
+
+    @Test
+    fun `only the original photo is offered for cutting out, around its focus, and segmentation is released`() =
+        runTest {
+            prepared(request(SPACE))
+
+            val folder = File(root, "session-1")
+            assertEquals(listOf(File(folder, mediaFileName(url(ORIGINAL), "jpg")) to Focus(0.51f, 0.35f)), segmentation.asked)
+            assertEquals(1, segmentation.released)
+        }
+
+    @Test
+    fun `a portrait cut out on the device keeps the files it was written to`() =
+        runTest {
+            segmentation = FakeSegmentation(succeeds = true)
+
+            val session = prepared(request(SPACE))
+
+            val ride = StoredPortrait(PortraitMode.OnDevice, mask = "star-ride.mask.png", reveal = "star-ride.cutout.png")
+            assertEquals(ride, session.assets.portraits["star-ride"])
+            assertTrue(File(session.folder, "star-ride.mask.png").isFile)
+        }
+
+    @Test
+    fun `the pack's own seconds shape its slides unless the host chose others`() =
+        runTest {
+            val own = prepared(request(SPACE))
+            val chosen = prepared(request(SPACE, secondsPerSlide = 15))
+
+            assertEquals(listOf(40_000L, 25_000L, 30_000L, 25_000L), own.slides.take(4).map { it.durationMs })
+            assertEquals(List(12) { 15_000L }, chosen.slides.map { it.durationMs })
+        }
+
+    @Test
+    fun `the host's slide theme is recorded while the pack keeps its own theme`() =
+        runTest {
+            val session = prepared(request(SPACE, themeChoice = SlideThemeChoice.TinkerNorthLight))
+
+            assertEquals("tinkernorth-light", session.metadata.themeChoice)
+            assertEquals("sample-space", session.packTheme.id)
+        }
+
+    @Test
+    fun `a track that does not arrive leaves the bundled one playing, and says so`() =
+        runTest {
+            sample.extra["/v1/$CHIME"] = statusOf(404)
+
+            val session = prepared(request(SPACE))
+
+            assertNull(session.music)
+            assertNull(session.assets.music)
+            assertEquals(DegradeReport(musicFailed = true), session.assets.report)
+        }
+
+    @Test
+    fun `the session is called by the pack's own title, else by its entry's`() =
+        runTest {
+            sample.extra["/v1/packs/titled.json"] = okJson(packWith(fields = """"title": "The pack's own name","""))
+            sample.extra["/v1/packs/untitled.json"] = okJson(packWith())
+
+            val titled = prepared(PreparationRequest(oddEntry(path = "packs/titled.json"), catalog))
+            val untitled = prepared(PreparationRequest(oddEntry(path = "packs/untitled.json"), catalog))
+
+            assertEquals("The pack's own name", titled.metadata.packTitle)
+            assertEquals("Odd files", untitled.metadata.packTitle)
+            assertEquals("odd", titled.metadata.packId)
+        }
+
+    @Test
+    fun `media download three at a time, never more`() =
+        runTest {
+            val gate = CountDownLatch(1)
+            sample.mediaGate = gate
+
+            val preparation = async(Dispatchers.IO) { coordinator.prepare(request(SPACE)) }
+            withContext(Dispatchers.IO) {
+                val deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(WAIT_SECONDS)
+                while (sample.mediaInFlight.get() < 3 && System.nanoTime() < deadline) Thread.sleep(POLL_MS)
+                Thread.sleep(SETTLE_MS)
+            }
+            val inFlight = sample.mediaInFlight.get()
+            gate.countDown()
+
+            assertEquals(3, inFlight)
+            assertTrue(preparation.await() is PreparationResult.Prepared)
+        }
+
+    // ── Files that are not what they claim ──────────────────────────────────
+
+    @Test
+    fun `a picture that is not an image, or a cutout without transparency, counts as missing`() =
+        runTest {
+            sample.extra["/v1/packs/odd.json"] = okJson(ODD_PACK)
+            sample.extra["/v1/media/not-a-picture.png"] = okJson("""{"surprise": true}""")
+
+            val session = prepared(PreparationRequest(oddEntry(), catalog))
+
+            assertEquals(2, session.assets.report.failedPictures)
+            assertFalse(url("not-a-picture.png") in session.assets.files)
+            assertEquals(StoredPortrait(PortraitMode.Placeholder), session.assets.portraits["opaque"])
+            assertFalse(File(session.folder, mediaFileName(url("not-a-picture.png"), "png")).exists())
+        }
+
+    // ── Hard errors ─────────────────────────────────────────────────────────
+
+    @Test
+    fun `a pack the server does not have is an unexpected response, and nothing is written`() =
+        runTest {
+            assertFailure(PreparationFailure.UnexpectedResponse, oddEntry(path = "packs/missing.json"))
+        }
+
+    @Test
+    fun `a pack the server refuses is access refused`() =
+        runTest {
+            sample.extra["/v1/packs/locked.json"] = statusOf(403)
+
+            assertFailure(PreparationFailure.AccessRefused, oddEntry(path = "packs/locked.json"))
+        }
+
+    @Test
+    fun `a server that keeps failing is unreachable after the one retry`() =
+        runTest {
+            sample.extra["/v1/packs/busy.json"] = statusOf(503)
+
+            assertFailure(PreparationFailure.Unreachable, oddEntry(path = "packs/busy.json"))
+            assertEquals(2, sample.requested.count { it == "/v1/packs/busy.json" })
+        }
+
+    @Test
+    fun `a pack that is not one the app can read says why`() =
+        runTest {
+            sample.extra["/v1/packs/text.json"] = okJson("questions?")
+            sample.extra["/v1/packs/empty.json"] = okJson("""{"schemaVersion": 1, "questions": []}""")
+
+            assertFailure(PreparationFailure.Unreadable(RejectReason.NotJson), oddEntry(path = "packs/text.json"))
+            assertFailure(PreparationFailure.Unreadable(RejectReason.NoValidQuestions), oddEntry(path = "packs/empty.json"))
+        }
+
+    @Test
+    fun `a pack from a newer contract asks for a newer app`() =
+        runTest {
+            sample.extra["/v1/packs/future.json"] = okJson("""{"schemaVersion": 2, "questions": []}""")
+
+            assertFailure(PreparationFailure.NeedsNewerApp, oddEntry(path = "packs/future.json"))
+        }
+
+    @Test
+    fun `a pack on the local network waits for the permission without a request`() =
+        runTest {
+            localNetworkAllowed = false
+            val lanEntry = PackEntry(id = "lan", title = "LAN", url = "http://192.168.1.20:8787/v1/packs/lan.json")
+
+            val result = coordinator.prepare(PreparationRequest(lanEntry, catalog))
+
+            assertEquals(PreparationResult.Failed(PreparationFailure.LocalNetworkPermissionNeeded), result)
+            assertEquals(0, server.requestCount)
+        }
+
+    @Test
+    fun `a pack that may need more room than the device has is refused before anything is written`() =
+        runTest {
+            usable = 60L * BYTES_PER_MB
+
+            val result = coordinator.prepare(request(MOVIE_NIGHT))
+
+            val packBytes = File(sampleDir(), "v1/packs/sample-movie-night.json").length()
+            val needed = packBytes + 9 * 8L * BYTES_PER_MB + 50L * BYTES_PER_MB
+            assertEquals(PreparationResult.Failed(PreparationFailure.NotEnoughSpace(needed)), result)
+            assertFalse(root.exists())
+            assertEquals(listOf("/v1/packs/sample-movie-night.json"), sample.requested.toList())
+        }
+
+    // ── Cancelling, and other sessions ──────────────────────────────────────
+
+    @Test
+    fun `cancelling deletes the new folder, mid-download, and leaves every other session alone`() =
+        runTest {
+            keepOtherSession()
+            val arrival = CountDownLatch(1)
+            val gate = sample.hold("/v1/media/themes/sample-space/starfield.png", arrival)
+
+            val preparation = async(Dispatchers.IO) { coordinator.prepare(request(SPACE)) }
+            withContext(Dispatchers.IO) { assertTrue(arrival.await(WAIT_SECONDS, TimeUnit.SECONDS)) }
+            assertTrue(File(root, "session-1").isDirectory)
+            preparation.cancel()
+            gate.countDown()
+            withContext(Dispatchers.IO) { runCatching { preparation.await() } }
+
+            assertFalse(File(root, "session-1").exists())
+            assertEquals(setOf(OTHER_SESSION), root.list().orEmpty().toSet())
+            assertEquals(PreparationProgress(), coordinator.progress.value)
+            assertEquals(1, segmentation.released)
+        }
+
+    @Test
+    fun `preparing a new session never touches another session's folder`() =
+        runTest {
+            val other = keepOtherSession()
+
+            prepared(request(MOVIE_NIGHT))
+
+            assertEquals(setOf(PACK_FILE), other.list().orEmpty().toSet())
+            assertEquals(setOf(OTHER_SESSION, "session-1"), root.list().orEmpty().toSet())
+        }
+
+    private suspend fun assertFailure(
+        expected: PreparationFailure,
+        entry: PackEntry,
+    ) {
+        assertEquals(PreparationResult.Failed(expected), coordinator.prepare(PreparationRequest(entry, catalog)))
+        assertEquals(emptyList<String>(), root.list().orEmpty().toList())
+        assertEquals(PreparationProgress(), coordinator.progress.value)
+    }
+
+    private fun keepOtherSession(): File {
+        files.create(OTHER_SESSION)
+        files.write(OTHER_SESSION, PACK_FILE, "{}".toByteArray())
+        files.release(OTHER_SESSION)
+        return File(root, OTHER_SESSION)
+    }
+
+    private fun oddEntry(path: String = "packs/odd.json"): PackEntry = PackEntry(id = "odd", title = "Odd files", url = url(path))
+
+    private fun packWith(fields: String = ""): String =
+        """{"schemaVersion": 1, $fields "questions": [""" +
+            """{"id": "q1", "type": "true_false", "statement": "Up has balloons.", "answer": true}]}"""
+
+    private fun okJson(text: String): MockResponse = MockResponse.Builder().body(text).build()
+
+    private fun statusOf(code: Int): MockResponse = MockResponse.Builder().code(code).build()
+
+    private companion object {
+        const val MOVIE_NIGHT = "sample-movie-night"
+        const val SPACE = "sample-space-explorers"
+        const val OTHER_SESSION = "older-session"
+        const val WALL_CLOCK_MS = 1_760_000_000_000L
+        const val WAIT_SECONDS = 10L
+        const val POLL_MS = 10L
+
+        // Long enough for a fourth download to start if the limit let it.
+        const val SETTLE_MS = 300L
+        const val FISH = "media/movie-night/fish.png"
+        const val FONT = "media/fonts/space-display.ttf"
+        const val CHIME = "media/audio/sample-chime.ogg"
+        const val STARFIELD = "media/themes/sample-space/starfield.png"
+        const val STAR = "media/themes/sample-space/star.png"
+        const val SILHOUETTE = "media/space/neil-armstrong-silhouette.png"
+        const val CUTOUT = "media/space/neil-armstrong-cutout.png"
+        const val WEBP_CUTOUT = "media/space/mae-jemison-cutout.webp"
+        const val ORIGINAL = "media/space/sally-ride-original.jpg"
+
+        // Every picture the movie night sample names that the sample server has.
+        val MOVIE_NIGHT_PICTURES =
+            listOf(
+                FISH,
+                "media/movie-night/globe.png",
+                "media/movie-night/rocket.png",
+                "media/movie-night/crown.png",
+                "media/movie-night/balloons.png",
+                "media/movie-night/snowflake.png",
+                "media/movie-night/emoji/1f3ce.png",
+                "media/movie-night/emoji/26a1.png",
+            )
+
+        // A pictogram that is not a picture, and a cutout that is a picture without transparency.
+        const val ODD_PACK =
+            """{"schemaVersion": 1, "questions": [""" +
+                """{"id": "q1", "type": "true_false", "statement": "Up has balloons.", "answer": true,""" +
+                """ "image": "../media/not-a-picture.png"},""" +
+                """{"id": "opaque", "type": "mystery_star", "name": "Neil Armstrong", "clues": ["Moon."],""" +
+                """ "portrait": {"cutout": "../media/movie-night/cover.png"}}]}"""
+    }
+}

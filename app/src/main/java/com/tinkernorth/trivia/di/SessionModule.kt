@@ -5,6 +5,10 @@ package com.tinkernorth.trivia.di
 
 import com.tinkernorth.trivia.source.music.ExoMusicGateway
 import com.tinkernorth.trivia.source.music.MusicGateway
+import com.tinkernorth.trivia.source.portrait.NoSegmentationGateway
+import com.tinkernorth.trivia.source.portrait.SegmentationGateway
+import com.tinkernorth.trivia.source.session.GlyphChecker
+import com.tinkernorth.trivia.source.session.PaintGlyphChecker
 import dagger.Binds
 import dagger.Module
 import dagger.hilt.InstallIn
@@ -18,4 +22,12 @@ abstract class SessionModule {
     @Binds
     @Singleton
     abstract fun bindMusicGateway(gateway: ExoMusicGateway): MusicGateway
+
+    @Binds
+    @Singleton
+    abstract fun bindSegmentationGateway(gateway: NoSegmentationGateway): SegmentationGateway
+
+    @Binds
+    @Singleton
+    abstract fun bindGlyphChecker(checker: PaintGlyphChecker): GlyphChecker
 }

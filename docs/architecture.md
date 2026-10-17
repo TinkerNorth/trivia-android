@@ -71,6 +71,18 @@ backup and device transfer.
   and sweeps away every folder no session needs.
 - `SessionStore` keeps that snapshot, one session at a time; a snapshot
   it cannot read counts as no session.
+- `PreparationCoordinator` turns a pack the host picked into a session
+  folder: it fetches and reads the pack, chooses its theme and music,
+  checks for room, downloads every file three at a time, decides how each
+  mystery star is drawn and writes `assets.json`. Its progress lives in
+  the coordinator, so a recreated screen shows it at once, and a
+  preparation that is cancelled or fails deletes its own folder.
+- `SegmentationGateway` is the boundary to on-device image segmentation,
+  which cuts a mystery star out of an ordinary photo during preparation;
+  `NoSegmentationGateway` cuts nothing out, so such portraits show the
+  placeholder.
+- `GlyphChecker` says whether the device's fonts can draw a piece of text,
+  so preparation can flag emoji that an older TV would show as boxes.
 
 ### Pictures and music
 

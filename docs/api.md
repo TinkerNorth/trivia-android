@@ -230,7 +230,10 @@ storage. Here 1 MB is 1,048,576 bytes.
 | Everything one pack downloads | 250 MB | Media past the limit count as missing. |
 
 Before it downloads anything, the app also makes sure the device has room
-for the pack plus 50 MB.
+for the pack plus 50 MB. A file's size is known only once it arrives, so
+the app counts every file the pack uses at its limit (8 MB for an image,
+2 MB for a font, 25 MB for the music), up to the 250 MB a pack may
+download.
 
 Images are PNG, JPEG or WebP; anything else counts as missing. Fonts are
 TrueType or OpenType. Audio is Ogg Vorbis, Ogg Opus, MP3 or AAC in M4A.

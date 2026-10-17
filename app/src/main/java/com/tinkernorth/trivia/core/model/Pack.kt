@@ -12,7 +12,8 @@ data class SlideSeconds(
 /**
  * A pack ready to prepare: every kept question in the order sent, the pack's own slide durations
  * (30 seconds each unless it set valid ones), and the ids of the theme and music it asks for.
- * [id] and [title] are the document's own; the catalog entry's win wherever both exist.
+ * [id] and [title] are the document's own: the catalog entry's id wins over [id], while [title] names
+ * the pack in a session, with the entry's title standing in when it is absent (docs/api.md, Pack).
  */
 data class Pack(
     val id: String?,
