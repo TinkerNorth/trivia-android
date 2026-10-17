@@ -174,14 +174,17 @@
     </style>
 
     <!-- Dialog button bar. Material's stock dialog spacing lives in the transparent padding of
-         its text buttons; these pills paint their full bounds, so without a margin adjacent
-         buttons would touch. -->
+         its text buttons; these pills paint their full bounds, so without margins adjacent
+         buttons would touch, side by side and, when a bar is too narrow for its labels (three
+         buttons on a TV), stacked. -->
     <style name="Widget.Trivia.Button.Dialog" parent="Widget.Trivia.Button">
         <item name="android:layout_marginStart">@dimen/spacing_md</item>
+        <item name="android:layout_marginTop">@dimen/spacing_md</item>
     </style>
 
     <style name="Widget.Trivia.Button.Outlined.Dialog" parent="Widget.Trivia.Button.Outlined">
         <item name="android:layout_marginStart">@dimen/spacing_md</item>
+        <item name="android:layout_marginTop">@dimen/spacing_md</item>
     </style>
 
     <!-- ============================================================

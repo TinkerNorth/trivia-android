@@ -53,6 +53,10 @@
     <color name="nord14">#FFA3BE8C</color>
     <color name="nord15" tools:ignore="UnusedResources">#FFB48EAD</color>
 
+    <!-- ===== Alpha siblings =====
+         nord0_a80: the page colour at 80%, the scrim that dims a paused slide. -->
+    <color name="nord0_a80">#CC2E3440</color>
+
     <!-- ===== TinkerNorth extras =====
          tn_text_secondary_dark: muted text on the dark ramp, between nord3 and nord4.
          tn_accent_light: the accent on light surfaces (a darkened nord10), which is what

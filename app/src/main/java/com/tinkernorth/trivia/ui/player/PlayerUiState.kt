@@ -17,7 +17,8 @@ import com.tinkernorth.trivia.ui.common.UiText
 /**
  * Everything the player screen draws: the session's [phase], the [look] the artboard is drawn in, the
  * [slide] on screen (null for the theme's background alone), the show's clock for the countdown bar
- * while a slide shows, the [overlay] over the artboard, and whether the screen stays on.
+ * while a slide shows, the [overlay] over the artboard, the leave dialog while it is up, and whether
+ * the screen stays on.
  */
 data class PlayerUiState(
     val phase: SessionPhase = SessionPhase.None,
@@ -25,7 +26,17 @@ data class PlayerUiState(
     val slide: SlideModel? = null,
     val countdown: SlideshowState? = null,
     val overlay: PlayerOverlay = PlayerOverlay.None,
+    val leave: LeaveRequest? = null,
     val keepScreenOn: Boolean = false,
+)
+
+/**
+ * The leave dialog is up. It is state rather than a one-off event so a screen made again shows it
+ * again. [fromPlaying]: the show was playing when the host asked, so it waits paused under the dialog
+ * with the pause overlay down, and plays on if the host stays.
+ */
+data class LeaveRequest(
+    val fromPlaying: Boolean,
 )
 
 /** What covers the artboard, if anything; each case is one overlay layout. */
@@ -65,16 +76,14 @@ sealed interface PlayerOverlay {
 }
 
 /**
- * The player screen for the coordinator's [model], the preparation's [progress] and the time [nowMs] on
- * the clock the show runs by. While the leave dialog is up over a show that was playing
- * ([leavingPlayingShow]), the show is paused under the dialog but the pause overlay stays down: if the
- * host stays, it plays on as if nothing happened.
+ * The player screen for the coordinator's [model], the preparation's [progress], the time [nowMs] on
+ * the clock the show runs by, and the [leave] dialog if it is up.
  */
 fun playerUiStateOf(
     model: SessionUiModel,
     progress: PreparationProgress,
     nowMs: Long,
-    leavingPlayingShow: Boolean = false,
+    leave: LeaveRequest? = null,
 ): PlayerUiState {
     val session = model.session
     val theme = model.theme ?: TINKERNORTH_SLIDE_THEME
@@ -85,7 +94,8 @@ fun playerUiStateOf(
         look = slideLookOf(session, theme),
         slide = slide,
         countdown = model.slideshow.takeIf { slide != null },
-        overlay = overlayOf(model, progress, nowMs, leavingPlayingShow),
+        overlay = overlayOf(model, progress, nowMs, leavingPlayingShow = leave?.fromPlaying == true),
+        leave = leave,
         keepScreenOn = model.phase in SCREEN_ON_PHASES,
     )
 }
@@ -137,8 +147,8 @@ private fun finishedOverlayOf(model: SessionUiModel): PlayerOverlay? {
     return PlayerOverlay.Finished(UiText.Res(R.string.player_end_title, listOf(title)))
 }
 
-// One credit to a line, as the pack lists them; none when the pack lists none.
-private fun creditsOf(credits: List<String>): String? = credits.joinToString(separator = "\n").ifEmpty { null }
+// The pack's credits as one paragraph, in the pack's order; none when it lists none.
+private fun creditsOf(credits: List<String>): String? = credits.joinToString(separator = " ").ifEmpty { null }
 
 // The host watches these: a bar filling or a slide counting down, so the TV must not dim or start its
 // screensaver. Paused, finished or failed, the screen may sleep as it would for a paused video.

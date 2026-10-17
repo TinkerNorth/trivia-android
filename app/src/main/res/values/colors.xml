@@ -116,6 +116,12 @@
          card). Its own name so the ring can change without touching the accent. -->
     <color name="colorFocus">@color/nord8</color>
 
+    <!-- ===== Scrim =====
+         Dims what an overlay covers: the paused slide under the pause card, far enough that
+         the slide's own type steps back behind the card. No text sits on it; overlay text sits
+         on its card, which is opaque. -->
+    <color name="colorScrim">@color/nord0_a80</color>
+
     <!-- ===== Status and support =====
          Declared with the palette, ahead of their first screens (the connection check's
          status line, the donate screens and the support reminder), so each carries

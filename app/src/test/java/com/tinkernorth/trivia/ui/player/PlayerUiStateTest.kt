@@ -49,8 +49,8 @@ class PlayerUiStateTest {
     private fun ui(
         model: SessionUiModel,
         progress: PreparationProgress = PreparationProgress(),
-        leavingPlayingShow: Boolean = false,
-    ): PlayerUiState = playerUiStateOf(model, progress, nowMs = T0, leavingPlayingShow = leavingPlayingShow)
+        leave: LeaveRequest? = null,
+    ): PlayerUiState = playerUiStateOf(model, progress, nowMs = T0, leave = leave)
 
     @Test
     fun `with nothing on there is nothing to draw but the app's own background`() {
@@ -126,7 +126,7 @@ class PlayerUiStateTest {
         val overlay = state.overlay as PlayerOverlay.Paused
         assertEquals("Movie night", overlay.packTitle)
         assertEquals("Question 2 of 3 · Answer · About 1 minute left", overlay.status.english())
-        assertEquals("Questions: the Trivia sample.\nPictures: CC0.", overlay.credits)
+        assertEquals("Questions: the Trivia sample. Pictures: CC0.", overlay.credits)
         assertEquals(musicCreditOf(null), overlay.music)
         assertEquals(3, state.slide?.index)
         assertEquals(paused, state.countdown)
@@ -143,9 +143,18 @@ class PlayerUiStateTest {
     @Test
     fun `under the leave dialog a show that was playing stays paused with the overlay down`() {
         val paused = show(SlideshowPhase.Paused, index = 3, elapsedBeforeMs = 10_000)
-        val state = ui(model(SessionPhase.Paused, paused, currentSlide = 3), leavingPlayingShow = true)
+        val state = ui(model(SessionPhase.Paused, paused, currentSlide = 3), leave = LeaveRequest(fromPlaying = true))
         assertEquals(PlayerOverlay.None, state.overlay)
+        assertEquals(LeaveRequest(fromPlaying = true), state.leave)
         assertEquals(3, state.slide?.index)
+    }
+
+    @Test
+    fun `under the leave dialog a show that was already paused keeps its overlay`() {
+        val paused = show(SlideshowPhase.Paused, index = 3, elapsedBeforeMs = 10_000)
+        val state = ui(model(SessionPhase.Paused, paused, currentSlide = 3), leave = LeaveRequest(fromPlaying = false))
+        assertTrue(state.overlay is PlayerOverlay.Paused)
+        assertEquals(LeaveRequest(fromPlaying = false), state.leave)
     }
 
     @Test

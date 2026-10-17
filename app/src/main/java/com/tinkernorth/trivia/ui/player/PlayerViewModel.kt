@@ -8,7 +8,9 @@ import androidx.lifecycle.viewModelScope
 import com.tinkernorth.trivia.di.MonotonicClock
 import com.tinkernorth.trivia.source.session.PreparationCoordinator
 import com.tinkernorth.trivia.source.session.SessionCoordinator
+import com.tinkernorth.trivia.source.session.SessionPhase
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
@@ -17,8 +19,9 @@ import javax.inject.Inject
 
 /**
  * The player screen's state: the session coordinator's state and the preparation's progress mapped by
- * playerUiStateOf. The show itself lives in the coordinator, so a screen made again (a display-mode
- * switch on a TV) only draws it again; the commands go straight through to it.
+ * playerUiStateOf, with the one thing the screen adds, whether the leave dialog is up. The show itself
+ * lives in the coordinator, so a screen made again (a display-mode switch on a TV) only draws it again;
+ * the commands go straight through to it.
  */
 @HiltViewModel
 class PlayerViewModel
@@ -28,6 +31,8 @@ class PlayerViewModel
         private val preparation: PreparationCoordinator,
         private val clock: MonotonicClock,
     ) : ViewModel() {
+        private val leave = MutableStateFlow<LeaveRequest?>(null)
+
         init {
             // A kept session is read back before the first state below is made: otherwise that state
             // says nothing is on, and the screen closes on a session it was opened to show.
@@ -35,14 +40,24 @@ class PlayerViewModel
         }
 
         val uiState: StateFlow<PlayerUiState> =
-            combine(coordinator.state, preparation.progress) { model, progress ->
-                playerUiStateOf(model, progress, clock.nowMs())
+            combine(coordinator.state, preparation.progress, leave) { model, progress, request ->
+                playerUiStateOf(model, progress, clock.nowMs(), request)
             }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), currentState())
 
         /** The state as it stands this instant, for a key that has to act on it before the next frame. */
-        fun currentState(): PlayerUiState = playerUiStateOf(coordinator.state.value, preparation.progress.value, clock.nowMs())
+        fun currentState(): PlayerUiState = playerUiStateOf(coordinator.state.value, preparation.progress.value, clock.nowMs(), leave.value)
 
         fun start() = coordinator.startPrepared()
+
+        fun pause() = coordinator.pause()
+
+        fun resume() = coordinator.resume()
+
+        fun next() = coordinator.next()
+
+        fun previous() = coordinator.previous()
+
+        fun startOver() = coordinator.startOver()
 
         fun retry() = coordinator.retry()
 
@@ -50,6 +65,40 @@ class PlayerViewModel
 
         /** The player went out of sight (Home, another app, the TV turned off): the show pauses where it is. */
         fun onHostStopped() = coordinator.onHostStopped()
+
+        /** A tap on the slide: a playing show pauses, a paused one plays on. */
+        fun togglePause() {
+            when (coordinator.state.value.phase) {
+                SessionPhase.Playing -> coordinator.pause()
+                SessionPhase.Paused -> coordinator.resume()
+                else -> Unit
+            }
+        }
+
+        /** Brings up the leave dialog; a playing show pauses under it. */
+        fun askToLeave(fromPlaying: Boolean) {
+            // The request goes first, so the show is never paused without it and the overlay never flashes.
+            leave.value = LeaveRequest(fromPlaying)
+            if (fromPlaying) coordinator.pause()
+        }
+
+        /** Stay (or Back on the dialog): the show is as it was before the dialog came up. */
+        fun stay() {
+            if (leave.value?.fromPlaying == true) coordinator.resume()
+            leave.value = null
+        }
+
+        /** Pause for later: the show stays paused where it is, to pick up from the main menu. */
+        fun pauseForLater() {
+            coordinator.pause()
+            leave.value = null
+        }
+
+        /** Stop: the trivia ends, and its session goes. */
+        fun stop() {
+            leave.value = null
+            coordinator.stop()
+        }
 
         private companion object {
             // Long enough to outlast a screen being made again, short enough to stop soon after it goes.
