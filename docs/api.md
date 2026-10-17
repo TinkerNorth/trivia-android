@@ -531,10 +531,20 @@ Digits and punctuation keep their places, and a word with fewer than 2
 different letters is left alone. The app uses `scrambled` only when it has
 the same words as `title`, each word keeps its other characters in place
 and has the same letters in the same case in another order, and at least
-one word differs from `title`. Otherwise it mixes the letters itself:
-per word, a Fisher-Yates shuffle seeded with a 64-bit FNV-1a hash of the
-question `id` and the word's index, repeated until the word changes. So
-every device, and every resumed session, shows the same tiles.
+one word differs from `title`. Otherwise it mixes the letters itself, so
+that every device, and every resumed session, shows the same tiles:
+
+1. Word `n` (counting from 0) is seeded with the 64-bit FNV-1a hash of the
+   UTF-8 text `<id>:<n>`, where `<id>` is the question `id`.
+2. A SplitMix64 generator starts from that seed.
+3. Only letters move (Unicode letters, counted by code point). The word's
+   letters, in order, form a list. A Fisher-Yates shuffle swaps entry `i`,
+   for `i` from the last index down to 1, with entry `next() mod (i + 1)`
+   in unsigned 64-bit arithmetic. The shuffled letters go back into the
+   word's letter positions in order.
+4. The shuffle repeats with the same generator until the word changes, at
+   most 16 times. If all 16 give the word back, the letters move one place
+   towards the start instead, the first letter going last.
 
 #### `emoji`
 
