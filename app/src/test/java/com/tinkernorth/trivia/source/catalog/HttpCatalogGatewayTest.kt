@@ -270,27 +270,39 @@ class HttpCatalogGatewayTest {
 
     // ── The local network ───────────────────────────────────────────────────
 
+    // A server elsewhere on the local network is refused before any request, so its address is never
+    // dialled in these tests.
     @Test
-    fun `a local server is asked nothing until the app may reach the local network`() =
+    fun `a local network server is asked nothing until the app may reach it`() =
         runTest {
             localNetworkAllowed = false
 
-            val fetch = gateway.fetchCatalog(catalogUrl)
+            val fetch = gateway.fetchCatalog(LAN_CATALOG_URL)
 
             assertEquals(CatalogFetch.Failed(CatalogProblem.LocalNetworkPermissionNeeded), fetch)
-            assertEquals(0, server.requestCount)
         }
 
     @Test
-    fun `without the permission a local server's saved copy stands in`() =
+    fun `without the permission a local network server's saved copy stands in`() =
         runTest {
-            server.enqueue(okResponse(catalogJson("night")))
-            gateway.fetchCatalog(catalogUrl)
+            cache.write(LAN_CATALOG_URL, CachedCatalog(catalogJson("night").toByteArray(), ETAG, LAN_CATALOG_URL))
             localNetworkAllowed = false
+
+            val fetch = gateway.fetchCatalog(LAN_CATALOG_URL)
+
+            assertEquals(CatalogProblem.LocalNetworkPermissionNeeded, (fetch as CatalogFetch.Stale).problem)
+            assertEquals(listOf("night"), fetch.catalog.packIds())
+        }
+
+    @Test
+    fun `a server on this device needs no permission`() =
+        runTest {
+            localNetworkAllowed = false
+            server.enqueue(okResponse(catalogJson("night")))
 
             val fetch = gateway.fetchCatalog(catalogUrl)
 
-            assertEquals(CatalogProblem.LocalNetworkPermissionNeeded, (fetch as CatalogFetch.Stale).problem)
+            assertEquals(listOf("night"), (fetch as CatalogFetch.Fresh).catalog.packIds())
             assertEquals(1, server.requestCount)
         }
 
@@ -305,5 +317,6 @@ class HttpCatalogGatewayTest {
         const val CATALOG_PATH = "/v1/catalog.json"
         const val ETAG = "\"v1\""
         const val NEWER_ETAG = "W/\"v2\""
+        const val LAN_CATALOG_URL = "http://192.168.1.20:8787/v1/catalog.json"
     }
 }

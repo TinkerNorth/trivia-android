@@ -7,8 +7,9 @@ import android.content.Context
 import android.content.pm.PackageManager
 import android.os.Build
 import androidx.core.content.ContextCompat
+import com.tinkernorth.trivia.core.net.AddressScope
+import com.tinkernorth.trivia.core.net.addressScopeOf
 import com.tinkernorth.trivia.core.net.hostOf
-import com.tinkernorth.trivia.core.net.isLocalIpLiteral
 import com.tinkernorth.trivia.core.net.splitUriReference
 
 // Android 17 (API 37) gates connections to the local network behind a runtime permission; older
@@ -27,22 +28,30 @@ fun hasLocalNetworkPermission(
         ContextCompat.checkSelfPermission(context, LOCAL_NETWORK_PERMISSION) == PackageManager.PERMISSION_GRANTED
 
 /**
- * True for a server [host] on the local network, which the app may reach only with
- * [LOCAL_NETWORK_PERMISSION] where that is enforced: a private, link-local or loopback IP address,
- * `localhost` and the names under it, and `.local` names (multicast DNS). Decided without a DNS lookup,
- * so any other name counts as not local.
+ * True for a server [host] on the local network or on this device: a private, link-local or loopback
+ * IP address, `localhost` and the names under it, and `.local` names (multicast DNS). Decided without a
+ * DNS lookup, so any other name counts as not local.
  */
 fun isLocalNetworkHost(host: String): Boolean {
     val name = host.lowercase().removeSuffix(".")
-    val isLocalName = name == LOCALHOST || name.endsWith(".$LOCALHOST") || name.endsWith(MDNS_SUFFIX)
-    return isLocalName || isLocalIpLiteral(name)
+    return isLoopbackName(name) || name.endsWith(MDNS_SUFFIX) || addressScopeOf(name) in LOCAL_SCOPES
 }
 
-/** True when the server [url] points at is on the local network (see [isLocalNetworkHost]). */
-fun isLocalNetworkUrl(url: String): Boolean {
+/**
+ * True when reaching the server [url] points at takes [LOCAL_NETWORK_PERMISSION] where Android enforces
+ * it: a local network host other than this device. Loopback is left out because Android does not gate
+ * it: on the API 37 emulator an app without the permission reaches 127.0.0.1, which is where a
+ * development server appears through `adb reverse`.
+ */
+fun needsLocalNetworkPermission(url: String): Boolean {
     val host = hostOf(splitUriReference(url).authority.orEmpty()) ?: return false
-    return isLocalNetworkHost(host)
+    val name = host.lowercase().removeSuffix(".")
+    val isThisDevice = isLoopbackName(name) || addressScopeOf(name) == AddressScope.Loopback
+    return isLocalNetworkHost(name) && !isThisDevice
 }
 
+private fun isLoopbackName(name: String): Boolean = name == LOCALHOST || name.endsWith(".$LOCALHOST")
+
+private val LOCAL_SCOPES = setOf(AddressScope.Loopback, AddressScope.LocalNetwork)
 private const val LOCALHOST = "localhost"
 private const val MDNS_SUFFIX = ".local"

@@ -17,7 +17,7 @@ import com.tinkernorth.trivia.core.net.isEchoableEtag
 import com.tinkernorth.trivia.di.AllowCleartext
 import com.tinkernorth.trivia.di.IoDispatcher
 import com.tinkernorth.trivia.source.system.hasLocalNetworkPermission
-import com.tinkernorth.trivia.source.system.isLocalNetworkUrl
+import com.tinkernorth.trivia.source.system.needsLocalNetworkPermission
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.withContext
@@ -31,8 +31,8 @@ import javax.inject.Singleton
  * copy of something the server can always send again has no place in a backup, and unlike the cache
  * folder, the system never clears it to free space, so the copy is there when the server is not.
  * A saved copy is revalidated with its ETag (a 304 serves it), and stands in, marked stale, whenever
- * the server fails or sends something the app cannot read. A server on the local network is asked
- * nothing until the app holds the local network permission where Android enforces it.
+ * the server fails or sends something the app cannot read. A server elsewhere on the local network is
+ * asked nothing until the app holds the local network permission where Android enforces it.
  */
 @Singleton
 class HttpCatalogGateway internal constructor(
@@ -65,7 +65,7 @@ class HttpCatalogGateway internal constructor(
         withContext(io) {
             val cached = cache.read(catalogUrl)
             val fetch =
-                if (isLocalNetworkUrl(catalogUrl) && !localNetworkAllowed()) {
+                if (needsLocalNetworkPermission(catalogUrl) && !localNetworkAllowed()) {
                     fallBack(cached, CatalogProblem.LocalNetworkPermissionNeeded)
                 } else {
                     outcomeOf(catalogUrl, documents.fetch(catalogUrl, cached?.etag), cached)

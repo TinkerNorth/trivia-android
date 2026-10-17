@@ -21,8 +21,6 @@ import com.tinkernorth.trivia.core.net.TriviaHttpClient
 import com.tinkernorth.trivia.di.AppModule
 import com.tinkernorth.trivia.source.catalog.CatalogFetch
 import com.tinkernorth.trivia.source.catalog.HttpCatalogGateway
-import com.tinkernorth.trivia.source.system.LOCAL_NETWORK_PERMISSION
-import com.tinkernorth.trivia.source.system.isLocalNetworkPermissionEnforced
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.runBlocking
 import mockwebserver3.Dispatcher
@@ -56,13 +54,10 @@ class ContentDownloadIntegrationTest {
     private val json = AppModule.provideJson()
     private val folder = File(context.cacheDir, "integration")
 
+    // No local network permission is granted: Android does not gate loopback, so the server in this
+    // process is reachable without it, on Android 17 too.
     @Before
     fun startServer() {
-        // Android 17 and later let the app reach 127.0.0.1 only with the local network permission.
-        if (isLocalNetworkPermissionEnforced()) {
-            val automation = InstrumentationRegistry.getInstrumentation().uiAutomation
-            automation.grantRuntimePermission(context.packageName, LOCAL_NETWORK_PERMISSION)
-        }
         folder.mkdirs()
         server.dispatcher = SampleServer()
         server.start(InetAddress.getByName(LOOPBACK), 0)

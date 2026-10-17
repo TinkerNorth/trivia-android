@@ -127,11 +127,24 @@ class LocalNetworkAccessTest {
     }
 
     @Test
-    fun `a url is local when its host is`() {
-        assertTrue(isLocalNetworkUrl("http://192.168.1.20:8787/v1/catalog.json"))
-        assertTrue(isLocalNetworkUrl("http://[fd00::5]:8080/v1/catalog.json"))
-        assertTrue(isLocalNetworkUrl("https://trivia-pi.local/v1/catalog.json"))
-        assertFalse(isLocalNetworkUrl("https://trivia.tinkernorth.com/v1/catalog.json"))
-        assertFalse(isLocalNetworkUrl("not a url"))
+    fun `only a server elsewhere on the local network takes the permission`() {
+        val table =
+            mapOf(
+                "http://192.168.1.20:8787/v1/catalog.json" to true,
+                "http://[fd00::5]:8080/v1/catalog.json" to true,
+                "https://trivia-pi.local/v1/catalog.json" to true,
+                "https://Trivia-Pi.LOCAL./v1/catalog.json" to true,
+                // This device: Android does not gate loopback.
+                "http://127.0.0.1:8787/v1/catalog.json" to false,
+                "http://localhost:8787/v1/catalog.json" to false,
+                "http://dev.localhost/v1/catalog.json" to false,
+                "http://[::1]:8787/v1/catalog.json" to false,
+                "http://[::ffff:127.0.0.1]/v1/catalog.json" to false,
+                // The internet, and text that names no host.
+                "https://trivia.tinkernorth.com/v1/catalog.json" to false,
+                "https://8.8.8.8/v1/catalog.json" to false,
+                "not a url" to false,
+            )
+        table.forEach { (url, needsIt) -> assertEquals(url, needsIt, needsLocalNetworkPermission(url)) }
     }
 }

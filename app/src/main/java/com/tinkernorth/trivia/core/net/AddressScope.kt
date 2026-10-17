@@ -33,19 +33,26 @@ private const val LINK_LOCAL_PREFIX_MASK = 0xc0
 private const val LINK_LOCAL_PREFIX = 0x80
 private const val MAPPED_IPV4_START = 12
 
+/** Where a numeric IP address leads: this device, another device on the local network, or further. */
+internal enum class AddressScope {
+    Loopback,
+    LocalNetwork,
+    Elsewhere,
+}
+
 /**
- * True for a numeric IP address on the local network: a private (10/8, 172.16/12, 192.168/16),
- * link-local (169.254/16) or loopback (127/8) IPv4 address; a unique-local (fc00::/7), link-local
- * (fe80::/10) or loopback (::1) IPv6 address; or a local IPv4 address written as IPv6 (::ffff:a.b.c.d).
- * [host] may be in brackets and carry a zone, as in "[fe80::1%25en0]". Names, public addresses and text
- * that is not an address are false.
+ * Where the numeric IP address [host] leads, or null when [host] is not one. Loopback is 127/8, ::1 and
+ * ::ffff:127.0.0.0/104. The local network is the private IPv4 blocks (10/8, 172.16/12, 192.168/16),
+ * link-local IPv4 (169.254/16), unique-local (fc00::/7) and link-local (fe80::/10) IPv6, and those IPv4
+ * blocks written as IPv6 (::ffff:a.b.c.d). [host] may be in brackets and carry a zone, as in
+ * "[fe80::1%25en0]".
  */
-internal fun isLocalIpLiteral(host: String): Boolean {
+internal fun addressScopeOf(host: String): AddressScope? {
     val unbracketed = if (host.startsWith("[") && host.endsWith("]")) host.substring(1, host.length - 1) else host
     val address = unbracketed.substringBefore('%')
-    parseIpv4(address)?.let { return isLocalIpv4(it) }
-    parseIpv6(address)?.let { return isLocalIpv6(it) }
-    return false
+    parseIpv4(address)?.let { return ipv4Scope(it) }
+    parseIpv6(address)?.let { return ipv6Scope(it) }
+    return null
 }
 
 private fun parseIpv4(host: String): IntArray? {
@@ -62,14 +69,14 @@ private fun parseIpv4(host: String): IntArray? {
     return octets
 }
 
-private fun isLocalIpv4(octets: IntArray): Boolean =
+private fun ipv4Scope(octets: IntArray): AddressScope =
     when {
-        octets[0] == PRIVATE_10_FIRST_OCTET -> true
-        octets[0] == PRIVATE_172_FIRST_OCTET && octets[1] in PRIVATE_172_SECOND_OCTETS -> true
-        octets[0] == PRIVATE_192_168_FIRST_OCTET && octets[1] == PRIVATE_192_168_SECOND_OCTET -> true
-        octets[0] == LINK_LOCAL_FIRST_OCTET && octets[1] == LINK_LOCAL_SECOND_OCTET -> true
-        octets[0] == LOOPBACK_FIRST_OCTET -> true
-        else -> false
+        octets[0] == LOOPBACK_FIRST_OCTET -> AddressScope.Loopback
+        octets[0] == PRIVATE_10_FIRST_OCTET -> AddressScope.LocalNetwork
+        octets[0] == PRIVATE_172_FIRST_OCTET && octets[1] in PRIVATE_172_SECOND_OCTETS -> AddressScope.LocalNetwork
+        octets[0] == PRIVATE_192_168_FIRST_OCTET && octets[1] == PRIVATE_192_168_SECOND_OCTET -> AddressScope.LocalNetwork
+        octets[0] == LINK_LOCAL_FIRST_OCTET && octets[1] == LINK_LOCAL_SECOND_OCTET -> AddressScope.LocalNetwork
+        else -> AddressScope.Elsewhere
     }
 
 private fun parseIpv6(host: String): IntArray? {
@@ -142,7 +149,7 @@ private fun splitHextets(fragment: String): List<Int>? {
 
 private fun isHexDigit(char: Char): Boolean = char in '0'..'9' || char in 'a'..'f' || char in 'A'..'F'
 
-private fun isLocalIpv6(bytes: IntArray): Boolean {
+private fun ipv6Scope(bytes: IntArray): AddressScope {
     val isLoopback = bytes.copyOfRange(0, IPV6_BYTES - 1).all { it == 0 } && bytes[IPV6_BYTES - 1] == 1
     val isUniqueLocal = bytes[0] == UNIQUE_LOCAL_FIRST_BYTE_FC || bytes[0] == UNIQUE_LOCAL_FIRST_BYTE_FD
     val isLinkLocal = bytes[0] == LINK_LOCAL_FIRST_BYTE && (bytes[1] and LINK_LOCAL_PREFIX_MASK) == LINK_LOCAL_PREFIX
@@ -150,6 +157,10 @@ private fun isLocalIpv6(bytes: IntArray): Boolean {
         bytes.copyOfRange(0, MAPPED_IPV4_START - 2).all { it == 0 } &&
             bytes[MAPPED_IPV4_START - 2] == BYTE_MASK &&
             bytes[MAPPED_IPV4_START - 1] == BYTE_MASK
-    val isLocalMappedIpv4 = isMappedIpv4 && isLocalIpv4(bytes.copyOfRange(MAPPED_IPV4_START, IPV6_BYTES))
-    return isLoopback || isUniqueLocal || isLinkLocal || isLocalMappedIpv4
+    return when {
+        isLoopback -> AddressScope.Loopback
+        isUniqueLocal || isLinkLocal -> AddressScope.LocalNetwork
+        isMappedIpv4 -> ipv4Scope(bytes.copyOfRange(MAPPED_IPV4_START, IPV6_BYTES))
+        else -> AddressScope.Elsewhere
+    }
 }
