@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- LEAVING screen fades to 0% alpha over motion_duration_medium on the
+     trivia_ease_emphasized curve (M3's top-level navigation signature). Paired with
+     fade_through_enter on the incoming screen. -->
+<alpha xmlns:android="http://schemas.android.com/apk/res/android"
+    android:fromAlpha="1.0"
+    android:toAlpha="0.0"
+    android:duration="@integer/motion_duration_medium"
+    android:interpolator="@interpolator/trivia_ease_emphasized" />

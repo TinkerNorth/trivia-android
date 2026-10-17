@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    MOTION DURATION TOKENS: millisecond budgets keyed by the visual rhythm they create. Use them
+    from XML (`android:duration="@integer/…"`) and from Kotlin
+    (`resources.getInteger(R.integer.…).toLong()`).
+
+    Only `medium` exists so far, consumed by the screen transitions (fade_through_enter /
+    fade_through_exit). A new token joins the scale when a real consumer needs it.
+-->
+<resources>
+    <integer name="motion_duration_medium">250</integer>
+</resources>
