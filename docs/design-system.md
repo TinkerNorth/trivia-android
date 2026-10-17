@@ -1,0 +1,656 @@
+# Trivia Android: Design System
+
+A rigid, two-tier token system plus a small library of `TextAppearance`,
+`Widget`, theme and activity-extension building blocks, tuned for a TV
+watched from across a room. Every UI attribute that repeats in the app
+reaches its callsite through one of the names enumerated below.
+
+If a value is missing from this document, it is either deliberately
+one-off (see "What's deliberately not in the design system") or new drift
+to clean up: open the file it lives in, give it a name here, and route the
+callsite through it.
+
+The look is TinkerNorth's: the Nord palette and the Inter plus Roboto Mono
+pairing of tinkernorth.com. The structure is Dish's, TinkerNorth's other
+Android app; "Where Trivia departs from Dish" near the end lists every
+difference and the reason for it.
+
+---
+
+## Token tiers
+
+Two layers, every time:
+
+1. **Primitives**: raw values (hex, dp, sp). They live in
+   `*_primitives.xml` and are never referenced from layouts, drawables or
+   Kotlin. The launcher icon's drawables are the one exception, because an
+   icon is artwork with its own palette.
+2. **Semantic**: names by role (`colorPrimary`, `spacing_md`,
+   `corner_card`, `text_title`, `focus_ring_width`,
+   `motion_duration_short`). The only names callsites use.
+
+Why the indirection: a redesign that wants `spacing_md` to be 12dp instead
+of 8dp repoints the semantic name at a different primitive without
+renaming a single callsite. Primitives are value-encoded (`size_8` is
+always 8dp, `text_18` always 18sp), so a grep for the literal number still
+finds the token.
+
+`LayoutResourceRulesTest` keeps primitives out of layouts, and
+`DesignTokenRulesTest` keeps every semantic colour pointing at a primitive.
+
+---
+
+## Tokens
+
+### Colours
+
+**Dark only.** The chrome has one palette, the dark one, in
+`values/colors.xml`. There is no `values-night/` copy and no light chrome
+palette. The system draws the starting window (the splash) from the
+device's own configuration before any app code runs, and most TVs report
+"not night", so a light palette in `values/` would flash a light splash
+into a dark room before every movie night. `TriviaApplication` still pins
+`AppCompatDelegate.MODE_NIGHT_YES`, which keeps the DayNight parent theme on
+its dark base. There is no Appearance setting either: dark is
+TinkerNorth's own default, and Google's TV guidance is to build from dark
+themes.
+
+**Slides are not chrome.** Slides take their colours from a slide theme
+(the server's theme JSON, or the bundled TinkerNorth dark and light
+themes), not from these resources, so a downloaded theme can restyle the
+slides without touching menus, settings or dialogs.
+
+| File | Role |
+|---|---|
+| `values/colors_primitives.xml` | the raw palette: Nord `nord0` to `nord15` plus the TinkerNorth extras `tn_*` |
+| `values/colors.xml` | semantic roles mapped to primitives (dark only) |
+| `values/colors_state.xml` | index of the state-list selectors in `res/color/` |
+
+**Primitives.** Nord (Arctic Ice Studio, MIT License) hex for hex under its
+own numbering, plus the values tinkernorth.com adds around it:
+
+| Primitive | Hex | Use |
+|---|---|---|
+| `nord0` | `#2E3440` | page background, text on accent fills |
+| `nord1` | `#3B4252` | card and dialog surface |
+| `nord2` | `#434C5E` | raised surface: card hairline, dividers, focused chip |
+| `nord3` | `#4C566A` | highest container tone |
+| `nord4` | `#D8DEE9` | body text |
+| `nord5` | `#E5E9F0` | inverse surface |
+| `nord6` | `#ECEFF4` | strongest text (titles), text on red fills |
+| `nord7` | `#8FBCBB` | slides only (an answer badge, a round chip) |
+| `nord8` | `#88C0D0` | the accent: headings, wordmark, primary buttons, focus ring |
+| `nord9` | `#81A1C1` | secondary accent |
+| `nord10` | `#5E81AC` | primary container |
+| `nord11` | `#BF616A` | error and support red (fills, borders, large text) |
+| `nord12` | `#D08770` | slides only |
+| `nord13` | `#EBCB8B` | spotlight yellow (tertiary) |
+| `nord14` | `#A3BE8C` | success |
+| `nord15` | `#B48EAD` | slides only |
+| `tn_text_secondary_dark` | `#AAB4C4` | muted text, outlines |
+| `tn_accent_light` | `#3F6491` | the accent on light surfaces (inverse primary) |
+| `tn_red_fill` | `#AD4E57` | solid support button, error container |
+| `tn_red_text_dark` | `#E89BA3` | red text that reads at body size |
+| `tn_red_text_light` | `#9C434B` | light slide theme only |
+| `tn_logo` | `#82CADF` | the logo artwork's own colour |
+| `tn_green_text_light` | `#597542` | light slide theme only |
+
+Entries nothing in the chrome paints with yet carry
+`tools:ignore="UnusedResources"` and say why; the first chrome consumer of
+an entry removes its ignore.
+
+**Semantic tokens** (what layouts, styles and Kotlin reference). Two
+families: the Material slots, named exactly like the Material 3 theme
+attributes they back, and the app roles below.
+
+| Token | Value | Role |
+|---|---|---|
+| `colorBackground` | `nord0` | page and window background, the splash |
+| `colorSurface` | `nord1` | cards, chips at rest |
+| `colorSurfaceStroke` | `nord2` | the 2dp card hairline (decorative) |
+| `colorOnSurface` | `nord4` | body text, dialog body, chip labels |
+| `colorOnSurfaceStrong` | `nord6` | titles a viewer picks, dialog titles |
+| `colorMuted` | `tn_text_secondary_dark` | secondary text (`Body`, `Label`) |
+| `colorPrimary` | `nord8` | accent: `Display`, `Headline`, filled buttons, checked chips |
+| `colorOnPrimary` | `nord0` | text on accent fills |
+| `colorFocus` | `nord8` | the focus ring |
+| `colorOutline` | `tn_text_secondary_dark` | boundaries a viewer has to find: outlined buttons, chips, text fields |
+| `colorError` | `nord11` | error fills, borders and large text |
+| `colorSuccess` | `nord14` | success, ahead of its first screen |
+| `colorSupport` | `nord11` | the support heart and stroke |
+| `colorSupportFill` | `tn_red_fill` | the solid support button |
+| `colorSupportText` | `tn_red_text_dark` | red text at body size |
+
+**Material slots.** `Theme.Trivia` pins all 46 Material 3 colour
+attributes (primary, secondary and tertiary with their containers and
+fixed variants, the surface and container ramp, the inverse, outline and
+error families) to same-named semantic colours, so no Material widget
+derives an off-brand tone from its default palette. The container ramp
+walks up Polar Night: `colorSurfaceContainerLowest` and `colorSurfaceDim`
+are `nord0`; `Low`, the default container and `High`, which dialogs sit
+on, are `nord1`, the highest tone every text colour still reads on at AA;
+`Highest` is `nord2` and `Bright` `nord3`. Secondary is `nord9`, tertiary
+`nord13`; the secondary and tertiary containers are `nord3` and the
+primary container `nord10`. `colors.xml` gives the reason for each family,
+and `elevationOverlayEnabled` is off so raised surfaces never take a tint.
+
+**Theme parent.** `Theme.Material3Expressive.DayNight.NoActionBar.FocusRings`,
+as in Dish. FocusRings swaps the near-invisible focus state of every
+Material widget, and of `?attr/selectableItemBackground`, for a drawn
+ring; Trivia hands that ring its brand colours ("Focus treatment").
+
+### State-list colours → `values/colors_state.xml` + `color/*.xml`
+
+Android requires `<selector>` colours to live in `res/color/`, one per
+file; `colors_state.xml` is their index.
+
+| Selector (`res/color/`) | At rest → state |
+|---|---|
+| `card_trivia_stroke.xml` | `colorSurfaceStroke` → focused `colorFocus` |
+| `chip_trivia_background.xml` | `colorSurface` → focused `colorSurfaceContainerHighest`, checked `colorPrimary` |
+| `chip_trivia_text.xml` | `colorOnSurface` → focused `colorOnSurfaceStrong`, checked `colorOnPrimary` |
+| `chip_trivia_stroke.xml` | `colorOutline` → checked `colorPrimary`, focused `colorFocus` |
+
+Every selector has a `state_focused` item: on a TV, focus is the state the
+viewer is looking for. Disabled-state items join when a layout first
+disables the widget.
+
+### Spacing and sizing → `values/dimens_primitives.xml` + `values/dimens.xml`
+
+**Primitives** (value-encoded): dp `size_1` to `size_480`, sp `text_14` to
+`text_48`, only the values in use. `0dp` is deliberately not a primitive:
+it is Android's own "let the weight or constraint decide" sentinel. The sp
+scale starts at 14sp because the smallest text still has to read from a
+sofa; `DesignTokenRulesTest` fails on anything smaller in any values
+folder.
+
+**Semantic** (grouped by section in `dimens.xml`; TV values in brackets):
+
+| Group | Names |
+|---|---|
+| spacing | `spacing_xs` (4), `spacing_md` (8), `spacing_3xl` (16), `spacing_6xl` (24) |
+| screen safe margins | `screen_safe_margin_horizontal` (0 [48]), `screen_safe_margin_vertical` (0 [27]) |
+| strokes and corners | `border_thin` (1), `border_card` (2), `corner_sm` (8), `corner_card` (16) |
+| focus ring | `focus_ring_width` (3), `focus_ring_gap` (3) |
+| card | `card_padding_horizontal` (24), `card_padding_vertical` (20) |
+| main menu | `menu_column_max_width` (480) |
+| button | `button_min_height` (48 [56]), `button_padding_horizontal` (24 [32]) |
+| chip | `chip_min_height` (40 [48]), `chip_padding_horizontal` (16 [20]) |
+| text sizes | role-named `text_*`, see "Typography" |
+
+The spacing names and values are Dish's T-shirt scale (`xs` 4, `sm` 6,
+`md` 8, `lg` 10, `xl` 12, `2xl` 14, `3xl` 16, `4xl` 18, `5xl` 20, `6xl`
+24), declared a step at a time: a step joins `dimens.xml` with its first
+callsite, because lint fails the build on an unused resource. Icon sizes
+(`icon_<where>`) join the same way, with the first icon a layout places.
+
+### TV sizing → `values-television/dimens.xml`
+
+A 1080p TV is a 960x540dp canvas watched from a sofa. The tablet qualifier
+`sw600dp` never matches it (its smallest width is 540dp), so TV sizing
+hangs off the `television` UI-mode qualifier instead.
+`values-television/dimens.xml` overrides, under the same names, the tokens
+a TV needs larger or different: the type scale (a step or two up), the
+components that hold text (button and chip heights and paddings) and the
+screen safe margins. Spacing keeps its phone values. A
+`layout-television/` variant is for a screen whose structure differs on a
+TV; none does yet.
+
+### Elevation → `values/elevations.xml`
+
+| Token | Value | Use |
+|---|---|---|
+| `elevation_none` | 0dp | every surface: cards are flat, as on tinkernorth.com |
+
+Depth comes from the surface ramp, not from shadows. A raised tier joins
+when a surface first needs one.
+
+### Motion → `values/motion.xml` + `interpolator/*.xml`
+
+| Token | Value | Use |
+|---|---|---|
+| `motion_duration_short` | 150 ms | the focus lift on cards (`FocusScale.kt`): it has to settle before the next press of the D-pad |
+| `motion_duration_medium` | 250 ms | screen transitions (`fade_through_enter`, `fade_through_exit`) |
+
+Both run on `trivia_ease_emphasized`, cubic-bezier(0.2, 0, 0, 1): a sharp
+start and a long, decelerating tail. Every animation the app runs itself
+checks `animationsDisabled()` (the system's "remove animations" setting):
+screen transitions are skipped and the focus lift happens in one step.
+
+### Typography → `values/text_appearance.xml` + `font/*`
+
+**Fonts.** Static TTFs bundled in `res/font/`, one file per weight, subset
+to Latin-1 plus Latin Extended-A (every planned locale; any other
+character falls back to the system font). Both are under the SIL Open
+Font License 1.1, whose texts ship in
+`app/src/main/assets/licenses/fonts/`.
+
+| Font resource | Face | Upstream |
+|---|---|---|
+| `inter_regular`, `inter_medium`, `inter_semibold`, `inter_bold` | Inter 400, 500, 600, 700 | Inter 4.1 (rsms/inter) static TTFs |
+| `roboto_mono_regular`, `roboto_mono_bold` | Roboto Mono 400, 700 | Roboto Mono 3.001 (googlefonts/RobotoMono) static TTFs |
+| `roboto_mono_semibold` | Roboto Mono 600 | the 3.001 variable font instanced at `wght` 600 |
+| `inter`, `roboto_mono` | font families | `<font-family>` XMLs over the files above |
+
+The family XMLs declare both the `android:` and the `app:` attributes:
+AppCompat reads the `app:` copy on every API level, the platform reads the
+`android:` copy from API 26. A role in regular or bold weight names the
+family plus `textStyle`; a medium or semibold role names its own file,
+because picking an in-between weight out of a family needs
+`textFontWeight`, which Android honours only from API 28.
+
+**Roles.** The closed set of `TextAppearance.Trivia.*` styles, every one
+with `parent=""` so its attribute list is fully enumerated:
+
+| Style | Phone | TV | Face | Colour | Tracking / line | Use |
+|---|---|---|---|---|---|---|
+| `Display` | 36sp | 48sp | Roboto Mono Bold | primary | 0.01 / 1.1 | the product title on the main menu |
+| `Headline` | 24sp | 32sp | Roboto Mono SemiBold | primary | 0.01 / 1.15 | screen titles (the toolbar) |
+| `Title` | 18sp | 22sp | Inter Medium | on-surface strong | none / 1.2 | card and row titles |
+| `Body` | 16sp | 18sp | Inter Regular | muted | none / 1.35 | descriptions, supporting copy |
+| `Label` | 14sp | 16sp | Roboto Mono SemiBold | muted | 0.08 / none | eyebrows, section headers, the lockup |
+| `Button` | 16sp | 20sp | Inter Medium | per button style | none | button labels, sentence case |
+| `Chip` | 14sp | 18sp | Roboto Mono SemiBold | per chip state | none | option chip labels |
+
+Roboto Mono carries anything title-like (titles, labels, chips, the
+wordmark) and Inter anything read, the website's pairing. `Label` has no
+`textAllCaps`: strings written for eyebrows supply their own capitals, so
+each translation decides its own case. Dialog text has two more styles
+next to the dialog overlay in `themes.xml`:
+`TextAppearance.Trivia.Dialog.Title` (22sp, TV 28sp, Roboto Mono SemiBold,
+on-surface strong) and `.Dialog.Body` (16sp, TV 20sp, Inter Regular,
+on-surface).
+
+`Theme.Trivia` maps all fifteen Material type slots onto the set (the
+Display, Headline, Title and Body slots onto the same-named roles,
+`labelLarge`, Material's button slot, onto `Button`, the other label slots
+onto `Label`), so no Material widget falls back to Material's own scale,
+whose 11sp and 12sp steps cannot be read from a sofa.
+
+**Application.** `style="@style/TextAppearance.Trivia.X"` on the
+`TextView`, never `android:textAppearance`: the style form applies every
+attribute including `lineSpacingMultiplier`, which `android:textAppearance`
+silently drops. No inline `textSize`, `fontFamily`, `textColor`,
+`textStyle`, `letterSpacing` or line spacing in a layout.
+`LayoutResourceRulesTest` enforces both halves, and `DesignTokenRulesTest`
+keeps every role reading its size from a role-named `text_*` token and its
+colour from a semantic colour.
+
+**Slides** are typeset on the 960x540dp slide artboard rather than the
+chrome scale (questions in Inter Bold, options in Inter SemiBold, chips,
+badges and letter tiles in Roboto Mono), so their roles join this set
+with the slide canvas.
+
+---
+
+## Components
+
+### Theme
+
+| Style | Where | Role |
+|---|---|---|
+| `Theme.Trivia` | `values/themes.xml` | the app theme, in five blocks: colour slots, type slots, focus ring, shape ramp, window chrome and default widget styles |
+| `Theme.Trivia.Overlay` | `values/themes.xml`, cutout modes in `values-v28/` and `values-v30/` | full-screen screens (the slideshow) |
+| `Theme.App.Starting` | `values/themes.xml` | the launcher activity's splash: `colorBackground` and the launcher icon, then `Theme.Trivia` |
+| `ThemeOverlay.Trivia.MaterialAlertDialog` | `values/themes.xml` | every `MaterialAlertDialogBuilder` dialog: the dialog type styles, a filled positive button and outlined negative and neutral ones |
+
+**Shape ramp.** The brand has two radii, as on tinkernorth.com: 8dp for
+small surfaces and 16dp for containers. `shapeAppearanceCornerExtraSmall`
+and `Small` map to `ShapeAppearance.Trivia.Corner.Small` (`corner_sm`);
+`Medium` and every larger slot, the expressive ones included, map to
+`ShapeAppearance.Trivia.Corner.Card` (`corner_card`), so cards and dialogs
+share a radius. Buttons and chips are pills through
+`ShapeAppearance.Trivia.Corner.Pill` (a 50% corner). Nothing is rounder
+than a card except a pill.
+
+### Focus treatment
+
+A viewer three metres away has to find the focused item at a glance, on
+every screen. The brand treatment is a ring and a lift; the rest of this
+list is what keeps them working.
+
+1. **The ring** comes from the theme, on every focusable Material widget
+   and on `?attr/selectableItemBackground`. The FocusRings parent draws it
+   with Material's `FocusRingDrawable`, which reads the `focusRings*`
+   attributes `Theme.Trivia` sets: 3dp of `colorFocus` with a 3dp gap
+   (tinkernorth.com's 2px outline with a 2px offset, scaled up for a TV).
+   The drawable paints inside the widget's bounds, so the gap is painted
+   too, in `colorBackground`: against the page it reads as a gap, and on a
+   filled accent button it is what keeps the ring visible against the
+   fill. The ring cannot sit outside a card instead, because a
+   `MaterialCardView` clips its drawing to its own outline.
+2. **The lift**: `View.scaleOnFocus()` (`ui/common/FocusScale.kt`) grows a
+   focused card to 1.05x over `motion_duration_short`, and back when focus
+   leaves; with animations removed the size changes in one step. It takes
+   over the view's `OnFocusChangeListener`.
+3. **No clipping.** The scaffold root, `screenContent` and every container
+   that holds focusable cards set `clipChildren` and `clipToPadding` to
+   `false`, so a lifted card is never cut at its parent's edge.
+4. **Material's focused state layer** still applies. On a card it sits
+   under the ring and lifts the focused fill from `nord1` to about `nord2`,
+   which helps; on a filled accent button it is drawn over the ring and
+   tints fill and ring a shade darker (`#7FB2C1`), still 5.38:1 against
+   the page.
+5. **Initial focus** is declared on every screen:
+   `android:focusedByDefault="true"` (with `tools:targetApi="26"`) on the
+   view, plus an explicit `requestFocus()` for API 24 and 25 and for
+   content that arrives after the first layout.
+6. **The toolbar back arrow** is visible but not focusable on a TV:
+   `setupTriviaToolbar(toolbar)` takes it out of the focus order there,
+   because the remote's Back key already does its job and a focus stop in
+   the corner costs a press. It has to be done in code: `ImageButton`
+   makes itself focusable in its own constructor, after any style.
+7. **Every selector has a `state_focused` item** (see "State-list
+   colours").
+
+### `Widget.Trivia.*` styles
+
+| Style | Where | Parent | Adds | When to use |
+|---|---|---|---|---|
+| `Widget.Trivia.Button` | `themes.xml` | `Widget.Material3.Button` | pill, `Button` type, sentence case, `button_min_height`, `button_padding_horizontal`, no insets; colours from Material's selectors over the pinned accent | every filled button (the `materialButtonStyle` default) |
+| `Widget.Trivia.Button.Outlined` | `themes.xml` | `Widget.Material3.Button.OutlinedButton` | the same, with Material's outline and accent text | secondary actions (`materialButtonOutlinedStyle`) |
+| `Widget.Trivia.Button.Dialog`, `Widget.Trivia.Button.Outlined.Dialog` | `themes.xml` | the two above | a start margin, so adjacent pills never touch | the dialog button bar |
+| `Widget.Trivia.Card` | `styles_widgets.xml` | `Widget.Material3.CardView.Outlined` | the card surface, a 2dp `card_trivia_stroke` hairline, no elevation | every `MaterialCardView` (`materialCardViewStyle`) |
+| `Widget.Trivia.Card.Focusable` | `styles_widgets.xml` | `Widget.Trivia.Card` | content padding for a title | a card the viewer picks: the layout sets `clickable` and `focusable`, the screen calls `scaleOnFocus()` |
+| `Widget.Trivia.Chip` | `styles_widgets.xml` | `Widget.Material3.Chip.Filter` | the `chip_trivia_*` selectors, pill, `Chip` type, no check mark | every `Chip`, an option among mutually exclusive choices (`chipStyle`) |
+| `Widget.Trivia.Toolbar` | `styles_widgets.xml` | `Widget.Material3.Toolbar` | page background, `Headline` title, back arrow spoken as "Back" | every `Toolbar` (`toolbarStyle`); call `setupTriviaToolbar` |
+
+Buttons live in `themes.xml` next to `Theme.Trivia`, which wires them as
+the defaults; everything else lives in `styles_widgets.xml`.
+
+---
+
+## Screen scaffold and TV safe margins
+
+Standard screens extend `BaseScreenActivity` and call
+`setScaffoldContent(XxxBinding::inflate)`, which inflates the screen into
+`layout/screen_scaffold.xml`. The scaffold's root takes the system-bar
+insets as padding (`applyTriviaSystemBars`), and its `screenContent`
+container adds `screen_safe_margin_horizontal` and
+`screen_safe_margin_vertical` inside them: 0dp on phones and tablets, where
+the insets already keep content off the edge, and 48dp and 27dp on a TV,
+the 5% band a television may crop (overscan) on a 960x540dp canvas, where
+there are no system bars at all. Neither layer clips, so a lifted card or a
+list scrolling under the margin draws into the padding instead of being
+cut at its edge.
+
+Full-screen screens extend `BaseImmersiveActivity` instead: no scaffold,
+`Theme.Trivia.Overlay`, system bars hidden. They own the whole window and
+keep their own content inside the safe area.
+
+| Symbol (`ui/common/`) | Use |
+|---|---|
+| `applyTriviaSystemBars(root)` | edge to edge with transparent bars, the root padded by the system-bar insets |
+| `applyTriviaActivityTransitions()` | the fade-through between screens, skipped when animations are removed |
+| `setupTriviaToolbar(toolbar)` | the arrow goes back through `onBackPressedDispatcher`; on a TV it leaves the focus order |
+| `View.scaleOnFocus()` | the 1.05x focus lift (`FocusScale.kt`) |
+| `Context.animationsDisabled()` | the system's "remove animations" setting |
+| `Context.isTelevision()` | the UI mode type is television: a D-pad, no touch, a viewer across the room |
+
+New activity boilerplate goes into an extension like these; the two base
+activities only wire them.
+
+## Feedback on TV
+
+No notification bus, and no Snackbars or Toasts for anything actionable. A
+Snackbar never takes focus, so its action is out of a D-pad's reach, and a
+Toast is gone before a viewer across the room has read it. Feedback is an
+inline status row on the screen it concerns, or a dialog when the viewer
+has to decide something; every dialog declares the button that takes the
+initial focus.
+
+---
+
+## Rules
+
+### When to add a new token
+
+1. Is the value one-off and inside Kotlin (a custom view's paint)? Keep it
+   a named constant next to its use. In a layout every size is a `@dimen`
+   (`LayoutResourceRulesTest`), so a one-off layout size gets a
+   component-scoped semantic name.
+2. Is it shared across 2+ callsites? Add a primitive and a semantic name.
+3. Is it a per-component aspect (`card_padding_vertical`,
+   `chip_min_height`)? Add a component-scoped name in the right
+   `dimens.xml` section; changing it moves every callsite in lockstep.
+4. Always primitive **then** semantic. Never reference a primitive from a
+   callsite.
+5. A token joins with its first consumer: lint treats warnings as errors
+   and fails on an unused resource. A brand palette entry declared ahead of
+   its consumer carries `tools:ignore="UnusedResources"` with the reason,
+   and that first consumer removes the ignore.
+6. A ten-foot size goes into `values-television/` under the same name,
+   never into a layout.
+7. Disabled-state selectors are added when a layout first disables the
+   widget, not pre-baked.
+
+### When to add a new style
+
+- **2+ identical attribute combinations on a `TextView`**: adopt one of the
+  `TextAppearance.Trivia.*` roles. If nothing fits, the callsite is the
+  wrong shape: fix the layout before adding a role.
+- **2+ identical attribute combinations on a Material widget**: add a
+  `Widget.Trivia.<Component>.<Variant>` style in `styles_widgets.xml`.
+- **A new Material component**: add a `Widget.Trivia.<Component>` parent
+  style and, where Material has a default-style slot for it, wire it in
+  `Theme.Trivia`.
+
+### When to add a new layout composite
+
+A multi-view structure repeated in 2+ callsites with identical geometry,
+child types and child ids becomes `res/layout/<context>_<purpose>.xml`,
+included with `<include android:id="…">`. The composite owns the shared
+structure and the canonical child ids, which callsites reach through View
+Binding; per-callsite differences stay at the include site.
+
+### Recipes
+
+A new button:
+
+1. Drop a `MaterialButton` into the layout. `Theme.Trivia` wires
+   `materialButtonStyle` to `Widget.Trivia.Button`, so it is a filled pill
+   with no style attribute at all.
+2. For a secondary action, set `style="?attr/materialButtonOutlinedStyle"`.
+3. The string carries the capitalisation: sentence case ("Pause for
+   later", not "PAUSE FOR LATER").
+4. Override inline only what is truly per-callsite, such as a layout
+   parameter.
+
+A new `TextView`:
+
+1. Pick the matching role: eyebrow → `Label`, supporting copy → `Body`,
+   card or row title → `Title`, screen title → `Headline`.
+2. Set `style="@style/TextAppearance.Trivia.X"`, never
+   `android:textAppearance`.
+3. No inline type or colour attributes; the tests reject them.
+
+A new focusable card:
+
+1. A `MaterialCardView` with `style="@style/Widget.Trivia.Card.Focusable"`
+   and `android:clickable="true"` plus `android:focusable="true"` (being
+   clickable is what gives it the ripple and the ring).
+2. Call `scaleOnFocus()` on it from the screen.
+3. Set `clipChildren` and `clipToPadding` to `false` on its container.
+4. If it is the screen's initial focus: `android:focusedByDefault="true"`
+   with `tools:targetApi="26"`, and `requestFocus()` in code.
+
+---
+
+## What's deliberately not in the design system
+
+- **Slide styling.** Slides take colours from the slide theme at run time
+  and are typeset on their own artboard; the chrome tokens never reach a
+  slide, so a server theme cannot break a menu.
+- **Vector drawable canvas sizes.** A `<vector>`'s `width` and `height` are
+  artwork geometry; the `ImageView` placing it sizes it with an `icon_*`
+  token. Single-tone icons paint with a semantic colour
+  (`ic_arrow_back.xml` uses `colorOnSurface`), never a hex.
+- **Custom-view paint.** Views that draw with `Paint` read their colours
+  from the slide theme or from semantic resources, set up in code.
+- **`0dp`.** Android's sentinel for "let the weight or constraint decide";
+  a token name would hide that intent.
+- **API-26+ attributes in styles.** A style item cannot carry
+  `tools:targetApi`, so attributes such as `focusedByDefault` stay at the
+  callsite next to `tools:targetApi="26"`. The padding shorthands
+  (`paddingHorizontal`, `paddingVertical`) are safe in layouts, because
+  the build writes their left, right, top and bottom equivalents for older
+  releases; in a style, spell them out.
+- **Pre-baked disabled-state selectors**, a light chrome palette and an
+  Appearance setting (see "Colours").
+
+---
+
+## Accessibility (WCAG AA contrast)
+
+Every foreground and background pair the chrome paints, against the
+WCAG 2.x relative-luminance formula. Targets: **4.5:1** for normal text,
+**3:1** for large text (at least 24sp regular or 18.66sp bold) and for UI
+components identified by their boundary. TV body sizes (18sp to 22sp
+regular) are not "large" under that definition, so body pairs are held to
+4.5:1.
+
+### Text pairs
+
+| Foreground | Background | Ratio | Grade |
+|---|---|---|---|
+| `colorOnSurface` (`nord4`) | `colorBackground` (`nord0`) | 9.25:1 | AAA |
+| `colorOnSurface` (`nord4`) | `colorSurface` (`nord1`) | 7.45:1 | AAA |
+| `colorOnSurfaceStrong` (`nord6`) | `colorBackground` (`nord0`) | 10.84:1 | AAA |
+| `colorOnSurfaceStrong` (`nord6`) | `colorSurface` (`nord1`) | 8.73:1 | AAA |
+| `colorOnSurfaceStrong` (`nord6`) | focused card fill (`#464E5E`) | 7.25:1 | AAA |
+| `colorOnSurfaceStrong` (`nord6`) | focused chip (`colorSurfaceContainerHighest`, `nord2`) | 7.49:1 | AAA |
+| `colorMuted` (`#AAB4C4`) | `colorBackground` (`nord0`) | 5.97:1 | AA |
+| `colorMuted` (`#AAB4C4`) | `colorSurface` (`nord1`) | 4.81:1 | AA |
+| `colorPrimary` (`nord8`) | `colorBackground` (`nord0`) | 6.24:1 | AA |
+| `colorPrimary` (`nord8`) | `colorSurface` (`nord1`) | 5.03:1 | AA |
+| `colorOnPrimary` (`nord0`) | `colorPrimary` (`nord8`) | 6.24:1 | AA |
+| `colorOnPrimary` (`nord0`) | focused filled button (`#7FB2C1`) | 5.38:1 | AA |
+| `colorSupportText` (`#E89BA3`) | `colorBackground` / `colorSurface` | 5.74:1 / 4.62:1 | AA |
+| `colorSuccess` (`nord14`) | `colorBackground` / `colorSurface` | 6.13:1 / 4.94:1 | AA |
+| `colorOnSecondary` (`nord0`) | `colorSecondary` (`nord9`) | 4.64:1 | AA |
+| `colorOnTertiary` (`nord0`) | `colorTertiary` (`nord13`) | 8.00:1 | AAA |
+| `colorOnSecondaryContainer` (`nord6`) | `colorSecondaryContainer` (`nord3`) | 6.40:1 | AA |
+| `colorOnTertiaryContainer` (`nord13`) | `colorTertiaryContainer` (`nord3`) | 4.72:1 | AA |
+| `colorOnErrorContainer` (`nord6`) | `colorErrorContainer` (`tn_red_fill`) | 4.55:1 | AA |
+| `colorOnSurfaceInverse` (`nord0`) | `colorSurfaceInverse` (`nord5`) | 10.26:1 | AAA |
+| `colorPrimaryInverse` (`#3F6491`) | `colorSurfaceInverse` (`nord5`) | 5.01:1 | AA |
+
+### Large text and fills only
+
+These pairs pass only at large sizes. Use them for fills, borders and
+large bold text, never for body copy.
+
+| Pair | Ratio | Rule |
+|---|---|---|
+| `colorError` (`nord11`) on `colorBackground` | 3.05:1 | large text, borders and fills only; red text at body size uses `colorSupportText` |
+| `colorError` (`nord11`) on `colorSurface` | 2.46:1 | never as text on a surface |
+| `colorOnError` (`nord6`) on `colorError` (`nord11`) | 3.55:1 | large bold text on a red fill |
+| `colorOnPrimaryContainer` (`nord6`) on `colorPrimaryContainer` (`nord10`) | 3.50:1 | large text or icons only |
+| `colorMuted` on `nord2` | 4.12:1 | muted text stays off raised surfaces; dialogs sit on `nord1` for this reason |
+
+### UI components and focus
+
+| Element | Against | Ratio | Grade |
+|---|---|---|---|
+| focus ring (`colorFocus`, `nord8`) | `colorBackground` / `colorSurface` | 6.24:1 / 5.03:1 | passes 3:1 |
+| focus ring on a filled button (`#7FB2C1`) | its painted gap (`nord0`) | 5.38:1 | passes 3:1 |
+| `colorOutline` (`#AAB4C4`) | `colorBackground` / `colorSurface` | 5.97:1 / 4.81:1 | passes 3:1 |
+
+### Decorative on purpose
+
+| Token | Ratio | Why it is fine |
+|---|---|---|
+| `colorSurfaceStroke` (`nord2`) on `colorSurface` | 1.17:1 | the card hairline; a card is told apart by its fill and its content, and focus by the ring |
+| `colorSurface` (`nord1`) on `colorBackground` | 1.24:1 | the card's fill against the page, the website's own pairing; never the only cue |
+| `colorOutlineVariant` (`nord2`) on `colorBackground` | 1.45:1 | dividers: structure, not information |
+
+If one of these ever has to carry meaning on its own (a border that alone
+signals a selected state), it must be revisited.
+
+### What this audit does not cover
+
+- Slides: their colours come from the slide theme, whose own contrast
+  rules belong to the content contract.
+- The launcher icon and the banner: artwork, with no text to read.
+- Material's pressed and hovered state layers, sized by Material against
+  the pinned colours.
+
+---
+
+## Writing rules (TinkerNorth)
+
+- **Sentence case** for titles, buttons, cards and menu items ("Start new
+  trivia"). Capitals appear only as styling for eyebrows and labels, and
+  those strings are written in capitals.
+- **"TinkerNorth"** is one word with two capitals, and every string that
+  contains it is `translatable="false"`. The lockup is
+  "TINKERNORTH · TRIVIA", with a middle dot.
+- **No em dashes and no spaced en dashes**, in any string or locale
+  (`scripts/check-translations.py` fails on both). Use a full stop, a
+  comma, a colon or parentheses.
+- "…" rather than three full stops, and "→" on a forward call to action.
+- **No exclamation marks**, except the two Play thank-you strings.
+- A plain, warm maker's voice in the chrome; the playfulness belongs in
+  the questions. Contractions are fine.
+- Prose in strings and docs uses Canadian and British spelling ("colour",
+  "licence"); identifiers keep US spelling (`colorPrimary`).
+- Positional placeholders (`%1$s`) and a translator comment above any
+  string whose meaning is not obvious on its own.
+
+---
+
+## Where Trivia departs from Dish
+
+| Area | Dish | Trivia | Why |
+|---|---|---|---|
+| Palette | cyan and navy, light and dark (`values-night/`), Appearance setting | Nord, dark only, no Appearance setting | TVs report "not night", so the system-drawn splash must be dark from `values/`; dark is TinkerNorth's default |
+| Fonts | system `sans-serif` and `monospace` | bundled Inter and Roboto Mono | the brand's typefaces, offline and identical on every TV |
+| Focus | FocusRings with Material's default colours | the same rings in brand colours, plus the 1.05x card lift | the primary input is a D-pad seen from a sofa |
+| Sizing | phone scale; `sw600dp` for tablets | `values-television/` type scale, larger buttons and chips, scaffold safe margins | `sw600dp` never matches a 960x540dp TV |
+| Corners | five radii from 4dp to 20dp | 8dp, 16dp and pills | the website's radii |
+| Feedback | a Snackbar notification bus | inline status rows and dialogs | a Snackbar cannot take D-pad focus |
+| Toolbar arrow | focusable | not focusable on a TV | the remote's Back key does its job |
+
+---
+
+## Where everything lives
+
+| Concern | File |
+|---|---|
+| Colour primitives | `app/src/main/res/values/colors_primitives.xml` |
+| Colour semantics | `app/src/main/res/values/colors.xml` |
+| Colour state-list index | `app/src/main/res/values/colors_state.xml` |
+| Colour state-list selectors | `app/src/main/res/color/*.xml` |
+| Dimension primitives | `app/src/main/res/values/dimens_primitives.xml` |
+| Dimension semantics | `app/src/main/res/values/dimens.xml` |
+| Ten-foot overrides | `app/src/main/res/values-television/dimens.xml` |
+| Elevation tokens | `app/src/main/res/values/elevations.xml` |
+| Motion durations | `app/src/main/res/values/motion.xml` |
+| Motion interpolators | `app/src/main/res/interpolator/*.xml` |
+| Screen transitions | `app/src/main/res/anim/fade_through_enter.xml`, `fade_through_exit.xml` |
+| Fonts | `app/src/main/res/font/` |
+| Font licences | `app/src/main/assets/licenses/fonts/` |
+| TextAppearance roles | `app/src/main/res/values/text_appearance.xml` |
+| Widget styles (except buttons) | `app/src/main/res/values/styles_widgets.xml` |
+| Themes, buttons, shape ramp, dialog overlay | `app/src/main/res/values/themes.xml` (cutout modes in `values-v28/`, `values-v30/`) |
+| Screen scaffold | `app/src/main/res/layout/screen_scaffold.xml`, `ui/common/BaseScreenActivity.kt` |
+| Activity extensions | `app/src/main/java/com/tinkernorth/trivia/ui/common/ActivityExtensions.kt` |
+| Focus lift | `app/src/main/java/com/tinkernorth/trivia/ui/common/FocusScale.kt` |
+| Resource rule tests | `app/src/test/java/com/tinkernorth/trivia/res/LayoutResourceRulesTest.kt`, `DesignTokenRulesTest.kt` |
+
+## Naming
+
+- Layout files: `activity_*` for a screen's content inflated through
+  `setScaffoldContent` (or a full-screen root); `screen_scaffold` for the
+  shared chrome; content-free composites by role (`section_*`, `view_*`,
+  `overlay_*`, `dialog_*`, `item_*` for list rows, feature-prefixed rows).
+- View ids: lowerCamelCase. Semantic names for containers and composites
+  (`menuCards`, `cardStartNew`); a short type prefix only for leaf
+  controls where the type is the point (`tvTitle`, `btnStart`).
+- Styles: `TextAppearance.Trivia.<Role>`,
+  `Widget.Trivia.<Component>[.<Variant>]`,
+  `ShapeAppearance.Trivia.Corner.<Size>`, `Theme.Trivia[.<Variant>]`,
+  `ThemeOverlay.Trivia.<Component>`.
+- Selectors: `<component>_trivia_<role>.xml` (`chip_trivia_background`).
+- Strings: `<feature>_<element>` (`menu_settings`), `action_*` for verbs
+  (`action_back`), `brand_*` for untranslated brand marks.
