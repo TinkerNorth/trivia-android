@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Slides (view_slide_chrome.xml and the view_slide_* layouts). Chip, card and badge labels
+         are written in capitals in the string, so each language decides its own case. -->
+    <!-- The round chip at the top of a slide: the kind of question, as a host would announce it. -->
+    <string name="slide_round_standard">MOVIE TRIVIA</string>
+    <string name="slide_round_odd_one_out">ODD ONE OUT</string>
+    <string name="slide_round_where_in_the_world">WHERE IN THE WORLD?</string>
+    <string name="slide_round_who_said_it">WHO SAID IT?</string>
+    <string name="slide_round_true_false">TRUE OR FALSE</string>
+    <string name="slide_round_finish_the_line">FINISH THE LINE</string>
+    <string name="slide_round_mixed_up_title">MIXED-UP TITLE</string>
+    <string name="slide_round_emoji">EMOJI MOVIE</string>
+    <string name="slide_round_mystery_star">MYSTERY STAR</string>
+
+    <!-- Player: getting a pack ready to play (overlay_prepare.xml). -->
+    <string name="player_preparing_reading">Reading the pack…</string>
+    <string name="player_preparing_downloading">Downloading pictures and music…</string>
+    <string name="player_preparing_cutting_out">Cutting out the mystery stars…</string>
+    <string name="player_preparing_finishing">Almost ready…</string>
+    <!-- How far the step has got, in files: "12 of 40". -->
+    <string name="player_preparing_count">%1$d of %2$d</string>
+
+    <!-- Player: when the pack cannot be got ready (overlay_failure.xml). -->
+    <string name="player_failed_access_refused">The server refused access.</string>
+    <string name="player_failed_unreachable">The server couldn\'t be reached. Check the connection, then try again.</string>
+    <string name="player_failed_insecure">Couldn\'t make a secure connection to the server.</string>
+    <string name="player_failed_needs_newer_app">This pack needs a newer version of Trivia.</string>
+    <string name="player_failed_too_large">This pack is too large to read.</string>
+    <string name="player_failed_no_questions">This pack has no questions this version of Trivia can play.</string>
+    <string name="player_failed_unreadable">This pack couldn\'t be read.</string>
+    <string name="player_failed_local_network">Trivia needs permission to reach devices on your local network. Allow it in the system settings, then try again.</string>
+    <!-- %1$s: the free space the pack may need, as the device writes file sizes ("260 MB"). -->
+    <string name="player_failed_no_space">This pack needs up to %1$s of free space. Make some room, then try again.</string>
+    <string name="player_failed_unexpected">The server sent something Trivia didn\'t expect.</string>
+    <string name="player_failed_storage">The pack couldn\'t be saved on this device.</string>
+
+    <!-- Player: the ready card (overlay_ready.xml). Its first line is "<pack> · 60 questions ·
+         About 60 minutes". -->
+    <plurals name="player_ready_questions">
+        <item quantity="one">%1$d question</item>
+        <item quantity="other">%1$d questions</item>
+    </plurals>
+    <plurals name="player_ready_minutes">
+        <item quantity="one">About %1$d minute</item>
+        <item quantity="other">About %1$d minutes</item>
+    </plurals>
+    <!-- The ready line when nothing was skipped or missing. -->
+    <string name="player_ready">Ready.</string>
+    <!-- The ready line when something was: %1$s is the list of what, built from the parts below
+         ("1 question needs a newer version of Trivia and 2 pictures could not be downloaded"), with
+         its first letter capitalised. -->
+    <string name="player_ready_with_notes">Ready. %1$s.</string>
+    <plurals name="player_ready_needs_newer_app">
+        <item quantity="one">%1$d question needs a newer version of Trivia</item>
+        <item quantity="other">%1$d questions need a newer version of Trivia</item>
+    </plurals>
+    <plurals name="player_ready_unreadable">
+        <item quantity="one">%1$d question could not be read</item>
+        <item quantity="other">%1$d questions could not be read</item>
+    </plurals>
+    <plurals name="player_ready_pictures_missing">
+        <item quantity="one">%1$d picture could not be downloaded</item>
+        <item quantity="other">%1$d pictures could not be downloaded</item>
+    </plurals>
+    <string name="player_ready_music_missing">the music could not be downloaded</string>
+    <string name="player_ready_fonts_missing">the theme\'s fonts could not be loaded</string>
+    <!-- How the ready line joins its parts. Two parts: "A and B". More: the first two joined
+         with player_list_more ("A, B"), each further part added the same way, and the last one
+         with player_list_last ("A, B, and C"). -->
+    <string name="player_list_pair">%1$s and %2$s</string>
+    <string name="player_list_more">%1$s, %2$s</string>
+    <string name="player_list_last">%1$s, and %2$s</string>
+
+    <!-- Player: the pause overlay (overlay_pause.xml). -->
+    <!-- Where the show stands: question %1$d of %2$d. -->
+    <string name="player_position">Question %1$d of %2$d</string>
+    <!-- Follows the question number while that question's answer slide shows. -->
+    <string name="player_position_answer">Answer</string>
+    <plurals name="player_minutes_left">
+        <item quantity="one">About %1$d minute left</item>
+        <item quantity="other">About %1$d minutes left</item>
+    </plurals>
+    <!-- %1$s: the credit line of the music playing. -->
+    <string name="player_music_credit">Music: %1$s</string>
+    <!-- The credit of the music the app brings, word for word as its licence (CC BY 4.0) asks,
+         with what was changed. The same in every language. -->
+    <string name="player_bundled_music_credit" translatable="false">“Sneaky Snitch” Kevin MacLeod (incompetech.com). Licensed under Creative Commons: By Attribution 4.0. Trimmed, normalised and looped for Trivia.</string>
+    <!-- Separates the parts of a status line: "Question 12 of 60 · Answer". -->
+    <string name="player_dot_join" translatable="false">%1$s · %2$s</string>
+
+    <!-- Player: after the last slide (overlay_end.xml). %1$s: the pack's title. -->
+    <string name="player_end_title">That\'s the end of %1$s</string>
+</resources>
