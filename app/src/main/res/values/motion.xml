@@ -4,9 +4,13 @@
     from XML (`android:duration="@integer/…"`) and from Kotlin
     (`resources.getInteger(R.integer.…).toLong()`).
 
-    Only `medium` exists so far, consumed by the screen transitions (fade_through_enter /
-    fade_through_exit). A new token joins the scale when a real consumer needs it.
+    UI speed scale:
+      - short:  the focus lift on cards (FocusScale.kt). Focus moves as fast as a thumb on a
+                D-pad, so its feedback has to settle before the next press.
+      - medium: the screen transitions (fade_through_enter / fade_through_exit).
+    A new token (long, for one) joins the scale when a real consumer needs it.
 -->
 <resources>
+    <integer name="motion_duration_short">150</integer>
     <integer name="motion_duration_medium">250</integer>
 </resources>

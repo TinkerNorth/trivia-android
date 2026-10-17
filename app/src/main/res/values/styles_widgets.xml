@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
     WIDGET STYLES: component-level closure for repeated Material widget configurations. Each
-    MaterialCardView and Chip adopts one of these, by default through Theme.Trivia or
+    MaterialCardView, Chip and Toolbar adopts one of these, by default through Theme.Trivia or
     explicitly via style="@style/Widget.Trivia.X".
 
     The button styles live in themes.xml next to Theme.Trivia, because the theme wires
@@ -53,6 +53,22 @@
         <item name="textStartPadding">0dp</item>
         <item name="textEndPadding">0dp</item>
         <item name="checkedIconVisible">false</item>
+    </style>
+
+    <!-- ============================================================
+         TOOLBAR
+         Every Toolbar and MaterialToolbar (toolbarStyle on Theme.Trivia):
+         the page background, the screen title in the Headline role and a
+         back arrow with a spoken label. Screens call
+         setupTriviaToolbar(toolbar) (ActivityExtensions.kt), which sends
+         the arrow through the back dispatcher and, on a TV, takes it out
+         of the focus order.
+         ============================================================ -->
+    <style name="Widget.Trivia.Toolbar" parent="Widget.Material3.Toolbar">
+        <item name="android:background">@color/colorBackground</item>
+        <item name="titleTextAppearance">@style/TextAppearance.Trivia.Headline</item>
+        <item name="navigationIcon">@drawable/ic_arrow_back</item>
+        <item name="navigationContentDescription">@string/action_back</item>
     </style>
 
 </resources>

@@ -17,7 +17,8 @@
          TextAppearance.Trivia.* set (text_appearance.xml).
       3. Focus ring: the brand ring every FocusRings drawable paints.
       4. Shape ramp: every corner slot, backed by the ShapeAppearance.Trivia.Corner.* styles.
-      5. Window chrome and the default widget styles (buttons, cards, chips, alert dialogs).
+      5. Window chrome and the default widget styles (buttons, cards, chips, toolbars, alert
+         dialogs).
 -->
 <resources xmlns:tools="http://schemas.android.com/tools">
     <style name="Theme.Trivia" parent="Theme.Material3Expressive.DayNight.NoActionBar.FocusRings">
@@ -132,6 +133,7 @@
         <item name="materialButtonOutlinedStyle">@style/Widget.Trivia.Button.Outlined</item>
         <item name="materialCardViewStyle">@style/Widget.Trivia.Card</item>
         <item name="chipStyle">@style/Widget.Trivia.Chip</item>
+        <item name="toolbarStyle">@style/Widget.Trivia.Toolbar</item>
         <item name="materialAlertDialogTheme">@style/ThemeOverlay.Trivia.MaterialAlertDialog</item>
     </style>
 
