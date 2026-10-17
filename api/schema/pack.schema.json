@@ -1,0 +1,47 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "pack.schema.json",
+    "title": "Trivia v1: pack",
+    "description": "The questions for one trivia night, at the url of its catalog entry. See docs/api.md, section Pack.",
+    "type": "object",
+    "required": ["schemaVersion", "questions"],
+    "properties": {
+        "schemaVersion": { "$ref": "common.schema.json#/$defs/schemaVersion" },
+        "id": {
+            "description": "For reference only: the catalog entry's id wins when they differ.",
+            "$ref": "common.schema.json#/$defs/slug"
+        },
+        "title": { "type": "string", "maxLength": 60 },
+        "questionSeconds": {
+            "description": "How long each question shows. Default 30.",
+            "$ref": "common.schema.json#/$defs/seconds"
+        },
+        "answerSeconds": {
+            "description": "How long each answer shows. Default 30.",
+            "$ref": "common.schema.json#/$defs/seconds"
+        },
+        "theme": { "$ref": "common.schema.json#/$defs/slug" },
+        "audio": { "$ref": "common.schema.json#/$defs/slug" },
+        "credits": {
+            "description": "Shown under About this pack on the pause screen and on the end screen.",
+            "type": "array",
+            "maxItems": 50,
+            "items": { "type": "string", "minLength": 1, "maxLength": 200 }
+        },
+        "questions": {
+            "description": "1 to 500 questions, played in this order. Questions of unknown types are valid (newer packs still play in older apps), but at least one question must be of a type this version knows.",
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 500,
+            "items": { "$ref": "question.schema.json" },
+            "contains": {
+                "type": "object",
+                "required": ["type"],
+                "properties": {
+                    "type": { "$ref": "question.schema.json#/$defs/knownType" }
+                }
+            }
+        }
+    },
+    "additionalProperties": true
+}

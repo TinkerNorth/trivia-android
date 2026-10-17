@@ -1,0 +1,30 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "audio.schema.json",
+    "title": "Trivia v1: audio track",
+    "description": "Music that loops while a pack plays, listed in the catalog's audio array. See docs/api.md, section Audio track.",
+    "type": "object",
+    "required": ["id", "url"],
+    "properties": {
+        "id": { "$ref": "common.schema.json#/$defs/slug" },
+        "url": {
+            "description": "Ogg Vorbis, Ogg Opus, MP3 or AAC in M4A, at most 25 MB. Send a seamless loop.",
+            "$ref": "common.schema.json#/$defs/url"
+        },
+        "title": { "type": "string", "maxLength": 60 },
+        "artist": { "type": "string", "maxLength": 60 },
+        "license": { "type": "string", "maxLength": 60 },
+        "attribution": {
+            "description": "Shown on the pause screen and the end screen: put the credit the licence asks for here.",
+            "type": "string",
+            "maxLength": 240
+        },
+        "gainDb": {
+            "description": "Lowers the volume, in decibels. Default 0; the app clamps other values into -20 to 0.",
+            "type": "number",
+            "minimum": -20,
+            "maximum": 0
+        }
+    },
+    "additionalProperties": true
+}

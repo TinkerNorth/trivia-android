@@ -1,0 +1,57 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "common.schema.json",
+    "title": "Trivia v1: shared definitions",
+    "description": "Building blocks that the other Trivia v1 schemas reference. docs/api.md explains each rule.",
+    "$defs": {
+        "schemaVersion": {
+            "description": "The format version of a /v1/ document. Always 1; 1.0 is the same number.",
+            "const": 1
+        },
+        "slug": {
+            "description": "The id of a pack, theme or audio track: 1 to 64 lowercase letters, digits and hyphens.",
+            "type": "string",
+            "pattern": "^[a-z0-9-]{1,64}$"
+        },
+        "questionId": {
+            "description": "A question id, unique in its pack: 1 to 64 letters, digits, underscores and hyphens.",
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{1,64}$"
+        },
+        "url": {
+            "description": "A usable URL: plain ASCII as RFC 3986 allows (percent-encode everything else), at most 2048 characters, and either relative, or // and a host, or https:// and a host, never with a user name or password. Relative URLs resolve against the final URL of the document that holds them. Debug builds of the app also accept http, which this schema does not.",
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2048,
+            "pattern": "^(?!.*%(?![0-9A-Fa-f]{2}))(?:(?:[Hh][Tt][Tt][Pp][Ss]:)?//[A-Za-z0-9\\-._~!$&'()*+,;=:%\\[\\]]+(?:[/?#][A-Za-z0-9\\-._~:/?#\\[\\]@!$&'()*+,;=%]*)?|(?![A-Za-z][A-Za-z0-9+.\\-]*:)(?!//)[A-Za-z0-9\\-._~:/?#\\[\\]@!$&'()*+,;=%]+)$"
+        },
+        "color": {
+            "description": "A colour as #RRGGBB, in any case. No #RGB, no alpha, no names.",
+            "type": "string",
+            "pattern": "^#[0-9A-Fa-f]{6}$"
+        },
+        "seconds": {
+            "description": "A slide duration in whole seconds.",
+            "type": "integer",
+            "minimum": 5,
+            "maximum": 300
+        },
+        "date": {
+            "description": "A calendar date as YYYY-MM-DD.",
+            "type": "string",
+            "format": "date",
+            "pattern": "^[0-9]{4}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12][0-9]|3[01])$"
+        },
+        "appVersion": {
+            "description": "An app version as X.Y.Z, compared number by number.",
+            "type": "string",
+            "pattern": "^[0-9]{1,9}\\.[0-9]{1,9}\\.[0-9]{1,9}$"
+        },
+        "language": {
+            "description": "A language tag such as en, fr-CA or pt-BR: two or three letters, then optional parts of 1 to 8 letters or digits after a hyphen.",
+            "type": "string",
+            "maxLength": 35,
+            "pattern": "^[A-Za-z]{2,3}(?:-[A-Za-z0-9]{1,8})*$"
+        }
+    }
+}

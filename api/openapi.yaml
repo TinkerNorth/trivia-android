@@ -1,0 +1,168 @@
+openapi: 3.1.0
+info:
+    title: Trivia content API
+    version: "1"
+    summary: The static documents and media the Trivia app downloads from a trivia server.
+    description: |
+        A Trivia server is a folder of static files: a catalog at `/v1/catalog.json`,
+        one JSON document per pack, and the pictures, fonts and music they point to.
+        Every request is a plain GET without cookies or query parameters, so any static
+        host works.
+
+        The full contract, with the limits the app enforces and what it does with
+        invalid documents, is `docs/api.md`. The document schemas live in `api/schema/`
+        and are only referenced from here.
+    license:
+        name: CC0 1.0 Universal
+        identifier: CC0-1.0
+jsonSchemaDialect: https://json-schema.org/draft/2020-12/schema
+# No authentication: every document and file is public and read with a plain GET.
+security: []
+externalDocs:
+    description: The contract in prose (docs/api.md)
+    url: https://github.com/TinkerNorth/trivia-android/blob/main/docs/api.md
+servers:
+    - url: https://trivia.tinkernorth.com
+      description: The default server.
+    - url: http://127.0.0.1:8787
+      description: The sample server on a developer's machine (scripts/serve_sample_api.py). Debug builds only.
+paths:
+    /v1/catalog.json:
+        get:
+            operationId: getCatalog
+            summary: Get the catalog
+            description: |
+                The packs the server offers, and the themes and audio tracks they use.
+                Relative URLs inside resolve against the catalog's final URL, after
+                redirects. The app sends If-None-Match with the last ETag it saw.
+            parameters:
+                - $ref: "#/components/parameters/UserAgent"
+                - $ref: "#/components/parameters/AcceptEncoding"
+                - $ref: "#/components/parameters/IfNoneMatch"
+            responses:
+                "200":
+                    description: The catalog. Documents over 2 MB are rejected.
+                    headers:
+                        ETag:
+                            $ref: "#/components/headers/ETag"
+                    content:
+                        application/json:
+                            schema:
+                                $ref: "#/components/schemas/Catalog"
+                "304":
+                    description: Not changed since the ETag in If-None-Match. The app uses its saved copy.
+                "404":
+                    description: No catalog here. The app shows "No trivia found at this address"; 410 works the same.
+                "default":
+                    $ref: "#/components/responses/Failure"
+    /v1/packs/{packId}.json:
+        get:
+            operationId: getPack
+            summary: Get a pack
+            description: |
+                The questions for one trivia night. The app requests whatever URL the
+                catalog entry gives; `/v1/packs/{packId}.json` is the usual place.
+                Relative URLs inside resolve against the pack's final URL.
+            parameters:
+                - name: packId
+                  in: path
+                  required: true
+                  description: The id of the pack's catalog entry.
+                  schema:
+                      $ref: "./schema/common.schema.json#/$defs/slug"
+                - $ref: "#/components/parameters/UserAgent"
+                - $ref: "#/components/parameters/AcceptEncoding"
+            responses:
+                "200":
+                    description: The pack. Documents over 2 MB are rejected.
+                    content:
+                        application/json:
+                            schema:
+                                $ref: "#/components/schemas/Pack"
+                "404":
+                    description: No pack here. The app shows an error on the prepare screen, with Retry.
+                "default":
+                    $ref: "#/components/responses/Failure"
+    /v1/media/{file}:
+        get:
+            operationId: getMedia
+            summary: Get a picture, font or audio track
+            description: |
+                Media live wherever the documents point, on this server or another;
+                `/v1/media/` is where the sample keeps them. The app recognises every
+                format from the bytes and ignores Content-Type. Limits: images 8 MB and
+                at most 4096 pixels per side and 16 megapixels, fonts 2 MB, audio 25 MB.
+                Any response other than 200 counts as a missing file.
+            parameters:
+                - name: file
+                  in: path
+                  required: true
+                  description: The file's path below /v1/media/.
+                  schema:
+                      $ref: "./schema/common.schema.json#/$defs/url"
+                - $ref: "#/components/parameters/UserAgent"
+                - $ref: "#/components/parameters/AcceptEncoding"
+            responses:
+                "200":
+                    description: The file.
+                    content:
+                        image/png: {}
+                        image/jpeg: {}
+                        image/webp: {}
+                        font/ttf: {}
+                        font/otf: {}
+                        audio/ogg: {}
+                        audio/mpeg: {}
+                        audio/mp4: {}
+                "404":
+                    description: The file is missing, which the app treats like any other failure below.
+                "default":
+                    description: The file is missing; the app degrades it to a placeholder, the theme's colours, the built-in fonts or the built-in track.
+components:
+    schemas:
+        Catalog:
+            $ref: "./schema/catalog.schema.json"
+        Pack:
+            $ref: "./schema/pack.schema.json"
+        Question:
+            $ref: "./schema/question.schema.json"
+        Portrait:
+            $ref: "./schema/portrait.schema.json"
+        Theme:
+            $ref: "./schema/theme.schema.json"
+        AudioTrack:
+            $ref: "./schema/audio.schema.json"
+    parameters:
+        UserAgent:
+            name: User-Agent
+            in: header
+            description: Trivia/<version> (Android; +https://github.com/TinkerNorth/trivia-android)
+            schema:
+                type: string
+            example: Trivia/1.0.0 (Android; +https://github.com/TinkerNorth/trivia-android)
+        AcceptEncoding:
+            name: Accept-Encoding
+            in: header
+            description: Always identity; serve files uncompressed.
+            schema:
+                type: string
+            example: identity
+        IfNoneMatch:
+            name: If-None-Match
+            in: header
+            description: The ETag of the catalog the app saved, sent back exactly as it came.
+            schema:
+                type: string
+            example: '"8c1f2a"'
+    headers:
+        ETag:
+            description: Stored as sent, weak or strong, and returned in If-None-Match.
+            schema:
+                type: string
+    responses:
+        Failure:
+            description: |
+                401 or 403: "The server refused access". 408, 429, 5xx, timeouts and
+                dropped connections: one more try after 2 seconds, then a Retry
+                button. Other statuses: an error. Redirects (301, 302, 303, 307, 308)
+                are followed up to 5 times, never from https to http.

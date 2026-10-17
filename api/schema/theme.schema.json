@@ -1,0 +1,104 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "theme.schema.json",
+    "title": "Trivia v1: theme",
+    "description": "The look of the slides, listed in the catalog's themes array. Every field except id is optional and merges over the built-in tinkernorth theme key by key. See docs/api.md, section Theme.",
+    "type": "object",
+    "required": ["id"],
+    "properties": {
+        "id": { "$ref": "common.schema.json#/$defs/slug" },
+        "name": { "type": "string", "maxLength": 60 },
+        "colors": { "$ref": "#/$defs/colors" },
+        "glowAlpha": {
+            "description": "Opacity of the glow behind the slide's picture. Default 0.22; the app clamps other numbers into 0 to 1.",
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+        },
+        "fonts": {
+            "description": "TrueType or OpenType files of at most 2 MB. display sets chips, badges, letter tiles and labels; body sets everything else.",
+            "type": "object",
+            "properties": {
+                "display": { "$ref": "common.schema.json#/$defs/url" },
+                "body": { "$ref": "common.schema.json#/$defs/url" }
+            },
+            "additionalProperties": true
+        },
+        "backgrounds": {
+            "description": "Background images. Each slide uses its round key, else question or answer, else default. The app draws the background colour at 55% over the image.",
+            "type": "object",
+            "properties": {
+                "default": { "$ref": "common.schema.json#/$defs/url" },
+                "question": { "$ref": "common.schema.json#/$defs/url" },
+                "answer": { "$ref": "common.schema.json#/$defs/url" },
+                "standard": { "$ref": "common.schema.json#/$defs/url" },
+                "odd_one_out": { "$ref": "common.schema.json#/$defs/url" },
+                "where_in_the_world": { "$ref": "common.schema.json#/$defs/url" },
+                "who_said_it": { "$ref": "common.schema.json#/$defs/url" },
+                "true_false": { "$ref": "common.schema.json#/$defs/url" },
+                "finish_the_line": { "$ref": "common.schema.json#/$defs/url" },
+                "mixed_up_title": { "$ref": "common.schema.json#/$defs/url" },
+                "emoji": { "$ref": "common.schema.json#/$defs/url" },
+                "mystery_star": { "$ref": "common.schema.json#/$defs/url" }
+            },
+            "additionalProperties": true
+        },
+        "decorations": {
+            "description": "Up to 4 small images drawn in the top right corner of every slide.",
+            "type": "array",
+            "maxItems": 4,
+            "items": { "$ref": "common.schema.json#/$defs/url" }
+        }
+    },
+    "additionalProperties": true,
+    "$defs": {
+        "colors": {
+            "type": "object",
+            "properties": {
+                "background": { "$ref": "common.schema.json#/$defs/color" },
+                "backgroundGradientEnd": { "$ref": "common.schema.json#/$defs/color" },
+                "surface": { "$ref": "common.schema.json#/$defs/color" },
+                "surfaceStroke": { "$ref": "common.schema.json#/$defs/color" },
+                "onBackground": { "$ref": "common.schema.json#/$defs/color" },
+                "onSurface": { "$ref": "common.schema.json#/$defs/color" },
+                "muted": { "$ref": "common.schema.json#/$defs/color" },
+                "accent": { "$ref": "common.schema.json#/$defs/color" },
+                "onAccent": { "$ref": "common.schema.json#/$defs/color" },
+                "correct": { "$ref": "common.schema.json#/$defs/color" },
+                "onCorrect": { "$ref": "common.schema.json#/$defs/color" },
+                "incorrect": { "$ref": "common.schema.json#/$defs/color" },
+                "onIncorrect": { "$ref": "common.schema.json#/$defs/color" },
+                "options": {
+                    "description": "The A to D badges: exactly 4 colours, or the default list is kept.",
+                    "type": "array",
+                    "minItems": 4,
+                    "maxItems": 4,
+                    "items": { "$ref": "common.schema.json#/$defs/color" }
+                },
+                "timerQuestion": { "$ref": "common.schema.json#/$defs/color" },
+                "timerAnswer": { "$ref": "common.schema.json#/$defs/color" },
+                "timerTrack": { "$ref": "common.schema.json#/$defs/color" },
+                "silhouette": { "$ref": "common.schema.json#/$defs/color" },
+                "silhouetteBackdrop": { "$ref": "common.schema.json#/$defs/color" },
+                "rounds": { "$ref": "#/$defs/rounds" }
+            },
+            "additionalProperties": true
+        },
+        "rounds": {
+            "description": "The chip and glow colour of each round key: a multiple choice round, or another question type.",
+            "type": "object",
+            "properties": {
+                "standard": { "$ref": "common.schema.json#/$defs/color" },
+                "odd_one_out": { "$ref": "common.schema.json#/$defs/color" },
+                "where_in_the_world": { "$ref": "common.schema.json#/$defs/color" },
+                "who_said_it": { "$ref": "common.schema.json#/$defs/color" },
+                "true_false": { "$ref": "common.schema.json#/$defs/color" },
+                "finish_the_line": { "$ref": "common.schema.json#/$defs/color" },
+                "mixed_up_title": { "$ref": "common.schema.json#/$defs/color" },
+                "emoji": { "$ref": "common.schema.json#/$defs/color" },
+                "mystery_star": { "$ref": "common.schema.json#/$defs/color" }
+            },
+            "additionalProperties": true
+        }
+    }
+}

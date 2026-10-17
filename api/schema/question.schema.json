@@ -1,0 +1,173 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "question.schema.json",
+    "title": "Trivia v1: question",
+    "description": "One question of a pack, chosen by its type. A question of a type this version does not know is still valid, so newer packs validate; the app skips it. See docs/api.md, section Questions.",
+    "type": "object",
+    "oneOf": [
+        { "$ref": "#/$defs/multipleChoice" },
+        { "$ref": "#/$defs/trueFalse" },
+        { "$ref": "#/$defs/finishTheLine" },
+        { "$ref": "#/$defs/mixedUpTitle" },
+        { "$ref": "#/$defs/emoji" },
+        { "$ref": "#/$defs/mysteryStar" },
+        { "$ref": "#/$defs/unknownType" }
+    ],
+    "$defs": {
+        "knownType": {
+            "description": "The question types of version 1.",
+            "enum": ["multiple_choice", "true_false", "finish_the_line", "mixed_up_title", "emoji", "mystery_star"]
+        },
+        "common": {
+            "description": "The fields every question type shares.",
+            "type": "object",
+            "required": ["id", "type"],
+            "properties": {
+                "id": { "$ref": "common.schema.json#/$defs/questionId" },
+                "type": { "type": "string" },
+                "funFact": { "description": "Shown on the answer slide.", "type": "string", "maxLength": 240 },
+                "movie": {
+                    "description": "The film the question is about, kept for a later spoiler filter.",
+                    "type": "string",
+                    "maxLength": 60
+                },
+                "image": {
+                    "description": "A square pictogram for the question slide; PNG or WebP with transparency looks best.",
+                    "$ref": "common.schema.json#/$defs/url"
+                },
+                "questionSeconds": { "$ref": "common.schema.json#/$defs/seconds" },
+                "answerSeconds": { "$ref": "common.schema.json#/$defs/seconds" }
+            },
+            "additionalProperties": true
+        },
+        "multipleChoice": {
+            "description": "Up to four options labelled A to D in the order sent; answer is the index of the right one.",
+            "type": "object",
+            "required": ["prompt", "options", "answer"],
+            "properties": {
+                "type": { "const": "multiple_choice" },
+                "round": {
+                    "description": "Sets the round chip. Unknown rounds play as standard. For who_said_it the prompt is the quote, without quote marks.",
+                    "enum": ["standard", "odd_one_out", "where_in_the_world", "who_said_it"]
+                },
+                "prompt": { "type": "string", "minLength": 1, "maxLength": 200 },
+                "options": {
+                    "type": "array",
+                    "minItems": 2,
+                    "maxItems": 4,
+                    "uniqueItems": true,
+                    "items": { "type": "string", "minLength": 1, "maxLength": 60 }
+                },
+                "answer": { "type": "integer", "minimum": 0, "maximum": 3 }
+            },
+            "allOf": [
+                { "$ref": "#/$defs/common" },
+                {
+                    "description": "An answer of 2 needs at least 3 options.",
+                    "if": { "required": ["answer"], "properties": { "answer": { "minimum": 2 } } },
+                    "then": { "properties": { "options": { "minItems": 3 } } }
+                },
+                {
+                    "description": "An answer of 3 needs 4 options.",
+                    "if": { "required": ["answer"], "properties": { "answer": { "minimum": 3 } } },
+                    "then": { "properties": { "options": { "minItems": 4 } } }
+                }
+            ]
+        },
+        "trueFalse": {
+            "allOf": [{ "$ref": "#/$defs/common" }],
+            "type": "object",
+            "required": ["statement", "answer"],
+            "properties": {
+                "type": { "const": "true_false" },
+                "statement": { "type": "string", "minLength": 1, "maxLength": 200 },
+                "answer": { "type": "boolean" }
+            }
+        },
+        "finishTheLine": {
+            "allOf": [{ "$ref": "#/$defs/common" }],
+            "type": "object",
+            "required": ["line", "answer"],
+            "properties": {
+                "type": { "const": "finish_the_line" },
+                "line": {
+                    "description": "The line with exactly one blank: four underscores in a row, and no other underscore.",
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 200,
+                    "pattern": "^[^_]*____[^_]*$"
+                },
+                "answer": { "type": "string", "minLength": 1, "maxLength": 60 },
+                "fullLine": {
+                    "description": "The complete line for the answer slide. Default: line with the blank replaced by answer.",
+                    "type": "string",
+                    "maxLength": 260
+                },
+                "speaker": { "type": "string", "maxLength": 60 }
+            }
+        },
+        "mixedUpTitle": {
+            "allOf": [{ "$ref": "#/$defs/common" }],
+            "type": "object",
+            "required": ["title"],
+            "properties": {
+                "type": { "const": "mixed_up_title" },
+                "title": {
+                    "description": "Shown as sent. At most 32 characters other than spaces, in at most 5 words (runs of characters without a space).",
+                    "type": "string",
+                    "pattern": "^(?=(?: *[^ ]){1,32} *$) *[^ ]+(?: +[^ ]+){0,4} *$"
+                },
+                "scrambled": {
+                    "description": "The tiles to show. Used only when each word is a mix of the same word of title (letters moved, other characters in place) and at least one word differs; otherwise the app mixes the letters itself.",
+                    "type": "string"
+                },
+                "hint": { "type": "string", "maxLength": 120 }
+            }
+        },
+        "emoji": {
+            "allOf": [{ "$ref": "#/$defs/common" }],
+            "type": "object",
+            "required": ["emoji", "answer"],
+            "properties": {
+                "type": { "const": "emoji" },
+                "emoji": { "type": "string", "minLength": 1, "maxLength": 64 },
+                "images": {
+                    "description": "Pictures that replace the emoji text, in order, when all of them download.",
+                    "type": "array",
+                    "minItems": 1,
+                    "maxItems": 8,
+                    "items": { "$ref": "common.schema.json#/$defs/url" }
+                },
+                "answer": { "type": "string", "minLength": 1, "maxLength": 60 }
+            }
+        },
+        "mysteryStar": {
+            "allOf": [{ "$ref": "#/$defs/common" }],
+            "type": "object",
+            "required": ["name", "clues"],
+            "properties": {
+                "type": { "const": "mystery_star" },
+                "name": { "type": "string", "minLength": 1, "maxLength": 60 },
+                "clues": {
+                    "description": "1 to 3 clues, hardest first.",
+                    "type": "array",
+                    "minItems": 1,
+                    "maxItems": 3,
+                    "items": { "type": "string", "minLength": 1, "maxLength": 120 }
+                },
+                "reveal": { "type": "string", "maxLength": 120 },
+                "portrait": { "$ref": "portrait.schema.json" }
+            }
+        },
+        "unknownType": {
+            "description": "A question of a type this version does not know: only id and type are checked, and the app skips it.",
+            "type": "object",
+            "required": ["id", "type"],
+            "properties": {
+                "id": { "$ref": "common.schema.json#/$defs/questionId" },
+                "type": { "type": "string", "minLength": 1, "not": { "$ref": "#/$defs/knownType" } }
+            },
+            "additionalProperties": true
+        }
+    }
+}

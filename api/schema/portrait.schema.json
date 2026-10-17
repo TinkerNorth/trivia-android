@@ -1,0 +1,33 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "portrait.schema.json",
+    "title": "Trivia v1: portrait",
+    "description": "The pictures of a mystery star. The app uses silhouette and cutout (prepared), else cutout alone (derived), else original (cut out on the device), else a placeholder. See docs/api.md, section Portrait.",
+    "type": "object",
+    "properties": {
+        "silhouette": {
+            "description": "PNG or WebP with transparency, the same pixel size as cutout. Only its transparency is used.",
+            "$ref": "common.schema.json#/$defs/url"
+        },
+        "cutout": {
+            "description": "PNG or WebP: the person on a transparent background.",
+            "$ref": "common.schema.json#/$defs/url"
+        },
+        "original": {
+            "description": "An ordinary photo of the person.",
+            "$ref": "common.schema.json#/$defs/url"
+        },
+        "credit": { "description": "Shown on the answer slide.", "type": "string", "maxLength": 200 },
+        "focus": {
+            "description": "The centre of the face as fractions of the width and height. Default x 0.5, y 0.4.",
+            "type": "object",
+            "required": ["x", "y"],
+            "properties": {
+                "x": { "type": "number", "minimum": 0, "maximum": 1 },
+                "y": { "type": "number", "minimum": 0, "maximum": 1 }
+            },
+            "additionalProperties": true
+        }
+    },
+    "additionalProperties": true
+}
