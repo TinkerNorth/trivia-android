@@ -192,6 +192,16 @@ android {
                     .withPathSensitivity(PathSensitivity.RELATIVE)
                     .withPropertyName("apiContract")
                 test.systemProperty("trivia.apiDir", apiDirectory.asFile.absolutePath)
+                // The theme tests read the bundled theme documents and the defaults table of
+                // docs/api.md straight from the tree, so editing either reruns them as well.
+                test.inputs
+                    .dir(layout.projectDirectory.dir("src/main/res/raw"))
+                    .withPathSensitivity(PathSensitivity.RELATIVE)
+                    .withPropertyName("bundledRawResources")
+                test.inputs
+                    .file(rootProject.layout.projectDirectory.file("docs/api.md"))
+                    .withPathSensitivity(PathSensitivity.RELATIVE)
+                    .withPropertyName("apiDocument")
             }
         }
         // Run each instrumented test in its own process via Android Test Orchestrator,

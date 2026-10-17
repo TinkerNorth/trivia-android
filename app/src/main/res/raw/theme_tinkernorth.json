@@ -1,0 +1,37 @@
+{
+    "id": "tinkernorth",
+    "name": "TinkerNorth",
+    "colors": {
+        "background": "#2E3440",
+        "backgroundGradientEnd": "#3B4252",
+        "surface": "#3B4252",
+        "surfaceStroke": "#434C5E",
+        "onBackground": "#ECEFF4",
+        "onSurface": "#ECEFF4",
+        "muted": "#AAB4C4",
+        "accent": "#88C0D0",
+        "onAccent": "#2E3440",
+        "correct": "#A3BE8C",
+        "onCorrect": "#2E3440",
+        "incorrect": "#BF616A",
+        "onIncorrect": "#ECEFF4",
+        "options": ["#D08770", "#5E81AC", "#8FBCBB", "#EBCB8B"],
+        "timerQuestion": "#EBCB8B",
+        "timerAnswer": "#A3BE8C",
+        "timerTrack": "#3B4252",
+        "silhouette": "#2E3440",
+        "silhouetteBackdrop": "#EBCB8B",
+        "rounds": {
+            "standard": "#88C0D0",
+            "odd_one_out": "#B48EAD",
+            "where_in_the_world": "#8FBCBB",
+            "who_said_it": "#81A1C1",
+            "true_false": "#D08770",
+            "finish_the_line": "#D8DEE9",
+            "mixed_up_title": "#5E81AC",
+            "emoji": "#EBCB8B",
+            "mystery_star": "#BF616A"
+        }
+    },
+    "glowAlpha": 0.22
+}

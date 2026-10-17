@@ -153,6 +153,14 @@ class ApiSchemaFixturesTest {
     }
 
     @Test
+    fun `the slide themes the app ships are valid against the theme schema`() {
+        val themes = File(appModuleDir(), "src/main/res/raw").listFiles().orEmpty().filter { it.name.startsWith("theme_") }
+        assertEquals(BUNDLED_THEMES, themes.size)
+        val invalid = themes.associate { it.name to schemaErrors("theme", it.readText()) }.filterValues { it.isNotEmpty() }
+        assertEquals(emptyMap<String, List<String>>(), invalid)
+    }
+
+    @Test
     fun `every sample document is valid against the schemas`() {
         val invalid =
             entries(SAMPLE).mapNotNull { entry ->
@@ -169,6 +177,7 @@ private const val FIXTURES = "fixtures"
 private const val SAMPLE = "sample"
 private const val MIN_FIXTURES = 50
 private const val MIN_SAMPLE_DOCUMENTS = 3
+private const val BUNDLED_THEMES = 2
 private const val META_SCHEMA = "https://json-schema.org/draft/2020-12/schema"
 private val SCHEMA_FILE = Regex("""[a-z]+\.schema\.json""")
 private val DOCUMENT_SCHEMA_NAMES = listOf("catalog", "pack", "question", "portrait", "theme", "audio").map { "$it.schema.json" }

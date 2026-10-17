@@ -1,0 +1,37 @@
+{
+    "id": "tinkernorth-light",
+    "name": "TinkerNorth light",
+    "colors": {
+        "background": "#ECEFF4",
+        "backgroundGradientEnd": "#E5E9F0",
+        "surface": "#FFFFFF",
+        "surfaceStroke": "#D8DEE9",
+        "onBackground": "#2E3440",
+        "onSurface": "#2E3440",
+        "muted": "#4C566A",
+        "accent": "#3F6491",
+        "onAccent": "#ECEFF4",
+        "correct": "#A3BE8C",
+        "onCorrect": "#2E3440",
+        "incorrect": "#BF616A",
+        "onIncorrect": "#ECEFF4",
+        "options": ["#D08770", "#5E81AC", "#8FBCBB", "#EBCB8B"],
+        "timerQuestion": "#EBCB8B",
+        "timerAnswer": "#A3BE8C",
+        "timerTrack": "#4C566A",
+        "silhouette": "#2E3440",
+        "silhouetteBackdrop": "#EBCB8B",
+        "rounds": {
+            "standard": "#88C0D0",
+            "odd_one_out": "#B48EAD",
+            "where_in_the_world": "#8FBCBB",
+            "who_said_it": "#81A1C1",
+            "true_false": "#D08770",
+            "finish_the_line": "#D8DEE9",
+            "mixed_up_title": "#5E81AC",
+            "emoji": "#EBCB8B",
+            "mystery_star": "#BF616A"
+        }
+    },
+    "glowAlpha": 0.22
+}
