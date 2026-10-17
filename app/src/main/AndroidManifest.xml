@@ -44,5 +44,15 @@
                 <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
             </intent-filter>
         </activity>
+
+        <!-- Full screen and immersive. It handles a turned phone or a changed screen size itself, so
+             the slide and its overlays are only laid out again; the show runs in the session
+             coordinator either way. -->
+        <activity
+            android:name=".ui.player.PlayerActivity"
+            android:exported="false"
+            android:resizeableActivity="true"
+            android:theme="@style/Theme.Trivia.Overlay"
+            android:configChanges="keyboard|keyboardHidden|navigation|orientation|screenLayout|screenSize|smallestScreenSize" />
     </application>
 </manifest>

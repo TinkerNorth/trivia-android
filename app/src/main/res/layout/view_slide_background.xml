@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Under everything on the slide artboard: the theme's gradient, its picture under a scrim and
+    the round's glow, all drawn by SlideBackgroundView, and up to four small decorations from
+    the theme in the top end corner. The background is full-bleed; only the decorations keep to
+    the overscan margins. Merged into the artboard, the first of its layers.
+-->
+<merge xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    tools:parentTag="android.widget.FrameLayout">
+
+    <com.tinkernorth.trivia.ui.player.SlideBackgroundView
+        android:id="@+id/backgroundPaint"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent" />
+
+    <LinearLayout
+        android:id="@+id/decorations"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="top|end"
+        android:layout_marginTop="@dimen/slide_margin_vertical"
+        android:layout_marginEnd="@dimen/slide_margin_horizontal"
+        android:orientation="horizontal">
+
+        <ImageView
+            android:id="@+id/decorationFirst"
+            android:layout_width="@dimen/slide_decoration_size"
+            android:layout_height="@dimen/slide_decoration_size"
+            android:importantForAccessibility="no"
+            android:scaleType="fitCenter"
+            android:visibility="gone"
+            tools:visibility="visible" />
+
+        <ImageView
+            android:id="@+id/decorationSecond"
+            android:layout_width="@dimen/slide_decoration_size"
+            android:layout_height="@dimen/slide_decoration_size"
+            android:layout_marginStart="@dimen/slide_decoration_gap"
+            android:importantForAccessibility="no"
+            android:scaleType="fitCenter"
+            android:visibility="gone" />
+
+        <ImageView
+            android:id="@+id/decorationThird"
+            android:layout_width="@dimen/slide_decoration_size"
+            android:layout_height="@dimen/slide_decoration_size"
+            android:layout_marginStart="@dimen/slide_decoration_gap"
+            android:importantForAccessibility="no"
+            android:scaleType="fitCenter"
+            android:visibility="gone" />
+
+        <ImageView
+            android:id="@+id/decorationFourth"
+            android:layout_width="@dimen/slide_decoration_size"
+            android:layout_height="@dimen/slide_decoration_size"
+            android:layout_marginStart="@dimen/slide_decoration_gap"
+            android:importantForAccessibility="no"
+            android:scaleType="fitCenter"
+            android:visibility="gone" />
+    </LinearLayout>
+</merge>

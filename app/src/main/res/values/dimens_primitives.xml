@@ -21,6 +21,7 @@
     <dimen name="size_3">3dp</dimen>
     <dimen name="size_4">4dp</dimen>
     <dimen name="size_8">8dp</dimen>
+    <dimen name="size_12">12dp</dimen>
     <dimen name="size_16">16dp</dimen>
     <dimen name="size_20">20dp</dimen>
     <dimen name="size_24">24dp</dimen>
@@ -30,6 +31,8 @@
     <dimen name="size_48">48dp</dimen>
     <dimen name="size_56">56dp</dimen>
     <dimen name="size_480">480dp</dimen>
+    <dimen name="size_560">560dp</dimen>
+    <dimen name="size_816">816dp</dimen>
 
     <!-- ===== sp scale ===== -->
     <dimen name="text_14">14sp</dimen>

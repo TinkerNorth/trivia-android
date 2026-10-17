@@ -8,6 +8,7 @@
     <!-- Shared actions. -->
     <!-- Spoken for the toolbar's back arrow, which has no visible label. -->
     <string name="action_back">Back</string>
+    <string name="action_cancel">Cancel</string>
 
     <!-- Main menu (activity_main.xml). -->
     <string name="menu_start_new">Start new trivia</string>

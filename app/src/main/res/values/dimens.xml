@@ -73,6 +73,32 @@
     <dimen name="chip_padding_horizontal">@dimen/size_16</dimen>
 
     <!-- ============================================================
+         SLIDE ARTBOARD: slides are laid out on a 960 by 540 dp artboard
+         that SlideCanvasLayout scales to the screen, so these sizes are the
+         same on every device and values-television never overrides them.
+         Content keeps to the 5% overscan margins (48 by 27 dp); the
+         background and its glow are full-bleed.
+         ============================================================ -->
+    <dimen name="slide_margin_horizontal">@dimen/size_48</dimen>
+    <dimen name="slide_margin_vertical">@dimen/size_27</dimen>
+    <dimen name="slide_decoration_size">@dimen/size_40</dimen>
+    <dimen name="slide_decoration_gap">@dimen/size_8</dimen>
+
+    <!-- ============================================================
+         PLAYER OVERLAYS: the cards over the artboard (getting ready, ready,
+         paused, failed, the end). App chrome rather than slide, so they
+         take the chrome's type scale and grow on a TV instead of shrinking
+         with the slide on a phone.
+         ============================================================ -->
+    <dimen name="overlay_margin_horizontal">@dimen/size_24</dimen>
+    <dimen name="overlay_margin_vertical">@dimen/size_24</dimen>
+    <dimen name="overlay_card_max_width">@dimen/size_560</dimen>
+    <dimen name="overlay_card_padding">@dimen/size_24</dimen>
+    <dimen name="overlay_gap">@dimen/size_16</dimen>
+    <dimen name="overlay_button_gap">@dimen/size_12</dimen>
+    <dimen name="overlay_progress_thickness">@dimen/size_8</dimen>
+
+    <!-- ============================================================
          TEXT SIZES: role-named, mapped to the sp scale. text_appearance.xml is the one
          consumer; see it for the role each size belongs to.
          ============================================================ -->

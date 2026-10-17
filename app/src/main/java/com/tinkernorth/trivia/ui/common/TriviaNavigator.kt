@@ -42,4 +42,9 @@ class TriviaNavigator(
     fun toMain() {
         go(R.id.mainActivity)
     }
+
+    /** The trivia: whatever the session coordinator has on, preparing, ready, playing or paused. */
+    fun toPlayer() {
+        go(R.id.playerActivity)
+    }
 }

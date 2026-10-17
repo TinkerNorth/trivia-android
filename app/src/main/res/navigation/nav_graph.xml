@@ -25,4 +25,10 @@
         android:id="@+id/mainActivity"
         android:name="com.tinkernorth.trivia.ui.menu.MainActivity"
         android:label="@string/app_name" />
+
+    <!-- ═══ PLAYER ═════════════════════════════════════════════════════ -->
+    <activity
+        android:id="@+id/playerActivity"
+        android:name="com.tinkernorth.trivia.ui.player.PlayerActivity"
+        android:label="@string/app_name" />
 </navigation>

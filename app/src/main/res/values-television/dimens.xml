@@ -28,6 +28,17 @@
     <dimen name="chip_padding_horizontal">@dimen/size_20</dimen>
 
     <!-- ============================================================
+         PLAYER OVERLAYS: inside the overscan-safe margins, and wide enough
+         for the pause card's five buttons on one row. The card keeps its
+         phone padding: the pause card is tall, and the TV's height is the
+         phone's width.
+         ============================================================ -->
+    <dimen name="overlay_margin_horizontal">@dimen/size_48</dimen>
+    <dimen name="overlay_margin_vertical">@dimen/size_27</dimen>
+    <dimen name="overlay_card_max_width">@dimen/size_816</dimen>
+    <dimen name="overlay_gap">@dimen/size_20</dimen>
+
+    <!-- ============================================================
          TEXT SIZES
          ============================================================ -->
     <dimen name="text_label">@dimen/text_16</dimen>

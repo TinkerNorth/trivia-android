@@ -14,6 +14,7 @@
     <string name="slide_round_mystery_star">MYSTERY STAR</string>
 
     <!-- Player: getting a pack ready to play (overlay_prepare.xml). -->
+    <string name="player_preparing_title">Getting the show ready…</string>
     <string name="player_preparing_reading">Reading the pack…</string>
     <string name="player_preparing_downloading">Downloading pictures and music…</string>
     <string name="player_preparing_cutting_out">Cutting out the mystery stars…</string>
@@ -22,6 +23,7 @@
     <string name="player_preparing_count">%1$d of %2$d</string>
 
     <!-- Player: when the pack cannot be got ready (overlay_failure.xml). -->
+    <string name="player_failed_title">Couldn\'t get the show ready</string>
     <string name="player_failed_access_refused">The server refused access.</string>
     <string name="player_failed_unreachable">The server couldn\'t be reached. Check the connection, then try again.</string>
     <string name="player_failed_insecure">Couldn\'t make a secure connection to the server.</string>
@@ -91,4 +93,8 @@
 
     <!-- Player: after the last slide (overlay_end.xml). %1$s: the pack's title. -->
     <string name="player_end_title">That\'s the end of %1$s</string>
+
+    <!-- Player buttons. -->
+    <string name="action_start">Start</string>
+    <string name="action_retry">Retry</string>
 </resources>

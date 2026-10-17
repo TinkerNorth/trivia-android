@@ -20,7 +20,7 @@
       5. Window chrome and the default widget styles (buttons, cards, chips, toolbars, alert
          dialogs).
 -->
-<resources xmlns:tools="http://schemas.android.com/tools">
+<resources>
     <style name="Theme.Trivia" parent="Theme.Material3Expressive.DayNight.NoActionBar.FocusRings">
         <!-- ── 1. Colour slots ── -->
         <item name="colorPrimary">@color/colorPrimary</item>
@@ -137,11 +137,9 @@
         <item name="materialAlertDialogTheme">@style/ThemeOverlay.Trivia.MaterialAlertDialog</item>
     </style>
 
-    <!-- The theme of every full-screen screen, declared with the bases so BaseImmersiveActivity
-         and its cutout handling exist together. No full-screen screen exists yet, so nothing
-         references it; the first one to arrive takes it in the manifest and drops this ignore.
-         tools:ignore reason: declared ahead of its first screen. -->
-    <style name="Theme.Trivia.Overlay" parent="Theme.Trivia" tools:ignore="UnusedResources" />
+    <!-- The theme of every full-screen screen (the player): Theme.Trivia, with its display-cutout
+         handling in values-v28 and values-v30. -->
+    <style name="Theme.Trivia.Overlay" parent="Theme.Trivia" />
 
     <!-- ============================================================
          BUTTONS: Widget.Trivia.Button is the app-wide default
