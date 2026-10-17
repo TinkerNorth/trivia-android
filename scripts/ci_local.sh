@@ -34,6 +34,15 @@ GRADLE_ARGS="--dependency-verification off --console=plain"
 
 step() { echo ""; echo "=== $1 ==="; }
 
+# The server checker carries its own copy of the content rules; replaying the
+# contract fixtures through it keeps it in step with api/fixtures/expected.json.
+step "API contract fixtures (scripts/check_trivia_server.py)"
+if command -v python3 >/dev/null 2>&1; then
+  python3 scripts/check_trivia_server.py --fixtures
+else
+  echo "python3 not found: skipped here; CI runs it."
+fi
+
 step "ktlint + detekt"
 $GRADLE :app:ktlintCheck :app:detekt $GRADLE_ARGS
 

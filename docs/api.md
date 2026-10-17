@@ -19,7 +19,8 @@ The machine-readable side of this contract lives in `api/`:
 - `api/sample/v1/`: a complete sample server to copy from.
 
 `api/README.md` explains how to host the sample and how to check a server
-with `scripts/check_trivia_server.py`.
+with `scripts/check_trivia_server.py`. The contract, the schemas, the
+fixtures and the sample are free to reuse under CC0 1.0.
 
 ## The short version
 
@@ -210,7 +211,7 @@ storage. Here 1 MB is 1,048,576 bytes.
 | What | Limit | Over the limit |
 |---|---|---|
 | A JSON document | 2 MB | The document is rejected (`TooLarge`). |
-| An image | 8 MB, at most 4096 pixels on either side and 16 megapixels | Counts as missing. |
+| An image | 8 MB, at most 4096 pixels on either side and 16 million pixels in all | Counts as missing. |
 | A font | 2 MB | Counts as missing. |
 | An audio track | 25 MB | Counts as missing. |
 | Everything one pack downloads | 250 MB | Media past the limit count as missing. |
