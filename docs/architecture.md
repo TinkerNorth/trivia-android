@@ -106,3 +106,15 @@ backup and device transfer.
   screen is started, picks up from there. It loops the session's own
   track or the bundled one, and reports losing the audio to another app
   so the trivia pauses with it.
+
+## Where Trivia departs from Dish
+
+- Dish keeps everything in `SharedPreferences`. Trivia keeps whole files
+  too, all under the no-backup files folder: each session's folder, and
+  the last catalog each server sent. Both can be fetched again, so neither
+  belongs in a backup, and the system never clears that folder to free
+  space the way it clears the cache.
+- Dish passes a class's seams (its clock, its dispatcher) one parameter
+  each. `PreparationCoordinator` and `SessionCoordinator` need more of
+  them than detekt allows a constructor, so each takes its small ones as
+  one object, `PreparationEnvironment` and `SessionEnvironment`.
