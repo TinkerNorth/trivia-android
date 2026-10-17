@@ -16,7 +16,8 @@
       2. Type slots: every Material 3 text-appearance attribute, mapped onto the closed
          TextAppearance.Trivia.* set (text_appearance.xml).
       3. Focus ring: the brand ring every FocusRings drawable paints.
-      4. Window chrome.
+      4. Shape ramp: every corner slot, backed by the ShapeAppearance.Trivia.Corner.* styles.
+      5. Window chrome and the default widget styles (buttons, cards, alert dialogs).
 -->
 <resources xmlns:tools="http://schemas.android.com/tools">
     <style name="Theme.Trivia" parent="Theme.Material3Expressive.DayNight.NoActionBar.FocusRings">
@@ -107,10 +108,30 @@
         <item name="focusRingsInnerStrokeWidth">@dimen/focus_ring_gap</item>
         <item name="focusRingsInnerStrokeInset">@dimen/focus_ring_width</item>
 
-        <!-- ── 4. Window chrome ──
+        <!-- ── 4. Shape ramp ──
+             Material widgets read ?attr/shapeAppearanceCorner* for their corners: dialogs,
+             menus, text fields, cards, sheets. The brand has two radii, 8dp for small
+             surfaces and 16dp for containers (cards and dialogs), as on tinkernorth.com, and
+             every slot, the expressive ones included, lands on one of them. Buttons and chips
+             are pills through their own styles, so nothing is rounder than a card except a
+             pill. -->
+        <item name="shapeAppearanceCornerExtraSmall">@style/ShapeAppearance.Trivia.Corner.Small</item>
+        <item name="shapeAppearanceCornerSmall">@style/ShapeAppearance.Trivia.Corner.Small</item>
+        <item name="shapeAppearanceCornerMedium">@style/ShapeAppearance.Trivia.Corner.Card</item>
+        <item name="shapeAppearanceCornerLarge">@style/ShapeAppearance.Trivia.Corner.Card</item>
+        <item name="shapeAppearanceCornerLargeIncreased">@style/ShapeAppearance.Trivia.Corner.Card</item>
+        <item name="shapeAppearanceCornerExtraLarge">@style/ShapeAppearance.Trivia.Corner.Card</item>
+        <item name="shapeAppearanceCornerExtraLargeIncreased">@style/ShapeAppearance.Trivia.Corner.Card</item>
+        <item name="shapeAppearanceCornerExtraExtraLarge">@style/ShapeAppearance.Trivia.Corner.Card</item>
+
+        <!-- ── 5. Window chrome and default widget styles ──
              Status and navigation bar colours are not set here: applyTriviaSystemBars
              (ActivityExtensions.kt) draws edge to edge with transparent bars. -->
         <item name="android:windowBackground">@color/colorBackground</item>
+        <item name="materialButtonStyle">@style/Widget.Trivia.Button</item>
+        <item name="materialButtonOutlinedStyle">@style/Widget.Trivia.Button.Outlined</item>
+        <item name="materialCardViewStyle">@style/Widget.Trivia.Card</item>
+        <item name="materialAlertDialogTheme">@style/ThemeOverlay.Trivia.MaterialAlertDialog</item>
     </style>
 
     <!-- The theme of every full-screen screen, declared with the bases so BaseImmersiveActivity
@@ -118,6 +139,103 @@
          references it; the first one to arrive takes it in the manifest and drops this ignore.
          tools:ignore reason: declared ahead of its first screen. -->
     <style name="Theme.Trivia.Overlay" parent="Theme.Trivia" tools:ignore="UnusedResources" />
+
+    <!-- ============================================================
+         BUTTONS: Widget.Trivia.Button is the app-wide default
+         (materialButtonStyle) and Outlined is materialButtonOutlinedStyle.
+         Pill-shaped and sentence case: strings supply their own capitals.
+         The colours are left to Material's selectors, which read the
+         pinned colorPrimary, colorOnPrimary and colorOutline and keep
+         their pressed and disabled states: filled is tinkernorth.com's
+         primary button (accent fill, page-coloured text), outlined its
+         outline button (accent text).
+         ============================================================ -->
+    <style name="Widget.Trivia.Button" parent="Widget.Material3.Button">
+        <item name="android:textAppearance">@style/TextAppearance.Trivia.Button</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="shapeAppearance">@style/ShapeAppearance.Trivia.Corner.Pill</item>
+        <item name="android:minHeight">@dimen/button_min_height</item>
+        <item name="android:paddingStart">@dimen/button_padding_horizontal</item>
+        <item name="android:paddingEnd">@dimen/button_padding_horizontal</item>
+        <item name="android:insetTop">0dp</item>
+        <item name="android:insetBottom">0dp</item>
+    </style>
+
+    <style name="Widget.Trivia.Button.Outlined" parent="Widget.Material3.Button.OutlinedButton">
+        <item name="android:textAppearance">@style/TextAppearance.Trivia.Button</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="shapeAppearance">@style/ShapeAppearance.Trivia.Corner.Pill</item>
+        <item name="android:minHeight">@dimen/button_min_height</item>
+        <item name="android:paddingStart">@dimen/button_padding_horizontal</item>
+        <item name="android:paddingEnd">@dimen/button_padding_horizontal</item>
+        <item name="android:insetTop">0dp</item>
+        <item name="android:insetBottom">0dp</item>
+    </style>
+
+    <!-- Dialog button bar. Material's stock dialog spacing lives in the transparent padding of
+         its text buttons; these pills paint their full bounds, so without a margin adjacent
+         buttons would touch. -->
+    <style name="Widget.Trivia.Button.Dialog" parent="Widget.Trivia.Button">
+        <item name="android:layout_marginStart">@dimen/spacing_md</item>
+    </style>
+
+    <style name="Widget.Trivia.Button.Outlined.Dialog" parent="Widget.Trivia.Button.Outlined">
+        <item name="android:layout_marginStart">@dimen/spacing_md</item>
+    </style>
+
+    <!-- ============================================================
+         SHAPE RAMP: backs the ?attr/shapeAppearanceCorner* slots above;
+         Pill is what buttons and chips take directly. Parented at
+         Material's corner styles to keep the rounded corner family.
+         ============================================================ -->
+    <style name="ShapeAppearance.Trivia.Corner.Small" parent="ShapeAppearance.Material3.Corner.Small">
+        <item name="cornerSize">@dimen/corner_sm</item>
+    </style>
+
+    <style name="ShapeAppearance.Trivia.Corner.Card" parent="ShapeAppearance.Material3.Corner.Medium">
+        <item name="cornerSize">@dimen/corner_card</item>
+    </style>
+
+    <style name="ShapeAppearance.Trivia.Corner.Pill" parent="ShapeAppearance.Material3.Corner.Full">
+        <item name="cornerSize">50%</item>
+    </style>
+
+    <!-- ============================================================
+         MATERIAL ALERT DIALOG OVERLAY: registered on Theme.Trivia as
+         materialAlertDialogTheme, so every MaterialAlertDialogBuilder
+         dialog picks it up. Its text takes the dialog type tokens, which
+         values-television sizes up so a dialog reads from the sofa: the
+         title in Roboto Mono like every title, the body in Inter at full
+         body contrast (dialogs sit on the card surface, where every text
+         colour reads at AA). The positive button is filled and the
+         negative and neutral ones outlined, so a three-button bar reads
+         as three peers rather than one default and two links.
+
+         The title and body styles set their attributes directly: Material
+         applies them as view styles over its own text appearance.
+         ============================================================ -->
+    <style name="TextAppearance.Trivia.Dialog.Title" parent="MaterialAlertDialog.Material3.Title.Text">
+        <item name="android:textSize">@dimen/text_dialog_title</item>
+        <item name="android:textColor">@color/colorOnSurfaceStrong</item>
+        <item name="android:fontFamily">@font/roboto_mono_semibold</item>
+        <item name="android:textStyle">normal</item>
+        <item name="android:letterSpacing">0.01</item>
+    </style>
+
+    <style name="TextAppearance.Trivia.Dialog.Body" parent="MaterialAlertDialog.Material3.Body.Text">
+        <item name="android:textSize">@dimen/text_dialog_body</item>
+        <item name="android:textColor">@color/colorOnSurface</item>
+        <item name="android:fontFamily">@font/inter</item>
+        <item name="android:textStyle">normal</item>
+    </style>
+
+    <style name="ThemeOverlay.Trivia.MaterialAlertDialog" parent="ThemeOverlay.Material3.MaterialAlertDialog">
+        <item name="materialAlertDialogTitleTextStyle">@style/TextAppearance.Trivia.Dialog.Title</item>
+        <item name="materialAlertDialogBodyTextStyle">@style/TextAppearance.Trivia.Dialog.Body</item>
+        <item name="buttonBarPositiveButtonStyle">@style/Widget.Trivia.Button.Dialog</item>
+        <item name="buttonBarNegativeButtonStyle">@style/Widget.Trivia.Button.Outlined.Dialog</item>
+        <item name="buttonBarNeutralButtonStyle">@style/Widget.Trivia.Button.Outlined.Dialog</item>
+    </style>
 
     <!-- core-splashscreen: the platform splash on Android 12+, a faithful backport below it, so
          a cold start looks the same across the whole minSdk range. The system draws this

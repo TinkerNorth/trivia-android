@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Card hairline for Widget.Trivia.Card: the raised-surface tone at rest and the focus
+     colour while focused, so the card's own edge agrees with the ring drawn over it. -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_focused="true" android:color="@color/colorFocus" />
+    <item android:color="@color/colorSurfaceStroke" />
+</selector>

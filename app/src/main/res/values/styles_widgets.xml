@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    WIDGET STYLES: component-level closure for repeated Material widget configurations. Each
+    MaterialCardView adopts one of these, by default through Theme.Trivia or explicitly via
+    style="@style/Widget.Trivia.X".
+
+    The button styles live in themes.xml next to Theme.Trivia, because the theme wires
+    materialButtonStyle to Widget.Trivia.Button as the app-wide default.
+
+    Naming convention:
+      Widget.Trivia.<Component>[.<Variant>]
+
+    Focus: none of these styles draws a ring of its own. Theme.Trivia's FocusRings parent
+    rings every focusable Material widget with the brand ring (themes.xml, block 3), and the
+    selectors in res/color/ give the widget's own colours a state_focused item.
+-->
+<resources>
+
+    <!-- ============================================================
+         CARDS
+         Every MaterialCardView (materialCardViewStyle on Theme.Trivia).
+         Outlined and flat like the website's cards: the card surface, a
+         2dp hairline in the raised-surface tone, no elevation. Corners
+         come from the shape ramp (shapeAppearanceCornerMedium, 16dp). A
+         clickable card also gets Material's ripple and the focus ring.
+         ============================================================ -->
+    <style name="Widget.Trivia.Card" parent="Widget.Material3.CardView.Outlined">
+        <item name="cardBackgroundColor">@color/colorSurface</item>
+        <item name="cardElevation">@dimen/elevation_none</item>
+        <item name="strokeColor">@color/card_trivia_stroke</item>
+        <item name="strokeWidth">@dimen/border_card</item>
+    </style>
+
+</resources>

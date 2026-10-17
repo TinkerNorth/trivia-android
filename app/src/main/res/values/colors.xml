@@ -33,16 +33,18 @@
     <color name="colorOnSurfaceInverse">@color/nord0</color>
 
     <!-- ===== Surface containers =====
-         Material's depth ramp, walked up Polar Night: Lowest and Dim are the page, Low and
-         the default container are the card surface, High is the raised surface dialogs sit
-         on, Highest and Bright are nord3. -->
+         Material's depth ramp, walked up Polar Night. Lowest and Dim are the page. Low, the
+         default container and High (what dialogs sit on) are the card surface: nord1 is the
+         highest tone every text colour still reads on at AA, so no dialog line falls below
+         it. Highest (switch and progress tracks, filled fields) is the raised nord2, Bright
+         is nord3. -->
     <color name="colorSurfaceDim">@color/nord0</color>
     <color name="colorSurfaceBright">@color/nord3</color>
     <color name="colorSurfaceContainerLowest">@color/nord0</color>
     <color name="colorSurfaceContainerLow">@color/nord1</color>
     <color name="colorSurfaceContainer">@color/nord1</color>
-    <color name="colorSurfaceContainerHigh">@color/nord2</color>
-    <color name="colorSurfaceContainerHighest">@color/nord3</color>
+    <color name="colorSurfaceContainerHigh">@color/nord1</color>
+    <color name="colorSurfaceContainerHighest">@color/nord2</color>
 
     <!-- ===== Outlines =====
          colorOutline draws boundaries a viewer has to find (an empty text field, an outlined
@@ -103,6 +105,11 @@
          secondary text, the website's text-secondary. -->
     <color name="colorOnSurfaceStrong">@color/nord6</color>
     <color name="colorMuted">@color/tn_text_secondary_dark</color>
+
+    <!-- ===== Surface stroke =====
+         The 2dp hairline around a card, the website's card border. Decorative (1.17:1 on a
+         card): the card is told apart by its fill and its content, never by this line. -->
+    <color name="colorSurfaceStroke">@color/nord2</color>
 
     <!-- ===== Focus =====
          The focus ring, in the accent as on tinkernorth.com (6.24:1 on the page, 5.03:1 on a

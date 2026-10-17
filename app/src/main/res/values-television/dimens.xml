@@ -3,8 +3,8 @@
     TEN-FOOT OVERRIDES: the tokens a TV needs larger or different, under the names
     values/dimens.xml declares. A 1080p TV is a 960x540dp canvas watched from a sofa, so the
     type scale moves up a step or two (brand sizes for a room-viewed screen; nothing under
-    14sp), the screen gains overscan-safe margins, and spacing and component sizes keep their
-    phone values.
+    14sp), the components that hold text grow with it, the screen gains overscan-safe
+    margins, and spacing keeps its phone values.
 -->
 <resources>
     <!-- ============================================================
@@ -16,6 +16,12 @@
     <dimen name="screen_safe_margin_vertical">@dimen/size_27</dimen>
 
     <!-- ============================================================
+         BUTTON: room for 20sp labels, and a bigger target to land on.
+         ============================================================ -->
+    <dimen name="button_min_height">@dimen/size_56</dimen>
+    <dimen name="button_padding_horizontal">@dimen/size_32</dimen>
+
+    <!-- ============================================================
          TEXT SIZES
          ============================================================ -->
     <dimen name="text_label">@dimen/text_16</dimen>
@@ -24,4 +30,6 @@
     <dimen name="text_title">@dimen/text_22</dimen>
     <dimen name="text_headline">@dimen/text_32</dimen>
     <dimen name="text_display">@dimen/text_48</dimen>
+    <dimen name="text_dialog_title">@dimen/text_28</dimen>
+    <dimen name="text_dialog_body">@dimen/text_20</dimen>
 </resources>

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    STATE-LIST SUPPORT TOKENS: Android requires <selector> colours to live in res/color/, one
+    per file, so this values file is their index, and the home for any state-list-only alias
+    that would not belong in colors.xml (none so far).
+
+    Selectors in res/color/:
+      - card_trivia_stroke.xml: the card hairline; the focus colour while focused.
+
+    Every selector carries a state_focused item: on a TV, focus is the state the viewer is
+    looking for. Disabled-state items join when a layout first disables the widget.
+    When adding a selector, create it in res/color/ and list it above.
+-->
+<resources />

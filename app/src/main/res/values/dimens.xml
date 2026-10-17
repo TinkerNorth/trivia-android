@@ -12,7 +12,18 @@
     <!-- ============================================================
          SPACING (T-shirt scale for margins, gaps, and generic padding)
          ============================================================ -->
+    <dimen name="spacing_md">@dimen/size_8</dimen>
     <dimen name="spacing_6xl">@dimen/size_24</dimen>
+
+    <!-- ============================================================
+         STROKES + CORNER RADII: the brand's two radii, as on
+         tinkernorth.com (8px small elements, 16px cards and panels).
+         Pills (buttons, chips) are a 50% corner in the shape ramp, not a
+         size.
+         ============================================================ -->
+    <dimen name="border_card">@dimen/size_2</dimen>
+    <dimen name="corner_sm">@dimen/size_8</dimen>
+    <dimen name="corner_card">@dimen/size_16</dimen>
 
     <!-- ============================================================
          SCREEN SAFE MARGINS: applied by screen_scaffold.xml around every
@@ -33,6 +44,12 @@
     <dimen name="focus_ring_gap">@dimen/size_3</dimen>
 
     <!-- ============================================================
+         BUTTON (Widget.Trivia.Button and its variants)
+         ============================================================ -->
+    <dimen name="button_min_height">@dimen/size_48</dimen>
+    <dimen name="button_padding_horizontal">@dimen/size_24</dimen>
+
+    <!-- ============================================================
          TEXT SIZES: role-named, mapped to the sp scale. text_appearance.xml is the one
          consumer; see it for the role each size belongs to.
          ============================================================ -->
@@ -42,4 +59,8 @@
     <dimen name="text_title">@dimen/text_18</dimen>
     <dimen name="text_headline">@dimen/text_24</dimen>
     <dimen name="text_display">@dimen/text_36</dimen>
+
+    <!-- Dialog title and body (ThemeOverlay.Trivia.MaterialAlertDialog). -->
+    <dimen name="text_dialog_title">@dimen/text_22</dimen>
+    <dimen name="text_dialog_body">@dimen/text_16</dimen>
 </resources>
