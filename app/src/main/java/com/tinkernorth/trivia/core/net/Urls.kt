@@ -69,7 +69,7 @@ fun resolveUrl(
     base: String,
     allowCleartext: Boolean,
 ): String? {
-    val isWellFormed = value.length in 1..MAX_URL_LENGTH && urlSyntax(allowCleartext).matches(value)
+    val isWellFormed = value.length in 1..MAX_URL_LENGTH && isContractUrlSyntax(value, allowCleartext)
     if (!isWellFormed) return null
     val resolved = resolveReference(splitUriReference(base), splitUriReference(value))
     val scheme = resolved.scheme?.lowercase()
@@ -106,12 +106,17 @@ private fun catalogUrlOf(address: UriParts): String {
     return resolveReference(folder, splitUriReference(CATALOG_PATH)).toUriString()
 }
 
-private fun isAllowedScheme(
+/** Whether a URL with the lower-case [scheme] may be fetched: https, and http too when [allowCleartext]. */
+internal fun isAllowedScheme(
     scheme: String?,
     allowCleartext: Boolean,
 ): Boolean = scheme == HTTPS || (allowCleartext && scheme == HTTP)
 
-private fun urlSyntax(allowCleartext: Boolean): Regex = if (allowCleartext) HTTP_OR_HTTPS_URL else HTTPS_URL
+/** Whether [value] is written in the contract's URL syntax, the `url` rule of api/schema/common.schema.json. */
+internal fun isContractUrlSyntax(
+    value: String,
+    allowCleartext: Boolean,
+): Boolean = (if (allowCleartext) HTTP_OR_HTTPS_URL else HTTPS_URL).matches(value)
 
 private const val HTTPS = "https"
 private const val HTTP = "http"

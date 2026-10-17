@@ -238,6 +238,10 @@ dependencies {
     "playImplementation"(libs.billing)
     testImplementation(libs.junit)
     testImplementation(libs.kotlinx.coroutines.test)
+    // An in-process HTTP server (and certificates for its HTTPS side) to hold the HTTP client to
+    // the contract's transport rules; never on the app's classpath.
+    testImplementation(libs.okhttp.mockwebserver3)
+    testImplementation(libs.okhttp.tls)
     // Validates api/fixtures and api/sample against api/schema; never on the app's classpath.
     testImplementation(libs.json.schema.validator)
     androidTestImplementation(libs.androidx.junit)
