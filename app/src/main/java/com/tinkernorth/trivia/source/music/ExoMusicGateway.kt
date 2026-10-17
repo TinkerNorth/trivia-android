@@ -1,0 +1,142 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
+// Copyright (C) 2026 Trivia contributors.
+
+package com.tinkernorth.trivia.source.music
+
+import android.content.ContentResolver
+import android.content.Context
+import android.net.Uri
+import android.os.Handler
+import android.os.Looper
+import androidx.media3.common.AudioAttributes
+import androidx.media3.common.C
+import androidx.media3.common.MediaItem
+import androidx.media3.common.Player
+import androidx.media3.exoplayer.ExoPlayer
+import com.tinkernorth.trivia.R
+import java.io.File
+import javax.inject.Inject
+import javax.inject.Singleton
+
+/**
+ * The music on Media3's ExoPlayer, through its stable API only. One player exists while the player
+ * screen is started and none otherwise, so nothing holds a decoder or the audio while the app is in the
+ * background. The player loops its track and handles audio focus itself; losing the audio to another
+ * app or to the assistant, for good or for a moment, is reported so the trivia pauses with it (being
+ * asked to duck under a notification is not). ExoPlayer lives on the main thread, so commands from any
+ * other thread update the wanted state and the main thread converges the player on it.
+ */
+@Singleton
+class ExoMusicGateway
+    @Inject
+    constructor() : MusicGateway {
+        private val lock = Any()
+        private val main = Handler(Looper.getMainLooper())
+        private var wanted = MusicState()
+        private var focusLossListener: (() -> Unit)? = null
+
+        // Touched on the main thread only.
+        private var player: ExoPlayer? = null
+        private var applied: MusicState? = null
+        private var bundledTrack: Uri? = null
+
+        private val listener =
+            object : Player.Listener {
+                override fun onPlayWhenReadyChanged(
+                    playWhenReady: Boolean,
+                    reason: Int,
+                ) {
+                    if (!playWhenReady && reason == Player.PLAY_WHEN_READY_CHANGE_REASON_AUDIO_FOCUS_LOSS) reportFocusLoss()
+                }
+
+                override fun onPlaybackSuppressionReasonChanged(reason: Int) {
+                    if (reason == Player.PLAYBACK_SUPPRESSION_REASON_TRANSIENT_AUDIO_FOCUS_LOSS) reportFocusLoss()
+                }
+            }
+
+        override fun setTrack(file: File?) = update { it.withTrack(file) }
+
+        override fun setVolume(volume: Float) = update { it.withVolume(volume) }
+
+        override fun play() = update(MusicState::playing)
+
+        override fun pause() = update(MusicState::paused)
+
+        override fun restart() = update(MusicState::restarted)
+
+        override fun stop() = update(MusicState::stopped)
+
+        override fun setFocusLossListener(listener: (() -> Unit)?) {
+            synchronized(lock) { focusLossListener = listener }
+        }
+
+        override fun attach(context: Context) {
+            if (player != null) return
+            bundledTrack = bundledTrackUri(context)
+            val music =
+                AudioAttributes
+                    .Builder()
+                    .setUsage(C.USAGE_MEDIA)
+                    .setContentType(C.AUDIO_CONTENT_TYPE_MUSIC)
+                    .build()
+            player =
+                ExoPlayer
+                    .Builder(context)
+                    .setAudioAttributes(music, true)
+                    .build()
+                    .apply {
+                        repeatMode = Player.REPEAT_MODE_ONE
+                        addListener(listener)
+                    }
+            applied = null
+            converge()
+        }
+
+        override fun detach() {
+            val released = player ?: return
+            val stoodAt = released.currentPosition
+            synchronized(lock) {
+                // A restart or a new track still on its way to the player starts from the top, not here.
+                if (applied?.fromTheTop == wanted.fromTheTop) wanted = wanted.releasedAt(stoodAt)
+            }
+            released.removeListener(listener)
+            released.release()
+            player = null
+            applied = null
+        }
+
+        private fun update(change: (MusicState) -> MusicState) {
+            synchronized(lock) { wanted = change(wanted) }
+            main.post(::converge)
+        }
+
+        private fun converge() {
+            val current = player ?: return
+            val target = synchronized(lock) { wanted }
+            val last = applied
+            if (last == null || last.fromTheTop != target.fromTheTop) {
+                current.setMediaItem(MediaItem.fromUri(uriOf(target.track)), target.positionMs)
+                current.prepare()
+            }
+            current.volume = target.volume
+            current.playWhenReady = target.audible
+            applied = target
+        }
+
+        private fun uriOf(track: File?): Uri = track?.let(Uri::fromFile) ?: checkNotNull(bundledTrack)
+
+        private fun reportFocusLoss() {
+            synchronized(lock) { focusLossListener }?.invoke()
+        }
+    }
+
+// android.resource://<package>/raw/sneaky_snitch_loop, built from the resource itself so the shrinker
+// and lint see it used.
+private fun bundledTrackUri(context: Context): Uri =
+    Uri
+        .Builder()
+        .scheme(ContentResolver.SCHEME_ANDROID_RESOURCE)
+        .authority(context.packageName)
+        .appendPath(context.resources.getResourceTypeName(R.raw.sneaky_snitch_loop))
+        .appendPath(context.resources.getResourceEntryName(R.raw.sneaky_snitch_loop))
+        .build()

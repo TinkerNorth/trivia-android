@@ -79,3 +79,9 @@ backup and device transfer.
   picture over the pixel limits before decoding any of it, decodes the
   rest no larger than needed into a cache sized in bytes, and decodes
   only the current slide and the next ahead of time.
+- `MusicGateway` is the boundary to the music: the session coordinator
+  says what the music should be doing and the gateway remembers it, so
+  `ExoMusicGateway`'s one player, which exists only while the player
+  screen is started, picks up from there. It loops the session's own
+  track or the bundled one, and reports losing the audio to another app
+  so the trivia pauses with it.

@@ -1,0 +1,73 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
+// Copyright (C) 2026 Trivia contributors.
+
+package com.tinkernorth.trivia.source.music
+
+import android.content.Context
+import com.tinkernorth.trivia.core.slideshow.MusicLevel
+import java.io.File
+
+/**
+ * The music that loops while a pack plays. The session coordinator says what the music should be doing;
+ * the gateway remembers it, so the player the player screen makes when it starts (again) picks up from
+ * there. Every command is safe from any thread.
+ */
+interface MusicGateway {
+    /** The track to loop: the session's own downloaded [file], or the app's bundled track when null. */
+    fun setTrack(file: File?)
+
+    /** The player's volume, from 0 to 1; at 0 nothing plays, so the music never takes the audio from another app. */
+    fun setVolume(volume: Float)
+
+    fun play()
+
+    fun pause()
+
+    /** The track from the top, playing. */
+    fun restart()
+
+    /** Stops, back at the top, so the next play starts there. */
+    fun stop()
+
+    /** [listener] hears when another app or the assistant takes the audio away; null stops it hearing. */
+    fun setFocusLossListener(listener: (() -> Unit)?)
+
+    /** Makes the one player for the player screen in [context], already doing what the music should be. */
+    fun attach(context: Context)
+
+    /** Releases the player; what the music should be doing is kept for the next attach. */
+    fun detach()
+}
+
+/**
+ * What the music should be doing, which a player converges on. [fromTheTop] counts the times it was sent
+ * back to the start, so a player can tell a restart of the same track from carrying on; [positionMs] is
+ * where a released player stood, so the next one carries on from there.
+ */
+data class MusicState(
+    // The session's own track, or null for the app's bundled one.
+    val track: File? = null,
+    val playing: Boolean = false,
+    val volume: Float = MusicLevel.Medium.volume,
+    val fromTheTop: Int = 0,
+    val positionMs: Long = 0,
+) {
+    /** Whether a player should be making sound: playing, and not turned all the way down. */
+    val audible: Boolean get() = playing && volume > 0f
+
+    fun playing(): MusicState = copy(playing = true)
+
+    fun paused(): MusicState = copy(playing = false)
+
+    fun restarted(): MusicState = copy(playing = true, fromTheTop = fromTheTop + 1, positionMs = 0)
+
+    fun stopped(): MusicState = copy(playing = false, fromTheTop = fromTheTop + 1, positionMs = 0)
+
+    /** Another track starts from its top; the same one carries on. */
+    fun withTrack(file: File?): MusicState = if (file == track) this else copy(track = file, fromTheTop = fromTheTop + 1, positionMs = 0)
+
+    fun withVolume(level: Float): MusicState = copy(volume = level.coerceIn(0f, 1f))
+
+    /** Where a player that was converged on [this] stood when it was released. */
+    fun releasedAt(positionMs: Long): MusicState = copy(positionMs = positionMs.coerceAtLeast(0))
+}

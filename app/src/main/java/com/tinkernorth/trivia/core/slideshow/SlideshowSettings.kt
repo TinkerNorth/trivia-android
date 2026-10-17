@@ -5,6 +5,7 @@ package com.tinkernorth.trivia.core.slideshow
 
 import com.tinkernorth.trivia.core.model.TINKERNORTH_LIGHT_THEME_ID
 import com.tinkernorth.trivia.core.model.TINKERNORTH_THEME_ID
+import kotlin.math.pow
 
 /** How loud the music plays (Settings, Music): the player's volume before the track's own gain. */
 enum class MusicLevel(
@@ -33,3 +34,16 @@ enum class SlideThemeChoice(
 
 /** The seconds per slide Settings offers besides each pack's own. */
 val SECONDS_PER_SLIDE_CHOICES: List<Int> = listOf(15, 20, 30, 45, 60)
+
+/**
+ * The player volume for the host's music [level] and a track's [gainDb]: the level lowered by the gain,
+ * which is clamped into -20..0 dB, so a track can only ever play quieter than the level.
+ */
+fun musicVolume(
+    level: MusicLevel,
+    gainDb: Float,
+): Float = level.volume * DECIBEL_BASE.pow(gainDb.coerceIn(MIN_GAIN_DB, 0f) / DECIBELS_PER_DECADE)
+
+private const val DECIBEL_BASE = 10f
+private const val DECIBELS_PER_DECADE = 20f
+private const val MIN_GAIN_DB = -20f

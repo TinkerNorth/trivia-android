@@ -226,6 +226,8 @@ dependencies {
     implementation(libs.androidx.activity.ktx)
     implementation(libs.androidx.navigation.runtime.ktx)
     implementation(libs.kotlinx.serialization.json)
+    // The music that loops under the slides; only Media3's stable API is used.
+    implementation(libs.androidx.media3.exoplayer)
     implementation(libs.hilt.android)
     ksp(libs.hilt.compiler)
     // Firebase SDKs always on classpath; controller no-ops when google-services.json is absent.
