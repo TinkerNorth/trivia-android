@@ -8,7 +8,11 @@ import com.tinkernorth.trivia.databinding.ViewSlideFunFactBinding
 import com.tinkernorth.trivia.databinding.ViewSlideMedallionBinding
 import java.io.File
 
-/** A question's pictogram in its medallion (view_slide_medallion), ringed in [ring]; gone without a picture. */
+/**
+ * A question's pictogram in its medallion (view_slide_medallion), ringed in [ring], or in the muted
+ * colour where [ring] would vanish into the disc (a light theme's paper or yellow on white); gone
+ * without a picture.
+ */
 class MedallionPart(
     private val binding: ViewSlideMedallionBinding,
 ) {
@@ -17,7 +21,8 @@ class MedallionPart(
         ring: Int,
         style: SlideStyle,
     ) {
-        binding.root.paintDisc(style.colors.surface, ring)
+        val colors = style.colors
+        binding.root.paintDisc(colors.surface, visibleOn(ring, colors.surface, colors.muted))
         binding.root.isVisible = pictogram != null
         style.media.picture(binding.pictogram, pictogram, binding.pictogram::setImageBitmap)
     }

@@ -160,6 +160,9 @@
     <dimen name="slide_emoji_box_height">@dimen/size_224</dimen>
     <dimen name="slide_emoji_gap">@dimen/size_24</dimen>
     <dimen name="slide_emoji_row_small_height">@dimen/size_72</dimen>
+    <!-- Mystery star: the medallion's ring, in the round's colour on the question and the correct
+         colour on the answer. -->
+    <dimen name="slide_star_ring">@dimen/size_8</dimen>
 
     <!-- ============================================================
          PLAYER OVERLAYS: the cards over the artboard (getting ready, ready,

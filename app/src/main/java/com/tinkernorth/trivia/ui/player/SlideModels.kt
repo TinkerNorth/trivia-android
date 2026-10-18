@@ -3,6 +3,7 @@
 
 package com.tinkernorth.trivia.ui.player
 
+import com.tinkernorth.trivia.core.model.Focus
 import com.tinkernorth.trivia.core.model.Question
 import com.tinkernorth.trivia.core.model.RoundKey
 import com.tinkernorth.trivia.core.model.SlideColors
@@ -143,6 +144,35 @@ sealed interface EmojiRow {
     data class Text(
         val text: String,
     ) : EmojiRow
+}
+
+/** What a mystery star's medallion shows inside its ring. */
+sealed interface StarPicture {
+    // The star's shape: the mask whose transparency is the silhouette, with the face at [focus].
+    data class Silhouette(
+        val mask: File,
+        val focus: Focus,
+    ) : StarPicture
+
+    // No shape to show: a question mark alone.
+    data object Unknown : StarPicture
+
+    // The star cut out, standing on the disc.
+    data class Cutout(
+        val file: File,
+        val focus: Focus,
+    ) : StarPicture
+
+    // The star's ordinary photo, filling the disc.
+    data class Photo(
+        val file: File,
+        val focus: Focus,
+    ) : StarPicture
+
+    // Nothing to show of the star but their initials.
+    data class Initials(
+        val text: String,
+    ) : StarPicture
 }
 
 /**
