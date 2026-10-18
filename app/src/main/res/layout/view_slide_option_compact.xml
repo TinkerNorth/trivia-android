@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    One answer card on a multiple choice answer: view_slide_option made smaller, so the grid, the
+    question again and the fun fact share the slide. The correct card shows the check badge at
+    its end. Fills, inks and the badge's colour come from the slide theme, in code.
+-->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="@dimen/slide_option_compact_height"
+    android:gravity="center_vertical"
+    android:orientation="horizontal"
+    android:paddingHorizontal="@dimen/slide_card_padding_small">
+
+    <TextView
+        android:id="@+id/badge"
+        style="@style/TextAppearance.Trivia.Slide.Badge"
+        android:layout_width="@dimen/slide_option_compact_badge_size"
+        android:layout_height="@dimen/slide_option_compact_badge_size"
+        android:gravity="center"
+        android:maxLines="1"
+        tools:text="A" />
+
+    <TextView
+        android:id="@+id/option"
+        style="@style/TextAppearance.Trivia.Slide.Option"
+        android:layout_width="0dp"
+        android:layout_height="match_parent"
+        android:layout_marginStart="@dimen/slide_card_padding_small"
+        android:layout_weight="1"
+        android:gravity="center_vertical|start"
+        android:paddingVertical="@dimen/slide_option_compact_padding_vertical"
+        app:autoSizeMaxTextSize="@dimen/text_slide_option_compact"
+        app:autoSizeMinTextSize="@dimen/text_slide_option_compact_min"
+        app:autoSizeTextType="uniform"
+        tools:text="A clownfish" />
+
+    <ImageView
+        android:id="@+id/check"
+        android:layout_width="@dimen/slide_option_check_size"
+        android:layout_height="@dimen/slide_option_check_size"
+        android:layout_marginStart="@dimen/slide_card_padding_small"
+        android:importantForAccessibility="no"
+        android:padding="@dimen/slide_option_check_padding"
+        android:src="@drawable/ic_check"
+        android:visibility="gone"
+        tools:visibility="visible" />
+</LinearLayout>

@@ -22,6 +22,8 @@
     <string name="slide_verdict_true">YEP</string>
     <string name="slide_verdict_false">NOPE</string>
     <string name="slide_fun_fact">FUN FACT</string>
+    <!-- A who said it question shows the quote (%1$s) between the quote marks this language uses. -->
+    <string name="slide_quote">“%1$s”</string>
     <!-- Shown for a kind of question this version cannot draw yet; the trivia plays on through it. -->
     <string name="slide_coming_soon">This round is coming soon</string>
 

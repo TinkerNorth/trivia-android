@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    A multiple choice question on the 960 by 540 artboard: the prompt over the grid of 2 to 4
+    lettered cards, with the question's pictogram in a medallion at the end of the prompt's band,
+    as tall as the band allows (up to the true or false medallion's size). Without a pictogram
+    the medallion is gone and the prompt takes the width (goneMarginEnd). Inks, card fills, the
+    badges' colours and the medallion's ring come from the slide theme, in code.
+-->
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <com.tinkernorth.trivia.ui.player.OptionGridLayout
+        android:id="@+id/options"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="@dimen/slide_margin_horizontal"
+        android:layout_marginEnd="@dimen/slide_margin_horizontal"
+        android:layout_marginBottom="@dimen/slide_content_bottom"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent">
+
+        <include
+            android:id="@+id/optionA"
+            layout="@layout/view_slide_option"
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/slide_option_height" />
+
+        <include
+            android:id="@+id/optionB"
+            layout="@layout/view_slide_option"
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/slide_option_height" />
+
+        <include
+            android:id="@+id/optionC"
+            layout="@layout/view_slide_option"
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/slide_option_height" />
+
+        <include
+            android:id="@+id/optionD"
+            layout="@layout/view_slide_option"
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/slide_option_height" />
+    </com.tinkernorth.trivia.ui.player.OptionGridLayout>
+
+    <!-- Square (its width follows its height), as tall as the prompt's band up to the medallion
+         size, centred in the band and held to the end by the bias. -->
+    <include
+        android:id="@+id/medallion"
+        layout="@layout/view_slide_medallion"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:layout_marginTop="@dimen/slide_content_top"
+        android:layout_marginEnd="@dimen/slide_margin_horizontal"
+        android:layout_marginBottom="@dimen/slide_gap"
+        app:layout_constraintBottom_toTopOf="@id/options"
+        app:layout_constraintDimensionRatio="W,1:1"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintHeight_max="@dimen/slide_medallion_size"
+        app:layout_constraintHorizontal_bias="1"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
+
+    <TextView
+        android:id="@+id/prompt"
+        style="@style/TextAppearance.Trivia.Slide.Question"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:layout_marginStart="@dimen/slide_margin_horizontal"
+        android:layout_marginTop="@dimen/slide_content_top"
+        android:layout_marginEnd="@dimen/slide_gap"
+        android:layout_marginBottom="@dimen/slide_gap"
+        android:gravity="center_vertical|start"
+        app:autoSizeMaxTextSize="@dimen/text_slide_question"
+        app:autoSizeMinTextSize="@dimen/text_slide_question_min"
+        app:autoSizeTextType="uniform"
+        app:layout_constraintBottom_toTopOf="@id/options"
+        app:layout_constraintEnd_toStartOf="@id/medallion"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_goneMarginEnd="@dimen/slide_margin_horizontal"
+        tools:text="In Finding Nemo, what kind of fish is Nemo?" />
+</androidx.constraintlayout.widget.ConstraintLayout>

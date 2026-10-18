@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The where in the world round's chip icon: a globe with its equator and two meridians, in
+     round-capped 2dp strokes. Tinted in code with the chip's ink. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:pathData="M12,3A9,9 0,1 0,12 21A9,9 0,1 0,12 3ZM3,12H21M12,3C9.6,5.5 8.4,8.5 8.4,12C8.4,15.5 9.6,18.5 12,21M12,3C14.4,5.5 15.6,8.5 15.6,12C15.6,15.5 14.4,18.5 12,21"
+        android:strokeWidth="2"
+        android:strokeColor="@color/colorOnSurface"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+</vector>

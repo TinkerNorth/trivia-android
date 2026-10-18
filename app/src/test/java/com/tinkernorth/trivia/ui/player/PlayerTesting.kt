@@ -6,6 +6,7 @@ package com.tinkernorth.trivia.ui.player
 import com.tinkernorth.trivia.core.content.themeDocumentOf
 import com.tinkernorth.trivia.core.model.AudioTrack
 import com.tinkernorth.trivia.core.model.Pack
+import com.tinkernorth.trivia.core.model.PortraitSources
 import com.tinkernorth.trivia.core.model.Question
 import com.tinkernorth.trivia.core.model.QuestionCommon
 import com.tinkernorth.trivia.core.model.Round
@@ -26,7 +27,7 @@ internal val FOLDER = File("/sessions/session-1")
 internal const val CROWN_URL = "https://example.com/v1/media/crown.png"
 internal const val CROWN_FILE = "crown-file.png"
 
-// A multiple choice question (not drawn yet in this version), then two true or false questions.
+// A multiple choice question, then two true or false questions.
 internal val NEMO =
     Question.MultipleChoice(QuestionCommon("nemo"), Round.Standard, "What kind of fish is Nemo?", listOf("A clownfish", "A goldfish"), 0)
 internal val LION =
@@ -36,6 +37,16 @@ internal val LION =
         answer = true,
     )
 internal val KITES = Question.TrueFalse(QuestionCommon("kites"), "In Up, Carl's house is lifted into the sky by kites.", answer = false)
+
+// A kind of question this version does not draw yet.
+internal val STAR =
+    Question.MysteryStar(
+        QuestionCommon("star"),
+        "Neil Armstrong",
+        listOf("I commanded Apollo 11."),
+        null,
+        PortraitSources(),
+    )
 
 /** A loaded session of [questions] at 30 seconds a slide, whose [files] arrived in [FOLDER]. */
 internal fun sessionOf(

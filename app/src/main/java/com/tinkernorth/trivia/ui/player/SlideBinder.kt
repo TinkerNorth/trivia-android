@@ -100,6 +100,19 @@ fun View.paintDisc(
         }
 }
 
+/** A round badge in [fill], with a hairline in [stroke] when it has one: a card's letter, a check. */
+fun View.paintBadge(
+    fill: Int,
+    stroke: Int? = null,
+) {
+    background =
+        GradientDrawable().apply {
+            shape = GradientDrawable.OVAL
+            setColor(fill)
+            stroke?.let { setStroke(resources.getDimensionPixelSize(R.dimen.slide_card_stroke), it) }
+        }
+}
+
 /** Tints a single-tone icon with [ink]. */
 fun ImageView.paintIcon(ink: Int) {
     imageTintList = ColorStateList.valueOf(ink)

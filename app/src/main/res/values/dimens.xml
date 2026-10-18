@@ -134,6 +134,17 @@
     <dimen name="slide_badge_offset_top">@dimen/size_18</dimen>
     <dimen name="slide_badge_offset_end">@dimen/size_28</dimen>
     <dimen name="slide_notice_max_width">@dimen/size_560</dimen>
+    <!-- Multiple choice: the grid of answer cards (OptionGridLayout) with each card's letter
+         badge; the answer slide's cards are smaller, and its correct card has a check badge. -->
+    <dimen name="slide_option_height">@dimen/size_72</dimen>
+    <dimen name="slide_option_gap">@dimen/size_16</dimen>
+    <dimen name="slide_option_badge_size">@dimen/size_56</dimen>
+    <dimen name="slide_option_padding_vertical">@dimen/size_8</dimen>
+    <dimen name="slide_option_compact_height">@dimen/size_56</dimen>
+    <dimen name="slide_option_compact_badge_size">@dimen/size_40</dimen>
+    <dimen name="slide_option_compact_padding_vertical">@dimen/size_4</dimen>
+    <dimen name="slide_option_check_size">@dimen/size_36</dimen>
+    <dimen name="slide_option_check_padding">@dimen/size_8</dimen>
 
     <!-- ============================================================
          PLAYER OVERLAYS: the cards over the artboard (getting ready, ready,
@@ -169,6 +180,11 @@
     <dimen name="text_slide_question_min">@dimen/text_24</dimen>
     <dimen name="text_slide_choice">@dimen/text_36</dimen>
     <dimen name="text_slide_choice_min">@dimen/text_24</dimen>
+    <dimen name="text_slide_option">@dimen/text_28</dimen>
+    <dimen name="text_slide_option_min">@dimen/text_16</dimen>
+    <dimen name="text_slide_option_compact">@dimen/text_22</dimen>
+    <dimen name="text_slide_option_compact_min">@dimen/text_14</dimen>
+    <dimen name="text_slide_letter">@dimen/text_32</dimen>
     <dimen name="text_slide_verdict">@dimen/text_56</dimen>
     <dimen name="text_slide_verdict_min">@dimen/text_32</dimen>
     <dimen name="text_slide_recap">@dimen/text_24</dimen>

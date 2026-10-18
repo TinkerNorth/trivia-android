@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The movie trivia round's chip icon: a clapperboard, its clapper raised, in round-capped 2dp
+     strokes on the 24dp grid. Tinted in code with the chip's ink. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:pathData="M3.5,10.5H20.5V18.5A1.5,1.5 0,0 1,19 20H5A1.5,1.5 0,0 1,3.5 18.5ZM3.5,10.5L3,7.4L19.4,3.8L20.1,6.9ZM8.6,9.2L7.6,6.4M13.6,8.1L12.6,5.3"
+        android:strokeWidth="2"
+        android:strokeColor="@color/colorOnSurface"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+</vector>

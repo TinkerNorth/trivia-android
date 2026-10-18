@@ -9,11 +9,11 @@ import com.tinkernorth.trivia.core.model.RoundKey
 /** The icon on a round's chip, or null for a round whose chip has a label alone. */
 fun roundIconOf(round: RoundKey): Int? =
     when (round) {
+        RoundKey.Standard -> R.drawable.ic_round_standard
+        RoundKey.OddOneOut -> R.drawable.ic_round_odd_one_out
+        RoundKey.WhereInTheWorld -> R.drawable.ic_round_where_in_the_world
+        RoundKey.WhoSaidIt -> R.drawable.ic_round_who_said_it
         RoundKey.TrueFalse -> R.drawable.ic_round_true_false
-        RoundKey.Standard,
-        RoundKey.OddOneOut,
-        RoundKey.WhereInTheWorld,
-        RoundKey.WhoSaidIt,
         RoundKey.FinishTheLine,
         RoundKey.MixedUpTitle,
         RoundKey.Emoji,

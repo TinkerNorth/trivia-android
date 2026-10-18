@@ -8,7 +8,8 @@
       TextAppearance.Trivia.<Role>
         Role = Display / Headline / Title / Body / Label / Button / Chip
       TextAppearance.Trivia.Slide.<Role>
-        Role = Chip / Question / Choice / Verdict / Recap / Badge / Label / FunFact / Notice
+        Role = Chip / Question / Choice / Option / Letter / Verdict / Recap / Badge / Label /
+               FunFact / Notice
 
     Families follow tinkernorth.com: Roboto Mono for anything title-like (the product title,
     screen titles, labels, chips, the wordmark lockup), Inter for reading (card titles, body
@@ -150,6 +151,23 @@
         <item name="android:fontFamily">@font/inter</item>
         <item name="android:textStyle">bold</item>
         <item name="android:letterSpacing">0.02</item>
+    </style>
+
+    <!-- An answer option on a multiple choice card. -->
+    <style name="TextAppearance.Trivia.Slide.Option" parent="">
+        <item name="android:textSize">@dimen/text_slide_option</item>
+        <item name="android:textColor">@color/colorOnSurfaceStrong</item>
+        <item name="android:fontFamily">@font/inter_semibold</item>
+        <item name="android:textStyle">normal</item>
+        <item name="android:lineSpacingMultiplier">1.15</item>
+    </style>
+
+    <!-- The A to D letter in a multiple choice card's badge. -->
+    <style name="TextAppearance.Trivia.Slide.Letter" parent="">
+        <item name="android:textSize">@dimen/text_slide_letter</item>
+        <item name="android:textColor">@color/colorOnSurfaceStrong</item>
+        <item name="android:fontFamily">@font/roboto_mono</item>
+        <item name="android:textStyle">bold</item>
     </style>
 
     <!-- The answer itself, the largest type on a slide. -->

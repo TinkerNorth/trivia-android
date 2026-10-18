@@ -47,9 +47,24 @@ class SlideModelsTest {
     }
 
     @Test
+    fun `a multiple choice question shows its cards, then its answer`() {
+        val colors = TINKERNORTH_SLIDE_THEME.colors
+        assertEquals(SlideModel(0, SlideKind.Question, RoundKey.Standard, choiceQuestionOf(NEMO, colors, pictogram = null)), slide(0))
+        assertEquals(SlideModel(1, SlideKind.Answer, RoundKey.Standard, choiceAnswerOf(NEMO, colors)), slide(1))
+    }
+
+    @Test
     fun `a kind of question not drawn yet still plays, under its own round`() {
-        assertEquals(SlideModel(0, SlideKind.Question, RoundKey.Standard, SlideContent.ComingSoon), slide(0))
-        assertEquals(SlideModel(1, SlideKind.Answer, RoundKey.Standard, SlideContent.ComingSoon), slide(1))
+        val stars = sessionOf(questions = listOf(STAR))
+        val slides = slidesOf(stars)
+        assertEquals(
+            SlideModel(0, SlideKind.Question, RoundKey.MysteryStar, SlideContent.ComingSoon),
+            slideModelOf(stars, slides, 0, TINKERNORTH_SLIDE_THEME),
+        )
+        assertEquals(
+            SlideModel(1, SlideKind.Answer, RoundKey.MysteryStar, SlideContent.ComingSoon),
+            slideModelOf(stars, slides, 1, TINKERNORTH_SLIDE_THEME),
+        )
     }
 
     @Test

@@ -5,11 +5,13 @@ package com.tinkernorth.trivia.ui.player
 
 import com.tinkernorth.trivia.core.model.Question
 import com.tinkernorth.trivia.core.model.RoundKey
+import com.tinkernorth.trivia.core.model.SlideColors
 import com.tinkernorth.trivia.core.model.SlideTheme
 import com.tinkernorth.trivia.core.session.LoadedSession
 import com.tinkernorth.trivia.core.session.backgroundFor
 import com.tinkernorth.trivia.core.slideshow.Slide
 import com.tinkernorth.trivia.core.slideshow.SlideKind
+import com.tinkernorth.trivia.ui.common.UiText
 import java.io.File
 
 /**
@@ -40,9 +42,45 @@ sealed interface SlideContent {
         val funFact: String? = null,
     ) : SlideContent
 
+    // A multiple choice question: its prompt (a who said it quote between quote marks), its 2 to 4
+    // cards, and its pictogram when it arrived.
+    data class ChoiceQuestion(
+        val prompt: UiText,
+        val options: List<OptionCard>,
+        val pictogram: File? = null,
+    ) : SlideContent
+
+    // Its answer: the prompt again, the cards with the correct one marked and the others faded, and
+    // the fun fact when there is one.
+    data class ChoiceAnswer(
+        val prompt: UiText,
+        val options: List<OptionCard>,
+        val funFact: String? = null,
+    ) : SlideContent
+
     // A kind of question whose slides this version does not draw yet: the show still plays through it.
     data object ComingSoon : SlideContent
 }
+
+/**
+ * One answer card of a multiple choice slide: its [letter] and [text]; the badge in the theme's colour
+ * for that letter, with the ink that reads on it and a hairline in the card's ink when the badge would
+ * all but vanish into the card; and the card's own paint. On the question every card looks alike. On
+ * the answer the correct card takes the theme's correct colour and a check, and the others fade to
+ * [alpha], their own colours dimmed rather than painted red: nobody picked them.
+ */
+data class OptionCard(
+    val letter: String,
+    val text: String,
+    val badge: Int,
+    val badgeInk: Int,
+    val badgeStroke: Int?,
+    val fill: Int,
+    val stroke: Int?,
+    val ink: Int,
+    val correct: Boolean = false,
+    val alpha: Float = 1f,
+)
 
 /**
  * The theme the artboard is drawn in, with the files of the theme's own fonts, decorations and default
@@ -70,7 +108,7 @@ fun slideModelOf(
         index = index,
         kind = slide.kind,
         round = question.roundKey,
-        content = contentOf(question, slide.kind, session),
+        content = contentOf(question, slide.kind, session, theme.colors),
         background = session.fileFor(backgroundFor(theme, question.roundKey, slide.kind)),
     )
 }
@@ -92,14 +130,19 @@ private fun contentOf(
     question: Question,
     kind: SlideKind,
     session: LoadedSession,
+    colors: SlideColors,
 ): SlideContent =
     when (question) {
+        is Question.MultipleChoice ->
+            when (kind) {
+                SlideKind.Question -> choiceQuestionOf(question, colors, session.fileFor(question.common.image))
+                SlideKind.Answer -> choiceAnswerOf(question, colors)
+            }
         is Question.TrueFalse ->
             when (kind) {
                 SlideKind.Question -> SlideContent.TrueFalseQuestion(question.statement, session.fileFor(question.common.image))
                 SlideKind.Answer -> SlideContent.TrueFalseAnswer(question.statement, question.answer, question.common.funFact)
             }
-        is Question.MultipleChoice,
         is Question.FinishTheLine,
         is Question.MixedUpTitle,
         is Question.Emoji,
