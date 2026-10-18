@@ -283,3 +283,12 @@ tasks.withType<Test>().configureEach {
     // JVM mid-instrumentation and hang the build until a CI timeout.
     jvmArgs("-XX:+ExitOnOutOfMemoryError")
 }
+
+tasks.configureEach {
+    if (name.startsWith("lintAnalyze")) {
+        // With both variants linted in one run, lint's analysis of one has read the other's KSP output while
+        // KSP was still rewriting it, and the half-written file crashed lint. Analysis waits for any code
+        // generation in the same run instead.
+        mustRunAfter(tasks.matching { it.name.startsWith("ksp") })
+    }
+}
