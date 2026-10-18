@@ -175,7 +175,8 @@ folder.
 | strokes and corners | `border_thin` (1), `border_card` (2), `corner_sm` (8), `corner_card` (16) |
 | focus ring | `focus_ring_width` (3), `focus_ring_gap` (3) |
 | card | `card_padding_horizontal` (24), `card_padding_vertical` (20) |
-| main menu | `menu_column_max_width` (480) |
+| main menu | `menu_column_max_width` (480), `menu_card_gap` (16 [12]), `menu_column_padding_horizontal` (24), `menu_column_padding_vertical` (8) |
+| pack list | `pack_message_max_width` (560), `pack_cover_width` (128 [192]), `pack_cover_height` (72 [108]) |
 | button | `button_min_height` (48 [56]), `button_padding_horizontal` (24 [32]) |
 | chip | `chip_min_height` (40 [48]), `chip_padding_horizontal` (16 [20]) |
 | slide artboard | `slide_*`: margins (48, 27), content top and bottom (96, 60), gaps, card corner, stroke and padding, chips, decorations, the countdown bar, the true or false cards, medallion, recap, verdict and badge; artboard dp, never overridden for TV |
@@ -201,7 +202,9 @@ overscan margins). Spacing keeps its phone values. The `slide_*` tokens
 are the exception: a slide is laid out on its own 960 by 540 dp artboard
 and scaled to the screen, so its sizes are the same everywhere. A
 `layout-television/` variant is for a screen whose structure differs on a
-TV; none does yet.
+TV. The main menu is the one so far: five cards stacked under the lockup
+and the title do not fit a TV's 540dp height, so on a TV the brand sits in
+a column of its own beside the cards, with the same view ids.
 
 ### Elevation → `values/elevations.xml`
 
@@ -346,9 +349,16 @@ list is what keeps them working.
    focused card to 1.05x over `motion_duration_short`, and back when focus
    leaves; with animations removed the size changes in one step. It takes
    over the view's `OnFocusChangeListener`.
-3. **No clipping.** The scaffold root, `screenContent` and every container
-   that holds focusable cards set `clipChildren` and `clipToPadding` to
-   `false`, so a lifted card is never cut at its parent's edge.
+3. **No clipping where a card grows, clipping where content scrolls.**
+   The scaffold root, `screenContent` and every container that holds
+   focusable cards set `clipChildren` and `clipToPadding` to `false`, so a
+   lifted card is never cut at its parent's edge. A scrolling view is the
+   exception: its parent keeps clipping it to its own bounds, or cards
+   scrolled out of it would cover the title above it or run into the
+   overscan margins, so the lift needs room inside it. A `RecyclerView`
+   leaves its padding unclipped for that (the pack list). A scroll view
+   clips its one child to that child's own bounds whatever it is told, so
+   a scrolling column pads the column itself (the main menu on a TV).
 4. **Material's focused state layer** still applies. On a card it sits
    under the ring and lifts the focused fill from `nord1` to about `nord2`,
    which helps; on a filled accent button it is drawn over the ring and
@@ -357,7 +367,10 @@ list is what keeps them working.
 5. **Initial focus** is declared on every screen:
    `android:focusedByDefault="true"` (with `tools:targetApi="26"`) on the
    view, plus an explicit `requestFocus()` for API 24 and 25 and for
-   content that arrives after the first layout.
+   content that arrives after the first layout. A screen that takes away
+   the focused view moves the focus itself first (Stop trivia on the main
+   menu hands it to Start new trivia), rather than leaving the system to
+   pick.
 6. **The toolbar back arrow** is visible but not focusable on a TV:
    `setupTriviaToolbar(toolbar)` takes it out of the focus order there,
    because the remote's Back key already does its job and a focus stop in
@@ -365,6 +378,12 @@ list is what keeps them working.
    makes itself focusable in its own constructor, after any style.
 7. **Every selector has a `state_focused` item** (see "State-list
    colours").
+8. **A card that cannot be picked keeps the focus.** A pack this version
+   cannot play stays focusable but not clickable, so the remote can reach
+   it and read why. Material draws the ring only on a clickable card, so
+   such a card shows the focus with its stroke, which
+   `card_trivia_stroke` turns `colorFocus`, and the lift; its words are
+   dimmed, never its focus.
 
 ### `Widget.Trivia.*` styles
 
@@ -636,6 +655,7 @@ signals a selected state), it must be revisited.
 | Corners | five radii from 4dp to 20dp | 8dp, 16dp and pills | the website's radii |
 | Feedback | a Snackbar notification bus | inline status rows and dialogs | a Snackbar cannot take D-pad focus |
 | Toolbar arrow | focusable | not focusable on a TV | the remote's Back key does its job |
+| Rows that cannot be used | not focusable | focusable without a click, focus shown by the stroke and the lift | the remote has to reach a card to read why it cannot be picked, and to scroll past it |
 | Launcher art | a PNG foreground per density | vector foreground and monochrome layers, Android 7 PNGs, TV banner and Play graphics, all rendered by `scripts/render_brand_assets.py` | one geometry for every size, so they cannot drift apart |
 | Splash icon | the adaptive launcher icon | the launcher icon's foreground layer | below Android 12 the backport shows only the middle 48dp of an adaptive icon, which would cut off the gear's teeth |
 

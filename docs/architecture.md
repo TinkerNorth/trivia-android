@@ -103,6 +103,9 @@ backup and device transfer.
 - `TypefaceLoader` loads the fonts a slide theme brings from the
   session's folder, off the main thread, and keeps them; a font that does
   not load leaves the app's own in its place.
+- `CoverLoader` downloads a pack's cover for the pack list once, into the
+  cache folder, checks that it is a picture within the limits, and
+  decodes it through `BitmapLoader` at the size its card shows it.
 - `MusicGateway` is the boundary to the music: the session coordinator
   says what the music should be doing and the gateway remembers it, so
   `ExoMusicGateway`'s one player, which exists only while a player
@@ -132,6 +135,22 @@ backup and device transfer.
   their views from the slide theme in code; `inkOn` picks the readable
   ink for a theme colour that comes without one.
 
+### The menus
+
+- `MainActivity` is the main menu and the launcher screen. Its state comes
+  from `MainMenuComposer`, which reads the session store alone: every
+  session on the go keeps a snapshot there from the moment it is ready,
+  so the menu shows the trivia kept for later, and where it stands,
+  without reading the session back from its folder. Resume, Start over
+  and Stop go to the session coordinator, which reads a kept session back
+  first when the app was closed since.
+- `PackListActivity` lists the current server's packs; `packListContentOf`
+  maps the catalog source's state to the list, its failures and its empty
+  state, and orders packs in the language the app is shown in first.
+- `TriviaNavigator.toMainMenu` is the one way back to the main menu from
+  the player: it clears every screen above the menu and makes it again, so
+  leaving a trivia never lands on the pack list or stacks a second menu.
+
 ## Where Trivia departs from Dish
 
 - Dish keeps everything in `SharedPreferences`. Trivia keeps whole files
@@ -153,6 +172,15 @@ backup and device transfer.
   not: they are a fixed 960 by 540 dp artboard scaled to fit, so a slide
   looks the same on any TV and is letterboxed on a phone.
 - Dish shows a dialog where an event asks for it. The player's leave
-  dialog is part of its state instead, so a screen made again (a TV
-  switching display modes) shows the dialog again rather than leaving the
-  show paused with nothing on screen.
+  dialog and the pack list's "Replace the trivia in progress?" are part of
+  their screens' state instead, so a screen made again (a TV switching
+  display modes) asks again rather than leaving the show paused, or the
+  pack picked, with nothing on screen.
+- Dish's ViewModels send one-off events through a `SharedFlow`. The pack
+  list's pick and replace commands return whether they started a pack
+  instead, so the screen opens the player in the same click, with no
+  event to lose while it is stopped.
+- Dish takes the focus away from a row that cannot be used. A pack that
+  needs a newer version of the app keeps its focus on the pack list,
+  without a click, so the remote can reach its card, read why it cannot be
+  played and scroll past it.

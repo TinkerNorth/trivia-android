@@ -22,16 +22,17 @@ import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 /**
- * Debug builds only: starts a pack straight from adb, the way the pack list will, for trying a server
- * and for automation.
+ * Debug builds only: sets the server and starts a pack straight from adb, the way the pack list does,
+ * for trying a server and for automation; the menus are the way in otherwise.
  *
  *     adb shell am start -n com.tinkernorth.trivia/.debug.DebugLaunchActivity \
  *         --es server http://127.0.0.1:8787 --es pack sample-movie-night
  *
  * `server`, when given, becomes the app's server, as Settings would set it. `pack` is the id of the
  * catalog entry to prepare; the player then opens on its preparation. Without `pack` the player opens
- * on the trivia in progress, read back if the app was closed. Local network hosts are not asked about
- * here: a server that needs the permission fails, and the player says so.
+ * on the trivia in progress, read back if the app was closed, or with `--ez menu true` the main menu
+ * opens instead. Local network hosts are not asked about here: a server that needs the permission
+ * fails, and the player says so.
  *
  * Marker: lint's splash screen check goes by the class name, and "Launch" reads to it as a launch
  * screen. This is an adb entry point in debug builds that never shows a splash, under the name the
@@ -60,7 +61,7 @@ class DebugLaunchActivity : BaseScreenActivity() {
         }
         val packId = intent.getStringExtra(EXTRA_PACK)
         if (packId == null) {
-            openPlayer()
+            if (intent.getBooleanExtra(EXTRA_MENU, false)) TriviaNavigator(this).toMainMenu() else openPlayer()
             return
         }
         binding.tvStatus.setText(R.string.debug_launch_loading)
@@ -97,6 +98,7 @@ class DebugLaunchActivity : BaseScreenActivity() {
     companion object {
         const val EXTRA_SERVER = "server"
         const val EXTRA_PACK = "pack"
+        const val EXTRA_MENU = "menu"
         private const val TAG = "DebugLaunchActivity"
     }
 }
