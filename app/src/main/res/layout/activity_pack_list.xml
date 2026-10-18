@@ -3,7 +3,7 @@
     The pack list: the server's packs as focusable cards, or one of the list's other states in their
     place, a spinner while it loads and a message with what to do when the server lists nothing or
     cannot be read. The line under the title says when the list is the last one the app could load.
-    The list pads its sides and leaves the padding unclipped, so a focused card has room to grow.
+    The list pads its edges and leaves the padding unclipped, so a focused card has room to grow.
 -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
@@ -31,12 +31,12 @@
         android:visibility="gone"
         tools:visibility="visible" />
 
+    <!-- Clips the list to its own bounds, so cards scrolled out of it never cover the title; a
+         focused card still grows into the list's own padding, which it leaves unclipped. -->
     <FrameLayout
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:layout_weight="1"
-        android:clipChildren="false"
-        android:clipToPadding="false">
+        android:layout_weight="1">
 
         <androidx.recyclerview.widget.RecyclerView
             android:id="@+id/packList"

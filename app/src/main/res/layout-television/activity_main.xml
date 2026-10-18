@@ -11,8 +11,6 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:baselineAligned="false"
-    android:clipChildren="false"
-    android:clipToPadding="false"
     android:orientation="horizontal">
 
     <!-- The brand column. The support reminder and update rows join its foot, where they never
@@ -43,7 +41,8 @@
     </LinearLayout>
 
     <!-- A scroll view clips its child to the child's own bounds, so the room a focused card grows
-         into is the card column's padding, not the scroll view's. -->
+         into is the card column's padding, not the scroll view's. This screen's root clips the
+         scroll view in turn, so cards scrolled out of it stay off the overscan margins. -->
     <androidx.core.widget.NestedScrollView
         android:layout_width="0dp"
         android:layout_height="match_parent"
