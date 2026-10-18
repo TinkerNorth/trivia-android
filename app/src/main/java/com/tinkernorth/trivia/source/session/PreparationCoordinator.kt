@@ -19,7 +19,6 @@ import com.tinkernorth.trivia.core.model.Pack
 import com.tinkernorth.trivia.core.model.PackEntry
 import com.tinkernorth.trivia.core.model.ParseReport
 import com.tinkernorth.trivia.core.model.Parsed
-import com.tinkernorth.trivia.core.model.PortraitMode
 import com.tinkernorth.trivia.core.model.Question
 import com.tinkernorth.trivia.core.model.SlideTheme
 import com.tinkernorth.trivia.core.net.DocumentGateway
@@ -48,14 +47,13 @@ import com.tinkernorth.trivia.core.session.packMusicFor
 import com.tinkernorth.trivia.core.session.packThemeFor
 import com.tinkernorth.trivia.core.session.preparationEstimateBytes
 import com.tinkernorth.trivia.core.session.sha256Hex
-import com.tinkernorth.trivia.core.session.storedPortraitOf
 import com.tinkernorth.trivia.core.slideshow.SessionMetadata
 import com.tinkernorth.trivia.core.slideshow.questionDurationsOf
 import com.tinkernorth.trivia.core.slideshow.timelineFor
 import com.tinkernorth.trivia.di.AllowCleartext
 import com.tinkernorth.trivia.di.IoDispatcher
-import com.tinkernorth.trivia.source.portrait.PortraitFiles
-import com.tinkernorth.trivia.source.portrait.SegmentationGateway
+import com.tinkernorth.trivia.source.portrait.PortraitFolder
+import com.tinkernorth.trivia.source.portrait.PortraitMaker
 import com.tinkernorth.trivia.source.system.hasLocalNetworkPermission
 import com.tinkernorth.trivia.source.system.needsLocalNetworkPermission
 import com.tinkernorth.trivia.source.theme.readBundledTheme
@@ -64,7 +62,6 @@ import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
-import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -98,8 +95,8 @@ internal class PreparationEnvironment(
 /**
  * Prepares a pack for offline play (docs/api.md has the rules): fetches and reads the pack, chooses its
  * theme and music, makes sure the device has room, downloads every file it uses three at a time into a
- * new session folder, keeps those whose first bytes are what their use needs, decides how each mystery
- * star is drawn (cutting the person out on the device where that is the way), checks whether emoji shown
+ * new session folder, keeps those whose first bytes are what their use needs, makes each mystery star's
+ * portrait (PortraitMaker: its silhouette's mask, or a cut-out on the device), checks whether emoji shown
  * as text can be drawn, and writes assets.json. A file that fails only degrades its slide; the pack
  * itself failing is the only hard error. Cancellable between any two steps: a preparation that is
  * cancelled or fails deletes its own folder and touches no other. Its progress lives here, so a screen
@@ -110,7 +107,7 @@ class PreparationCoordinator internal constructor(
     private val documents: DocumentGateway,
     private val client: TriviaHttpClient,
     private val files: SessionFilesGateway,
-    private val segmentation: SegmentationGateway,
+    private val portraits: PortraitMaker,
     private val glyphs: GlyphChecker,
     private val json: Json,
     private val io: CoroutineDispatcher,
@@ -121,7 +118,7 @@ class PreparationCoordinator internal constructor(
         documents: DocumentGateway,
         client: TriviaHttpClient,
         files: SessionFilesGateway,
-        segmentation: SegmentationGateway,
+        portraits: PortraitMaker,
         glyphs: GlyphChecker,
         json: Json,
         @ApplicationContext context: Context,
@@ -131,7 +128,7 @@ class PreparationCoordinator internal constructor(
         documents = documents,
         client = client,
         files = files,
-        segmentation = segmentation,
+        portraits = portraits,
         glyphs = glyphs,
         json = json,
         io = io,
@@ -208,7 +205,7 @@ class PreparationCoordinator internal constructor(
             Log.w(TAG, "session files could not be written", e)
             return PreparationResult.Failed(PreparationFailure.StorageFailed)
         } finally {
-            segmentation.release()
+            portraits.release()
             if (!handedOver) files.delete(sessionId)
         }
     }
@@ -339,42 +336,28 @@ class PreparationCoordinator internal constructor(
         }
     }
 
-    // Every portrait follows the contract's order with the pictures that arrived; one that is to be cut
-    // out on this device and cannot be falls back to the placeholder.
+    // Every portrait follows the contract's order with the pictures that arrived. The step counts the
+    // portraits that need a mask or a cut-out; a placeholder needs neither.
     private suspend fun portraitsOf(
         sessionId: String,
         pack: Pack,
         outcomes: Map<String, MediaOutcome>,
         kept: Map<String, String>,
     ): Map<String, StoredPortrait> {
-        val plans =
-            pack.questions.filterIsInstance<Question.MysteryStar>().associate { star ->
-                star.id to (star to portraitPlanFor(star.portrait, availabilityOf(star, outcomes)))
+        val stars = pack.questions.filterIsInstance<Question.MysteryStar>().map { star -> star to availabilityOf(star, outcomes) }
+        val toMake = stars.filter { (star, arrived) -> portraitPlanFor(star.portrait, arrived) !is PortraitPlan.Placeholder }
+        if (toMake.isNotEmpty()) progressState.value = PreparationProgress(PreparationStage.CuttingOut, done = 0, total = toMake.size)
+        val folder = PortraitFolder(kept) { name -> files.fileOf(sessionId, name) }
+        val made = toMake.map { (star, _) -> star.id }.toSet()
+        var done = 0
+        return stars.associate { (star, arrived) ->
+            val portrait = portraits.portraitOf(star, arrived, folder)
+            if (star.id in made) {
+                done += 1
+                progressState.update { it.copy(done = done) }
             }
-        val toCutOut = plans.values.count { (_, plan) -> plan is PortraitPlan.OnDevice }
-        if (toCutOut > 0) progressState.value = PreparationProgress(PreparationStage.CuttingOut, done = 0, total = toCutOut)
-        var cut = 0
-        return plans.mapValues { (_, starAndPlan) ->
-            val (star, plan) = starAndPlan
-            currentCoroutineContext().ensureActive()
-            if (plan !is PortraitPlan.OnDevice) return@mapValues storedPortraitOf(plan, kept::get)
-            val stored = cutOut(sessionId, star, plan, kept)
-            cut += 1
-            progressState.update { it.copy(done = cut) }
-            stored ?: storedPortraitOf(placeholderFor(star, outcomes), kept::get)
+            star.id to portrait
         }
-    }
-
-    private suspend fun cutOut(
-        sessionId: String,
-        star: Question.MysteryStar,
-        plan: PortraitPlan.OnDevice,
-        kept: Map<String, String>,
-    ): StoredPortrait? {
-        val original = kept[plan.original]?.let { files.fileOf(sessionId, it) } ?: return null
-        val target = PortraitFiles(files.fileOf(sessionId, "${star.id}$MASK_SUFFIX"), files.fileOf(sessionId, "${star.id}$CUTOUT_SUFFIX"))
-        val made = segmentation.cutOut(original, plan.focus, target)
-        return if (made) StoredPortrait(PortraitMode.OnDevice, mask = target.mask.name, reveal = target.cutout.name) else null
     }
 
     // The theme, music and files preparation chose for a pack, before any of them is fetched.
@@ -417,12 +400,6 @@ private fun recognise(
         MediaKind.Audio -> sniffAudio(head)?.let { Recognised(it.extension) }
     }
 
-// The plan for [star] once cutting it out on the device has failed: the placeholder, with its original.
-private fun placeholderFor(
-    star: Question.MysteryStar,
-    outcomes: Map<String, MediaOutcome>,
-): PortraitPlan = portraitPlanFor(star.portrait, availabilityOf(star, outcomes).copy(segmentationFailed = true))
-
 private fun availabilityOf(
     star: Question.MysteryStar,
     outcomes: Map<String, MediaOutcome>,
@@ -451,7 +428,3 @@ private const val TAG = "PreparationCoordinator"
 
 // Downloads at a time: enough to hide each request's latency, few enough for a TV's network and disk.
 private const val PARALLEL_DOWNLOADS = 3
-
-// A portrait cut out on the device: its question's id, then which file it is.
-private const val MASK_SUFFIX = ".mask.png"
-private const val CUTOUT_SUFFIX = ".cutout.png"

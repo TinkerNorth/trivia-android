@@ -97,6 +97,55 @@ class PortraitDecisionsTest {
         assertEquals(PortraitPlan.Placeholder(fallbackOriginal = null), portraitPlanFor(PortraitSources(), allArrived))
     }
 
+    // ── When a way fails on the pictures themselves ─────────────────────────
+
+    @Test
+    fun `a silhouette that makes no mask leaves the cutout to make it`() {
+        val left = allArrived.without(PortraitPlan.Prepared(SILHOUETTE, CUTOUT))
+
+        assertEquals(PortraitPlan.Derived(CUTOUT), portraitPlanFor(everything, left))
+    }
+
+    @Test
+    fun `a cutout that makes no mask leaves the original to cut out, silhouette or not`() {
+        val left = allArrived.without(PortraitPlan.Derived(CUTOUT))
+
+        assertEquals(PortraitPlan.OnDevice(ORIGINAL, focus), portraitPlanFor(everything, left))
+    }
+
+    @Test
+    fun `failing all the way down ends at the placeholder with the original photo`() {
+        var left = allArrived
+        val tried = mutableListOf<PortraitPlan>()
+        repeat(4) {
+            val plan = portraitPlanFor(everything, left)
+            tried += plan
+            left = left.without(plan)
+        }
+
+        val expected =
+            listOf(
+                PortraitPlan.Prepared(SILHOUETTE, CUTOUT),
+                PortraitPlan.Derived(CUTOUT),
+                PortraitPlan.OnDevice(ORIGINAL, focus),
+                PortraitPlan.Placeholder(fallbackOriginal = ORIGINAL),
+            )
+        assertEquals(expected, tried)
+    }
+
+    @Test
+    fun `without an original, a cutout that makes no mask leaves the placeholder with nothing to reveal`() {
+        val cutoutOnly = PortraitSources(cutout = CUTOUT)
+        val left = PortraitAvailability(cutout = ALPHA_512).without(PortraitPlan.Derived(CUTOUT))
+
+        assertEquals(PortraitPlan.Placeholder(fallbackOriginal = null), portraitPlanFor(cutoutOnly, left))
+    }
+
+    @Test
+    fun `the placeholder never fails, so it rules nothing out`() {
+        assertEquals(allArrived, allArrived.without(PortraitPlan.Placeholder(ORIGINAL)))
+    }
+
     // ── Focus and modes ─────────────────────────────────────────────────────
 
     @Test

@@ -83,6 +83,20 @@ fun portraitPlanFor(
     }
 }
 
+/**
+ * What is left to draw a portrait with once [failed] could not be made from these pictures, so that
+ * portraitPlanFor takes the next way down the order: a silhouette that makes no mask leaves the cutout
+ * alone, a cutout that makes none takes the silhouette with it (a silhouette counts only beside its
+ * cutout), and a cut-out on the device that fails leaves the placeholder with the original photo.
+ */
+fun PortraitAvailability.without(failed: PortraitPlan): PortraitAvailability =
+    when (failed) {
+        is PortraitPlan.Prepared -> copy(silhouette = null)
+        is PortraitPlan.Derived -> copy(cutout = null)
+        is PortraitPlan.OnDevice -> copy(segmentationFailed = true)
+        is PortraitPlan.Placeholder -> this
+    }
+
 /** [focus] when both its coordinates are fractions from 0 to 1; otherwise where a face usually is. */
 fun focusOrDefault(focus: Focus?): Focus = focus?.takeIf { it.x in UNIT && it.y in UNIT } ?: DEFAULT_FOCUS
 

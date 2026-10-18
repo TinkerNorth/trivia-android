@@ -82,10 +82,20 @@ backup and device transfer.
   but the clock, dispatcher and content rules it is given as one.
 - `PreparationCoordinator` turns a pack the host picked into a session
   folder: it fetches and reads the pack, chooses its theme and music,
-  checks for room, downloads every file three at a time, decides how each
-  mystery star is drawn and writes `assets.json`. Its progress lives in
+  checks for room, downloads every file three at a time, has each mystery
+  star's portrait made and writes `assets.json`. Its progress lives in
   the coordinator, so a recreated screen shows it at once, and a
   preparation that is cancelled or fails deletes its own folder.
+- `PortraitMaker` makes each mystery star's portrait during preparation,
+  the first way down the contract's order that the pictures allow: it
+  turns the pack's silhouette, or else the cutout itself, into a mask (a
+  PNG whose transparency is the silhouette, coloured only when a slide
+  draws it, so a theme change needs no new file), or has the person cut
+  out on the device. A way that fails on the pictures themselves (a mask
+  with no shape, a silhouette that is not the cutout's size) hands over
+  to the next, down to the placeholder. `MaskGateway` is its boundary to
+  the platform's decoder (`BitmapMaskGateway`); the arithmetic is in
+  `core/portrait/MaskMath.kt`.
 - `SegmentationGateway` is the boundary to on-device image segmentation,
   which cuts a mystery star out of an ordinary photo during preparation;
   `NoSegmentationGateway` cuts nothing out, so such portraits show the

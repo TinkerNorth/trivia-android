@@ -641,7 +641,12 @@ Every field is optional. The app picks the first of these that applies:
    photo if there is one, or the name alone.
 
 `silhouette` and `cutout` must have transparency and the same pixel size;
-an image without transparency counts as missing. `focus` centres the
+an image without transparency counts as missing. While it prepares the
+pack, the app also reads the transparency itself: a silhouette or cutout
+that is less than 5% or more than 95% solid (at least half opaque)
+outlines no shape, so the app takes the next step down the order. Such a
+picture is not counted as missing, because `check_trivia_server.py`
+judges a picture by its first bytes and cannot see this. `focus` centres the
 circular crop, and the square crop for on-device cutting. It is used only
 when `x` and `y` are both numbers from 0 to 1.
 

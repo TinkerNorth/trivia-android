@@ -7,7 +7,6 @@ import com.tinkernorth.trivia.core.content.readStrictJson
 import com.tinkernorth.trivia.core.model.AudioTrackDto
 import com.tinkernorth.trivia.core.model.PortraitMode
 import com.tinkernorth.trivia.core.model.ThemeDto
-import com.tinkernorth.trivia.core.portrait.PortraitPlan
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.Json
@@ -38,8 +37,10 @@ data class SessionAssets(
 )
 
 /**
- * A portrait as preparation left it: [mask] is the file whose transparency is the silhouette, [reveal]
- * the picture on the answer slide (the cutout, or a placeholder's original photo). Either may be absent.
+ * A portrait as preparation left it, by the names of its files in the session folder: [mask] is the PNG
+ * whose transparency is the silhouette (made from the pack's silhouette or cutout, or cut out on the
+ * device), [reveal] the picture on the answer slide (the cutout, or a placeholder's original photo).
+ * A placeholder has no mask, and its reveal is absent when the original did not arrive either.
  */
 @Serializable
 data class StoredPortrait(
@@ -47,22 +48,6 @@ data class StoredPortrait(
     val mask: String? = null,
     val reveal: String? = null,
 )
-
-/**
- * The files [plan] draws with, by their names in the session folder ([fileFor] maps a URL to one). A
- * portrait cut out on this device names the files it was written to: [cutOut].
- */
-fun storedPortraitOf(
-    plan: PortraitPlan,
-    fileFor: (String) -> String?,
-    cutOut: StoredPortrait? = null,
-): StoredPortrait =
-    when (plan) {
-        is PortraitPlan.Prepared -> StoredPortrait(PortraitMode.Prepared, mask = fileFor(plan.silhouette), reveal = fileFor(plan.cutout))
-        is PortraitPlan.Derived -> StoredPortrait(PortraitMode.Derived, mask = fileFor(plan.cutout), reveal = fileFor(plan.cutout))
-        is PortraitPlan.OnDevice -> cutOut ?: StoredPortrait(PortraitMode.Placeholder, reveal = fileFor(plan.original))
-        is PortraitPlan.Placeholder -> StoredPortrait(PortraitMode.Placeholder, reveal = plan.fallbackOriginal?.let(fileFor))
-    }
 
 fun encodeSessionAssets(
     assets: SessionAssets,

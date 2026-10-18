@@ -5,13 +5,10 @@ package com.tinkernorth.trivia.source.session
 
 import com.tinkernorth.trivia.BuildConfig
 import com.tinkernorth.trivia.architecture.testing.appModuleDir
-import com.tinkernorth.trivia.core.model.Focus
 import com.tinkernorth.trivia.core.model.SlideTheme
 import com.tinkernorth.trivia.core.model.TINKERNORTH_SLIDE_THEME
 import com.tinkernorth.trivia.core.net.TriviaHttpClient
 import com.tinkernorth.trivia.core.net.userAgentFor
-import com.tinkernorth.trivia.source.portrait.PortraitFiles
-import com.tinkernorth.trivia.source.portrait.SegmentationGateway
 import mockwebserver3.Dispatcher
 import mockwebserver3.MockResponse
 import mockwebserver3.RecordedRequest
@@ -82,31 +79,6 @@ internal fun patientClient(): TriviaHttpClient =
     TriviaHttpClient(true, userAgentFor(BuildConfig.VERSION_NAME), { true }, PATIENT_MS, PATIENT_MS)
 
 private const val PATIENT_MS = 10_000
-
-/** Fails every portrait, as the app does until segmentation ships, or cuts each one out when told to. */
-internal class FakeSegmentation(
-    private val succeeds: Boolean = false,
-) : SegmentationGateway {
-    val asked = mutableListOf<Pair<File, Focus>>()
-    var released = 0
-
-    override suspend fun cutOut(
-        original: File,
-        focus: Focus,
-        target: PortraitFiles,
-    ): Boolean {
-        asked += original to focus
-        if (succeeds) {
-            target.mask.writeBytes(original.readBytes())
-            target.cutout.writeBytes(original.readBytes())
-        }
-        return succeeds
-    }
-
-    override fun release() {
-        released += 1
-    }
-}
 
 /** Says the device lacks the glyphs for [missing] texts, and keeps what it was asked about. */
 internal class FakeGlyphs(

@@ -5,10 +5,8 @@ package com.tinkernorth.trivia.core.session
 
 import com.tinkernorth.trivia.core.content.audioTrackDocumentOf
 import com.tinkernorth.trivia.core.content.themeDocumentOf
-import com.tinkernorth.trivia.core.model.Focus
 import com.tinkernorth.trivia.core.model.PortraitMode
 import com.tinkernorth.trivia.core.model.TINKERNORTH_SLIDE_THEME
-import com.tinkernorth.trivia.core.portrait.PortraitPlan
 import com.tinkernorth.trivia.di.AppModule
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -49,42 +47,5 @@ class SessionAssetsTest {
         assertNull(decodeSessionAssets("""{"formatVersion": 1}""".toByteArray(), json))
         assertNull(decodeSessionAssets("""{"formatVersion": 1, "packUrl": 7, "theme": {"id": "x"}}""".toByteArray(), json))
         assertNull(decodeSessionAssets(ByteArray(0), json))
-    }
-
-    @Test
-    fun `a prepared portrait draws the silhouette's shape and reveals the cutout`() {
-        val stored = storedPortraitOf(PortraitPlan.Prepared(media("s.png"), media("c.png")), files::get)
-
-        assertEquals(StoredPortrait(PortraitMode.Prepared, mask = "s1.png", reveal = "c1.png"), stored)
-    }
-
-    @Test
-    fun `a derived portrait takes its shape from the cutout`() {
-        val stored = storedPortraitOf(PortraitPlan.Derived(media("c.png")), files::get)
-
-        assertEquals(StoredPortrait(PortraitMode.Derived, mask = "c1.png", reveal = "c1.png"), stored)
-    }
-
-    @Test
-    fun `a portrait cut out on the device names the files it was written to`() {
-        val cutOut = StoredPortrait(PortraitMode.OnDevice, mask = "ride-mask.png", reveal = "ride-cutout.png")
-
-        assertEquals(cutOut, storedPortraitOf(PortraitPlan.OnDevice(media("o.jpg"), Focus(0.5f, 0.4f)), files::get, cutOut))
-    }
-
-    @Test
-    fun `an on-device portrait that was never cut out shows as a placeholder with its original`() {
-        val stored = storedPortraitOf(PortraitPlan.OnDevice(media("o.jpg"), Focus(0.5f, 0.4f)), files::get)
-
-        assertEquals(StoredPortrait(PortraitMode.Placeholder, reveal = "o1.jpg"), stored)
-    }
-
-    @Test
-    fun `a placeholder reveals the original when it arrived, else nothing`() {
-        val withOriginal = storedPortraitOf(PortraitPlan.Placeholder(media("o.jpg")), files::get)
-        val withNothing = storedPortraitOf(PortraitPlan.Placeholder(null), files::get)
-
-        assertEquals(StoredPortrait(PortraitMode.Placeholder, reveal = "o1.jpg"), withOriginal)
-        assertEquals(StoredPortrait(PortraitMode.Placeholder), withNothing)
     }
 }

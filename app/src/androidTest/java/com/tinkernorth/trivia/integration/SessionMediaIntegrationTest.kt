@@ -4,6 +4,11 @@
 package com.tinkernorth.trivia.integration
 
 import android.graphics.Bitmap
+import android.graphics.BitmapFactory
+import android.graphics.Canvas
+import android.graphics.Color
+import android.graphics.Paint
+import android.os.Build
 import androidx.media3.common.MediaItem
 import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
@@ -13,6 +18,8 @@ import androidx.test.platform.app.InstrumentationRegistry
 import com.tinkernorth.trivia.source.media.BitmapLoader
 import com.tinkernorth.trivia.source.music.ExoMusicGateway
 import com.tinkernorth.trivia.source.music.bundledTrackUri
+import com.tinkernorth.trivia.source.portrait.BitmapMaskGateway
+import com.tinkernorth.trivia.source.portrait.PictureSize
 import com.tinkernorth.trivia.source.session.PaintGlyphChecker
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -31,7 +38,7 @@ import java.util.concurrent.TimeUnit
 /**
  * What a session's media rely on in the platform itself, which the JVM tests cannot reach: Media3
  * opening the bundled track from its raw resource, BitmapFactory measuring and sampling pictures for
- * the loader, and the device's fonts answering for glyphs.
+ * the loader and for portrait masks, and the device's fonts answering for glyphs.
  */
 @RunWith(AndroidJUnit4::class)
 class SessionMediaIntegrationTest {
@@ -124,6 +131,64 @@ class SessionMediaIntegrationTest {
     }
 
     @Test
+    fun a_cutout_becomes_a_mask_of_its_transparency_in_black() {
+        val masks = BitmapMaskGateway()
+        val cutout = cutoutOf("cutout.png", 200, 100, Bitmap.CompressFormat.PNG)
+        val mask = File(folder, "star.mask.png")
+
+        assertEquals(PictureSize(200, 100), masks.sizeOf(cutout))
+        assertTrue(masks.writeMask(cutout, mask))
+
+        val pixels = BitmapFactory.decodeFile(mask.path)
+        assertEquals(200, pixels.width)
+        assertEquals(100, pixels.height)
+        assertEquals(Color.BLACK, pixels.getPixel(SOLID_X, 50))
+        assertEquals(0, Color.alpha(pixels.getPixel(CLEAR_X, 50)))
+        assertFalse(File(folder, "star.mask.png.tmp").exists())
+    }
+
+    @Test
+    fun a_webp_cutout_makes_a_mask_too() {
+        // Lossless WebP keeps the transparency exactly; the encoder only exists from API 30.
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) return
+        val masks = BitmapMaskGateway()
+        val cutout = cutoutOf("cutout.webp", 200, 100, Bitmap.CompressFormat.WEBP_LOSSLESS)
+        val mask = File(folder, "webp.mask.png")
+
+        assertTrue(masks.writeMask(cutout, mask))
+        assertEquals(Color.BLACK, BitmapFactory.decodeFile(mask.path).getPixel(SOLID_X, 50))
+    }
+
+    @Test
+    fun a_big_cutout_makes_a_mask_no_larger_than_1024_pixels_a_side() {
+        val masks = BitmapMaskGateway()
+        val cutout = cutoutOf("big.png", 3000, 1500, Bitmap.CompressFormat.PNG)
+        val mask = File(folder, "big.mask.png")
+
+        assertTrue(masks.writeMask(cutout, mask))
+
+        val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+        BitmapFactory.decodeFile(mask.path, bounds)
+        assertEquals(750, bounds.outWidth)
+        assertEquals(375, bounds.outHeight)
+    }
+
+    @Test
+    fun a_picture_whose_transparency_outlines_no_shape_makes_no_mask() {
+        val masks = BitmapMaskGateway()
+        val opaque = pngOf("opaque.png", 100, 100, Color.RED)
+        val empty = pngOf("empty.png", 100, 100, Color.TRANSPARENT)
+        val notAPicture = File(folder, "not-a-picture.png").apply { writeText("{}") }
+        val mask = File(folder, "none.mask.png")
+
+        assertFalse(masks.writeMask(opaque, mask))
+        assertFalse(masks.writeMask(empty, mask))
+        assertFalse(masks.writeMask(notAPicture, mask))
+        assertNull(masks.sizeOf(notAPicture))
+        assertFalse(mask.exists())
+    }
+
+    @Test
     fun the_device_fonts_draw_letters_and_common_emoji_but_not_unassigned_characters() {
         val glyphs = PaintGlyphChecker()
 
@@ -135,16 +200,37 @@ class SessionMediaIntegrationTest {
         name: String,
         width: Int,
         height: Int,
+        fill: Int = Color.TRANSPARENT,
     ): File {
         val file = File(folder, name)
         val bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
+        bitmap.eraseColor(fill)
         file.outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
+        bitmap.recycle()
+        return file
+    }
+
+    // A person in orange on the left half of a clear picture, as a cutout would have them.
+    private fun cutoutOf(
+        name: String,
+        width: Int,
+        height: Int,
+        format: Bitmap.CompressFormat,
+    ): File {
+        val file = File(folder, name)
+        val bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
+        Canvas(bitmap).drawRect(0f, 0f, width / 2f, height.toFloat(), Paint().apply { color = Color.rgb(0xD0, 0x87, 0x70) })
+        file.outputStream().use { bitmap.compress(format, 100, it) }
         bitmap.recycle()
         return file
     }
 
     private companion object {
         const val WAIT_SECONDS = 10L
+
+        // A pixel inside the cutout's person, and one in its clear half.
+        const val SOLID_X = 20
+        const val CLEAR_X = 180
 
         // The bundled loop runs 129 seconds.
         val LOOP_MS = 128_000L..130_000L

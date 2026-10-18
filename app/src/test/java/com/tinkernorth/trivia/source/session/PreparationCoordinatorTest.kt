@@ -27,6 +27,9 @@ import com.tinkernorth.trivia.core.session.mediaFileName
 import com.tinkernorth.trivia.core.session.readyLineParts
 import com.tinkernorth.trivia.core.session.sha256Hex
 import com.tinkernorth.trivia.core.slideshow.SlideThemeChoice
+import com.tinkernorth.trivia.source.portrait.FakeSegmentation
+import com.tinkernorth.trivia.source.portrait.HeaderMasks
+import com.tinkernorth.trivia.source.portrait.PortraitMaker
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.test.runTest
@@ -48,8 +51,9 @@ import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
 
 // The api/sample server through the real HTTP client, preparing into a temporary folder; only
-// segmentation and the device's glyphs are fakes. What each rule decides is pinned by the core tests;
-// this one pins that preparation applies them to a whole pack, end to end.
+// segmentation, the device's glyphs and the decoder behind the masks (read from the pictures' headers
+// here) are fakes. What each rule decides is pinned by the core tests; this one pins that preparation
+// applies them to a whole pack, end to end.
 class PreparationCoordinatorTest {
     @get:Rule
     val folder = TemporaryFolder()
@@ -69,7 +73,7 @@ class PreparationCoordinatorTest {
             documents = DocumentGateway(patientClient(), Dispatchers.IO) {},
             client = patientClient(),
             files = files,
-            segmentation = segmentation,
+            portraits = PortraitMaker(HeaderMasks(), segmentation),
             glyphs = glyphs,
             json = APP_JSON,
             io = Dispatchers.IO,
@@ -208,12 +212,23 @@ class PreparationCoordinatorTest {
             val session = prepared(request(SPACE))
 
             val portraits = session.assets.portraits
-            val armstrong = StoredPortrait(PortraitMode.Prepared, mediaFileName(url(SILHOUETTE), "png"), mediaFileName(url(CUTOUT), "png"))
+            val armstrong = StoredPortrait(PortraitMode.Prepared, "star-armstrong.mask.png", mediaFileName(url(CUTOUT), "png"))
             assertEquals(armstrong, portraits["star-armstrong"])
-            val jemison = mediaFileName(url(WEBP_CUTOUT), "webp")
-            assertEquals(StoredPortrait(PortraitMode.Derived, jemison, jemison), portraits["star-jemison"])
+            val jemison = StoredPortrait(PortraitMode.Derived, "star-jemison.mask.png", mediaFileName(url(WEBP_CUTOUT), "webp"))
+            assertEquals(jemison, portraits["star-jemison"])
             assertEquals(StoredPortrait(PortraitMode.Placeholder, reveal = mediaFileName(url(ORIGINAL), "jpg")), portraits["star-ride"])
             assertEquals(StoredPortrait(PortraitMode.Placeholder), portraits["star-glenn"])
+        }
+
+    @Test
+    fun `the masks are made in the session folder, from the silhouette and from the cutout`() =
+        runTest {
+            val session = prepared(request(SPACE))
+
+            val silhouette = File(session.folder, mediaFileName(url(SILHOUETTE), "png"))
+            val cutout = File(session.folder, mediaFileName(url(WEBP_CUTOUT), "webp"))
+            assertArrayEquals(silhouette.readBytes(), File(session.folder, "star-armstrong.mask.png").readBytes())
+            assertArrayEquals(cutout.readBytes(), File(session.folder, "star-jemison.mask.png").readBytes())
         }
 
     @Test
