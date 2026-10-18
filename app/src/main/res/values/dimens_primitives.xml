@@ -37,8 +37,11 @@
     <dimen name="size_72">72dp</dimen>
     <dimen name="size_96">96dp</dimen>
     <dimen name="size_104">104dp</dimen>
+    <dimen name="size_108">108dp</dimen>
     <dimen name="size_112">112dp</dimen>
     <dimen name="size_120">120dp</dimen>
+    <dimen name="size_128">128dp</dimen>
+    <dimen name="size_192">192dp</dimen>
     <dimen name="size_200">200dp</dimen>
     <dimen name="size_400">400dp</dimen>
     <dimen name="size_480">480dp</dimen>

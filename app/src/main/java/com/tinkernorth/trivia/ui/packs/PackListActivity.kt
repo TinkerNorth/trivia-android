@@ -8,9 +8,11 @@ import android.view.View
 import androidx.activity.viewModels
 import androidx.core.view.doOnNextLayout
 import androidx.core.view.isVisible
+import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.tinkernorth.trivia.R
 import com.tinkernorth.trivia.databinding.ActivityPackListBinding
+import com.tinkernorth.trivia.source.media.CoverLoader
 import com.tinkernorth.trivia.ui.common.BaseScreenActivity
 import com.tinkernorth.trivia.ui.common.ContextStringLookup
 import com.tinkernorth.trivia.ui.common.TriviaNavigator
@@ -18,6 +20,8 @@ import com.tinkernorth.trivia.ui.common.observeWhileStarted
 import com.tinkernorth.trivia.ui.common.resolve
 import com.tinkernorth.trivia.ui.common.setupTriviaToolbar
 import dagger.hilt.android.AndroidEntryPoint
+import kotlinx.coroutines.launch
+import javax.inject.Inject
 
 /**
  * The current server's trivia packs, reached from Start new trivia on the main menu. Opening it fetches
@@ -31,6 +35,8 @@ import dagger.hilt.android.AndroidEntryPoint
  */
 @AndroidEntryPoint
 class PackListActivity : BaseScreenActivity() {
+    @Inject lateinit var covers: CoverLoader
+
     private val viewModel: PackListViewModel by viewModels()
     private val nav by lazy { TriviaNavigator(this) }
     private lateinit var binding: ActivityPackListBinding
@@ -49,7 +55,7 @@ class PackListActivity : BaseScreenActivity() {
     }
 
     private fun bindList() {
-        packs = PackAdapter(ContextStringLookup(this), ::pick)
+        packs = PackAdapter(ContextStringLookup(this), covers, lifecycleScope, ::pick)
         binding.packList.layoutManager = LinearLayoutManager(this)
         binding.packList.adapter = packs
     }
@@ -74,10 +80,19 @@ class PackListActivity : BaseScreenActivity() {
         binding.tvStale.isVisible = isStale(content)
         when (content) {
             PackListContent.Loading -> Unit
-            is PackListContent.Ready -> packs.submitList(content.cards) { if (cameUp) focusFirstCard() }
+            is PackListContent.Ready -> renderReady(content, cameUp)
             is PackListContent.Empty -> renderEmpty(cameUp)
             is PackListContent.Failed -> renderFailed(content, cameUp)
         }
+    }
+
+    private fun renderReady(
+        ready: PackListContent.Ready,
+        cameUp: Boolean,
+    ) {
+        packs.submitList(ready.cards) { if (cameUp) focusFirstCard() }
+        // The covers of packs no longer listed go, and the ones that failed are tried again.
+        lifecycleScope.launch { covers.retain(ready.cards.mapNotNull(PackCard::cover)) }
     }
 
     private fun renderEmpty(cameUp: Boolean) {

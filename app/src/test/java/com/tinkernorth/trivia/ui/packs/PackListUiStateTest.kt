@@ -60,6 +60,12 @@ class PackListUiStateTest {
     }
 
     @Test
+    fun `every card keeps room for a cover when any pack has one, and none does when no pack has one`() {
+        assertEquals(listOf(true, true), cardsOf(entry("night", cover = COVER_URL), entry("space")).map(PackCard::coverSpace))
+        assertEquals(listOf(false, false), cardsOf(entry("night"), entry("space")).map(PackCard::coverSpace))
+    }
+
+    @Test
     fun `packs in the host's language come first, then those that do not say, then the rest, each in catalog order`() {
         val cards =
             cardsOf(

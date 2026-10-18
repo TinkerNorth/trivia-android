@@ -66,6 +66,9 @@
          to read at a glance.
          ============================================================ -->
     <dimen name="pack_message_max_width">@dimen/size_560</dimen>
+    <!-- A pack's cover on its card, 16:9 like the covers servers send. -->
+    <dimen name="pack_cover_width">@dimen/size_128</dimen>
+    <dimen name="pack_cover_height">@dimen/size_72</dimen>
 
     <!-- ============================================================
          BUTTON (Widget.Trivia.Button and its variants)

@@ -9,18 +9,26 @@ import androidx.core.view.isVisible
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
+import com.tinkernorth.trivia.R
 import com.tinkernorth.trivia.databinding.ItemPackBinding
+import com.tinkernorth.trivia.source.media.CoverLoader
 import com.tinkernorth.trivia.ui.common.StringLookup
 import com.tinkernorth.trivia.ui.common.resolve
 import com.tinkernorth.trivia.ui.common.scaleOnFocus
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.launch
 
 /**
  * The pack cards. Each pack keeps its item id for as long as the list lives, and a new list is diffed
  * against the one on screen, so a refreshed catalog moves cards rather than rebuilding them and the
- * focused card keeps the focus.
+ * focused card keeps the focus. A cover already decoded shows at once; any other is loaded in [scope]
+ * and shown if its card still holds that pack when it arrives.
  */
 class PackAdapter(
     private val strings: StringLookup,
+    private val covers: CoverLoader,
+    private val scope: CoroutineScope,
     private val onPick: (PackCard) -> Unit,
 ) : ListAdapter<PackCard, PackAdapter.PackHolder>(SamePack) {
     private val itemIds = mutableMapOf<String, Long>()
@@ -53,7 +61,30 @@ class PackAdapter(
         binding.tvPackDetails.text = card.details?.resolve(strings)
         binding.tvPackNotice.isVisible = !card.playable
         binding.packContent.alpha = if (card.playable) 1f else UNPLAYABLE_ALPHA
+        bindCover(holder, card)
         bindPick(binding, card)
+    }
+
+    override fun onViewRecycled(holder: PackHolder) {
+        holder.cover?.cancel()
+        holder.cover = null
+    }
+
+    private fun bindCover(
+        holder: PackHolder,
+        card: PackCard,
+    ) {
+        val view = holder.binding.ivCover
+        holder.cover?.cancel()
+        holder.cover = null
+        view.isVisible = card.coverSpace
+        val url = card.cover
+        val decoded = url?.let(covers::peek)
+        view.setImageBitmap(decoded)
+        if (url == null || decoded != null) return
+        val widthPx = view.resources.getDimensionPixelSize(R.dimen.pack_cover_width)
+        val heightPx = view.resources.getDimensionPixelSize(R.dimen.pack_cover_height)
+        holder.cover = scope.launch { covers.load(url, widthPx, heightPx)?.let(view::setImageBitmap) }
     }
 
     // A pack that cannot be played stays focusable, so the remote can reach it, read why and scroll
@@ -75,7 +106,10 @@ class PackAdapter(
 
     class PackHolder(
         val binding: ItemPackBinding,
-    ) : RecyclerView.ViewHolder(binding.root)
+    ) : RecyclerView.ViewHolder(binding.root) {
+        // The cover on its way to this card; cancelled when the card is bound to another pack or recycled.
+        var cover: Job? = null
+    }
 
     private object SamePack : DiffUtil.ItemCallback<PackCard>() {
         override fun areItemsTheSame(

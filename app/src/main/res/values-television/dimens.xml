@@ -28,6 +28,13 @@
     <dimen name="chip_padding_horizontal">@dimen/size_20</dimen>
 
     <!-- ============================================================
+         PACK LIST: a cover a viewer can make out from the sofa, still
+         16:9.
+         ============================================================ -->
+    <dimen name="pack_cover_width">@dimen/size_192</dimen>
+    <dimen name="pack_cover_height">@dimen/size_108</dimen>
+
+    <!-- ============================================================
          PLAYER OVERLAYS: inside the overscan-safe margins, and wide enough
          for the pause card's five buttons on one row. The card keeps its
          phone padding: the pause card is tall, and the TV's height is the

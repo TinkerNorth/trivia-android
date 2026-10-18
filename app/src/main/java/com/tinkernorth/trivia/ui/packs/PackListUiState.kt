@@ -50,6 +50,9 @@ data class PackCard(
     // "Ages 6 and up · 12 questions · French": whichever of the three the server gives.
     val details: UiText?,
     val cover: String?,
+    // Whether the card keeps room for a cover: when any pack in the list has one, so the cards line up,
+    // and a server without covers shows no empty frames.
+    val coverSpace: Boolean,
     // False for a pack that needs a newer version of the app: listed, but it cannot be played.
     val playable: Boolean,
 )
@@ -86,7 +89,10 @@ fun packListContentOf(
 fun packCardsOf(
     entries: List<PackEntry>,
     language: Locale,
-): List<PackCard> = entries.sortedBy { languageRankOf(it.language, language) }.map { packCardOf(it, language) }
+): List<PackCard> {
+    val coverSpace = entries.any { it.cover != null }
+    return entries.sortedBy { languageRankOf(it.language, language) }.map { packCardOf(it, language, coverSpace) }
+}
 
 /** What the host is told when the catalog cannot be shown this way (docs/api.md, "Responses"). */
 fun catalogProblemMessageOf(problem: CatalogProblem): UiText =
@@ -122,6 +128,7 @@ fun languageLabelOf(
 private fun packCardOf(
     entry: PackEntry,
     language: Locale,
+    coverSpace: Boolean,
 ): PackCard =
     PackCard(
         id = entry.id,
@@ -129,6 +136,7 @@ private fun packCardOf(
         description = entry.description,
         details = detailsOf(entry, language),
         cover = entry.cover,
+        coverSpace = coverSpace,
         playable = !entry.disabled,
     )
 
