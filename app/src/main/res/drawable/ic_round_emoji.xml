@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The emoji movie round's chip icon: a smiling face, in round-capped 2dp strokes on the 24dp
+     grid. Tinted in code with the chip's ink. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:pathData="M12,3A9,9 0,1 0,12 21A9,9 0,1 0,12 3ZM8,14C9,15.6 10.4,16.4 12,16.4C13.6,16.4 15,15.6 16,14M9,9.5V10M15,9.5V10"
+        android:strokeWidth="2"
+        android:strokeColor="@color/colorOnSurface"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+</vector>

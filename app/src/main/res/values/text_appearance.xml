@@ -9,7 +9,7 @@
         Role = Display / Headline / Title / Body / Label / Button / Chip
       TextAppearance.Trivia.Slide.<Role>
         Role = Chip / Question / Choice / Option / Letter / Verdict / Recap / Badge / Label /
-               FunFact / Notice
+               FunFact / Emoji / Notice
 
     Families follow tinkernorth.com: Roboto Mono for anything title-like (the product title,
     screen titles, labels, chips, the wordmark lockup), Inter for reading (card titles, body
@@ -211,6 +211,15 @@
         <item name="android:fontFamily">@font/inter</item>
         <item name="android:textStyle">normal</item>
         <item name="android:lineSpacingMultiplier">1.4</item>
+    </style>
+
+    <!-- An emoji question's emoji drawn as text, when its pictures are not there; the emoji
+         themselves come from the device's emoji font. -->
+    <style name="TextAppearance.Trivia.Slide.Emoji" parent="">
+        <item name="android:textSize">@dimen/text_slide_emoji</item>
+        <item name="android:textColor">@color/colorOnSurfaceStrong</item>
+        <item name="android:fontFamily">@font/inter</item>
+        <item name="android:textStyle">normal</item>
     </style>
 
     <!-- A line of its own on an otherwise empty slide. -->

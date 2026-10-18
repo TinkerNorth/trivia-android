@@ -6,8 +6,8 @@ package com.tinkernorth.trivia.ui.player
 import com.tinkernorth.trivia.R
 import com.tinkernorth.trivia.core.model.RoundKey
 
-/** The icon on a round's chip, or null for a round whose chip has a label alone. */
-fun roundIconOf(round: RoundKey): Int? =
+/** The icon on a round's chip. */
+fun roundIconOf(round: RoundKey): Int =
     when (round) {
         RoundKey.Standard -> R.drawable.ic_round_standard
         RoundKey.OddOneOut -> R.drawable.ic_round_odd_one_out
@@ -16,9 +16,8 @@ fun roundIconOf(round: RoundKey): Int? =
         RoundKey.TrueFalse -> R.drawable.ic_round_true_false
         RoundKey.FinishTheLine -> R.drawable.ic_round_finish_the_line
         RoundKey.MixedUpTitle -> R.drawable.ic_round_mixed_up_title
-        RoundKey.Emoji,
-        RoundKey.MysteryStar,
-        -> null
+        RoundKey.Emoji -> R.drawable.ic_round_emoji
+        RoundKey.MysteryStar -> R.drawable.ic_round_mystery_star
     }
 
 /** The chip label of a round. */

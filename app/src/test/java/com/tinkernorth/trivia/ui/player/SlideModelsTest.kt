@@ -54,6 +54,25 @@ class SlideModelsTest {
     }
 
     @Test
+    fun `every other kind of question shows the slides its own mapper makes`() {
+        val questions = listOf(SNOWMAN, MOANA, POOH)
+        val kinds = sessionOf(questions = questions, files = emptyMap())
+        val slides = slidesOf(kinds)
+        val contents = slides.indices.map { slideModelOf(kinds, slides, it, TINKERNORTH_SLIDE_THEME)?.content }
+        val expected =
+            listOf(
+                lineQuestionOf(SNOWMAN, pictogram = null),
+                lineAnswerOf(SNOWMAN),
+                titleQuestionOf(MOANA),
+                titleAnswerOf(MOANA),
+                emojiQuestionOf(POOH) { null },
+                emojiAnswerOf(POOH) { null },
+            )
+        assertEquals(expected, contents)
+        assertEquals(listOf(RoundKey.FinishTheLine, RoundKey.MixedUpTitle, RoundKey.Emoji), questions.map { it.roundKey })
+    }
+
+    @Test
     fun `a kind of question not drawn yet still plays, under its own round`() {
         val stars = sessionOf(questions = listOf(STAR))
         val slides = slidesOf(stars)

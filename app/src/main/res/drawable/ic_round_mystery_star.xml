@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The mystery star round's chip icon: a five-pointed star, in round-capped 2dp strokes on the
+     24dp grid. Tinted in code with the chip's ink. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:pathData="M12,3L14.6,8.6L20.6,9.3L16.1,13.4L17.3,19.4L12,16.4L6.7,19.4L7.9,13.4L3.4,9.3L9.4,8.6Z"
+        android:strokeWidth="2"
+        android:strokeColor="@color/colorOnSurface"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+</vector>

@@ -87,6 +87,18 @@ sealed interface SlideContent {
         val funFact: String? = null,
     ) : SlideContent
 
+    // An emoji question: its row of emoji, as pictures or as text.
+    data class EmojiQuestion(
+        val row: EmojiRow,
+    ) : SlideContent
+
+    // Its answer: the row again, the film's title, and the fun fact when there is one.
+    data class EmojiAnswer(
+        val row: EmojiRow,
+        val title: String,
+        val funFact: String? = null,
+    ) : SlideContent
+
     // A kind of question whose slides this version does not draw yet: the show still plays through it.
     data object ComingSoon : SlideContent
 }
@@ -119,6 +131,19 @@ data class Tile(
     val text: String,
     val letter: Boolean,
 )
+
+/** What an emoji question's row shows. */
+sealed interface EmojiRow {
+    // The pack's pictures, in order: every one of them arrived.
+    data class Pictures(
+        val files: List<File>,
+    ) : EmojiRow
+
+    // The emoji as text, drawn with the device's fonts.
+    data class Text(
+        val text: String,
+    ) : EmojiRow
+}
 
 /**
  * The theme the artboard is drawn in, with the files of the theme's own fonts, decorations and default
@@ -191,7 +216,11 @@ private fun contentOf(
                 SlideKind.Question -> titleQuestionOf(question)
                 SlideKind.Answer -> titleAnswerOf(question)
             }
-        is Question.Emoji,
+        is Question.Emoji ->
+            when (kind) {
+                SlideKind.Question -> emojiQuestionOf(question) { session.fileFor(it) }
+                SlideKind.Answer -> emojiAnswerOf(question) { session.fileFor(it) }
+            }
         is Question.MysteryStar,
         -> SlideContent.ComingSoon
     }

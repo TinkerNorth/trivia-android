@@ -155,6 +155,11 @@
     <dimen name="slide_tile_max_size">@dimen/size_72</dimen>
     <dimen name="slide_tile_min_one_row">@dimen/size_48</dimen>
     <dimen name="slide_hint_height">@dimen/size_72</dimen>
+    <!-- Emoji: the box the question's emoji row fills, the gap between its pictures, and the
+         answer's smaller row above the film's title. -->
+    <dimen name="slide_emoji_box_height">@dimen/size_224</dimen>
+    <dimen name="slide_emoji_gap">@dimen/size_24</dimen>
+    <dimen name="slide_emoji_row_small_height">@dimen/size_72</dimen>
 
     <!-- ============================================================
          PLAYER OVERLAYS: the cards over the artboard (getting ready, ready,
@@ -197,6 +202,11 @@
     <dimen name="text_slide_letter">@dimen/text_32</dimen>
     <!-- The full line on a finish the line answer may run to 260 characters beside a fun fact. -->
     <dimen name="text_slide_line_min">@dimen/text_18</dimen>
+    <!-- Emoji shown as text, sized down to fit their box: on the question, and smaller on the answer. -->
+    <dimen name="text_slide_emoji">@dimen/text_96</dimen>
+    <dimen name="text_slide_emoji_min">@dimen/text_40</dimen>
+    <dimen name="text_slide_emoji_small">@dimen/text_40</dimen>
+    <dimen name="text_slide_emoji_small_min">@dimen/text_24</dimen>
     <dimen name="text_slide_verdict">@dimen/text_56</dimen>
     <dimen name="text_slide_verdict_min">@dimen/text_32</dimen>
     <dimen name="text_slide_recap">@dimen/text_24</dimen>

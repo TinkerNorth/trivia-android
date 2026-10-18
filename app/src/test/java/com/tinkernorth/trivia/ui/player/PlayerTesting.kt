@@ -38,6 +38,18 @@ internal val LION =
     )
 internal val KITES = Question.TrueFalse(QuestionCommon("kites"), "In Up, Carl's house is lifted into the sky by kites.", answer = false)
 
+// One question of each of the other kinds the slides draw.
+internal val SNOWMAN =
+    Question.FinishTheLine(
+        QuestionCommon("snowman", movie = "Frozen"),
+        "Do you want to build a ____?",
+        "snowman",
+        "Do you want to build a snowman?",
+        "Anna",
+    )
+internal val MOANA = Question.MixedUpTitle(QuestionCommon("moana"), "MOANA", hint = "She sails with Maui", scrambled = "NAMOA")
+internal val POOH = Question.Emoji(QuestionCommon("pooh"), "🐻🍯🎈", images = emptyList(), answer = "Winnie the Pooh")
+
 // A kind of question this version does not draw yet.
 internal val STAR =
     Question.MysteryStar(

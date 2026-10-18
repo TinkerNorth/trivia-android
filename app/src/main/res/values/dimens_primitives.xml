@@ -43,6 +43,7 @@
     <dimen name="size_128">128dp</dimen>
     <dimen name="size_192">192dp</dimen>
     <dimen name="size_200">200dp</dimen>
+    <dimen name="size_224">224dp</dimen>
     <dimen name="size_400">400dp</dimen>
     <dimen name="size_480">480dp</dimen>
     <dimen name="size_560">560dp</dimen>
@@ -61,4 +62,5 @@
     <dimen name="text_40">40sp</dimen>
     <dimen name="text_48">48sp</dimen>
     <dimen name="text_56">56sp</dimen>
+    <dimen name="text_96">96sp</dimen>
 </resources>

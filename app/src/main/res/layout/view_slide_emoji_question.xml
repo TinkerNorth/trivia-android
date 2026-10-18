@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    An emoji question on the 960 by 540 artboard: the emoji row, as the pack's pictures or as
+    text, in a rounded box across the middle of the slide. The box's fill and its ring in the
+    round's colour come from the slide theme, in code.
+-->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:paddingStart="@dimen/slide_margin_horizontal"
+    android:paddingTop="@dimen/slide_content_top"
+    android:paddingEnd="@dimen/slide_margin_horizontal"
+    android:paddingBottom="@dimen/slide_content_bottom">
+
+    <com.tinkernorth.trivia.ui.player.EmojiRowView
+        android:id="@+id/emojiRow"
+        android:layout_width="match_parent"
+        android:layout_height="@dimen/slide_emoji_box_height"
+        android:layout_gravity="center"
+        android:padding="@dimen/slide_card_padding">
+
+        <TextView
+            android:id="@+id/emojiText"
+            style="@style/TextAppearance.Trivia.Slide.Emoji"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:gravity="center"
+            app:autoSizeMaxTextSize="@dimen/text_slide_emoji"
+            app:autoSizeMinTextSize="@dimen/text_slide_emoji_min"
+            app:autoSizeTextType="uniform"
+            tools:text="🐻🍯🎈" />
+    </com.tinkernorth.trivia.ui.player.EmojiRowView>
+</FrameLayout>
