@@ -102,8 +102,6 @@
     <!-- The credit of the music the app brings, word for word as its licence (CC BY 4.0) asks,
          with what was changed. The same in every language. -->
     <string name="player_bundled_music_credit" translatable="false">“Sneaky Snitch” Kevin MacLeod (incompetech.com). Licensed under Creative Commons: By Attribution 4.0. Trimmed, normalised and looped for Trivia.</string>
-    <!-- Separates the parts of a status line: "Question 12 of 60 · Answer". -->
-    <string name="player_dot_join" translatable="false">%1$s · %2$s</string>
 
     <!-- Player: asking before starting over (a dialog from the pause overlay). -->
     <string name="player_start_over_title">Start over?</string>

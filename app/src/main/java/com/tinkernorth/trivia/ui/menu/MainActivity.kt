@@ -22,10 +22,10 @@ class MainActivity : BaseScreenActivity() {
         bindMenuCards(setScaffoldContent(ActivityMainBinding::inflate))
     }
 
-    // Start new trivia is still a placeholder, clickable for the ripple and the focus ring.
     private fun bindMenuCards(content: ActivityMainBinding) {
         listOf(content.cardStartNew, content.cardSettings, content.cardSupport).forEach { it.scaleOnFocus() }
         val nav = TriviaNavigator(this)
+        content.cardStartNew.setOnClickListener { nav.toPackList() }
         content.cardSettings.setOnClickListener { nav.toSettings() }
         content.cardSupport.setOnClickListener { nav.toDonate() }
         // focusedByDefault places the initial focus from API 26; API 24 and 25 need the request.

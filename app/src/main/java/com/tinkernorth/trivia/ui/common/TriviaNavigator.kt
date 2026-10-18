@@ -53,6 +53,10 @@ class TriviaNavigator(
         activity.finish()
     }
 
+    fun toPackList() {
+        go(R.id.packListActivity)
+    }
+
     /** The trivia: whatever the session coordinator has on, preparing, ready, playing or paused. */
     fun toPlayer() {
         go(R.id.playerActivity)

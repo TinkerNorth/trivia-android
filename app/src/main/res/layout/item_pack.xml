@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    One pack in the pack list: its title, a sentence or two about it and the details line ("Ages 6
+    and up · 12 questions · French"). A pack this version cannot play stays in the list, focusable so
+    the remote can reach it and read the line that says why, but dimmed; the adapter takes its click
+    away.
+-->
+<com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/cardPack"
+    style="@style/Widget.Trivia.Card.Focusable"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginBottom="@dimen/spacing_3xl"
+    android:clickable="true"
+    android:focusable="true">
+
+    <LinearLayout
+        android:id="@+id/packContent"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical">
+
+        <TextView
+            android:id="@+id/tvPackTitle"
+            style="@style/TextAppearance.Trivia.Title"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:ellipsize="end"
+            android:maxLines="2"
+            tools:text="Sample: movie night" />
+
+        <TextView
+            android:id="@+id/tvPackDescription"
+            style="@style/TextAppearance.Trivia.Body"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/spacing_xs"
+            android:ellipsize="end"
+            android:maxLines="2"
+            tools:text="One question of every kind about well-known family films, to try the app with." />
+
+        <TextView
+            android:id="@+id/tvPackDetails"
+            style="@style/TextAppearance.Trivia.Label"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/spacing_md"
+            android:ellipsize="end"
+            android:maxLines="1"
+            tools:text="Ages 6 and up · 12 questions" />
+
+        <TextView
+            android:id="@+id/tvPackNotice"
+            style="@style/TextAppearance.Trivia.Body"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/spacing_xs"
+            android:text="@string/packs_needs_newer_app"
+            android:visibility="gone"
+            tools:visibility="visible" />
+    </LinearLayout>
+</com.google.android.material.card.MaterialCardView>

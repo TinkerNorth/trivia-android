@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Pack list (activity_pack_list.xml). -->
+    <string name="packs_title">Pick a trivia pack</string>
+    <string name="packs_loading">Loading the packs…</string>
+    <!-- Above the list when the server failed and the list is the last one Trivia could read
+         from it, so it may be out of date. -->
+    <string name="packs_stale">Showing the last list we could load</string>
+
+    <!-- A pack's card (item_pack.xml). Its details line reads "Ages 6 and up · 12 questions ·
+         French": the audience as the server writes it, how many questions the pack has, and the
+         pack's language when it is not the one Trivia is shown in, each only when the server says. -->
+    <plurals name="packs_questions">
+        <item quantity="one">%1$d question</item>
+        <item quantity="other">%1$d questions</item>
+    </plurals>
+    <!-- On the card of a pack this version of Trivia cannot play. -->
+    <string name="packs_needs_newer_app">Needs a newer version of Trivia</string>
+
+    <!-- When the list cannot be loaded: the title, then why. -->
+    <string name="packs_failed_title">Couldn\'t load the packs</string>
+    <string name="packs_failed_no_trivia">No trivia found at this address.</string>
+    <string name="packs_failed_access_refused">The server refused access.</string>
+    <string name="packs_failed_unreachable">The server couldn\'t be reached. Check the connection, then try again.</string>
+    <string name="packs_failed_insecure">Couldn\'t make a secure connection to the server.</string>
+    <string name="packs_failed_needs_newer_app">This server needs a newer version of Trivia.</string>
+    <string name="packs_failed_not_a_catalog">The server sent a list of packs Trivia couldn\'t read.</string>
+    <string name="packs_failed_local_network">Trivia needs permission to reach devices on your local network. Allow it in the system settings, then try again.</string>
+    <string name="packs_failed_unexpected">The server sent something Trivia didn\'t expect.</string>
+
+    <!-- When the server lists no packs. -->
+    <string name="packs_empty_title">No packs here yet</string>
+    <string name="packs_empty_message">This server doesn\'t list any trivia packs. You can pick another server in Settings.</string>
+
+    <!-- Pack list buttons, under the reason the list cannot show (Retry is action_retry). -->
+    <string name="action_use_default_server">Use the default server</string>
+    <string name="action_open_settings">Open settings</string>
+</resources>

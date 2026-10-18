@@ -13,9 +13,7 @@ import com.tinkernorth.trivia.core.slideshow.aboutMinutes
 import com.tinkernorth.trivia.source.session.PreparationProgress
 import com.tinkernorth.trivia.source.session.PreparationStage
 import com.tinkernorth.trivia.ui.common.UiText
-
-/** The parts of a status line, in order, separated by middle dots: "Question 12 of 60 · Answer". */
-fun dotJoined(parts: List<UiText>): UiText = parts.reduce { line, part -> UiText.Res(R.string.player_dot_join, listOf(line, part)) }
+import com.tinkernorth.trivia.ui.common.dotJoined
 
 /**
  * Where a paused show stands: "Question 12 of 60 · Answer · About 38 minutes left". The question is

@@ -5,6 +5,10 @@
          mark, the same in every locale, like the rest of TinkerNorth's brand usage. -->
     <string name="brand_lockup" translatable="false">TINKERNORTH · TRIVIA</string>
 
+    <!-- Separates the parts of a status line, on the menus and in the player:
+         "Question 12 of 60 · Answer". -->
+    <string name="dot_join" translatable="false">%1$s · %2$s</string>
+
     <!-- Shared actions. -->
     <!-- Spoken for the toolbar's back arrow, which has no visible label. -->
     <string name="action_back">Back</string>

@@ -1,0 +1,121 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
+// Copyright (C) 2026 Trivia contributors.
+
+package com.tinkernorth.trivia.ui.packs
+
+import android.os.Bundle
+import android.view.View
+import androidx.activity.viewModels
+import androidx.core.view.doOnNextLayout
+import androidx.core.view.isVisible
+import androidx.recyclerview.widget.LinearLayoutManager
+import com.tinkernorth.trivia.R
+import com.tinkernorth.trivia.databinding.ActivityPackListBinding
+import com.tinkernorth.trivia.ui.common.BaseScreenActivity
+import com.tinkernorth.trivia.ui.common.ContextStringLookup
+import com.tinkernorth.trivia.ui.common.TriviaNavigator
+import com.tinkernorth.trivia.ui.common.observeWhileStarted
+import com.tinkernorth.trivia.ui.common.resolve
+import com.tinkernorth.trivia.ui.common.setupTriviaToolbar
+import dagger.hilt.android.AndroidEntryPoint
+
+/**
+ * The current server's trivia packs, reached from Start new trivia on the main menu. Opening it fetches
+ * the list afresh; the cards, or the spinner, or a message with what to do instead, follow
+ * PackListViewModel's state. Picking a pack opens the player on its preparation, and leaving the player
+ * while it prepares comes back here.
+ *
+ * The focus goes where the state that just came up puts it: the first card once the list first shows,
+ * Retry when the list cannot load (or the first button left when trying again cannot help), and Open
+ * settings when the server lists nothing.
+ */
+@AndroidEntryPoint
+class PackListActivity : BaseScreenActivity() {
+    private val viewModel: PackListViewModel by viewModels()
+    private val nav by lazy { TriviaNavigator(this) }
+    private lateinit var binding: ActivityPackListBinding
+    private lateinit var packs: PackAdapter
+    private var shownContent: Class<out PackListContent>? = null
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        binding = setScaffoldContent(ActivityPackListBinding::inflate)
+        setupTriviaToolbar(binding.toolbar)
+        bindList()
+        bindButtons()
+        // Opened rather than made again: the list is fetched afresh (revalidated, so usually a 304).
+        if (savedInstanceState == null) viewModel.refresh()
+        observeWhileStarted(viewModel.uiState, ::render)
+    }
+
+    private fun bindList() {
+        packs = PackAdapter(ContextStringLookup(this), ::pick)
+        binding.packList.layoutManager = LinearLayoutManager(this)
+        binding.packList.adapter = packs
+    }
+
+    private fun bindButtons() {
+        binding.btnRetry.setOnClickListener { viewModel.refresh() }
+        binding.btnUseDefault.setOnClickListener { viewModel.useDefaultServer() }
+        binding.btnOpenSettings.setOnClickListener { nav.toSettings() }
+    }
+
+    private fun pick(card: PackCard) {
+        if (viewModel.pick(card.id)) nav.toPlayer()
+    }
+
+    private fun render(state: PackListUiState) {
+        val content = state.content
+        val cameUp = content.javaClass != shownContent
+        shownContent = content.javaClass
+        binding.stateLoading.isVisible = content is PackListContent.Loading
+        binding.packList.isVisible = content is PackListContent.Ready
+        binding.stateMessage.isVisible = content is PackListContent.Failed || content is PackListContent.Empty
+        binding.tvStale.isVisible = isStale(content)
+        when (content) {
+            PackListContent.Loading -> Unit
+            is PackListContent.Ready -> packs.submitList(content.cards) { if (cameUp) focusFirstCard() }
+            is PackListContent.Empty -> renderEmpty(cameUp)
+            is PackListContent.Failed -> renderFailed(content, cameUp)
+        }
+    }
+
+    private fun renderEmpty(cameUp: Boolean) {
+        binding.tvMessageTitle.setText(R.string.packs_empty_title)
+        binding.tvMessageBody.setText(R.string.packs_empty_message)
+        binding.btnRetry.isVisible = false
+        binding.btnUseDefault.isVisible = false
+        if (cameUp) binding.btnOpenSettings.requestFocus()
+    }
+
+    private fun renderFailed(
+        failed: PackListContent.Failed,
+        cameUp: Boolean,
+    ) {
+        binding.tvMessageTitle.setText(R.string.packs_failed_title)
+        binding.tvMessageBody.text = failed.message.resolve(ContextStringLookup(this))
+        binding.btnRetry.isVisible = failed.canRetry
+        binding.btnUseDefault.isVisible = failed.canUseDefault
+        if (cameUp) firstShown(binding.btnRetry, binding.btnUseDefault, binding.btnOpenSettings).requestFocus()
+    }
+
+    // The cards are laid out a frame after the list arrives, so the first one may not exist yet.
+    private fun focusFirstCard() {
+        val list = binding.packList
+        val first = list.layoutManager?.findViewByPosition(0)
+        if (first != null) {
+            first.requestFocus()
+        } else {
+            list.doOnNextLayout { list.layoutManager?.findViewByPosition(0)?.requestFocus() }
+        }
+    }
+}
+
+private fun isStale(content: PackListContent): Boolean =
+    when (content) {
+        is PackListContent.Ready -> content.stale
+        is PackListContent.Empty -> content.stale
+        PackListContent.Loading, is PackListContent.Failed -> false
+    }
+
+private fun firstShown(vararg views: View): View = views.first { it.isVisible }

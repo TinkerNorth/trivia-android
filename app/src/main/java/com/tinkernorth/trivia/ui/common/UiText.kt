@@ -7,6 +7,7 @@ import android.content.Context
 import android.text.format.Formatter
 import androidx.annotation.PluralsRes
 import androidx.annotation.StringRes
+import com.tinkernorth.trivia.R
 import java.util.Locale
 
 /**
@@ -42,6 +43,9 @@ sealed interface UiText {
         val bytes: Long,
     ) : UiText
 }
+
+/** The parts of a status line, in order, separated by middle dots: "Question 12 of 60 · Answer". */
+fun dotJoined(parts: List<UiText>): UiText = parts.reduce { line, part -> UiText.Res(R.string.dot_join, listOf(line, part)) }
 
 /** Where a screen's words come from: its own resources, or in a test the strings files themselves. */
 interface StringLookup {

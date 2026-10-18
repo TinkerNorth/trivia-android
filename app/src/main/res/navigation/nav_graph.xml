@@ -26,6 +26,12 @@
         android:name="com.tinkernorth.trivia.ui.menu.MainActivity"
         android:label="@string/app_name" />
 
+    <!-- ═══ PACK LIST ══════════════════════════════════════════════════ -->
+    <activity
+        android:id="@+id/packListActivity"
+        android:name="com.tinkernorth.trivia.ui.packs.PackListActivity"
+        android:label="@string/packs_title" />
+
     <!-- ═══ PLAYER ═════════════════════════════════════════════════════ -->
     <activity
         android:id="@+id/playerActivity"

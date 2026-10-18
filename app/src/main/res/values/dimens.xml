@@ -61,6 +61,13 @@
     <dimen name="menu_column_max_width">@dimen/size_480</dimen>
 
     <!-- ============================================================
+         PACK LIST (activity_pack_list.xml): the message that takes the
+         list's place stops widening here, so its lines stay short enough
+         to read at a glance.
+         ============================================================ -->
+    <dimen name="pack_message_max_width">@dimen/size_560</dimen>
+
+    <!-- ============================================================
          BUTTON (Widget.Trivia.Button and its variants)
          ============================================================ -->
     <dimen name="button_min_height">@dimen/size_48</dimen>

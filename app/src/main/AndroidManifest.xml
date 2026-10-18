@@ -45,6 +45,14 @@
             </intent-filter>
         </activity>
 
+        <activity
+            android:name=".ui.packs.PackListActivity"
+            android:exported="false"
+            android:resizeableActivity="true"
+            android:theme="@style/Theme.Trivia"
+            android:configChanges="keyboard|keyboardHidden|navigation"
+            android:parentActivityName=".ui.menu.MainActivity" />
+
         <!-- Full screen and immersive. It handles a turned phone or a changed screen size itself, so
              the slide and its overlays are only laid out again; the show runs in the session
              coordinator either way. -->
