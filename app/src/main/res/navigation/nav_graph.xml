@@ -31,4 +31,23 @@
         android:id="@+id/playerActivity"
         android:name="com.tinkernorth.trivia.ui.player.PlayerActivity"
         android:label="@string/app_name" />
+
+    <!-- ═══ SETTINGS ═══════════════════════════════════════════════════ -->
+    <activity
+        android:id="@+id/settingsActivity"
+        android:name="com.tinkernorth.trivia.ui.settings.SettingsActivity"
+        android:label="@string/settings_title" />
+
+    <activity
+        android:id="@+id/licensesActivity"
+        android:name="com.tinkernorth.trivia.ui.licenses.LicensesActivity"
+        android:label="@string/licenses_title" />
+
+    <!-- ═══ SUPPORT ════════════════════════════════════════════════════
+         One class name, two implementations: each distribution flavor
+         (src/github, src/play) brings its own DonateActivity. -->
+    <activity
+        android:id="@+id/donateActivity"
+        android:name="com.tinkernorth.trivia.ui.donate.DonateActivity"
+        android:label="@string/donate_title" />
 </navigation>

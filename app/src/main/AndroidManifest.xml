@@ -54,5 +54,30 @@
             android:resizeableActivity="true"
             android:theme="@style/Theme.Trivia.Overlay"
             android:configChanges="keyboard|keyboardHidden|navigation|orientation|screenLayout|screenSize|smallestScreenSize" />
+
+        <activity
+            android:name=".ui.settings.SettingsActivity"
+            android:exported="false"
+            android:resizeableActivity="true"
+            android:theme="@style/Theme.Trivia"
+            android:configChanges="keyboard|keyboardHidden|navigation"
+            android:parentActivityName=".ui.menu.MainActivity" />
+
+        <activity
+            android:name=".ui.licenses.LicensesActivity"
+            android:exported="false"
+            android:resizeableActivity="true"
+            android:theme="@style/Theme.Trivia"
+            android:configChanges="keyboard|keyboardHidden|navigation"
+            android:parentActivityName=".ui.settings.SettingsActivity" />
+
+        <!-- Declared once here; each distribution flavor (src/github, src/play) brings its own class. -->
+        <activity
+            android:name=".ui.donate.DonateActivity"
+            android:exported="false"
+            android:resizeableActivity="true"
+            android:theme="@style/Theme.Trivia"
+            android:configChanges="keyboard|keyboardHidden|navigation"
+            android:parentActivityName=".ui.menu.MainActivity" />
     </application>
 </manifest>

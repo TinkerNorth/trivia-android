@@ -58,6 +58,18 @@ class TriviaNavigator(
         go(R.id.playerActivity)
     }
 
+    fun toSettings() {
+        go(R.id.settingsActivity)
+    }
+
+    fun toLicenses() {
+        go(R.id.licensesActivity)
+    }
+
+    fun toDonate() {
+        go(R.id.donateActivity)
+    }
+
     private fun reset(reset: StackReset) {
         activity.startActivity(newIntent(activity, reset.target).addFlags(reset.flags))
     }

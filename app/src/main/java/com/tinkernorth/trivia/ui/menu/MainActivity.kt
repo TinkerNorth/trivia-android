@@ -7,6 +7,7 @@ import android.os.Bundle
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import com.tinkernorth.trivia.databinding.ActivityMainBinding
 import com.tinkernorth.trivia.ui.common.BaseScreenActivity
+import com.tinkernorth.trivia.ui.common.TriviaNavigator
 import com.tinkernorth.trivia.ui.common.scaleOnFocus
 import dagger.hilt.android.AndroidEntryPoint
 
@@ -21,10 +22,12 @@ class MainActivity : BaseScreenActivity() {
         bindMenuCards(setScaffoldContent(ActivityMainBinding::inflate))
     }
 
-    // The cards are placeholders: clickable for the ripple and the focus ring, with nothing behind
-    // the click yet.
+    // Start new trivia is still a placeholder, clickable for the ripple and the focus ring.
     private fun bindMenuCards(content: ActivityMainBinding) {
         listOf(content.cardStartNew, content.cardSettings, content.cardSupport).forEach { it.scaleOnFocus() }
+        val nav = TriviaNavigator(this)
+        content.cardSettings.setOnClickListener { nav.toSettings() }
+        content.cardSupport.setOnClickListener { nav.toDonate() }
         // focusedByDefault places the initial focus from API 26; API 24 and 25 need the request.
         content.cardStartNew.requestFocus()
     }
