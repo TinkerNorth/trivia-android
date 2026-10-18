@@ -32,6 +32,13 @@
     <string name="packs_empty_title">No packs here yet</string>
     <string name="packs_empty_message">This server doesn\'t list any trivia packs. You can pick another server in Settings.</string>
 
+    <!-- Asked when a pack is picked while another trivia is kept for later; %1$s is that trivia's
+         pack. The new pack starts only once it is ready, so the kept one stays if it fails. -->
+    <string name="packs_replace_title">Replace the trivia in progress?</string>
+    <string name="packs_replace_message">You\'ll lose your place in %1$s.</string>
+    <string name="action_replace">Replace</string>
+    <string name="action_keep_it">Keep it</string>
+
     <!-- Pack list buttons, under the reason the list cannot show (Retry is action_retry). -->
     <string name="action_use_default_server">Use the default server</string>
     <string name="action_open_settings">Open settings</string>

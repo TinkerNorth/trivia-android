@@ -9,6 +9,7 @@ import com.tinkernorth.trivia.source.catalog.CatalogGateway
 import com.tinkernorth.trivia.source.catalog.CatalogProblem
 import com.tinkernorth.trivia.source.catalog.CatalogSource
 import com.tinkernorth.trivia.source.session.CoordinatorRig
+import com.tinkernorth.trivia.source.session.NIGHT_ENTRY
 import com.tinkernorth.trivia.source.session.SessionCoordinator
 import com.tinkernorth.trivia.source.session.SessionPhase
 import com.tinkernorth.trivia.source.session.phase
@@ -22,6 +23,8 @@ import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotEquals
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -46,12 +49,16 @@ class PackListViewModelTest {
         val content: PackListContent get() = viewModel.uiState.value.content
     }
 
-    // A screen whose state is watched, as the Activity watches it while it is started.
-    private fun TestScope.screen(language: Locale = Locale.ENGLISH): Screen {
+    // A screen whose state is watched, as the Activity watches it while it is started. With [kept], the
+    // night pack's trivia waits on its ready card, kept for later.
+    private fun TestScope.screen(
+        language: Locale = Locale.ENGLISH,
+        kept: Boolean = false,
+    ): Screen {
         val rig = CoordinatorRig(this, folder.newFolder())
-        val coordinator = rig.coordinator()
+        val coordinator = if (kept) rig.ready() else rig.coordinator()
         val catalog = CatalogSource(servers, gateway, backgroundScope)
-        val viewModel = PackListViewModel(catalog, servers, coordinator, { language })
+        val viewModel = PackListViewModel(catalog, servers, rig.store, coordinator, { language })
         backgroundScope.launch { viewModel.uiState.collect {} }
         runCurrent()
         return Screen(viewModel, rig, coordinator)
@@ -166,6 +173,99 @@ class PackListViewModelTest {
             assertTrue(servers.isDefault)
             assertEquals(listOf(other, DEFAULT_SERVER.catalogUrl), gateway.requested)
             assertEquals(listOf("night"), (screen.content as PackListContent.Ready).cards.map(PackCard::id))
+        }
+
+    @Test
+    fun `picking a pack while a trivia is kept for later asks first, naming it, and starts nothing`() =
+        runTest {
+            gateway.answers[DEFAULT_SERVER.catalogUrl] = CatalogFetch.Fresh(catalogOf(entry("space")))
+            val screen = screen(kept = true)
+            screen.viewModel.refresh()
+            runCurrent()
+
+            assertFalse(screen.viewModel.pick("space"))
+            runCurrent()
+
+            assertEquals(ReplaceRequest("space", NIGHT_ENTRY.title), screen.viewModel.uiState.value.replace)
+            assertEquals(
+                listOf(NIGHT_ENTRY.id),
+                screen.rig.preparations.requests
+                    .map { it.entry.id },
+            )
+        }
+
+    @Test
+    fun `keeping it drops the question, and the kept trivia stays`() =
+        runTest {
+            gateway.answers[DEFAULT_SERVER.catalogUrl] = CatalogFetch.Fresh(catalogOf(entry("space")))
+            val screen = screen(kept = true)
+            val keptId = screen.rig.storedId
+            screen.viewModel.refresh()
+            runCurrent()
+            screen.viewModel.pick("space")
+
+            screen.viewModel.keepCurrent()
+            runCurrent()
+
+            assertNull(screen.viewModel.uiState.value.replace)
+            assertEquals(keptId, screen.rig.storedId)
+            assertEquals(1, screen.rig.preparations.requests.size)
+        }
+
+    @Test
+    fun `replacing starts the pack asked about, and it takes the kept trivia's place once ready`() =
+        runTest {
+            val catalog = catalogOf(entry("space"))
+            gateway.answers[DEFAULT_SERVER.catalogUrl] = CatalogFetch.Fresh(catalog)
+            val screen = screen(kept = true)
+            val keptId = screen.rig.storedId
+            screen.viewModel.refresh()
+            runCurrent()
+            screen.viewModel.pick("space")
+
+            assertTrue(screen.viewModel.confirmReplace())
+            runCurrent()
+
+            assertNull(screen.viewModel.uiState.value.replace)
+            val request =
+                screen.rig.preparations.requests
+                    .last()
+            assertEquals("space", request.entry.id)
+            assertEquals(catalog, request.catalog)
+            assertNotEquals(keptId, screen.rig.storedId)
+        }
+
+    @Test
+    fun `a question whose pack has gone from the list starts nothing`() =
+        runTest {
+            servers.setAddress("https://other.example")
+            val other = servers.state.value.catalogUrl
+            gateway.answers[other] = CatalogFetch.Fresh(catalogOf(entry("space")))
+            gateway.answers[DEFAULT_SERVER.catalogUrl] = CatalogFetch.Fresh(catalogOf(entry("night")))
+            val screen = screen(kept = true)
+            screen.viewModel.refresh()
+            runCurrent()
+            screen.viewModel.pick("space")
+            screen.viewModel.useDefaultServer()
+            runCurrent()
+
+            assertFalse(screen.viewModel.confirmReplace())
+            runCurrent()
+
+            assertNull(screen.viewModel.uiState.value.replace)
+            assertEquals(1, screen.rig.preparations.requests.size)
+        }
+
+    @Test
+    fun `replacing with no question asked starts nothing`() =
+        runTest {
+            gateway.answers[DEFAULT_SERVER.catalogUrl] = CatalogFetch.Fresh(catalogOf(entry("space")))
+            val screen = screen()
+            screen.viewModel.refresh()
+            runCurrent()
+
+            assertFalse(screen.viewModel.confirmReplace())
+            assertEquals(emptyList<Any>(), screen.rig.preparations.requests)
         }
 
     // Answers every request at once with what [answers] holds for its URL.

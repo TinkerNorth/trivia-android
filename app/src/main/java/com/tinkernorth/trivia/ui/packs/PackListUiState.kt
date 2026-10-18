@@ -11,9 +11,19 @@ import com.tinkernorth.trivia.ui.common.UiText
 import com.tinkernorth.trivia.ui.common.dotJoined
 import java.util.Locale
 
-/** What the pack list shows. */
+/**
+ * What the pack list shows, and the question it is asking: whether to replace the trivia kept for later
+ * with the pack just picked.
+ */
 data class PackListUiState(
     val content: PackListContent = PackListContent.Loading,
+    val replace: ReplaceRequest? = null,
+)
+
+/** The pack with [packId] was picked while the trivia of [keptTitle] is kept for later. */
+data class ReplaceRequest(
+    val packId: String,
+    val keptTitle: String,
 )
 
 sealed interface PackListContent {

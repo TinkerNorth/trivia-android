@@ -6,6 +6,7 @@ package com.tinkernorth.trivia.ui.packs
 import android.os.Bundle
 import android.view.View
 import androidx.activity.viewModels
+import androidx.appcompat.app.AlertDialog
 import androidx.core.view.doOnNextLayout
 import androidx.core.view.isVisible
 import androidx.lifecycle.lifecycleScope
@@ -26,8 +27,8 @@ import javax.inject.Inject
 /**
  * The current server's trivia packs, reached from Start new trivia on the main menu. Opening it fetches
  * the list afresh; the cards, or the spinner, or a message with what to do instead, follow
- * PackListViewModel's state. Picking a pack opens the player on its preparation, and leaving the player
- * while it prepares comes back here.
+ * PackListViewModel's state. Picking a pack opens the player on its preparation (after asking, when a
+ * trivia is kept for later), and leaving the player while it prepares comes back here.
  *
  * The focus goes where the state that just came up puts it: the first card once the list first shows,
  * Retry when the list cannot load (or the first button left when trying again cannot help), and Open
@@ -42,6 +43,7 @@ class PackListActivity : BaseScreenActivity() {
     private lateinit var binding: ActivityPackListBinding
     private lateinit var packs: PackAdapter
     private var shownContent: Class<out PackListContent>? = null
+    private var replaceDialog: AlertDialog? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -52,6 +54,12 @@ class PackListActivity : BaseScreenActivity() {
         // Opened rather than made again: the list is fetched afresh (revalidated, so usually a 304).
         if (savedInstanceState == null) viewModel.refresh()
         observeWhileStarted(viewModel.uiState, ::render)
+    }
+
+    override fun onDestroy() {
+        // The question is state and comes back with the screen; only its window goes with this one.
+        replaceDialog?.dismiss()
+        super.onDestroy()
     }
 
     private fun bindList() {
@@ -70,6 +78,10 @@ class PackListActivity : BaseScreenActivity() {
         if (viewModel.pick(card.id)) nav.toPlayer()
     }
 
+    private fun replace() {
+        if (viewModel.confirmReplace()) nav.toPlayer()
+    }
+
     private fun render(state: PackListUiState) {
         val content = state.content
         val cameUp = content.javaClass != shownContent
@@ -83,6 +95,16 @@ class PackListActivity : BaseScreenActivity() {
             is PackListContent.Ready -> renderReady(content, cameUp)
             is PackListContent.Empty -> renderEmpty(cameUp)
             is PackListContent.Failed -> renderFailed(content, cameUp)
+        }
+        renderReplace(state.replace)
+    }
+
+    private fun renderReplace(request: ReplaceRequest?) {
+        if (request == null) {
+            replaceDialog?.dismiss()
+            replaceDialog = null
+        } else if (replaceDialog?.isShowing != true) {
+            replaceDialog = showReplaceDialog(request.keptTitle, ::replace, viewModel::keepCurrent)
         }
     }
 

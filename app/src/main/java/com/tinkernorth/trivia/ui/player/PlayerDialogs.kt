@@ -7,6 +7,7 @@ import android.content.DialogInterface
 import androidx.appcompat.app.AlertDialog
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.tinkernorth.trivia.R
+import com.tinkernorth.trivia.ui.common.withFocusOn
 
 /**
  * "Leave trivia?": Pause for later (which has the focus), Stay, or Stop, on the far side. Back or a
@@ -39,8 +40,3 @@ internal fun PlayerActivity.showStartOverDialog(onStartOver: () -> Unit): AlertD
         .create()
         .withFocusOn(DialogInterface.BUTTON_NEGATIVE)
         .also(AlertDialog::show)
-
-private fun AlertDialog.withFocusOn(button: Int): AlertDialog =
-    apply {
-        setOnShowListener { getButton(button)?.requestFocus() }
-    }
