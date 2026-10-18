@@ -95,7 +95,7 @@ class MainMenuViewModelTest {
                     advance(0)
                 }
 
-            assertEquals("Movie night · Ready to start", menu.line)
+            assertEquals("Movie night · Ready${NBSP}to${NBSP}start", menu.line)
         }
 
     @Test

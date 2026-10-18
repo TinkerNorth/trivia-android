@@ -40,14 +40,15 @@ class MainMenuUiStateTest {
     }
 
     @Test
-    fun `the position is one unbreakable phrase, so a wrapped line never splits it`() {
+    fun `the position and ready to start are unbreakable phrases, so a wrapped line never splits them`() {
         assertEquals(POSITION, english.string(R.string.menu_resume_position, 12, 60))
         assertTrue(lineOf(kept(progress = KeptProgress.Paused)).contains(POSITION))
+        assertEquals("Ready${NBSP}to${NBSP}start", english.string(R.string.menu_resume_ready))
     }
 
     @Test
     fun `a trivia not started yet is ready to start, wherever its snapshot points`() {
-        assertEquals("Movie night · Ready to start", lineOf(kept(progress = KeptProgress.NotStarted, onAnswer = true)))
+        assertEquals("Movie night · Ready${NBSP}to${NBSP}start", lineOf(kept(progress = KeptProgress.NotStarted, onAnswer = true)))
     }
 
     @Test

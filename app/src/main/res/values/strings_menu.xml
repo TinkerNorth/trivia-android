@@ -12,12 +12,12 @@
     <!-- The line under Resume, where the trivia kept for later stands: "Movie night · Question 12
          of 60 · Paused", with "Answer" after the question while its answer slide shows. A trivia
          not started yet reads "Movie night · Ready to start", one at its end "Movie night ·
-         Finished". The position's words are joined by non-breaking spaces (\u00A0), so a line
-         that wraps never splits "Question 12 of 60". -->
+         Finished". The words of the position and of "Ready to start" are joined by non-breaking
+         spaces (\u00A0), so a line that wraps never splits either phrase. -->
     <string name="menu_resume_position">Question\u00A0%1$d\u00A0of\u00A0%2$d</string>
     <string name="menu_resume_answer">Answer</string>
     <string name="menu_resume_paused">Paused</string>
-    <string name="menu_resume_ready">Ready to start</string>
+    <string name="menu_resume_ready">Ready\u00A0to\u00A0start</string>
     <string name="menu_resume_finished">Finished</string>
 
     <!-- Asked before Start over; %1$s is the kept trivia's pack. Its buttons are Start over and
