@@ -153,7 +153,7 @@ class PlayerActivity : BaseImmersiveActivity() {
         binding.overlayPause.btnStartOver.setOnClickListener { confirmStartOver() }
         binding.overlayPause.btnLeave.setOnClickListener { viewModel.askToLeave(fromPlaying = false) }
         binding.overlayEnd.btnPlayAgain.setOnClickListener { viewModel.startOver() }
-        binding.overlayEnd.btnMainMenu.setOnClickListener { toMainMenu() }
+        binding.overlayEnd.btnMainMenu.setOnClickListener { stop() }
     }
 
     // A tap on the slide pauses or plays on, and a tap on the pause overlay outside its buttons plays
@@ -174,19 +174,15 @@ class PlayerActivity : BaseImmersiveActivity() {
         finish()
     }
 
+    // Pause for later, Stop and the end card's Main menu all land on the main menu, where the Resume card
+    // shows the trivia kept for later or is gone with the one stopped.
     private fun pauseForLater() {
         viewModel.pauseForLater()
-        finish()
+        TriviaNavigator(this).toMainMenu()
     }
 
     private fun stop() {
         viewModel.stop()
-        finish()
-    }
-
-    private fun toMainMenu() {
-        viewModel.stop()
-        TriviaNavigator(this).toMain()
-        finish()
+        TriviaNavigator(this).toMainMenu()
     }
 }
