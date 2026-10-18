@@ -286,9 +286,10 @@ tasks.withType<Test>().configureEach {
 
 tasks.configureEach {
     if (name.startsWith("lintAnalyze")) {
-        // With both variants linted in one run, lint's analysis of one has read the other's KSP output while
-        // KSP was still rewriting it, and the half-written file crashed lint. Analysis waits for any code
-        // generation in the same run instead.
-        mustRunAfter(tasks.matching { it.name.startsWith("ksp") })
+        // With both variants linted in one run, lint's analysis of one has read the other's generated
+        // sources (KSP's output, and the components Hilt writes) while they were still being rewritten, and
+        // the half-written or missing file crashed lint. Analysis waits for any code generation in the same
+        // run instead.
+        mustRunAfter(tasks.matching { it.name.startsWith("ksp") || it.name.startsWith("hiltJavaCompile") })
     }
 }
