@@ -4,31 +4,110 @@
 package com.tinkernorth.trivia.ui.menu
 
 import android.os.Bundle
+import androidx.activity.viewModels
+import androidx.appcompat.app.AlertDialog
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
+import androidx.core.view.isVisible
 import com.tinkernorth.trivia.databinding.ActivityMainBinding
 import com.tinkernorth.trivia.ui.common.BaseScreenActivity
+import com.tinkernorth.trivia.ui.common.ContextStringLookup
 import com.tinkernorth.trivia.ui.common.TriviaNavigator
+import com.tinkernorth.trivia.ui.common.observeWhileStarted
+import com.tinkernorth.trivia.ui.common.resolve
 import com.tinkernorth.trivia.ui.common.scaleOnFocus
 import dagger.hilt.android.AndroidEntryPoint
 
+/**
+ * The main menu, the app's launcher screen: Resume (with Start over beside it) and Stop trivia while a
+ * trivia is kept for later, then Start new trivia, Settings and Support. Back leaves the app as from
+ * any launcher screen.
+ *
+ * The focus starts on Resume when there is a trivia to resume and on Start new trivia otherwise; when
+ * Stop takes Resume away, the focus moves to Start new trivia rather than to wherever the system puts it.
+ * Leaving the player for the menu makes the menu again (TriviaNavigator.toMainMenu), so the first focus
+ * is always the one a menu opening fresh gets.
+ */
 @AndroidEntryPoint
 class MainActivity : BaseScreenActivity() {
+    private val viewModel: MainMenuViewModel by viewModels()
+    private val nav by lazy { TriviaNavigator(this) }
+    private lateinit var binding: ActivityMainBinding
+
+    // Whether the last render showed a kept trivia; null before the first render.
+    private var showedResume: Boolean? = null
+    private var confirmation: AlertDialog? = null
+
     override fun onCreate(savedInstanceState: Bundle?) {
         // Must run before super.onCreate so core-splashscreen can swap Theme.App.Starting
         // (declared in the manifest) for Theme.Trivia (postSplashScreenTheme) before any view
         // inflates against the wrong attrs.
         installSplashScreen()
         super.onCreate(savedInstanceState)
-        bindMenuCards(setScaffoldContent(ActivityMainBinding::inflate))
+        binding = setScaffoldContent(ActivityMainBinding::inflate)
+        bindCards()
+        observeWhileStarted(viewModel.uiState, ::render)
     }
 
-    private fun bindMenuCards(content: ActivityMainBinding) {
-        listOf(content.cardStartNew, content.cardSettings, content.cardSupport).forEach { it.scaleOnFocus() }
-        val nav = TriviaNavigator(this)
-        content.cardStartNew.setOnClickListener { nav.toPackList() }
-        content.cardSettings.setOnClickListener { nav.toSettings() }
-        content.cardSupport.setOnClickListener { nav.toDonate() }
-        // focusedByDefault places the initial focus from API 26; API 24 and 25 need the request.
-        content.cardStartNew.requestFocus()
+    override fun onDestroy() {
+        confirmation?.dismiss()
+        super.onDestroy()
+    }
+
+    private fun bindCards() {
+        val cards = binding
+        listOf(cards.cardResume, cards.cardStartOver, cards.cardStartNew, cards.cardStop, cards.cardSettings, cards.cardSupport)
+            .forEach { it.scaleOnFocus() }
+        cards.cardResume.setOnClickListener { resume() }
+        cards.cardStartOver.setOnClickListener { confirmStartOver() }
+        cards.cardStartNew.setOnClickListener { nav.toPackList() }
+        cards.cardStop.setOnClickListener { confirmStop() }
+        cards.cardSettings.setOnClickListener { nav.toSettings() }
+        cards.cardSupport.setOnClickListener { nav.toDonate() }
+    }
+
+    private fun render(state: MainMenuUiState) {
+        val resume = state.resume
+        val focusOnKept = binding.rowResume.hasFocus() || binding.cardStop.hasFocus()
+        binding.rowResume.isVisible = resume != null
+        binding.cardStop.isVisible = resume != null
+        binding.tvResumeLine.text = resume?.line?.resolve(ContextStringLookup(this))
+        val before = showedResume
+        showedResume = resume != null
+        when {
+            // focusedByDefault places the static default from API 26 only, and Resume comes and goes.
+            before == null || currentFocus == null -> focusFirstCard()
+            before && resume == null && focusOnKept -> binding.cardStartNew.requestFocus()
+        }
+    }
+
+    private fun focusFirstCard() {
+        val first = if (showedResume == true) binding.cardResume else binding.cardStartNew
+        first.requestFocus()
+    }
+
+    private fun resume() {
+        viewModel.resume()
+        nav.toPlayer()
+    }
+
+    private fun confirmStartOver() {
+        val packTitle =
+            viewModel.uiState.value.resume
+                ?.packTitle ?: return
+        confirmation =
+            showStartOverDialog(packTitle) {
+                viewModel.startOver()
+                nav.toPlayer()
+            }
+    }
+
+    // Start new trivia takes the focus before Stop trivia and Resume leave the screen, so the focus
+    // never drops to nothing on the way.
+    private fun confirmStop() {
+        confirmation =
+            showStopDialog {
+                binding.cardStartNew.requestFocus()
+                viewModel.stop()
+            }
     }
 }

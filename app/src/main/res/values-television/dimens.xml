@@ -28,6 +28,12 @@
     <dimen name="chip_padding_horizontal">@dimen/size_20</dimen>
 
     <!-- ============================================================
+         MAIN MENU: five cards and a two-line Resume card fit the
+         screen's height with a tighter gap.
+         ============================================================ -->
+    <dimen name="menu_card_gap">@dimen/size_12</dimen>
+
+    <!-- ============================================================
          PACK LIST: a cover a viewer can make out from the sofa, still
          16:9.
          ============================================================ -->

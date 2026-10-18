@@ -73,9 +73,13 @@ private fun Element.children(tag: String): List<Element> {
     return List(nodes.length) { nodes.item(it) as Element }
 }
 
-// Android drops the backslash of an escaped quote and reads \n as a new line.
+// Android drops the backslash of an escaped quote, reads \n as a new line and \uXXXX as that character.
 private fun unescaped(text: String): String =
-    text
+    UNICODE_ESCAPE
+        .replace(text) { Char(it.groupValues[1].toInt(HEX)).toString() }
         .replace("\\'", "'")
         .replace("\\\"", "\"")
         .replace("\\n", "\n")
+
+private val UNICODE_ESCAPE = Regex("""\\u([0-9A-Fa-f]{4})""")
+private const val HEX = 16

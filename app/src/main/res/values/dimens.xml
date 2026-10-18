@@ -53,12 +53,17 @@
     <dimen name="card_padding_vertical">@dimen/size_20</dimen>
 
     <!-- ============================================================
-         MAIN MENU (activity_main.xml): the card column stops widening
-         here, so a TV's wide canvas does not stretch three short titles
-         across the room. On a phone the column is narrower than this and
-         simply fills the width.
+         MAIN MENU (activity_main.xml): on phones and tablets the card
+         column stops widening here, so a tablet's wide canvas does not
+         stretch short titles across the screen; on a phone the column is
+         narrower than this and simply fills the width. On a TV the cards
+         take the screen's right two thirds, padded so a focused card can
+         grow without being clipped by the scrolling column.
          ============================================================ -->
     <dimen name="menu_column_max_width">@dimen/size_480</dimen>
+    <dimen name="menu_card_gap">@dimen/size_16</dimen>
+    <dimen name="menu_column_padding_horizontal">@dimen/size_24</dimen>
+    <dimen name="menu_column_padding_vertical">@dimen/size_8</dimen>
 
     <!-- ============================================================
          PACK LIST (activity_pack_list.xml): the message that takes the
