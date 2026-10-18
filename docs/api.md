@@ -626,7 +626,7 @@ characters (`TooLong`).
 | `silhouette` | URL | PNG or WebP. Only its transparency is used: the app fills the shape with the theme's `silhouette` colour. |
 | `cutout` | URL | PNG or WebP: the person on a transparent background, for the reveal. |
 | `original` | URL | An ordinary photo of the person. |
-| `credit` | text, up to 200 | Shown on the answer slide. |
+| `credit` | text, up to 200 | Shown on the answer slide, under the medallion. |
 | `focus` | object with `x` and `y`, each 0 to 1 | The centre of the face, as fractions of the width and height. Default `{ "x": 0.5, "y": 0.4 }`. |
 
 Every field is optional. The app picks the first of these that applies:
@@ -638,7 +638,7 @@ Every field is optional. The app picks the first of these that applies:
    itself while it prepares the pack, with on-device image segmentation.
 4. **Placeholder**: none of the above, or any step fails. The question
    slide shows a "?" medallion, and the answer slide shows the original
-   photo if there is one, or the name alone.
+   photo if there is one, or the star's initials beside the name.
 
 `silhouette` and `cutout` must have transparency and the same pixel size;
 an image without transparency counts as missing. While it prepares the
@@ -646,9 +646,12 @@ pack, the app also reads the transparency itself: a silhouette or cutout
 that is less than 5% or more than 95% solid (at least half opaque)
 outlines no shape, so the app takes the next step down the order. Such a
 picture is not counted as missing, because `check_trivia_server.py`
-judges a picture by its first bytes and cannot see this. `focus` centres the
-circular crop, and the square crop for on-device cutting. It is used only
-when `x` and `y` are both numbers from 0 to 1.
+judges a picture by its first bytes and cannot see this.
+
+The medallion shows the largest square of a picture, centred on `focus`
+as far as the picture's edges allow, cut to a circle; a square picture
+shows whole. `focus` also centres the square crop for on-device cutting.
+It is used only when `x` and `y` are both numbers from 0 to 1.
 
 ### Theme
 

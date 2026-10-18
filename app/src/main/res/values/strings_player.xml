@@ -28,8 +28,14 @@
     <string name="slide_attribution">%1$s, %2$s</string>
     <!-- Under a mixed-up title's tiles: the pack's hint, %1$s. -->
     <string name="slide_hint">Hint: %1$s</string>
-    <!-- Shown for a kind of question this version cannot draw yet; the trivia plays on through it. -->
-    <string name="slide_coming_soon">This round is coming soon</string>
+    <!-- A mystery star question: its title, and the line under it, which says how many clues
+         follow (a question has one, two or three). -->
+    <string name="slide_star_title">Who\'s that movie star?</string>
+    <string name="slide_star_lead_one">One clue. Shout out the name.</string>
+    <string name="slide_star_lead_two">Two clues. Shout out the name.</string>
+    <string name="slide_star_lead_three">Three clues. Shout out the name.</string>
+    <!-- Above the mystery star's name on its answer slide. -->
+    <string name="slide_star_its">IT\'S…</string>
 
     <!-- Player: getting a pack ready to play (overlay_prepare.xml). -->
     <string name="player_preparing_title">Getting the show ready…</string>

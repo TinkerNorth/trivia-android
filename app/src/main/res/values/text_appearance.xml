@@ -9,7 +9,7 @@
         Role = Display / Headline / Title / Body / Label / Button / Chip
       TextAppearance.Trivia.Slide.<Role>
         Role = Chip / Question / Choice / Option / Letter / Verdict / Recap / Badge / Label /
-               FunFact / Emoji / Notice
+               FunFact / Emoji / Credit
 
     Families follow tinkernorth.com: Roboto Mono for anything title-like (the product title,
     screen titles, labels, chips, the wordmark lockup), Inter for reading (card titles, body
@@ -162,7 +162,7 @@
         <item name="android:lineSpacingMultiplier">1.15</item>
     </style>
 
-    <!-- The A to D letter in a multiple choice card's badge. -->
+    <!-- The A to D letter in a multiple choice card's badge, and a mystery star clue's number. -->
     <style name="TextAppearance.Trivia.Slide.Letter" parent="">
         <item name="android:textSize">@dimen/text_slide_letter</item>
         <item name="android:textColor">@color/colorOnSurfaceStrong</item>
@@ -222,11 +222,11 @@
         <item name="android:textStyle">normal</item>
     </style>
 
-    <!-- A line of its own on an otherwise empty slide. -->
-    <style name="TextAppearance.Trivia.Slide.Notice" parent="">
-        <item name="android:textSize">@dimen/text_slide_notice</item>
-        <item name="android:textColor">@color/colorOnSurfaceStrong</item>
-        <item name="android:fontFamily">@font/inter_semibold</item>
+    <!-- The credit under a mystery star's medallion: small print, in the muted colour. -->
+    <style name="TextAppearance.Trivia.Slide.Credit" parent="">
+        <item name="android:textSize">@dimen/text_slide_credit</item>
+        <item name="android:textColor">@color/colorMuted</item>
+        <item name="android:fontFamily">@font/inter</item>
         <item name="android:textStyle">normal</item>
         <item name="android:lineSpacingMultiplier">1.2</item>
     </style>

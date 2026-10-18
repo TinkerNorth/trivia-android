@@ -3,7 +3,6 @@
 
 package com.tinkernorth.trivia.ui.player
 
-import android.graphics.Typeface
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -68,6 +67,3 @@ class TitleAnswerBinder(
         funFact.bind(content.funFact, style)
     }
 }
-
-// Tiles are set in the bold of the theme's display face; null keeps the app's own.
-private fun boldOf(typeface: Typeface?): Typeface? = typeface?.let { Typeface.create(it, Typeface.BOLD) }

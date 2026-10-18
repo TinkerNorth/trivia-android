@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    A mystery star answer on the 960 by 540 artboard: IT'S…, the star's name and the reveal line
+    in a column over the fun fact card (gone when the question has none), and the medallion at the
+    end, standing on the portrait's credit. The credit takes the band the question leaves empty,
+    so the medallion is where the question's was; a credit longer than two lines grows up into the
+    medallion's space and the medallion shrinks to stay square. With no credit the band stays,
+    empty. Inks, fills and the medallion's colours come from the slide theme, in code.
+-->
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <TextView
+        android:id="@+id/credit"
+        style="@style/TextAppearance.Trivia.Slide.Credit"
+        android:layout_width="@dimen/slide_star_medallion_size"
+        android:layout_height="wrap_content"
+        android:layout_marginEnd="@dimen/slide_star_medallion_margin_end"
+        android:layout_marginBottom="@dimen/slide_content_bottom"
+        android:gravity="top|center_horizontal"
+        android:minHeight="@dimen/slide_star_credit_min_height"
+        android:paddingTop="@dimen/slide_star_credit_gap"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        tools:text="Photo: NASA, public domain, via Wikimedia Commons" />
+
+    <!-- Square, as tall as the space over the credit allows up to the medallion size, and
+         standing on the credit. -->
+    <com.tinkernorth.trivia.ui.player.MedallionView
+        android:id="@+id/medallion"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:layout_marginTop="@dimen/slide_content_top"
+        app:layout_constraintBottom_toTopOf="@id/credit"
+        app:layout_constraintDimensionRatio="W,1:1"
+        app:layout_constraintEnd_toEndOf="@id/credit"
+        app:layout_constraintHeight_max="@dimen/slide_star_medallion_size"
+        app:layout_constraintStart_toStartOf="@id/credit"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintVertical_bias="1" />
+
+    <LinearLayout
+        android:id="@+id/column"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:layout_marginStart="@dimen/slide_margin_horizontal"
+        android:layout_marginTop="@dimen/slide_content_top"
+        android:layout_marginEnd="@dimen/slide_gap"
+        android:layout_marginBottom="@dimen/slide_content_bottom"
+        android:orientation="vertical"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toStartOf="@id/credit"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent">
+
+        <TextView
+            android:id="@+id/label"
+            style="@style/TextAppearance.Trivia.Slide.Label"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/slide_star_its" />
+
+        <TextView
+            android:id="@+id/name"
+            style="@style/TextAppearance.Trivia.Slide.Verdict"
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/slide_star_name_height"
+            android:gravity="center_vertical|start"
+            app:autoSizeMaxTextSize="@dimen/text_slide_verdict"
+            app:autoSizeMinTextSize="@dimen/text_slide_name_min"
+            app:autoSizeTextType="uniform"
+            tools:text="Neil Armstrong" />
+
+        <TextView
+            android:id="@+id/reveal"
+            style="@style/TextAppearance.Trivia.Slide.Recap"
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/slide_star_reveal_height"
+            android:layout_marginTop="@dimen/slide_gap_small"
+            android:gravity="top|start"
+            app:autoSizeMaxTextSize="@dimen/text_slide_recap"
+            app:autoSizeMinTextSize="@dimen/text_slide_recap_min"
+            app:autoSizeTextType="uniform"
+            tools:text="He stepped onto the Moon in July 1969." />
+
+        <include
+            android:id="@+id/funFactCard"
+            layout="@layout/view_slide_fun_fact"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_marginTop="@dimen/slide_gap_small"
+            android:layout_weight="1" />
+    </LinearLayout>
+</androidx.constraintlayout.widget.ConstraintLayout>

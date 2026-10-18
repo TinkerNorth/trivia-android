@@ -100,9 +100,30 @@ sealed interface SlideContent {
         val funFact: String? = null,
     ) : SlideContent
 
-    // A kind of question whose slides this version does not draw yet: the show still plays through it.
-    data object ComingSoon : SlideContent
+    // A mystery star question: the line that says how many clues follow, the clues hardest first, and
+    // the star's silhouette (or a question mark alone) in the medallion.
+    data class StarQuestion(
+        val lead: UiText,
+        val clues: List<Clue>,
+        val picture: StarPicture,
+    ) : SlideContent
+
+    // Its answer: the star's name, the reveal line and the fun fact when there are, the star in the
+    // medallion, and the portrait's credit under it when there is one.
+    data class StarAnswer(
+        val name: String,
+        val reveal: String?,
+        val funFact: String?,
+        val picture: StarPicture,
+        val credit: String?,
+    ) : SlideContent
 }
+
+/** One clue of a mystery star: its [number] in the row's badge, and its [text]. */
+data class Clue(
+    val number: String,
+    val text: String,
+)
 
 /**
  * One answer card of a multiple choice slide: its [letter] and [text]; the badge in the theme's colour
@@ -251,6 +272,11 @@ private fun contentOf(
                 SlideKind.Question -> emojiQuestionOf(question) { session.fileFor(it) }
                 SlideKind.Answer -> emojiAnswerOf(question) { session.fileFor(it) }
             }
-        is Question.MysteryStar,
-        -> SlideContent.ComingSoon
+        is Question.MysteryStar -> {
+            val portrait = session.assets.portraits[question.id]
+            when (kind) {
+                SlideKind.Question -> starQuestionOf(question, portrait, session::fileNamed)
+                SlideKind.Answer -> starAnswerOf(question, portrait, session::fileNamed)
+            }
+        }
     }

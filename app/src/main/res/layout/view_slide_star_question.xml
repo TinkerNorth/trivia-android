@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    A mystery star question on the 960 by 540 artboard: the title, the line that says how many
+    clues follow and one to three numbered clue cards in a column, and the medallion at the end,
+    as large as the slide lets it be up to its size. The medallion stands on the credit band,
+    which the question leaves empty, so it is exactly where the answer's medallion will be. Inks,
+    fills and the medallion's colours come from the slide theme, in code.
+-->
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <Space
+        android:id="@+id/creditBand"
+        android:layout_width="@dimen/slide_star_medallion_size"
+        android:layout_height="@dimen/slide_star_credit_min_height"
+        android:layout_marginEnd="@dimen/slide_star_medallion_margin_end"
+        android:layout_marginBottom="@dimen/slide_content_bottom"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent" />
+
+    <!-- Square (its width follows its height), as tall as the space over the band allows up to
+         the medallion size, and standing on the band. -->
+    <com.tinkernorth.trivia.ui.player.MedallionView
+        android:id="@+id/medallion"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:layout_marginTop="@dimen/slide_content_top"
+        app:layout_constraintBottom_toTopOf="@id/creditBand"
+        app:layout_constraintDimensionRatio="W,1:1"
+        app:layout_constraintEnd_toEndOf="@id/creditBand"
+        app:layout_constraintHeight_max="@dimen/slide_star_medallion_size"
+        app:layout_constraintStart_toStartOf="@id/creditBand"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintVertical_bias="1" />
+
+    <LinearLayout
+        android:id="@+id/column"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:layout_marginStart="@dimen/slide_margin_horizontal"
+        android:layout_marginTop="@dimen/slide_content_top"
+        android:layout_marginEnd="@dimen/slide_gap"
+        android:layout_marginBottom="@dimen/slide_content_bottom"
+        android:orientation="vertical"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toStartOf="@id/creditBand"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent">
+
+        <TextView
+            android:id="@+id/title"
+            style="@style/TextAppearance.Trivia.Slide.Question"
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/slide_star_title_height"
+            android:gravity="center_vertical|start"
+            android:maxLines="1"
+            android:text="@string/slide_star_title"
+            app:autoSizeMaxTextSize="@dimen/text_slide_question"
+            app:autoSizeMinTextSize="@dimen/text_slide_question_min"
+            app:autoSizeTextType="uniform" />
+
+        <TextView
+            android:id="@+id/lead"
+            style="@style/TextAppearance.Trivia.Slide.Recap"
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/slide_star_lead_height"
+            android:gravity="center_vertical|start"
+            android:maxLines="1"
+            app:autoSizeMaxTextSize="@dimen/text_slide_recap"
+            app:autoSizeMinTextSize="@dimen/text_slide_recap_min"
+            app:autoSizeTextType="uniform"
+            tools:text="@string/slide_star_lead_three" />
+
+        <include
+            android:id="@+id/clueFirst"
+            layout="@layout/view_slide_clue"
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/slide_clue_height"
+            android:layout_marginTop="@dimen/slide_gap_small" />
+
+        <include
+            android:id="@+id/clueSecond"
+            layout="@layout/view_slide_clue"
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/slide_clue_height"
+            android:layout_marginTop="@dimen/slide_gap_small" />
+
+        <include
+            android:id="@+id/clueThird"
+            layout="@layout/view_slide_clue"
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/slide_clue_height"
+            android:layout_marginTop="@dimen/slide_gap_small" />
+    </LinearLayout>
+</androidx.constraintlayout.widget.ConstraintLayout>

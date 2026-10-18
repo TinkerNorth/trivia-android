@@ -64,6 +64,12 @@ class SlideText(
     }
 }
 
+/**
+ * The bold of a theme's display face, for what a slide draws in it rather than writes in a text view
+ * (letter tiles, a medallion's question mark and initials); null keeps the app's own.
+ */
+fun boldOf(typeface: Typeface?): Typeface? = typeface?.let { Typeface.create(it, Typeface.BOLD) }
+
 /** A slide card: [fill] with rounded corners and, when the theme gives one, a hairline in [stroke]. */
 fun View.paintCard(
     fill: Int,

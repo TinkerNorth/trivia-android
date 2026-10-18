@@ -144,7 +144,8 @@ class SlideRenderer(
                 is SlideContent.EmojiAnswer -> EmojiAnswerBinder(inflater, content)
                 is SlideContent.TrueFalseQuestion -> TrueFalseQuestionBinder(inflater, content)
                 is SlideContent.TrueFalseAnswer -> TrueFalseAnswerBinder(inflater, content)
-                SlideContent.ComingSoon -> ComingSoonBinder(inflater, content)
+                is SlideContent.StarQuestion -> StarQuestionBinder(inflater, content)
+                is SlideContent.StarAnswer -> StarAnswerBinder(inflater, content)
             }
         }
 

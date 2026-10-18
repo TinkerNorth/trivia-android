@@ -150,16 +150,20 @@ backup and device transfer.
   card gives way to the theme's muted colour.
 - Every decision about what a slide shows is made by a pure mapper, one
   file per kind of question (`ChoiceContent`, `LineContent`,
-  `TitleContent`, `EmojiContent`), tested on the JVM: the words and their
-  quote marks, which files arrived, each answer card's letter, colours and
-  fading, where the missing words sit in a finished line, the mixed-up
-  tiles, whether an emoji row is pictures or text. Binders only apply the
-  result. Three custom views lay out what a layout file cannot:
+  `TitleContent`, `EmojiContent`, `StarContent`), tested on the JVM: the
+  words and their quote marks, which files arrived, each answer card's
+  letter, colours and fading, where the missing words sit in a finished
+  line, the mixed-up tiles, whether an emoji row is pictures or text, and
+  what a mystery star's medallion shows (its silhouette or a question mark,
+  then its cutout, the original photo or its initials). Binders only apply
+  the result. Four custom views draw what a layout file cannot:
   `OptionGridLayout` (two to four equal answer cards, a third one
-  centred), `LetterTilesView` (letter tiles on one row or two) and
-  `EmojiRowView` (pictures in a row, or the emoji as text), each with its
-  geometry in a pure function (`optionCellsOf`, `tileLayoutOf`,
-  `emojiSlotsOf`).
+  centred), `LetterTilesView` (letter tiles on one row or two),
+  `EmojiRowView` (pictures in a row, or the emoji as text) and
+  `MedallionView` (a mystery star's ring and disc, with the mask filled in
+  the theme's silhouette colour as it is drawn, the cutout, a photo, or the
+  initials), each with its geometry in a pure function (`optionCellsOf`,
+  `tileLayoutOf`, `emojiSlotsOf`, `portraitCropOf`).
 
 ### The menus
 

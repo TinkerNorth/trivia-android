@@ -3,10 +3,12 @@
 
 package com.tinkernorth.trivia.ui.player
 
+import com.tinkernorth.trivia.core.model.PortraitMode
 import com.tinkernorth.trivia.core.model.RoundKey
 import com.tinkernorth.trivia.core.model.TINKERNORTH_SLIDE_THEME
 import com.tinkernorth.trivia.core.model.ThemeBackgrounds
 import com.tinkernorth.trivia.core.model.ThemeFonts
+import com.tinkernorth.trivia.core.session.StoredPortrait
 import com.tinkernorth.trivia.core.slideshow.SlideKind
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -73,17 +75,22 @@ class SlideModelsTest {
     }
 
     @Test
-    fun `a kind of question not drawn yet still plays, under its own round`() {
-        val stars = sessionOf(questions = listOf(STAR))
+    fun `a mystery star shows its clues, then the star, as its stored portrait says`() {
+        val portrait = StoredPortrait(PortraitMode.Prepared, mask = "star.mask.png", reveal = "cutout-file.png")
+        val stars = sessionOf(questions = listOf(STAR), portraits = mapOf("star" to portrait))
         val slides = slidesOf(stars)
+        val fileNamed: (String) -> File? = { File(FOLDER, it) }
+
         assertEquals(
-            SlideModel(0, SlideKind.Question, RoundKey.MysteryStar, SlideContent.ComingSoon),
+            SlideModel(0, SlideKind.Question, RoundKey.MysteryStar, starQuestionOf(STAR, portrait, fileNamed)),
             slideModelOf(stars, slides, 0, TINKERNORTH_SLIDE_THEME),
         )
         assertEquals(
-            SlideModel(1, SlideKind.Answer, RoundKey.MysteryStar, SlideContent.ComingSoon),
+            SlideModel(1, SlideKind.Answer, RoundKey.MysteryStar, starAnswerOf(STAR, portrait, fileNamed)),
             slideModelOf(stars, slides, 1, TINKERNORTH_SLIDE_THEME),
         )
+        val question = slideModelOf(stars, slides, 0, TINKERNORTH_SLIDE_THEME)?.content as? SlideContent.StarQuestion
+        assertEquals(File(FOLDER, "star.mask.png"), question?.picture?.file)
     }
 
     @Test

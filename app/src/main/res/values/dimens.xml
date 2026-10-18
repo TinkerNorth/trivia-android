@@ -133,7 +133,6 @@
     <dimen name="slide_badge_height">@dimen/size_40</dimen>
     <dimen name="slide_badge_offset_top">@dimen/size_18</dimen>
     <dimen name="slide_badge_offset_end">@dimen/size_28</dimen>
-    <dimen name="slide_notice_max_width">@dimen/size_560</dimen>
     <!-- Multiple choice: the grid of answer cards (OptionGridLayout) with each card's letter
          badge; the answer slide's cards are smaller, and its correct card has a check badge. -->
     <dimen name="slide_option_height">@dimen/size_72</dimen>
@@ -160,9 +159,24 @@
     <dimen name="slide_emoji_box_height">@dimen/size_224</dimen>
     <dimen name="slide_emoji_gap">@dimen/size_24</dimen>
     <dimen name="slide_emoji_row_small_height">@dimen/size_72</dimen>
-    <!-- Mystery star: the medallion's ring, in the round's colour on the question and the correct
-         colour on the answer. -->
+    <!-- Mystery star: the medallion, as large as the slide lets it be up to its size, with its
+         centre about 77% across, on the background's glow; its ring, in the round's colour on the
+         question and the correct colour on the answer; and the band under it that the answer's
+         credit fills (growing up into the medallion when it needs more than two lines) and the
+         question leaves empty, so the medallion stands in the same place on both. Beside it, the
+         question's title, clue line and numbered clue cards, and the answer's name and reveal
+         line, sized for the longest text a mystery star may have. -->
+    <dimen name="slide_star_medallion_size">@dimen/size_288</dimen>
+    <dimen name="slide_star_medallion_margin_end">@dimen/size_72</dimen>
     <dimen name="slide_star_ring">@dimen/size_8</dimen>
+    <dimen name="slide_star_credit_min_height">@dimen/size_56</dimen>
+    <dimen name="slide_star_credit_gap">@dimen/size_8</dimen>
+    <dimen name="slide_star_title_height">@dimen/size_56</dimen>
+    <dimen name="slide_star_lead_height">@dimen/size_36</dimen>
+    <dimen name="slide_star_name_height">@dimen/size_104</dimen>
+    <dimen name="slide_star_reveal_height">@dimen/size_56</dimen>
+    <dimen name="slide_clue_height">@dimen/size_84</dimen>
+    <dimen name="slide_clue_badge_size">@dimen/size_48</dimen>
 
     <!-- ============================================================
          PLAYER OVERLAYS: the cards over the artboard (getting ready, ready,
@@ -214,13 +228,16 @@
     <dimen name="text_slide_emoji_small_min">@dimen/text_18</dimen>
     <dimen name="text_slide_verdict">@dimen/text_56</dimen>
     <dimen name="text_slide_verdict_min">@dimen/text_32</dimen>
+    <!-- A mystery star's name on its answer may run to 60 characters beside the medallion. -->
+    <dimen name="text_slide_name_min">@dimen/text_28</dimen>
     <dimen name="text_slide_recap">@dimen/text_24</dimen>
     <dimen name="text_slide_recap_min">@dimen/text_16</dimen>
     <dimen name="text_slide_badge">@dimen/text_22</dimen>
     <dimen name="text_slide_label">@dimen/text_16</dimen>
     <dimen name="text_slide_fun_fact">@dimen/text_22</dimen>
     <dimen name="text_slide_fun_fact_min">@dimen/text_16</dimen>
-    <dimen name="text_slide_notice">@dimen/text_32</dimen>
+    <!-- The credit under a mystery star's medallion: small print, at most 200 characters. -->
+    <dimen name="text_slide_credit">@dimen/text_16</dimen>
 
     <!-- Dialog title and body (ThemeOverlay.Trivia.MaterialAlertDialog). -->
     <dimen name="text_dialog_title">@dimen/text_22</dimen>

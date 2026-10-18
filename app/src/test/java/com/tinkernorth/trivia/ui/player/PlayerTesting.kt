@@ -16,6 +16,7 @@ import com.tinkernorth.trivia.core.model.TINKERNORTH_SLIDE_THEME
 import com.tinkernorth.trivia.core.session.DegradeReport
 import com.tinkernorth.trivia.core.session.LoadedSession
 import com.tinkernorth.trivia.core.session.SessionAssets
+import com.tinkernorth.trivia.core.session.StoredPortrait
 import com.tinkernorth.trivia.core.slideshow.SessionMetadata
 import com.tinkernorth.trivia.core.slideshow.Slide
 import com.tinkernorth.trivia.core.slideshow.questionDurationsOf
@@ -50,7 +51,7 @@ internal val SNOWMAN =
 internal val MOANA = Question.MixedUpTitle(QuestionCommon("moana"), "MOANA", hint = "She sails with Maui", scrambled = "NAMOA")
 internal val POOH = Question.Emoji(QuestionCommon("pooh"), "🐻🍯🎈", images = emptyList(), answer = "Winnie the Pooh")
 
-// A kind of question this version does not draw yet.
+// A mystery star with no pictures of its own.
 internal val STAR =
     Question.MysteryStar(
         QuestionCommon("star"),
@@ -60,7 +61,10 @@ internal val STAR =
         PortraitSources(),
     )
 
-/** A loaded session of [questions] at 30 seconds a slide, whose [files] arrived in [FOLDER]. */
+/**
+ * A loaded session of [questions] at 30 seconds a slide, whose [files] arrived in [FOLDER] and whose
+ * mystery stars were prepared as [portraits] say.
+ */
 internal fun sessionOf(
     questions: List<Question> = listOf(NEMO, LION, KITES),
     theme: SlideTheme = TINKERNORTH_SLIDE_THEME,
@@ -68,11 +72,18 @@ internal fun sessionOf(
     credits: List<String> = emptyList(),
     music: AudioTrack? = null,
     report: DegradeReport = DegradeReport(),
+    portraits: Map<String, StoredPortrait> = emptyMap(),
 ): LoadedSession {
     val pack = Pack("night", "Movie night", SlideSeconds(30, 30), null, null, credits, questions)
     val metadata = SessionMetadata("session-1", "night", "Movie night", "hash", 0, "pack")
     val assets =
-        SessionAssets(packUrl = "https://example.com/v1/packs/night.json", theme = themeDocumentOf(theme), files = files, report = report)
+        SessionAssets(
+            packUrl = "https://example.com/v1/packs/night.json",
+            theme = themeDocumentOf(theme),
+            files = files,
+            portraits = portraits,
+            report = report,
+        )
     return LoadedSession(metadata, pack, theme, music, assets, FOLDER)
 }
 
