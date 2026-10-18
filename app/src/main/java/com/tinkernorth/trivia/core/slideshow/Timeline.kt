@@ -66,6 +66,12 @@ fun timelineFor(
         )
     }
 
+/** The question, by its index in the show, that the slide at [slideIndex] belongs to. */
+fun questionIndexOfSlide(slideIndex: Int): Int = slideIndex / SLIDES_PER_QUESTION
+
+/** Which half of its question the slide at [slideIndex] shows. */
+fun slideKindOf(slideIndex: Int): SlideKind = if (slideIndex % SLIDES_PER_QUESTION == 0) SlideKind.Question else SlideKind.Answer
+
 /** How long the whole show runs. */
 fun List<Slide>.totalMs(): Long = sumOf(Slide::durationMs)
 
@@ -76,3 +82,6 @@ fun List<Slide>.remainingAfter(index: Int): Long = drop((index + 1).coerceAtLeas
 fun List<Slide>.questionCount(): Int = count { it.kind == SlideKind.Question }
 
 internal const val MS_PER_SECOND = 1_000L
+
+// timelineFor gives every question its question slide and then its answer slide.
+private const val SLIDES_PER_QUESTION = 2

@@ -74,6 +74,16 @@ class TimelineTest {
         assertEquals(emptyList<Slide>(), timelineFor(emptyList(), overrideSeconds = 30))
     }
 
+    @Test
+    fun `a slide index names its question and its half, as the timeline lays them out`() {
+        val slides = timelineFor(List(3) { QuestionDurations(pack) }, overrideSeconds = null)
+
+        for ((index, slide) in slides.withIndex()) {
+            assertEquals("slide $index", slide.questionIndex, questionIndexOfSlide(index))
+            assertEquals("slide $index", slide.kind, slideKindOf(index))
+        }
+    }
+
     // ── Totals ──────────────────────────────────────────────────────────────
 
     @Test
