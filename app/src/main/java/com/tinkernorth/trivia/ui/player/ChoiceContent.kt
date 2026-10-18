@@ -68,7 +68,9 @@ private fun optionCardOf(
         text = text,
         badge = badge,
         badgeInk = inkOn(badge, colors),
-        badgeStroke = withAlpha(ink, HAIRLINE_ALPHA).takeIf { contrastRatio(badge, fill) < BADGE_MIN_CONTRAST },
+        // A badge that would all but vanish into its card (yellow on a light theme's white card is
+        // 1.5:1) gets a hairline in the card's ink.
+        badgeStroke = withAlpha(ink, HAIRLINE_ALPHA).takeUnless { standsOutOn(badge, fill) },
         fill = fill,
         stroke = if (correct) null else colors.surfaceStroke,
         ink = ink,
@@ -80,9 +82,6 @@ private fun optionCardOf(
 // Wrong options on the answer: their own colours at 40%.
 private const val DIMMED_ALPHA = 0.4f
 
-// Below this contrast a badge all but disappears into its card (yellow on a light theme's white card
-// is 1.5:1), so it gets a hairline in the card's ink at 40%.
-private const val BADGE_MIN_CONTRAST = 2.0
 private const val HAIRLINE_ALPHA = 0.4f
 
 private const val RGB_MASK = 0x00FFFFFF

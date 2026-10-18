@@ -6,6 +6,8 @@ package com.tinkernorth.trivia.ui.player
 import com.tinkernorth.trivia.core.model.RoundKey
 import com.tinkernorth.trivia.core.model.TINKERNORTH_SLIDE_THEME
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class SlideInkTest {
@@ -47,11 +49,30 @@ class SlideInkTest {
         assertEquals(WHITE, inkOn(0xFF5E81AC.toInt(), light))
     }
 
+    @Test
+    fun `a colour stands out on a card from 2 to 1, a different hue included`() {
+        assertTrue("dark theme's deep blue tile ring, 2.5:1", standsOutOn(NORD10, NORD1))
+        assertTrue("dark theme's paper quote marks", standsOutOn(NORD4, NORD1))
+        assertFalse("light theme's paper on its white cards, 1.35:1", standsOutOn(NORD4, WHITE))
+        assertFalse("light theme's yellow on its white cards, 1.56:1", standsOutOn(NORD13, WHITE))
+    }
+
+    @Test
+    fun `a colour that would vanish gives way to the fallback`() {
+        assertEquals(NORD13, visibleOn(NORD13, NORD1, NORD3))
+        assertEquals(NORD3, visibleOn(NORD13, WHITE, NORD3))
+    }
+
     private companion object {
         const val DELTA = 0.0001
         const val BLACK = 0xFF000000.toInt()
         const val WHITE = 0xFFFFFFFF.toInt()
         const val NORD0 = 0xFF2E3440.toInt()
+        const val NORD1 = 0xFF3B4252.toInt()
+        const val NORD3 = 0xFF4C566A.toInt()
+        const val NORD4 = 0xFFD8DEE9.toInt()
         const val NORD6 = 0xFFECEFF4.toInt()
+        const val NORD10 = 0xFF5E81AC.toInt()
+        const val NORD13 = 0xFFEBCB8B.toInt()
     }
 }

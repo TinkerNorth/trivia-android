@@ -134,7 +134,10 @@ backup and device transfer.
   (`CountdownBarView`), and the slide's own content through a
   `SlideBinder`, one per kind of slide, inflated once. Binders paint
   their views from the slide theme in code; `inkOn` picks the readable
-  ink for a theme colour that comes without one.
+  ink for a theme colour that comes without one, and `standsOutOn` tells
+  when a theme colour would all but vanish into what it is drawn on (under
+  2:1), so an answer badge gains a hairline and a round's outline on a
+  card gives way to the theme's muted colour.
 - Every decision about what a slide shows is made by a pure mapper, one
   file per kind of question (`ChoiceContent`, `LineContent`,
   `TitleContent`, `EmojiContent`), tested on the JVM: the words and their

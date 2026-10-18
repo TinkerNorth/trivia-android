@@ -33,7 +33,8 @@ class TitleQuestionBinder(
     ) {
         val content = slide.content as? SlideContent.TitleQuestion ?: return
         val colors = style.colors
-        val look = TileLook(colors.surface, colors.rounds.getValue(slide.round), colors.onSurface, colors.onBackground)
+        val round = colors.rounds.getValue(slide.round)
+        val look = TileLook(colors.surface, visibleOn(round, colors.surface, colors.muted), colors.onSurface, colors.onBackground)
         binding.tiles.setTiles(content.words, look, boldOf(style.displayFont))
         hint.paint(colors.muted, style)
         hint.view.isVisible = content.hint != null
@@ -57,7 +58,13 @@ class TitleAnswerBinder(
     ) {
         val content = slide.content as? SlideContent.TitleAnswer ?: return
         val colors = style.colors
-        binding.tiles.setTiles(content.words, TileLook(colors.correct, null, colors.onCorrect, colors.correct), boldOf(style.displayFont))
+        // Digits and punctuation stand on the background, so they keep its ink: the correct colour is
+        // a fill, too faint as text on a light theme.
+        binding.tiles.setTiles(
+            content.words,
+            TileLook(colors.correct, null, colors.onCorrect, colors.onBackground),
+            boldOf(style.displayFont),
+        )
         funFact.bind(content.funFact, style)
     }
 }

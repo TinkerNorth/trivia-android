@@ -24,6 +24,24 @@ fun inkOn(
     return if (contrastRatio(fill, darkest) >= contrastRatio(fill, lightest)) darkest else lightest
 }
 
+/**
+ * Whether [color] can be made out on [background] at all: a contrast of at least 2:1. Below that a
+ * colour all but disappears into what it is drawn on, as the TinkerNorth light theme's paper and
+ * yellow round colours do on its white cards; a hue that differs, like its deep blue on the dark
+ * theme's cards (2.5:1), still reads as an outline.
+ */
+fun standsOutOn(
+    color: Int,
+    background: Int,
+): Boolean = contrastRatio(color, background) >= VISIBLE_CONTRAST
+
+/** [color] where it stands out on [background], else [fallback]: a round's colour as an outline on a card. */
+fun visibleOn(
+    color: Int,
+    background: Int,
+    fallback: Int,
+): Int = if (standsOutOn(color, background)) color else fallback
+
 /** WCAG 2 contrast between two opaque colours: from 1 (the same) to 21 (black on white). */
 fun contrastRatio(
     first: Int,
@@ -58,3 +76,5 @@ private const val GAMMA = 2.4
 
 // The viewing flare WCAG adds to both luminances.
 private const val FLARE = 0.05
+
+private const val VISIBLE_CONTRAST = 2.0

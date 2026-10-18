@@ -9,7 +9,7 @@ import android.view.ViewGroup
 import com.tinkernorth.trivia.databinding.ViewSlideEmojiAnswerBinding
 import com.tinkernorth.trivia.databinding.ViewSlideEmojiQuestionBinding
 
-/** An emoji question: the emoji row in a box ringed in the round's colour. */
+/** An emoji question: the emoji row in a box ringed in the round's colour, or the muted one where it would vanish. */
 class EmojiQuestionBinder(
     inflater: LayoutInflater,
     parent: ViewGroup,
@@ -26,7 +26,8 @@ class EmojiQuestionBinder(
     ) {
         val content = slide.content as? SlideContent.EmojiQuestion ?: return
         val colors = style.colors
-        binding.emojiRow.paintCard(colors.surface, colors.rounds.getValue(slide.round))
+        val round = colors.rounds.getValue(slide.round)
+        binding.emojiRow.paintCard(colors.surface, visibleOn(round, colors.surface, colors.muted))
         text.paint(colors.onSurface, style)
         pictures.show(content.row, binding.emojiRow, style.media)
     }

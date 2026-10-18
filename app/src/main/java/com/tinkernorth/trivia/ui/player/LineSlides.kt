@@ -17,8 +17,9 @@ import com.tinkernorth.trivia.ui.common.ContextStringLookup
 import com.tinkernorth.trivia.ui.common.resolve
 
 /**
- * A finish the line question: the line on a quote card ringed in the round's colour, its blank drawn
- * as a gap in the accent, who says it under the card, and the pictogram's medallion when it arrived.
+ * A finish the line question: the line on a quote card ringed in the round's colour (the theme's muted
+ * colour where the round's would vanish into the card), its blank drawn as a gap in the accent, who
+ * says it under the card, and the pictogram's medallion when it arrived.
  */
 class LineQuestionBinder(
     inflater: LayoutInflater,
@@ -39,9 +40,11 @@ class LineQuestionBinder(
         val content = slide.content as? SlideContent.LineQuestion ?: return
         val colors = style.colors
         val round = colors.rounds.getValue(slide.round)
-        binding.quoteCard.paintCard(colors.surface, round)
-        binding.quoteOpen.paintIcon(round)
-        binding.quoteClose.paintIcon(round)
+        // The card's outline and quote marks wear the round's colour unless it would vanish into the card.
+        val marks = visibleOn(round, colors.surface, colors.muted)
+        binding.quoteCard.paintCard(colors.surface, marks)
+        binding.quoteOpen.paintIcon(marks)
+        binding.quoteClose.paintIcon(marks)
         line.paint(colors.onSurface, style)
         line.view.text = SpannableString(content.line).apply { content.blank?.let { span(BlankSpan(colors.accent), it) } }
         attribution.paint(colors.muted, style)
