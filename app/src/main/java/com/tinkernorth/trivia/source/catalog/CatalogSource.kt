@@ -26,11 +26,13 @@ sealed interface CatalogState {
 
     /**
      * The catalog to show. With [staleBecause], the server failed that way and this is the last catalog
-     * read from it, which the pack list shows as possibly out of date.
+     * read from it, which the pack list shows as possibly out of date. [refreshing] while it is being
+     * read again: it stays on show meanwhile, rather than giving way to Loading.
      */
     data class Ready(
         val catalog: Catalog,
         val staleBecause: CatalogProblem? = null,
+        val refreshing: Boolean = false,
     ) : CatalogState {
         val stale: Boolean get() = staleBecause != null
     }
@@ -43,8 +45,9 @@ sealed interface CatalogState {
 
 /**
  * The current server's catalog, for the pack list and the connection check. Nothing loads until
- * [refresh] asks; switching servers drops what was shown and loads the new server's catalog at once,
- * cancelling any load still running for the old one.
+ * [refresh] asks; a catalog already on show stays on show while it is read again. Switching servers
+ * drops what was shown and loads the new server's catalog at once, cancelling any load still running
+ * for the old one.
  */
 @Singleton
 class CatalogSource
@@ -69,16 +72,24 @@ class CatalogSource
             }
         }
 
-        /** Loads the current server's catalog, unless a load is already under way. */
+        /**
+         * Loads the current server's catalog, unless a load is already under way. A catalog on show is the
+         * current server's (a switch drops it), so it stays on show, marked refreshing, until the new one
+         * arrives: opening the pack list again revalidates its list rather than hiding it behind a spinner.
+         */
         fun refresh() {
             val isLoading = synchronized(lock) { load?.isActive == true }
-            if (!isLoading) startLoad(serverStore.state.value.catalogUrl)
+            if (!isLoading) startLoad(serverStore.state.value.catalogUrl, keepShown = true)
         }
 
-        private fun startLoad(catalogUrl: String) {
+        private fun startLoad(
+            catalogUrl: String,
+            keepShown: Boolean = false,
+        ) {
             synchronized(lock) {
                 load?.cancel()
-                setState(CatalogState.Loading)
+                val shown = state.value as? CatalogState.Ready
+                setState(if (keepShown && shown != null) shown.copy(refreshing = true) else CatalogState.Loading)
                 load = scope.launch { publish(gateway.fetchCatalog(catalogUrl)) }
             }
         }

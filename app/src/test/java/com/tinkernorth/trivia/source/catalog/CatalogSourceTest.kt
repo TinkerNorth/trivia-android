@@ -132,6 +132,65 @@ class CatalogSourceTest {
         }
 
     @Test
+    fun `a refresh keeps the catalog on show, marked refreshing, until the new one arrives`() =
+        runTest {
+            val source = source()
+
+            source.state.test {
+                skipItems(1)
+                source.refresh()
+                skipItems(1)
+                gateway.answer(DEFAULT_URL, CatalogFetch.Fresh(NIGHT))
+                assertEquals(CatalogState.Ready(NIGHT), awaitItem())
+                source.refresh()
+                assertEquals(CatalogState.Ready(NIGHT, refreshing = true), awaitItem())
+                gateway.answer(DEFAULT_URL, CatalogFetch.Fresh(SPACE))
+                assertEquals(CatalogState.Ready(SPACE), awaitItem())
+            }
+            assertEquals(listOf(DEFAULT_URL, DEFAULT_URL), gateway.requested)
+        }
+
+    @Test
+    fun `a refresh that finds the same catalog ends by showing it as no longer refreshing`() =
+        runTest {
+            val source = source()
+
+            source.state.test {
+                skipItems(1)
+                source.refresh()
+                skipItems(1)
+                gateway.answer(DEFAULT_URL, CatalogFetch.Fresh(NIGHT))
+                skipItems(1)
+                source.refresh()
+                assertEquals(CatalogState.Ready(NIGHT, refreshing = true), awaitItem())
+                gateway.answer(DEFAULT_URL, CatalogFetch.Fresh(NIGHT))
+                assertEquals(CatalogState.Ready(NIGHT), awaitItem())
+            }
+        }
+
+    @Test
+    fun `switching servers while a catalog refreshes drops it for the new server's`() =
+        runTest {
+            val source = source()
+
+            source.state.test {
+                skipItems(1)
+                source.refresh()
+                skipItems(1)
+                gateway.answer(DEFAULT_URL, CatalogFetch.Fresh(NIGHT))
+                skipItems(1)
+                source.refresh()
+                assertEquals(CatalogState.Ready(NIGHT, refreshing = true), awaitItem())
+                gateway.awaitRequested(DEFAULT_URL)
+                serverStore.setAddress(OTHER_ADDRESS)
+                assertEquals(CatalogState.Loading, awaitItem())
+                gateway.answer(OTHER_URL, CatalogFetch.Fresh(SPACE))
+                assertEquals(CatalogState.Ready(SPACE), awaitItem())
+            }
+            assertTrue(gateway.wasCancelled(DEFAULT_URL))
+        }
+
+    @Test
     fun `switching servers drops the old catalog and loads the new server's`() =
         runTest {
             val source = source()

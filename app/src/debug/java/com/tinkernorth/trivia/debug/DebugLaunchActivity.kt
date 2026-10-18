@@ -70,7 +70,7 @@ class DebugLaunchActivity : BaseScreenActivity() {
     }
 
     private suspend fun startPack(packId: String) {
-        when (val loaded = catalog.state.first { it is CatalogState.Ready || it is CatalogState.Failed }) {
+        when (val loaded = catalog.state.first(::isLoaded)) {
             is CatalogState.Ready -> {
                 val entry = loaded.catalog.packs.firstOrNull { it.id == packId && !it.disabled }
                 if (entry == null) {
@@ -84,6 +84,9 @@ class DebugLaunchActivity : BaseScreenActivity() {
             CatalogState.Idle, CatalogState.Loading -> Unit
         }
     }
+
+    // The catalog as the server has it now, not one still being read again.
+    private fun isLoaded(state: CatalogState): Boolean = (state is CatalogState.Ready && !state.refreshing) || state is CatalogState.Failed
 
     private fun openPlayer() {
         TriviaNavigator(this).toPlayer()

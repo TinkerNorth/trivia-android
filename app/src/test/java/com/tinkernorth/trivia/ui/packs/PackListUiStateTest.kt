@@ -144,6 +144,13 @@ class PackListUiStateTest {
     }
 
     @Test
+    fun `a list being read again stays on screen as it was`() {
+        val catalog = catalogOf(entry("night"), entry("space"))
+
+        assertEquals(contentOf(CatalogState.Ready(catalog)), contentOf(CatalogState.Ready(catalog, refreshing = true)))
+    }
+
+    @Test
     fun `a catalog without packs is empty, stale or not`() {
         assertEquals(PackListContent.Empty(stale = false), contentOf(ready()))
         assertEquals(PackListContent.Empty(stale = true), contentOf(ready(stale = CatalogProblem.Unreachable)))
