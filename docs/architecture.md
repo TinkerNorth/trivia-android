@@ -126,14 +126,27 @@ backup and device transfer.
 - `SlideCanvasLayout` lays the slide artboard out at 960 by 540 dp, a
   1080p TV's own size, and scales it to fit the screen, centred, with bars
   in the slide theme's background colour. Slides are designed once, on
-  that artboard; the overlays over it are app chrome on the screen's own
-  scale.
+  that artboard, at the default text size whatever the device is set to
+  (`artboardContextOf`); the overlays over it are app chrome on the
+  screen's own scale and text size.
 - `SlideRenderer` draws the artboard: the background (`SlideBackgroundView`:
   gradient, theme picture, glow), the chips and the countdown bar
   (`CountdownBarView`), and the slide's own content through a
   `SlideBinder`, one per kind of slide, inflated once. Binders paint
   their views from the slide theme in code; `inkOn` picks the readable
   ink for a theme colour that comes without one.
+- Every decision about what a slide shows is made by a pure mapper, one
+  file per kind of question (`ChoiceContent`, `LineContent`,
+  `TitleContent`, `EmojiContent`), tested on the JVM: the words and their
+  quote marks, which files arrived, each answer card's letter, colours and
+  fading, where the missing words sit in a finished line, the mixed-up
+  tiles, whether an emoji row is pictures or text. Binders only apply the
+  result. Three custom views lay out what a layout file cannot:
+  `OptionGridLayout` (two to four equal answer cards, a third one
+  centred), `LetterTilesView` (letter tiles on one row or two) and
+  `EmojiRowView` (pictures in a row, or the emoji as text), each with its
+  geometry in a pure function (`optionCellsOf`, `tileLayoutOf`,
+  `emojiSlotsOf`).
 
 ### The menus
 

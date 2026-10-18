@@ -179,7 +179,7 @@ folder.
 | pack list | `pack_message_max_width` (560), `pack_cover_width` (128 [192]), `pack_cover_height` (72 [108]) |
 | button | `button_min_height` (48 [56]), `button_padding_horizontal` (24 [32]) |
 | chip | `chip_min_height` (40 [48]), `chip_padding_horizontal` (16 [20]) |
-| slide artboard | `slide_*`: margins (48, 27), content top and bottom (96, 60), gaps, card corner, stroke and padding, chips, decorations, the countdown bar, the true or false cards, medallion, recap, verdict and badge; artboard dp, never overridden for TV |
+| slide artboard | `slide_*`: margins (48, 27), content top and bottom (96, 60), gaps, card corner, stroke and padding, chips, decorations, the countdown bar, the true or false cards, medallion, recap, verdict and badge, the answer cards with their letter and check badges, the quote card, the letter tiles, the hint and the emoji box; artboard dp, never overridden for TV |
 | player overlays | `overlay_margin_horizontal` (24 [48]), `overlay_margin_vertical` (24 [27]), `overlay_card_max_width` (560 [816]), `overlay_card_padding` (24), `overlay_gap` (16 [20]), `overlay_button_gap` (12), `overlay_progress_thickness` (8) |
 | text sizes | role-named `text_*`, see "Typography" |
 
@@ -294,17 +294,31 @@ paints every text in its theme's colours, and a theme's own fonts take the
 place of these families in code (display for chips, badges and labels,
 body for everything read). Text in a fixed box sizes itself down to its
 `*_min` token (AppCompat autosize, uniform).
+The artboard is inflated with the device's text size setting left at its
+default (`artboardContextOf`): a slide is a composition scaled to the
+screen as a whole, so a larger setting would only push the longest texts
+out of their boxes. The overlays over the slide are app chrome and follow
+the setting.
+Every `*_min` is chosen so the longest text the contract allows still fits
+its box; `api/fixtures/valid/pack-longest-text.json` holds that text, and
+`api/README.md` shows how to play it on a device to check a change.
+Mixed-up title letters are drawn by `LetterTilesView` in Roboto Mono Bold
+(or the theme's display face) at whatever size the tiles take, which is no
+text role: a tile is a picture of a letter, as big as the slide allows.
 
 | Style | Size (min) | Face | Use |
 |---|---|---|---|
 | `Slide.Chip` | 18sp | Roboto Mono SemiBold, 0.08 | round and ANSWER chips |
-| `Slide.Question` | 40sp (24) | Inter Bold, line 1.2 | the question or statement |
+| `Slide.Question` | 40sp (24) | Inter Bold, line 1.2 | the question, statement or line to finish (a full line on its answer down to 18sp) |
 | `Slide.Choice` | 36sp (24) | Inter Bold, 0.02 | TRUE and FALSE on the question's cards |
-| `Slide.Verdict` | 56sp (32) | Inter Bold, 0.02 | the answer itself |
-| `Slide.Recap` | 24sp (16) | Inter SemiBold, line 1.25, muted | the question again above its answer |
+| `Slide.Option` | 28sp (16); answer slide 22sp (14) | Inter SemiBold, line 1.15 | a multiple choice answer card |
+| `Slide.Letter` | 32sp | Roboto Mono Bold | the A to D letter in a card's badge (`Slide.Badge` on the answer slide's smaller cards) |
+| `Slide.Verdict` | 56sp (32) | Inter Bold, 0.02 | the answer itself, and an emoji question's film |
+| `Slide.Recap` | 24sp (16) | Inter SemiBold, line 1.25, muted | the question again above its answer, who says a line, a hint |
 | `Slide.Badge` | 22sp | Roboto Mono Bold, 0.08 | the YEP or NOPE badge |
 | `Slide.Label` | 16sp | Roboto Mono SemiBold, 0.08, muted | "FUN FACT" |
 | `Slide.FunFact` | 22sp (16) | Inter Regular, line 1.4 | the fun fact |
+| `Slide.Emoji` | 96sp (28); answer slide 40sp (18) | the device's emoji font | an emoji question's emoji, when they show as text |
 | `Slide.Notice` | 32sp | Inter SemiBold, line 1.2 | a line alone on a slide |
 
 ---

@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    The layers of the slide artboard, bottom to top: the background, the slide's own content
+    (inflated per kind of slide by SlideRenderer) and the chrome every slide shares. PlayerActivity
+    inflates them into the artboard frame with the text size setting left at its default
+    (artboardContextOf), so a slide keeps its composition whatever text size the device is set to.
+-->
+<merge xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    tools:parentTag="android.widget.FrameLayout">
+
+    <include layout="@layout/view_slide_background" />
+
+    <FrameLayout
+        android:id="@+id/slideContent"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent" />
+
+    <include layout="@layout/view_slide_chrome" />
+</merge>

@@ -5,12 +5,15 @@ package com.tinkernorth.trivia.ui.player
 
 import android.os.Bundle
 import android.view.KeyEvent
+import android.view.LayoutInflater
 import android.view.WindowManager
 import androidx.activity.addCallback
 import androidx.activity.viewModels
 import androidx.appcompat.app.AlertDialog
 import androidx.lifecycle.lifecycleScope
+import com.tinkernorth.trivia.R
 import com.tinkernorth.trivia.databinding.ActivityPlayerBinding
+import com.tinkernorth.trivia.databinding.ViewSlideArtboardBinding
 import com.tinkernorth.trivia.databinding.ViewSlideBackgroundBinding
 import com.tinkernorth.trivia.databinding.ViewSlideChromeBinding
 import com.tinkernorth.trivia.di.IoDispatcher
@@ -58,11 +61,14 @@ class PlayerActivity : BaseImmersiveActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         binding = setImmersiveContent(ActivityPlayerBinding::inflate)
-        // The background and the chrome are merged into the artboard, so they bind to it.
+        // The slide's layers go into the artboard at the default text size, and the background and
+        // the chrome, merged into it with them, bind to it.
+        val artboardInflater = LayoutInflater.from(artboardContextOf(this, R.style.Theme_Trivia_Overlay))
+        val layers = ViewSlideArtboardBinding.inflate(artboardInflater, binding.slideArtboard)
         val background = ViewSlideBackgroundBinding.bind(binding.slideArtboard)
         val chrome = ViewSlideChromeBinding.bind(binding.slideArtboard)
         val media = SlideMedia(lifecycleScope, io, bitmaps, typefaces)
-        slides = SlideRenderer(binding.slideCanvas, background, binding.slideContent, chrome, media, clock::nowMs)
+        slides = SlideRenderer(binding.slideCanvas, background, layers.slideContent, chrome, media, clock::nowMs)
         overlays = PlayerOverlays(binding, ContextStringLookup(this))
         bindOverlayButtons()
         bindTaps()

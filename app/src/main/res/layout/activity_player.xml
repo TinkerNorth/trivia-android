@@ -2,9 +2,10 @@
 <!--
     The player: the slide artboard, scaled to the screen by SlideCanvasLayout, and the overlays
     over it, at most one at a time. The artboard is a fixed 960 by 540 dp stack of the
-    background, the slide's own content (inflated per kind of slide by SlideRenderer) and the
-    chrome every slide shares. The overlays are app chrome on the screen's own scale, outside the
-    artboard, so they keep their size on a phone where the slide is shrunk.
+    background, the slide's own content and the chrome every slide shares, inflated into its
+    frame in code (view_slide_artboard). The overlays are app chrome on the screen's own scale,
+    outside the artboard, so they keep their size on a phone where the slide is shrunk, and they
+    follow the device's text size setting where the slide does not.
 -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/playerRoot"
@@ -19,17 +20,7 @@
         <FrameLayout
             android:id="@+id/slideArtboard"
             android:layout_width="match_parent"
-            android:layout_height="match_parent">
-
-            <include layout="@layout/view_slide_background" />
-
-            <FrameLayout
-                android:id="@+id/slideContent"
-                android:layout_width="match_parent"
-                android:layout_height="match_parent" />
-
-            <include layout="@layout/view_slide_chrome" />
-        </FrameLayout>
+            android:layout_height="match_parent" />
     </com.tinkernorth.trivia.ui.common.SlideCanvasLayout>
 
     <include
