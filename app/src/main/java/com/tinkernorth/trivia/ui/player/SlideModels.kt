@@ -75,6 +75,18 @@ sealed interface SlideContent {
         val funFact: String? = null,
     ) : SlideContent
 
+    // A mixed-up title question: the title's tiles mixed up word by word, and the hint when there is one.
+    data class TitleQuestion(
+        val words: List<List<Tile>>,
+        val hint: UiText?,
+    ) : SlideContent
+
+    // Its answer: the title's tiles in order, and the fun fact when there is one.
+    data class TitleAnswer(
+        val words: List<List<Tile>>,
+        val funFact: String? = null,
+    ) : SlideContent
+
     // A kind of question whose slides this version does not draw yet: the show still plays through it.
     data object ComingSoon : SlideContent
 }
@@ -97,6 +109,15 @@ data class OptionCard(
     val ink: Int,
     val correct: Boolean = false,
     val alpha: Float = 1f,
+)
+
+/**
+ * One tile of a mixed-up title: a character as a reader sees it, on a tile of its own when it is a
+ * [letter], fixed in place without one when it is a digit or punctuation.
+ */
+data class Tile(
+    val text: String,
+    val letter: Boolean,
 )
 
 /**
@@ -165,7 +186,11 @@ private fun contentOf(
                 SlideKind.Question -> lineQuestionOf(question, session.fileFor(question.common.image))
                 SlideKind.Answer -> lineAnswerOf(question)
             }
-        is Question.MixedUpTitle,
+        is Question.MixedUpTitle ->
+            when (kind) {
+                SlideKind.Question -> titleQuestionOf(question)
+                SlideKind.Answer -> titleAnswerOf(question)
+            }
         is Question.Emoji,
         is Question.MysteryStar,
         -> SlideContent.ComingSoon

@@ -26,6 +26,8 @@
     <string name="slide_quote">“%1$s”</string>
     <!-- Under a finish the line quote: who says it (%1$s) and in which film (%2$s), "Anna, Frozen". -->
     <string name="slide_attribution">%1$s, %2$s</string>
+    <!-- Under a mixed-up title's tiles: the pack's hint, %1$s. -->
+    <string name="slide_hint">Hint: %1$s</string>
     <!-- Shown for a kind of question this version cannot draw yet; the trivia plays on through it. -->
     <string name="slide_coming_soon">This round is coming soon</string>
 

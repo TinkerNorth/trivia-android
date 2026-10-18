@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The mixed-up title round's chip icon: two arrows crossing over, the sign for shuffling, in
+     round-capped 2dp strokes on the 24dp grid. Tinted in code with the chip's ink. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:pathData="M3,7H6.5C10.5,7 13.5,17 17.5,17H21M3,17H6.5C10.5,17 13.5,7 17.5,7H21M18.5,4.5L21,7L18.5,9.5M18.5,14.5L21,17L18.5,19.5"
+        android:strokeWidth="2"
+        android:strokeColor="@color/colorOnSurface"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+</vector>

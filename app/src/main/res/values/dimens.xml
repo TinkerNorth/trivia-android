@@ -150,6 +150,11 @@
     <dimen name="slide_quote_mark_size">@dimen/size_40</dimen>
     <dimen name="slide_quote_padding_horizontal">@dimen/size_60</dimen>
     <dimen name="slide_attribution_height">@dimen/size_56</dimen>
+    <!-- Mixed-up title: the largest a letter tile grows, the smallest it may be before the title
+         takes two rows, and the hint under the tiles (two lines at its smallest). -->
+    <dimen name="slide_tile_max_size">@dimen/size_72</dimen>
+    <dimen name="slide_tile_min_one_row">@dimen/size_48</dimen>
+    <dimen name="slide_hint_height">@dimen/size_72</dimen>
 
     <!-- ============================================================
          PLAYER OVERLAYS: the cards over the artboard (getting ready, ready,

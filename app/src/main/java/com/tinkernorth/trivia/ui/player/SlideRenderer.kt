@@ -138,6 +138,8 @@ class SlideRenderer(
                 is SlideContent.ChoiceAnswer -> ChoiceAnswerBinder(inflater, content)
                 is SlideContent.LineQuestion -> LineQuestionBinder(inflater, content)
                 is SlideContent.LineAnswer -> LineAnswerBinder(inflater, content)
+                is SlideContent.TitleQuestion -> TitleQuestionBinder(inflater, content)
+                is SlideContent.TitleAnswer -> TitleAnswerBinder(inflater, content)
                 is SlideContent.TrueFalseQuestion -> TrueFalseQuestionBinder(inflater, content)
                 is SlideContent.TrueFalseAnswer -> TrueFalseAnswerBinder(inflater, content)
                 SlideContent.ComingSoon -> ComingSoonBinder(inflater, content)
