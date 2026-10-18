@@ -136,6 +136,8 @@ class SlideRenderer(
             when (slide) {
                 is SlideContent.ChoiceQuestion -> ChoiceQuestionBinder(inflater, content)
                 is SlideContent.ChoiceAnswer -> ChoiceAnswerBinder(inflater, content)
+                is SlideContent.LineQuestion -> LineQuestionBinder(inflater, content)
+                is SlideContent.LineAnswer -> LineAnswerBinder(inflater, content)
                 is SlideContent.TrueFalseQuestion -> TrueFalseQuestionBinder(inflater, content)
                 is SlideContent.TrueFalseAnswer -> TrueFalseAnswerBinder(inflater, content)
                 SlideContent.ComingSoon -> ComingSoonBinder(inflater, content)

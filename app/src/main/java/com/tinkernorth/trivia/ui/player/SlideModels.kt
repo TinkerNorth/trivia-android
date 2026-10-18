@@ -58,6 +58,23 @@ sealed interface SlideContent {
         val funFact: String? = null,
     ) : SlideContent
 
+    // A finish the line question: the line with its blank (the four underscores at [blank], drawn as a
+    // gap to fill), who says it, and the pictogram when it arrived.
+    data class LineQuestion(
+        val line: String,
+        val blank: IntRange?,
+        val attribution: UiText?,
+        val pictogram: File? = null,
+    ) : SlideContent
+
+    // Its answer: the full line with the missing words at [answer], who says it, and the fun fact.
+    data class LineAnswer(
+        val line: String,
+        val answer: IntRange?,
+        val attribution: UiText?,
+        val funFact: String? = null,
+    ) : SlideContent
+
     // A kind of question whose slides this version does not draw yet: the show still plays through it.
     data object ComingSoon : SlideContent
 }
@@ -143,7 +160,11 @@ private fun contentOf(
                 SlideKind.Question -> SlideContent.TrueFalseQuestion(question.statement, session.fileFor(question.common.image))
                 SlideKind.Answer -> SlideContent.TrueFalseAnswer(question.statement, question.answer, question.common.funFact)
             }
-        is Question.FinishTheLine,
+        is Question.FinishTheLine ->
+            when (kind) {
+                SlideKind.Question -> lineQuestionOf(question, session.fileFor(question.common.image))
+                SlideKind.Answer -> lineAnswerOf(question)
+            }
         is Question.MixedUpTitle,
         is Question.Emoji,
         is Question.MysteryStar,

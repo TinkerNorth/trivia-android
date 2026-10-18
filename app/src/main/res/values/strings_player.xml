@@ -24,6 +24,8 @@
     <string name="slide_fun_fact">FUN FACT</string>
     <!-- A who said it question shows the quote (%1$s) between the quote marks this language uses. -->
     <string name="slide_quote">“%1$s”</string>
+    <!-- Under a finish the line quote: who says it (%1$s) and in which film (%2$s), "Anna, Frozen". -->
+    <string name="slide_attribution">%1$s, %2$s</string>
     <!-- Shown for a kind of question this version cannot draw yet; the trivia plays on through it. -->
     <string name="slide_coming_soon">This round is coming soon</string>
 

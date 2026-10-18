@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    A finish the line question on the 960 by 540 artboard: the line on a quote card ringed in the
+    round's colour, with quote marks in two of its corners and its blank drawn as a gap to fill,
+    who says it under the card, and the question's pictogram in a medallion placed as on a true
+    or false question. Without a pictogram the medallion is gone and the column takes the whole
+    width; without a speaker or a film the card takes the attribution's place. Colours, fonts and
+    the blank come from the slide theme, in code.
+-->
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <include
+        android:id="@+id/medallion"
+        layout="@layout/view_slide_medallion"
+        android:layout_width="@dimen/slide_medallion_size"
+        android:layout_height="@dimen/slide_medallion_size"
+        android:layout_marginEnd="@dimen/slide_medallion_margin_end"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
+
+    <LinearLayout
+        android:id="@+id/column"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:layout_marginStart="@dimen/slide_margin_horizontal"
+        android:layout_marginTop="@dimen/slide_content_top"
+        android:layout_marginEnd="@dimen/slide_gap"
+        android:layout_marginBottom="@dimen/slide_content_bottom"
+        android:orientation="vertical"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toStartOf="@id/medallion"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_goneMarginEnd="@dimen/slide_margin_horizontal">
+
+        <FrameLayout
+            android:id="@+id/quoteCard"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1">
+
+            <ImageView
+                android:id="@+id/quoteOpen"
+                android:layout_width="@dimen/slide_quote_mark_size"
+                android:layout_height="@dimen/slide_quote_mark_size"
+                android:layout_gravity="top|start"
+                android:layout_margin="@dimen/slide_card_padding_small"
+                android:importantForAccessibility="no"
+                android:src="@drawable/ic_quote_open" />
+
+            <ImageView
+                android:id="@+id/quoteClose"
+                android:layout_width="@dimen/slide_quote_mark_size"
+                android:layout_height="@dimen/slide_quote_mark_size"
+                android:layout_gravity="bottom|end"
+                android:layout_margin="@dimen/slide_card_padding_small"
+                android:importantForAccessibility="no"
+                android:src="@drawable/ic_quote_close" />
+
+            <!-- The side padding keeps every line clear of the quote marks. -->
+            <TextView
+                android:id="@+id/line"
+                style="@style/TextAppearance.Trivia.Slide.Question"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:gravity="center"
+                android:paddingHorizontal="@dimen/slide_quote_padding_horizontal"
+                android:paddingVertical="@dimen/slide_card_padding"
+                app:autoSizeMaxTextSize="@dimen/text_slide_question"
+                app:autoSizeMinTextSize="@dimen/text_slide_question_min"
+                app:autoSizeTextType="uniform"
+                tools:text="Do you want to build a ____?" />
+        </FrameLayout>
+
+        <TextView
+            android:id="@+id/attribution"
+            style="@style/TextAppearance.Trivia.Slide.Recap"
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/slide_attribution_height"
+            android:layout_marginTop="@dimen/slide_gap_small"
+            android:gravity="center"
+            app:autoSizeMaxTextSize="@dimen/text_slide_recap"
+            app:autoSizeMinTextSize="@dimen/text_slide_recap_min"
+            app:autoSizeTextType="uniform"
+            tools:text="Anna, Frozen" />
+    </LinearLayout>
+</androidx.constraintlayout.widget.ConstraintLayout>

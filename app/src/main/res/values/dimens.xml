@@ -145,6 +145,11 @@
     <dimen name="slide_option_compact_padding_vertical">@dimen/size_4</dimen>
     <dimen name="slide_option_check_size">@dimen/size_36</dimen>
     <dimen name="slide_option_check_padding">@dimen/size_8</dimen>
+    <!-- Finish the line: the quote marks in the quote card's corners, the side padding that keeps
+         the line clear of them, and the attribution under the card (two lines at its smallest). -->
+    <dimen name="slide_quote_mark_size">@dimen/size_40</dimen>
+    <dimen name="slide_quote_padding_horizontal">@dimen/size_60</dimen>
+    <dimen name="slide_attribution_height">@dimen/size_56</dimen>
 
     <!-- ============================================================
          PLAYER OVERLAYS: the cards over the artboard (getting ready, ready,
@@ -185,6 +190,8 @@
     <dimen name="text_slide_option_compact">@dimen/text_22</dimen>
     <dimen name="text_slide_option_compact_min">@dimen/text_14</dimen>
     <dimen name="text_slide_letter">@dimen/text_32</dimen>
+    <!-- The full line on a finish the line answer may run to 260 characters beside a fun fact. -->
+    <dimen name="text_slide_line_min">@dimen/text_18</dimen>
     <dimen name="text_slide_verdict">@dimen/text_56</dimen>
     <dimen name="text_slide_verdict_min">@dimen/text_32</dimen>
     <dimen name="text_slide_recap">@dimen/text_24</dimen>

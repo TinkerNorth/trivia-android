@@ -14,7 +14,7 @@ fun roundIconOf(round: RoundKey): Int? =
         RoundKey.WhereInTheWorld -> R.drawable.ic_round_where_in_the_world
         RoundKey.WhoSaidIt -> R.drawable.ic_round_who_said_it
         RoundKey.TrueFalse -> R.drawable.ic_round_true_false
-        RoundKey.FinishTheLine,
+        RoundKey.FinishTheLine -> R.drawable.ic_round_finish_the_line
         RoundKey.MixedUpTitle,
         RoundKey.Emoji,
         RoundKey.MysteryStar,

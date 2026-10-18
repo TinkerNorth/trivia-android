@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The closing quote mark in the corner of a finish the line card: ic_quote_open turned half a
+     turn, tinted in code with the round's colour. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="@color/colorOnSurface"
+        android:pathData="M14.5,9.5A3,3 0,1 0,20.5 9.5A3,3 0,1 0,14.5 9.5ZM4.5,9.5A3,3 0,1 0,10.5 9.5A3,3 0,1 0,4.5 9.5Z" />
+    <path
+        android:pathData="M20.2,9.6C20.6,13.6 18.7,16.6 15,18.4M10.2,9.6C10.6,13.6 8.7,16.6 5,18.4"
+        android:strokeWidth="2.4"
+        android:strokeColor="@color/colorOnSurface"
+        android:strokeLineCap="round" />
+</vector>
