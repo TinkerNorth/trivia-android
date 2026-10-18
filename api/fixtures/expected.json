@@ -179,6 +179,31 @@
             }
         },
         {
+            "file": "valid/catalog-longest-text.json",
+            "kind": "catalog",
+            "schemaValid": true,
+            "client": {
+                "outcome": "Ok", "packs": 1, "themes": 0, "audio": 0,
+                "resolvedUrls": {
+                    "/packs/0/url": "https://example.com/v1/pack-longest-text.json",
+                    "/packs/0/cover": "https://example.com/sample/v1/media/movie-night/cover.png"
+                }
+            }
+        },
+        {
+            "file": "valid/pack-longest-text.json",
+            "kind": "pack",
+            "schemaValid": true,
+            "client": {
+                "outcome": "Ok", "questions": 12,
+                "portraits": { "longest-mystery-star": "Placeholder" },
+                "resolvedUrls": {
+                    "/questions/0/image": "https://example.com/sample/v1/media/movie-night/fish.png",
+                    "/questions/10/images/7": "https://example.com/sample/v1/media/movie-night/emoji/26a1.png"
+                }
+            }
+        },
+        {
             "file": "valid/pack-unknown-type.json",
             "kind": "pack",
             "schemaValid": true,

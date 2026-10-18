@@ -1,0 +1,147 @@
+{
+    "schemaVersion": 1,
+    "id": "longest-text",
+    "title": "Sample: the longest texts that every slide must show in full",
+    "credits": [
+        "Questions written for the longest-text fixture of the Trivia contract, public domain (CC0 1.0). The pictograms and emoji pictures both come from the sample, which credits them under the same licences."
+    ],
+    "questions": [
+        {
+            "id": "longest-standard",
+            "type": "multiple_choice",
+            "round": "standard",
+            "prompt": "In the film about a little clownfish who gets lost far from home, which of these does his worried father meet first as he swims across the wide ocean to find his little son and to bring him back home?",
+            "options": [
+                "A chatty blue tang who forgets almost everything she is told",
+                "A great white shark who says that fish are friends, not food",
+                "Some surfer turtles riding the great East Australian Current",
+                "A kind old pelican who swoops over the bay with news of Nemo"
+            ],
+            "answer": 3,
+            "funFact": "The film's makers spent months studying real reef fish, and some of the animators even took diving lessons, so that the light, the water and the way each fish moves would look right on the screen when families sat down to watch it together.",
+            "movie": "Finding Nemo, the story of a small clownfish lost in the sea",
+            "image": "../../sample/v1/media/movie-night/fish.png"
+        },
+        {
+            "id": "longest-who-said-it",
+            "type": "multiple_choice",
+            "round": "who_said_it",
+            "prompt": "Just keep swimming, just keep swimming, just keep swimming, swimming, swimming. What do we do? We swim, swim, swim. When life gets you down, do you know what you have got to do? You just keep on going",
+            "options": [
+                "Dory, the forgetful blue tang who helps Marlin look for Nemo",
+                "Marlin, the careful clownfish who swims the sea to find Nemo",
+                "Crush, the relaxed old sea turtle who rides the current home"
+            ],
+            "answer": 0,
+            "funFact": "The song comes back again and again in the film, and the actor who voiced the forgetful fish made up several of its own little tunes on the spot while she was recording, so the animators drew new scenes to fit the funniest of all her takes.",
+            "movie": "Finding Nemo, the story of a small clownfish lost in the sea",
+            "image": "../../sample/v1/media/movie-night/rocket.png"
+        },
+        {
+            "id": "longest-odd-one-out",
+            "type": "multiple_choice",
+            "round": "odd_one_out",
+            "prompt": "Which of these two is not one of the toys who set off on the long trip across town, to rescue their best cowboy friend from the collector's flat before he is packed away and sent to a museum far away?",
+            "options": [
+                "Rex, the nervous green dinosaur who worries about everything",
+                "A tall robot from another film who has never met them at all"
+            ],
+            "answer": 1,
+            "funFact": "In the second film the toys cross a busy road hidden under orange traffic cones, a scene the story team acted out in the studio car park, to find out how slowly a whole group of cones could creep across a road before anyone would spot them."
+        },
+        {
+            "id": "longest-where",
+            "type": "multiple_choice",
+            "round": "where_in_the_world",
+            "prompt": "Where in the world does the little rat who dreams of becoming a great chef get his chance to cook, after he is washed down the drains of the city and he comes up right next to a well-known restaurant?",
+            "options": [
+                "In a tiny cafe on a quiet street in the heart of Rome, Italy",
+                "In a grand restaurant beside the river in the heart of Paris",
+                "In a busy diner on a crowded street corner of Manhattan, USA",
+                "In a tiny bakery on a steep hill above the harbour of Lisbon"
+            ],
+            "answer": 1,
+            "funFact": "To get the kitchen right, the film's makers ate at some of the most famous restaurants in Paris, and even spent time working with real chefs, watching how they chopped, stirred and tasted every dish before it went out to the diners waiting."
+        },
+        {
+            "id": "longest-true-false",
+            "type": "true_false",
+            "statement": "In the film about the lion cub who will one day be king, his father teaches him that everything the light touches is their kingdom, and that a good king respects all creatures, great and small, alike.",
+            "answer": true,
+            "funFact": "The animators visited a nature reserve in Kenya to study real lions, and a pair of lions even came to the studio so that the artists could sketch the way they walked, slept and yawned while the team sat watching quietly from behind a fence.",
+            "image": "../../sample/v1/media/movie-night/crown.png"
+        },
+        {
+            "id": "longest-finish-the-line",
+            "type": "finish_the_line",
+            "line": "Do you want to build a big jolly snowman with a long carrot nose and coal buttons? Come on, let's go and play, we used to be the best of friends and now we're not, so come on out and let's build ____.",
+            "answer": "a big jolly snowman with a long carrot nose and coal buttons",
+            "speaker": "Anna, the little princess, singing at her sister Elsa's door",
+            "movie": "Frozen, the film about two sisters and a kingdom made of ice",
+            "funFact": "The song was written in just a few days, and the songwriters, a married couple, tried out every verse by singing it to each other at their kitchen table until it made them both laugh and cry in the right places, then recorded it on a phone.",
+            "image": "../../sample/v1/media/movie-night/snowflake.png"
+        },
+        {
+            "id": "longest-full-line",
+            "type": "finish_the_line",
+            "line": "Would you like to make a big jolly snowman with a long carrot nose and coal buttons? Come on, let's go and play, we used to be best friends and now we are not, so come on out and let's build ____ now.",
+            "answer": "a big jolly snowman with a long carrot nose and coal buttons",
+            "fullLine": "Would you like to make a big jolly snowman with a long carrot nose and coal buttons? Come on, let's go and play, we used to be best friends and now we are not, so come on out and let's build a big jolly snowman with a long carrot nose and coal buttons too now.",
+            "speaker": "Anna, the little princess, singing at her sister Elsa's door",
+            "movie": "Frozen, the film about two sisters and a kingdom made of ice",
+            "funFact": "In the first ideas for the story, the older sister was the villain, but after the songwriters wrote a song about her hiding her powers, the team fell in love with her and rewrote the story so that the two sisters save each other in the end."
+        },
+        {
+            "id": "longest-mixed-up-title",
+            "type": "mixed_up_title",
+            "title": "THE 101 AMAZING DALMATIANS' PUPPIES!",
+            "hint": "Lots of spotty pups, a lady in a fur coat who wants them all for herself, and the brave parents who save them in the end",
+            "funFact": "The animators had to draw every spot on every puppy in every frame of the film, millions of spots in all, so the studio built a special camera system to copy the drawings onto film quickly enough to finish the film in time for its premiere."
+        },
+        {
+            "id": "longest-one-word-title",
+            "type": "mixed_up_title",
+            "title": "SUPERCALIFRAGILISTICEXPIALIDOCIO",
+            "hint": "The first part of a very long word that a magic nanny sings about when she takes her two children inside a chalk drawing"
+        },
+        {
+            "id": "longest-emoji-text",
+            "type": "emoji",
+            "emoji": "🐀🐁🐂🐃🐄🐅🐆🐇🐈🐉🐊🐋🐌🐍🐎🐏🐐🐑🐒🐓🐔🐕🐖🐗🐘🐙🐚🐛🐜🐝🐞🐟🐠🐡🐢🐣🐤🐥🐦🐧🐨🐩🐪🐫🐬🐭🐮🐯🐰🐱🐲🐳🐴🐵🐶🐷🐸🐹🐺🐻🐼🐽🐾🎈",
+            "answer": "The Very Long Story of Every Animal Invited to the Big Party",
+            "funFact": "Every animal in this row is one of the emoji that phones and televisions have been able to show since the very first emoji set, so even an old television in the living room should really draw them all as pictures rather than as empty boxes."
+        },
+        {
+            "id": "longest-emoji-pictures",
+            "type": "emoji",
+            "emoji": "🏎️⚡🏎️⚡🏎️⚡🏎️⚡",
+            "images": [
+                "../../sample/v1/media/movie-night/emoji/1f3ce.png",
+                "../../sample/v1/media/movie-night/emoji/26a1.png",
+                "../../sample/v1/media/movie-night/emoji/1f3ce.png",
+                "../../sample/v1/media/movie-night/emoji/26a1.png",
+                "../../sample/v1/media/movie-night/emoji/1f3ce.png",
+                "../../sample/v1/media/movie-night/emoji/26a1.png",
+                "../../sample/v1/media/movie-night/emoji/1f3ce.png",
+                "../../sample/v1/media/movie-night/emoji/26a1.png"
+            ],
+            "answer": "Racing Cars & Lightning Bolts: The Fastest Film in the World",
+            "funFact": "The pictures in this row are the most an emoji question may have, eight in total, made from the same two emoji pictures over and over, so the row shows how small each picture becomes when a pack fills every last place it is allowed to fill."
+        },
+        {
+            "id": "longest-mystery-star",
+            "type": "mystery_star",
+            "name": "Neil Alden Armstrong, the first person to walk upon the Moon",
+            "clues": [
+                "I was a test pilot before I joined the space programme, and I flew the X-15 rocket plane out to the edge of outer space.",
+                "In 1966 I flew on Gemini 8 and docked two spacecraft together in orbit for the first time, then got us safely back home.",
+                "In July 1969 I was the commander of Apollo 11, and I was the first person to step out of the lunar lander onto the Moon."
+            ],
+            "reveal": "He stepped onto the Moon on 20 July 1969, and his very first words were heard by hundreds of millions of people at home.",
+            "funFact": "His boot prints are still on the Moon today, because there is no wind or rain there to blow them away or to wash them out, so the very first steps anyone ever took on another world should still look just as they did when he left them there.",
+            "portrait": {
+                "credit": "The longest credit a portrait may have. This one names no pictures at all, so the app draws a question mark medallion on the question slide and shows only the star's name on the answer slide, instead."
+            }
+        }
+    ]
+}

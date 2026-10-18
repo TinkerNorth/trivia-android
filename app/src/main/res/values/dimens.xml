@@ -202,11 +202,13 @@
     <dimen name="text_slide_letter">@dimen/text_32</dimen>
     <!-- The full line on a finish the line answer may run to 260 characters beside a fun fact. -->
     <dimen name="text_slide_line_min">@dimen/text_18</dimen>
-    <!-- Emoji shown as text, sized down to fit their box: on the question, and smaller on the answer. -->
+    <!-- Emoji shown as text, sized down to fit their box: on the question, and smaller on the answer.
+         The smallest sizes let the longest emoji text (64 emoji) fit: four rows in the question's
+         box, two in the answer's row. -->
     <dimen name="text_slide_emoji">@dimen/text_96</dimen>
-    <dimen name="text_slide_emoji_min">@dimen/text_40</dimen>
+    <dimen name="text_slide_emoji_min">@dimen/text_28</dimen>
     <dimen name="text_slide_emoji_small">@dimen/text_40</dimen>
-    <dimen name="text_slide_emoji_small_min">@dimen/text_24</dimen>
+    <dimen name="text_slide_emoji_small_min">@dimen/text_18</dimen>
     <dimen name="text_slide_verdict">@dimen/text_56</dimen>
     <dimen name="text_slide_verdict_min">@dimen/text_32</dimen>
     <dimen name="text_slide_recap">@dimen/text_24</dimen>

@@ -1,0 +1,16 @@
+{
+    "schemaVersion": 1,
+    "packs": [
+        {
+            "id": "longest-text",
+            "title": "Sample: the longest texts that every slide must show in full",
+            "description": "Every kind of question with every piece of its text at the longest length the contract allows, to check on a real screen that no slide ever cuts text off, whatever device it is, held either way round.",
+            "url": "pack-longest-text.json",
+            "questionCount": 12,
+            "language": "en",
+            "audience": "Anyone checking that slides fit all text",
+            "cover": "../../sample/v1/media/movie-night/cover.png",
+            "updated": "2026-10-17"
+        }
+    ]
+}

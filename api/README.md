@@ -154,6 +154,25 @@ A document that is valid against the schemas is never rejected by the app.
 To add a case, add a file to `valid/` or `invalid/` with one concern, give
 it an entry in `expected.json`, and run the three checks.
 
+### The longest text on a screen
+
+`valid/pack-longest-text.json` holds every kind of question with every
+piece of its text at the longest length the contract allows (it borrows
+the sample's pictures), and `valid/catalog-longest-text.json` lists it.
+To see on a device that no slide cuts any of it off, serve the whole `api/`
+folder, forward the port, and open the pack from a debug build:
+
+```sh
+python3 -m http.server 8787 --bind 127.0.0.1 --directory api
+adb reverse tcp:8787 tcp:8787
+adb shell am start -n com.tinkernorth.trivia/.debug.DebugLaunchActivity \
+    --es server http://127.0.0.1:8787/fixtures/valid/catalog-longest-text.json \
+    --es pack longest-text
+```
+
+The server address may name a catalog file, so the fixture's catalog works
+without a `v1/` folder around it.
+
 ## Sample media
 
 | Files | Source | Licence |
