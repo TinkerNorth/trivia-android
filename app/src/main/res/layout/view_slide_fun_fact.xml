@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    The fun fact under an answer: the FUN FACT eyebrow over the fact, on a card painted in code
+    from the slide theme. The include site sizes it, usually to the height the answer leaves,
+    and the card is gone when the question has no fun fact.
+-->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:paddingHorizontal="@dimen/slide_card_padding"
+    android:paddingVertical="@dimen/slide_card_padding_small">
+
+    <TextView
+        android:id="@+id/funFactLabel"
+        style="@style/TextAppearance.Trivia.Slide.Label"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="@string/slide_fun_fact" />
+
+    <!-- The last child of a vertical LinearLayout: match_parent fills the height the label
+         leaves, without a second weight inside the include site's own. -->
+    <TextView
+        android:id="@+id/funFact"
+        style="@style/TextAppearance.Trivia.Slide.FunFact"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:layout_marginTop="@dimen/slide_gap_small"
+        android:gravity="top|start"
+        app:autoSizeMaxTextSize="@dimen/text_slide_fun_fact"
+        app:autoSizeMinTextSize="@dimen/text_slide_fun_fact_min"
+        app:autoSizeTextType="uniform"
+        tools:text="Mufasa's younger brother is Scar." />
+</LinearLayout>

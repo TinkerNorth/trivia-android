@@ -81,35 +81,11 @@
             tools:text="@string/slide_verdict_true" />
     </FrameLayout>
 
-    <LinearLayout
+    <include
         android:id="@+id/funFactCard"
+        layout="@layout/view_slide_fun_fact"
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_marginTop="@dimen/slide_gap"
-        android:layout_weight="1"
-        android:orientation="vertical"
-        android:paddingHorizontal="@dimen/slide_card_padding"
-        android:paddingVertical="@dimen/slide_card_padding_small">
-
-        <TextView
-            android:id="@+id/funFactLabel"
-            style="@style/TextAppearance.Trivia.Slide.Label"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="@string/slide_fun_fact" />
-
-        <!-- The last child of a vertical LinearLayout: match_parent fills the height its siblings
-             leave, without a second weight inside the card's own. -->
-        <TextView
-            android:id="@+id/funFact"
-            style="@style/TextAppearance.Trivia.Slide.FunFact"
-            android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:layout_marginTop="@dimen/slide_gap_small"
-            android:gravity="top|start"
-            app:autoSizeMaxTextSize="@dimen/text_slide_fun_fact"
-            app:autoSizeMinTextSize="@dimen/text_slide_fun_fact_min"
-            app:autoSizeTextType="uniform"
-            tools:text="Mufasa's younger brother is Scar." />
-    </LinearLayout>
+        android:layout_weight="1" />
 </LinearLayout>

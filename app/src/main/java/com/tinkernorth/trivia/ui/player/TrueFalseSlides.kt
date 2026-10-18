@@ -6,7 +6,6 @@ package com.tinkernorth.trivia.ui.player
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import androidx.core.view.isVisible
 import com.tinkernorth.trivia.R
 import com.tinkernorth.trivia.databinding.ViewSlideTrueFalseAnswerBinding
 import com.tinkernorth.trivia.databinding.ViewSlideTrueFalseQuestionBinding
@@ -24,6 +23,7 @@ class TrueFalseQuestionBinder(
     private val statement = SlideText(binding.statement, display = false)
     private val trueLabel = SlideText(binding.choiceTrueLabel, display = false)
     private val falseLabel = SlideText(binding.choiceFalseLabel, display = false)
+    private val medallion = MedallionPart(binding.medallion)
 
     override val root: View get() = binding.root
 
@@ -42,9 +42,7 @@ class TrueFalseQuestionBinder(
         binding.choiceFalse.paintCard(colors.incorrect)
         binding.choiceFalseIcon.paintIcon(colors.onIncorrect)
         falseLabel.paint(colors.onIncorrect, style)
-        binding.medallion.paintDisc(colors.surface, colors.rounds.getValue(slide.round))
-        binding.medallion.isVisible = content.pictogram != null
-        style.media.picture(binding.pictogram, content.pictogram, binding.pictogram::setImageBitmap)
+        medallion.bind(content.pictogram, colors.rounds.getValue(slide.round), style)
     }
 }
 
@@ -61,8 +59,7 @@ class TrueFalseAnswerBinder(
     private val recap = SlideText(binding.recap, display = false)
     private val verdict = SlideText(binding.verdictLabel, display = false)
     private val badge = SlideText(binding.verdictBadge, display = true)
-    private val funFactLabel = SlideText(binding.funFactLabel, display = true)
-    private val funFact = SlideText(binding.funFact, display = false)
+    private val funFact = FunFactPart(binding.funFactCard)
 
     override val root: View get() = binding.root
 
@@ -84,10 +81,6 @@ class TrueFalseAnswerBinder(
         binding.verdictBadge.paintPill(colors.accent)
         badge.paint(colors.onAccent, style)
         badge.view.setText(if (content.answer) R.string.slide_verdict_true else R.string.slide_verdict_false)
-        binding.funFactCard.isVisible = content.funFact != null
-        binding.funFactCard.paintCard(colors.surface, colors.surfaceStroke)
-        funFactLabel.paint(colors.muted, style)
-        funFact.paint(colors.onSurface, style)
-        funFact.view.text = content.funFact
+        funFact.bind(content.funFact, style)
     }
 }
