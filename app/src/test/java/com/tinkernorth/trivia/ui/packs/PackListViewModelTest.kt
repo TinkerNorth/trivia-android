@@ -268,14 +268,32 @@ class PackListViewModelTest {
             assertEquals(emptyList<Any>(), screen.rig.preparations.requests)
         }
 
-    // Answers every request at once with what [answers] holds for its URL.
+    @Test
+    fun `only a server elsewhere on the local network needs the host's permission`() =
+        runTest {
+            val screen = screen()
+            assertFalse(screen.viewModel.serverNeedsLocalNetworkPermission)
+
+            servers.setAddress("https://192.168.1.20")
+            assertTrue(screen.viewModel.serverNeedsLocalNetworkPermission)
+
+            servers.setAddress("https://trivia.local")
+            assertTrue(screen.viewModel.serverNeedsLocalNetworkPermission)
+
+            // This device, which is where a development server appears through adb reverse, is not gated.
+            servers.setAddress("https://127.0.0.1:8787")
+            assertFalse(screen.viewModel.serverNeedsLocalNetworkPermission)
+        }
+
+    // Answers every request at once with what [answers] holds for its URL, and any other as a server
+    // that sent something unexpected.
     private class AnsweringGateway : CatalogGateway {
         val answers = mutableMapOf<String, CatalogFetch>()
         val requested = mutableListOf<String>()
 
         override suspend fun fetchCatalog(catalogUrl: String): CatalogFetch {
             requested += catalogUrl
-            return checkNotNull(answers[catalogUrl]) { "nothing to answer for $catalogUrl" }
+            return answers[catalogUrl] ?: CatalogFetch.Failed(CatalogProblem.UnexpectedResponse)
         }
     }
 }

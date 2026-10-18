@@ -5,6 +5,7 @@ package com.tinkernorth.trivia.ui.packs
 
 import android.os.Bundle
 import android.view.View
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
 import androidx.appcompat.app.AlertDialog
 import androidx.core.view.doOnNextLayout
@@ -14,6 +15,8 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import com.tinkernorth.trivia.R
 import com.tinkernorth.trivia.databinding.ActivityPackListBinding
 import com.tinkernorth.trivia.source.media.CoverLoader
+import com.tinkernorth.trivia.source.system.LOCAL_NETWORK_PERMISSION
+import com.tinkernorth.trivia.source.system.hasLocalNetworkPermission
 import com.tinkernorth.trivia.ui.common.BaseScreenActivity
 import com.tinkernorth.trivia.ui.common.ContextStringLookup
 import com.tinkernorth.trivia.ui.common.TriviaNavigator
@@ -30,6 +33,9 @@ import javax.inject.Inject
  * PackListViewModel's state. Picking a pack opens the player on its preparation (after asking, when a
  * trivia is kept for later), and leaving the player while it prepares comes back here.
  *
+ * A server elsewhere on the local network needs the host's permission on Android 17 and later, so it
+ * is asked for before the list loads and again on Retry; refused, the list says how to allow it.
+ *
  * The focus goes where the state that just came up puts it: the first card once the list first shows,
  * Retry when the list cannot load (or the first button left when trying again cannot help), and Open
  * settings when the server lists nothing.
@@ -45,6 +51,9 @@ class PackListActivity : BaseScreenActivity() {
     private var shownContent: Class<out PackListContent>? = null
     private var replaceDialog: AlertDialog? = null
 
+    // Whatever the host answers, the list loads: refused, it says why and how to allow it.
+    private val localNetworkPermission = registerForActivityResult(ActivityResultContracts.RequestPermission()) { viewModel.refresh() }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         binding = setScaffoldContent(ActivityPackListBinding::inflate)
@@ -52,7 +61,7 @@ class PackListActivity : BaseScreenActivity() {
         bindList()
         bindButtons()
         // Opened rather than made again: the list is fetched afresh (revalidated, so usually a 304).
-        if (savedInstanceState == null) viewModel.refresh()
+        if (savedInstanceState == null) loadPacks()
         observeWhileStarted(viewModel.uiState, ::render)
     }
 
@@ -69,9 +78,17 @@ class PackListActivity : BaseScreenActivity() {
     }
 
     private fun bindButtons() {
-        binding.btnRetry.setOnClickListener { viewModel.refresh() }
+        binding.btnRetry.setOnClickListener { loadPacks() }
         binding.btnUseDefault.setOnClickListener { viewModel.useDefaultServer() }
         binding.btnOpenSettings.setOnClickListener { nav.toSettings() }
+    }
+
+    private fun loadPacks() {
+        if (viewModel.serverNeedsLocalNetworkPermission && !hasLocalNetworkPermission(this)) {
+            localNetworkPermission.launch(LOCAL_NETWORK_PERMISSION)
+        } else {
+            viewModel.refresh()
+        }
     }
 
     private fun pick(card: PackCard) {

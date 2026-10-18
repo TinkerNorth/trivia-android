@@ -13,6 +13,7 @@ import com.tinkernorth.trivia.source.session.SessionCoordinator
 import com.tinkernorth.trivia.source.store.ServerState
 import com.tinkernorth.trivia.source.store.ServerStore
 import com.tinkernorth.trivia.source.store.SessionStore
+import com.tinkernorth.trivia.source.system.needsLocalNetworkPermission
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -51,6 +52,12 @@ class PackListViewModel internal constructor(
     val uiState: StateFlow<PackListUiState> =
         combine(catalog.state, servers.state, replace, ::uiStateOf)
             .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), currentState())
+
+    /**
+     * True when the server is elsewhere on the local network, which Android 17 and later let the app
+     * reach only once the host allows it.
+     */
+    val serverNeedsLocalNetworkPermission: Boolean get() = needsLocalNetworkPermission(servers.state.value.catalogUrl)
 
     /** Loads the current server's packs, unless a load is already under way. */
     fun refresh() = catalog.refresh()
