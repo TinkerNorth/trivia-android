@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A section's eyebrow in the licences list; not focusable, the remote moves from card to card. -->
+<TextView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/tvLicenseSection"
+    style="@style/TextAppearance.Trivia.Label"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginTop="@dimen/licenses_section_gap"
+    android:layout_marginBottom="@dimen/licenses_row_gap"
+    android:accessibilityHeading="true"
+    tools:targetApi="28"
+    tools:text="LIBRARIES" />

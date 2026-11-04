@@ -79,6 +79,14 @@
             android:configChanges="keyboard|keyboardHidden|navigation"
             android:parentActivityName=".ui.settings.SettingsActivity" />
 
+        <activity
+            android:name=".ui.licenses.LicenseTextActivity"
+            android:exported="false"
+            android:resizeableActivity="true"
+            android:theme="@style/Theme.Trivia"
+            android:configChanges="keyboard|keyboardHidden|navigation"
+            android:parentActivityName=".ui.licenses.LicensesActivity" />
+
         <!-- Declared once here; each distribution flavor (src/github, src/play) brings its own class. -->
         <activity
             android:name=".ui.donate.DonateActivity"

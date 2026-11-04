@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- One block of a licence text; blocks follow one another with no gap, so the text reads as one. -->
+<TextView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/tvTextBlock"
+    style="@style/TextAppearance.Trivia.Body"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    tools:text="SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007" />

@@ -28,10 +28,12 @@
     <!-- Web addresses the app shows. Not translated: each page lives at one address. -->
     <string name="url_privacy_policy" translatable="false">https://trivia.tinkernorth.com/privacy/</string>
     <string name="url_source_code" translatable="false">https://github.com/TinkerNorth/trivia-android</string>
+    <string name="url_cc_by_4" translatable="false">https://creativecommons.org/licenses/by/4.0/</string>
+    <string name="url_apache_2" translatable="false">https://www.apache.org/licenses/LICENSE-2.0</string>
 
-    <!-- Screen titles: Settings (activity_settings.xml, its words in strings_settings.xml), and
-         the screens on their way, Support (activity_donate.xml) and Open source licences
-         (activity_licenses.xml), which show their title and the line below. -->
+    <!-- Screen titles: Settings (activity_settings.xml, its words in strings_settings.xml), Open
+         source licences (activity_licenses.xml, strings_licenses.xml), and the screen on its way,
+         Support (activity_donate.xml), which shows its title and the line below. -->
     <string name="settings_title">Settings</string>
     <string name="donate_title">Support Trivia</string>
     <string name="licenses_title">Open source licences</string>

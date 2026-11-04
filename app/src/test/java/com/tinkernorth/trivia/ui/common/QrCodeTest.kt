@@ -12,6 +12,8 @@ import com.google.zxing.qrcode.QRCodeReader
 import com.google.zxing.qrcode.decoder.ErrorCorrectionLevel
 import com.google.zxing.qrcode.encoder.Encoder
 import com.tinkernorth.trivia.architecture.testing.appModuleDir
+import com.tinkernorth.trivia.core.content.APP_JSON
+import com.tinkernorth.trivia.ui.licenses.LicenseManifest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
@@ -29,6 +31,7 @@ class QrCodeTest {
 
         assertTrue(addresses.toString(), PRIVACY in addresses)
         assertTrue(addresses.toString(), SOURCE in addresses)
+        assertTrue(addresses.toString(), "https://www.apache.org/licenses/LICENSE-2.0.txt" in addresses)
     }
 
     @Test
@@ -103,12 +106,22 @@ class QrCodeTest {
         return BinaryBitmap(HybridBinarizer(RGBLuminanceSource(side, side, pixels)))
     }
 
-    // Every url_* string in every source set: the addresses the app shows and opens.
-    private fun webAddresses(): Set<String> =
+    // The addresses the app shows and opens: every url_* string in every source set, and every licence
+    // address in the flavors' licences lists.
+    private fun webAddresses(): Set<String> = urlStringsInSources() + licenseAddresses()
+
+    private fun urlStringsInSources(): Set<String> =
         File(appModuleDir(), "src")
             .walkTopDown()
             .filter(::isStringsFile)
             .flatMap(::urlStrings)
+            .toSet()
+
+    private fun licenseAddresses(): Set<String> =
+        listOf("github", "play")
+            .map { File(appModuleDir(), "src/$it/assets/licenses/licenses.json").readText() }
+            .flatMap { APP_JSON.decodeFromString(LicenseManifest.serializer(), it).libraries }
+            .flatMap { library -> library.licenses.mapNotNull { it.url } }
             .toSet()
 
     private fun isStringsFile(file: File): Boolean {

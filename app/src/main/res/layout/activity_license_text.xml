@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    A licence or notice in full, under its credit's name: the text in blocks in one list, which holds
+    the focus and scrolls with the D-pad. The scroll bar stays up, so a viewer sees how far along the
+    text they are.
+-->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical">
+
+    <com.google.android.material.appbar.MaterialToolbar
+        android:id="@+id/toolbar"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content" />
+
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/licenseText"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:clipToPadding="false"
+        android:descendantFocusability="blocksDescendants"
+        android:fadeScrollbars="false"
+        android:focusable="true"
+        android:paddingHorizontal="@dimen/spacing_6xl"
+        android:paddingVertical="@dimen/spacing_md"
+        android:scrollbars="vertical" />
+</LinearLayout>

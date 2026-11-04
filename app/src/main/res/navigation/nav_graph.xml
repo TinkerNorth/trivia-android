@@ -49,6 +49,18 @@
         android:name="com.tinkernorth.trivia.ui.licenses.LicensesActivity"
         android:label="@string/licenses_title" />
 
+    <activity
+        android:id="@+id/licenseTextActivity"
+        android:name="com.tinkernorth.trivia.ui.licenses.LicenseTextActivity"
+        android:label="@string/licenses_title">
+        <argument
+            android:name="extra_asset_path"
+            app:argType="string" />
+        <argument
+            android:name="extra_title"
+            app:argType="string" />
+    </activity>
+
     <!-- ═══ SUPPORT ════════════════════════════════════════════════════
          One class name, two implementations: each distribution flavor
          (src/github, src/play) brings its own DonateActivity. -->

@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Open source licences (activity_licenses.xml, titled licenses_title): what the app bundles,
+         then the libraries it is built with, each with its licence by name and the licence's web
+         address as plain text. Picking a credit opens its licence, as a text bundled with the app or
+         as the licence's web page (on a TV, its QR code first). Section headers are eyebrows, written
+         in capitals. -->
+    <string name="licenses_section_media">BUNDLED MEDIA AND MODELS</string>
+    <string name="licenses_section_libraries">LIBRARIES</string>
+
+    <!-- The typefaces of the app's own text; their names are not translated. -->
+    <string name="licenses_inter" translatable="false">Inter</string>
+    <string name="licenses_roboto_mono" translatable="false">Roboto Mono</string>
+    <string name="licenses_font_about">Typeface</string>
+    <!-- The music that plays when a pack brings none of its own; the line under it is
+         player_bundled_music_credit. -->
+    <string name="licenses_music">Default music</string>
+    <string name="licenses_model">Selfie segmentation model</string>
+    <string name="licenses_model_about">MediaPipe Selfie Segmentation by Google, which cuts portraits out on the device.</string>
+    <string name="licenses_litert_notices">LiteRT third-party notices</string>
+    <string name="licenses_litert_notices_about">The notices of the open source code inside LiteRT, the on-device runtime that runs the model.</string>
+
+    <!-- Licences by the names they give themselves. -->
+    <string name="licenses_ofl" translatable="false">SIL Open Font License 1.1</string>
+    <string name="licenses_cc_by_4" translatable="false">Creative Commons Attribution 4.0</string>
+    <string name="licenses_apache_2" translatable="false">Apache License 2.0</string>
+</resources>

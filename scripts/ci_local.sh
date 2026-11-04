@@ -46,6 +46,12 @@ fi
 step "ktlint + detekt"
 $GRADLE :app:ktlintCheck :app:detekt $GRADLE_ARGS
 
+# Each flavor's licences screen reads a committed list of the libraries it ships; it must match the
+# dependencies, so a version bump without a fresh list fails here. Run on its own: resolving the POMs
+# keeps Gradle from caching the configuration of the run.
+step "Licences lists (checkLicenseManifests)"
+$GRADLE :app:checkLicenseManifests $GRADLE_ARGS
+
 step "Android lint (github + play flavors)"
 $GRADLE :app:lintGithubDebug :app:lintPlayDebug $GRADLE_ARGS
 

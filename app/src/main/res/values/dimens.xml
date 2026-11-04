@@ -86,6 +86,13 @@
     <dimen name="settings_chip_gap">@dimen/size_12</dimen>
 
     <!-- ============================================================
+         LICENCES (activity_licenses.xml): the room above a section's
+         eyebrow, and under the eyebrow and each credit.
+         ============================================================ -->
+    <dimen name="licenses_section_gap">@dimen/size_24</dimen>
+    <dimen name="licenses_row_gap">@dimen/size_12</dimen>
+
+    <!-- ============================================================
          DIALOG CONTENT: a dialog's own view (the server dialog's address
          field) lines up with the title Material draws above it.
          ============================================================ -->

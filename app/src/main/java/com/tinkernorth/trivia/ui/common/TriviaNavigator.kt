@@ -13,6 +13,7 @@ import androidx.navigation.NavGraphNavigator
 import androidx.navigation.NavInflater
 import androidx.navigation.NavigatorProvider
 import com.tinkernorth.trivia.R
+import com.tinkernorth.trivia.ui.licenses.LicenseTextActivity
 import com.tinkernorth.trivia.ui.menu.MainActivity
 
 // Activity destinations can't carry <action> children, so navigate by destination id, not action id.
@@ -68,6 +69,19 @@ class TriviaNavigator(
 
     fun toLicenses() {
         go(R.id.licensesActivity)
+    }
+
+    /** A licence text bundled with the app, at [assetPath] in the assets, titled with what it credits. */
+    fun toLicenseText(
+        assetPath: String,
+        title: String,
+    ) {
+        val args =
+            Bundle().apply {
+                putString(LicenseTextActivity.EXTRA_ASSET_PATH, assetPath)
+                putString(LicenseTextActivity.EXTRA_TITLE, title)
+            }
+        go(R.id.licenseTextActivity, args)
     }
 
     fun toDonate() {
