@@ -61,6 +61,14 @@ $GRADLE :app:testGithubDebugUnitTest :app:testPlayDebugUnitTest $GRADLE_ARGS
 step "Assemble debug APKs (github + play flavors)"
 $GRADLE :app:assembleGithubDebug :app:assemblePlayDebug $GRADLE_ARGS
 
+# R8 shrinks and renames release code, which breaks what reaches classes by name only on a device (the
+# segmentation runtime's native layer, kotlinx.serialization's serializers), so both flavors' release
+# builds run here, minified exactly as shipped. The signing variables are dropped: the gate never needs
+# a keystore, and the APKs it leaves are unsigned.
+step "Assemble minified release APKs, unsigned (github + play flavors)"
+env -u TRIVIA_KEYSTORE_FILE -u TRIVIA_KEYSTORE_PASSWORD -u TRIVIA_KEY_ALIAS -u TRIVIA_KEY_PASSWORD \
+  $GRADLE :app:assembleGithubRelease :app:assemblePlayRelease $GRADLE_ARGS
+
 if [ "$INSTRUMENTED" -eq 0 ]; then
   echo ""; echo "=== instrumented tests skipped (--no-instrumented) ==="
   echo "All non-instrumented gates passed."

@@ -273,3 +273,9 @@ backup and device transfer.
 - Dish's crash reports switch takes the focus itself. Trivia's card does,
   with the brand focus treatment, and speaks to a screen reader as the
   switch.
+- Dish builds its release variants only when it publishes a release.
+  Trivia's local gate (`scripts/ci_local.sh`) builds both flavors'
+  release APKs on every run, minified exactly as shipped but unsigned,
+  because R8 breaks code that is reached by name only when it runs on a
+  device: the on-device segmentation runtime's native layer and
+  kotlinx.serialization's serializers.
