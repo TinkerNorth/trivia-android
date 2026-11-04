@@ -12,6 +12,7 @@ import com.tinkernorth.trivia.core.net.ServerAddress
 import com.tinkernorth.trivia.databinding.ActivityDebugLaunchBinding
 import com.tinkernorth.trivia.source.catalog.CatalogSource
 import com.tinkernorth.trivia.source.catalog.CatalogState
+import com.tinkernorth.trivia.source.catalog.isSettled
 import com.tinkernorth.trivia.source.session.SessionCoordinator
 import com.tinkernorth.trivia.source.store.ServerStore
 import com.tinkernorth.trivia.ui.common.BaseScreenActivity
@@ -70,7 +71,7 @@ class DebugLaunchActivity : BaseScreenActivity() {
     }
 
     private suspend fun startPack(packId: String) {
-        when (val loaded = catalog.state.first(::isLoaded)) {
+        when (val loaded = catalog.state.first { it.isSettled }) {
             is CatalogState.Ready -> {
                 val entry = loaded.catalog.packs.firstOrNull { it.id == packId && !it.disabled }
                 if (entry == null) {
@@ -84,9 +85,6 @@ class DebugLaunchActivity : BaseScreenActivity() {
             CatalogState.Idle, CatalogState.Loading -> Unit
         }
     }
-
-    // The catalog as the server has it now, not one still being read again.
-    private fun isLoaded(state: CatalogState): Boolean = (state is CatalogState.Ready && !state.refreshing) || state is CatalogState.Failed
 
     private fun openPlayer() {
         TriviaNavigator(this).toPlayer()

@@ -76,6 +76,18 @@
     <dimen name="pack_cover_height">@dimen/size_72</dimen>
 
     <!-- ============================================================
+         SETTINGS (activity_settings.xml): the room between a section's
+         header and its cards, and between the cards.
+         ============================================================ -->
+    <dimen name="settings_card_gap">@dimen/size_12</dimen>
+
+    <!-- ============================================================
+         DIALOG CONTENT: a dialog's own view (the server dialog's address
+         field) lines up with the title Material draws above it.
+         ============================================================ -->
+    <dimen name="dialog_content_padding_horizontal">@dimen/size_24</dimen>
+
+    <!-- ============================================================
          BUTTON (Widget.Trivia.Button and its variants)
          ============================================================ -->
     <dimen name="button_min_height">@dimen/size_48</dimen>

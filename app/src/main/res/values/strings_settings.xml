@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Settings (activity_settings.xml). Section headers are eyebrows, written in capitals. -->
+    <string name="settings_section_server">SERVER</string>
+
+    <!-- SERVER: the card that opens the server dialog, with the address of the server in use
+         under its title. -->
+    <string name="settings_change_server">Change server</string>
+    <!-- The address of the server in use when it is the default one: "https://trivia.tinkernorth.com
+         (default)". -->
+    <string name="settings_server_default">%1$s (default)</string>
+    <!-- Shown only while another server is in use; %1$s is the default server's name,
+         trivia.tinkernorth.com. -->
+    <string name="settings_use_default_server">Use the default server (%1$s)</string>
+    <string name="settings_check_connection">Check connection</string>
+    <!-- The line under Check connection while the server is asked for its packs, and its answer.
+         When the server cannot be reached or read, the line says why, in the words the pack list
+         uses (packs_failed_*). -->
+    <string name="settings_checking">Checking…</string>
+    <plurals name="settings_connected">
+        <item quantity="one">Connected. %1$d pack available.</item>
+        <item quantity="other">Connected. %1$d packs available.</item>
+    </plurals>
+    <string name="settings_connected_no_packs">Connected. This server doesn\'t list any trivia packs yet.</string>
+
+    <!-- The server dialog (dialog_server.xml), titled settings_change_server. Its buttons are Save,
+         Cancel and, while another server is in use, Use the default server. -->
+    <string name="server_dialog_hint">Server address</string>
+    <string name="server_dialog_helper">Trivia adds https:// when you leave it out.</string>
+    <string name="action_save">Save</string>
+    <!-- Under the address field when the address cannot be used, saying what to fix. -->
+    <string name="server_error_blank">Enter the server\'s address.</string>
+    <string name="server_error_not_a_web_address">That isn\'t a web address.</string>
+    <string name="server_error_scheme">Use an address that starts with https://.</string>
+    <string name="server_error_cleartext">Trivia connects to servers over https:// only.</string>
+    <string name="server_error_no_host">The address needs a server name, such as trivia.example.com.</string>
+    <string name="server_error_user_info">Leave the user name and password out of the address.</string>
+    <string name="server_error_query">Leave out the part from ? or # onwards.</string>
+    <string name="server_error_characters">The address has a space or another character a web address can\'t hold.</string>
+</resources>

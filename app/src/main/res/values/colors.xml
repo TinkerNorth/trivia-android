@@ -122,13 +122,19 @@
          on its card, which is opaque. -->
     <color name="colorScrim">@color/nord0_a80</color>
 
-    <!-- ===== Status and support =====
-         Declared with the palette, ahead of their first screens (the connection check's
-         status line, the donate screens and the support reminder), so each carries
-         tools:ignore="UnusedResources" until a layout or style first paints with it.
-         colorSupport is the heart and the support stroke, colorSupportFill the solid
-         support button, colorSupportText red text that reads at body size. -->
-    <color name="colorSuccess" tools:ignore="UnusedResources">@color/nord14</color>
+    <!-- ===== Status =====
+         Lines that report how something went: the connection check in Settings is
+         colorSuccess when the server answered and colorErrorText when it did not, as is the
+         address field's error in the server dialog. nord11 reads only as large text (see
+         Error), so red text at body size is the lighter red, as on tinkernorth.com. -->
+    <color name="colorSuccess">@color/nord14</color>
+    <color name="colorErrorText">@color/tn_red_text_dark</color>
+    <!-- ===== Support =====
+         Declared with the palette, ahead of their first screens (the donate screens and the
+         support reminder), so each carries tools:ignore="UnusedResources" until a layout or
+         style first paints with it. colorSupport is the heart and the support stroke,
+         colorSupportFill the solid support button, colorSupportText red text that reads at
+         body size. -->
     <color name="colorSupport" tools:ignore="UnusedResources">@color/nord11</color>
     <color name="colorSupportFill" tools:ignore="UnusedResources">@color/tn_red_fill</color>
     <color name="colorSupportText" tools:ignore="UnusedResources">@color/tn_red_text_dark</color>

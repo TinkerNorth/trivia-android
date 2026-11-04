@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
     WIDGET STYLES: component-level closure for repeated Material widget configurations. Each
-    MaterialCardView, Chip and Toolbar adopts one of these, by default through Theme.Trivia or
-    explicitly via style="@style/Widget.Trivia.X".
+    MaterialCardView, Chip, text field and Toolbar adopts one of these, by default through
+    Theme.Trivia or explicitly via style="@style/Widget.Trivia.X".
 
     The button styles live in themes.xml next to Theme.Trivia, because the theme wires
     materialButtonStyle to Widget.Trivia.Button as the app-wide default.
@@ -65,6 +65,26 @@
         <item name="textStartPadding">0dp</item>
         <item name="textEndPadding">0dp</item>
         <item name="checkedIconVisible">false</item>
+    </style>
+
+    <!-- ============================================================
+         TEXT FIELD
+         Every TextInputLayout (textInputStyle on Theme.Trivia): Material's
+         outlined field, whose outline takes the accent while the field has
+         the focus. Its error is in colorErrorText, the red that reads at
+         body size (Material's own, nord11, reads only as large text), with
+         no error icon: the words say what to fix.
+         ============================================================ -->
+    <style name="Widget.Trivia.TextInputLayout" parent="Widget.Material3.TextInputLayout.OutlinedBox">
+        <item name="errorTextColor">@color/colorErrorText</item>
+        <item name="boxStrokeErrorColor">@color/colorErrorText</item>
+        <item name="errorIconDrawable">@null</item>
+    </style>
+
+    <!-- The field for a web address: typed in Body.Mono, like the address where Settings shows it,
+         so every character can be checked. -->
+    <style name="Widget.Trivia.TextInputEditText.Address" parent="Widget.Material3.TextInputEditText.OutlinedBox">
+        <item name="android:textAppearance">@style/TextAppearance.Trivia.Body.Mono</item>
     </style>
 
     <!-- ============================================================

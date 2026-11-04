@@ -14,8 +14,9 @@
     <string name="action_back">Back</string>
     <string name="action_cancel">Cancel</string>
 
-    <!-- Screens on their way: Settings (activity_settings.xml), Support (activity_donate.xml) and
-         Open source licences (activity_licenses.xml) show their title and the line below. -->
+    <!-- Screen titles: Settings (activity_settings.xml, its words in strings_settings.xml), and
+         the screens on their way, Support (activity_donate.xml) and Open source licences
+         (activity_licenses.xml), which show their title and the line below. -->
     <string name="settings_title">Settings</string>
     <string name="donate_title">Support Trivia</string>
     <string name="licenses_title">Open source licences</string>

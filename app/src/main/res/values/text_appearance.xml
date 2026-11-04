@@ -6,7 +6,7 @@
 
     Naming:
       TextAppearance.Trivia.<Role>
-        Role = Display / Headline / Title / Body / Label / Button / Chip
+        Role = Display / Headline / Title / Body / Body.Mono / Label / Button / Chip
       TextAppearance.Trivia.Slide.<Role>
         Role = Chip / Question / Choice / Option / Letter / Verdict / Recap / Badge / Label /
                FunFact / Emoji / Credit
@@ -82,6 +82,20 @@
         <item name="android:fontFamily">@font/inter</item>
         <item name="android:textStyle">normal</item>
         <item name="android:lineSpacingMultiplier">1.35</item>
+    </style>
+
+    <!-- ============================================================
+         BODY.MONO: text a viewer may read character by character or
+         type in somewhere else, the server address first among them.
+         Roboto Mono in the body text colour, a step brighter than Body,
+         since every character counts.
+         ============================================================ -->
+    <style name="TextAppearance.Trivia.Body.Mono" parent="">
+        <item name="android:textSize">@dimen/text_body</item>
+        <item name="android:textColor">@color/colorOnSurface</item>
+        <item name="android:fontFamily">@font/roboto_mono</item>
+        <item name="android:textStyle">normal</item>
+        <item name="android:lineSpacingMultiplier">1.2</item>
     </style>
 
     <!-- ============================================================

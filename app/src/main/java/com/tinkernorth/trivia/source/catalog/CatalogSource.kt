@@ -44,6 +44,13 @@ sealed interface CatalogState {
 }
 
 /**
+ * True once the server has answered the latest request: a catalog that is not being read again, or a
+ * failure. A screen that asks for the catalog and waits for the answer (the connection check) waits for
+ * this, since a catalog already on show stays Ready, marked refreshing, while it is read again.
+ */
+val CatalogState.isSettled: Boolean get() = (this is CatalogState.Ready && !refreshing) || this is CatalogState.Failed
+
+/**
  * The current server's catalog, for the pack list and the connection check. Nothing loads until
  * [refresh] asks; a catalog already on show stays on show while it is read again. Switching servers
  * drops what was shown and loads the new server's catalog at once, cancelling any load still running

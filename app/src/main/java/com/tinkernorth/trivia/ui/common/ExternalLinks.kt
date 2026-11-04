@@ -20,3 +20,14 @@ fun Activity.openExternalLink(
     runCatching { startActivity(intent) }
         .onFailure { onFailure() }
 }
+
+/**
+ * [url] the short way people read a web address out and type it: without its scheme and without a
+ * closing slash ("trivia.tinkernorth.com/privacy").
+ */
+fun shortUrlOf(url: String): String {
+    val scheme = SCHEME.find(url)?.value.orEmpty()
+    return url.removePrefix(scheme).removeSuffix("/")
+}
+
+private val SCHEME = Regex("^[Hh][Tt][Tt][Pp][Ss]?://")

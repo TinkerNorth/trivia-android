@@ -1,7 +1,19 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Settings: the title and a line saying the sections are on the way. -->
+<!--
+    Settings: the screen title over one scrolling column of sections, each an eyebrow over its cards.
+
+      SERVER   Change server (the address in use under its title; opens the server dialog), Use the
+               default server (only while another server is in use) and Check connection (its line
+               says what the server answered).
+
+    Every card the remote can pick is clickable and focusable, and the screen lifts it on focus;
+    the focus starts on Change server. The column pads its own edges and leaves them unclipped, so
+    a lifted card has room to grow, and this screen's root clips the scroll view in turn, so cards
+    scrolled out of it never cover the title.
+-->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical">
@@ -12,10 +24,115 @@
         android:layout_height="wrap_content"
         app:title="@string/settings_title" />
 
-    <TextView
-        style="@style/TextAppearance.Trivia.Body"
+    <androidx.core.widget.NestedScrollView
+        android:id="@+id/settingsScroll"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:paddingHorizontal="@dimen/spacing_3xl"
-        android:text="@string/screen_coming_soon" />
+        android:layout_height="0dp"
+        android:layout_weight="1">
+
+        <LinearLayout
+            android:id="@+id/settingsColumn"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:clipChildren="false"
+            android:clipToPadding="false"
+            android:orientation="vertical"
+            android:paddingHorizontal="@dimen/spacing_6xl"
+            android:paddingVertical="@dimen/spacing_md">
+
+            <!-- ═══ SERVER ═══════════════════════════════════════════════ -->
+            <TextView
+                style="@style/TextAppearance.Trivia.Label"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="@dimen/settings_card_gap"
+                android:accessibilityHeading="true"
+                android:text="@string/settings_section_server"
+                tools:targetApi="28" />
+
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/cardChangeServer"
+                style="@style/Widget.Trivia.Card.Focusable"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:clickable="true"
+                android:focusable="true"
+                android:focusedByDefault="true"
+                tools:targetApi="26">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical">
+
+                    <TextView
+                        style="@style/TextAppearance.Trivia.Title"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/settings_change_server" />
+
+                    <TextView
+                        android:id="@+id/tvServerAddress"
+                        style="@style/TextAppearance.Trivia.Body.Mono"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/spacing_xs"
+                        tools:text="https://trivia.tinkernorth.com (default)" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/cardUseDefault"
+                style="@style/Widget.Trivia.Card.Focusable"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/settings_card_gap"
+                android:clickable="true"
+                android:focusable="true"
+                android:visibility="gone"
+                tools:visibility="visible">
+
+                <TextView
+                    android:id="@+id/tvUseDefault"
+                    style="@style/TextAppearance.Trivia.Title"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    tools:text="Use the default server (trivia.tinkernorth.com)" />
+            </com.google.android.material.card.MaterialCardView>
+
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/cardCheckConnection"
+                style="@style/Widget.Trivia.Card.Focusable"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/settings_card_gap"
+                android:clickable="true"
+                android:focusable="true">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical">
+
+                    <TextView
+                        style="@style/TextAppearance.Trivia.Title"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/settings_check_connection" />
+
+                    <!-- Read out as it changes, so a viewer who cannot see it hears the answer. -->
+                    <TextView
+                        android:id="@+id/tvConnectionStatus"
+                        style="@style/TextAppearance.Trivia.Body"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/spacing_xs"
+                        android:accessibilityLiveRegion="polite"
+                        android:visibility="gone"
+                        tools:text="Connected. 3 packs available."
+                        tools:visibility="visible" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+        </LinearLayout>
+    </androidx.core.widget.NestedScrollView>
 </LinearLayout>
