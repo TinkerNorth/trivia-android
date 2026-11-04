@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    The QR code dialog's own view, under the page's name: the code, black on white whatever the theme,
+    the page's short address in Body.Mono so it can be typed, and a line saying what to do with it.
+    The code repeats the address, so a screen reader skips it and reads the address.
+-->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:gravity="center_horizontal"
+    android:orientation="vertical"
+    android:paddingHorizontal="@dimen/dialog_content_padding_horizontal"
+    android:paddingTop="@dimen/spacing_md">
+
+    <com.tinkernorth.trivia.ui.common.QrCodeView
+        android:id="@+id/qrCode"
+        android:layout_width="@dimen/qr_code_size"
+        android:layout_height="@dimen/qr_code_size"
+        android:importantForAccessibility="no" />
+
+    <TextView
+        android:id="@+id/tvQrUrl"
+        style="@style/TextAppearance.Trivia.Body.Mono"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/spacing_md"
+        android:gravity="center"
+        tools:text="trivia.tinkernorth.com/privacy" />
+
+    <TextView
+        android:id="@+id/tvQrHint"
+        style="@style/TextAppearance.Trivia.Body"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/spacing_xs"
+        android:gravity="center"
+        tools:text="Scan the code with your phone to open the page." />
+</LinearLayout>

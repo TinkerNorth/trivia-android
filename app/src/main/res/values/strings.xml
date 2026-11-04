@@ -16,6 +16,18 @@
     <!-- Spoken for the toolbar's back arrow, which has no visible label. -->
     <string name="action_back">Back</string>
     <string name="action_cancel">Cancel</string>
+    <string name="action_close">Close</string>
+
+    <!-- The QR code dialog (dialog_qr.xml), titled with the page's name: the page's code, its short
+         address under it and a line saying what to do. Open in browser is offered until a browser
+         fails to open; the dialog then comes back with the second line instead. -->
+    <string name="qr_hint">Scan the code with your phone to open the page.</string>
+    <string name="qr_no_browser">There\'s no browser on this device. Scan the code with your phone to open the page.</string>
+    <string name="action_open_in_browser">Open in browser</string>
+
+    <!-- Web addresses the app shows. Not translated: each page lives at one address. -->
+    <string name="url_privacy_policy" translatable="false">https://trivia.tinkernorth.com/privacy/</string>
+    <string name="url_source_code" translatable="false">https://github.com/TinkerNorth/trivia-android</string>
 
     <!-- Screen titles: Settings (activity_settings.xml, its words in strings_settings.xml), and
          the screens on their way, Support (activity_donate.xml) and Open source licences

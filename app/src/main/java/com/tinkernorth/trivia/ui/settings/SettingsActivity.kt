@@ -10,6 +10,7 @@ import androidx.appcompat.app.AlertDialog
 import androidx.core.view.isVisible
 import com.google.android.material.chip.Chip
 import com.google.android.material.chip.ChipGroup
+import com.tinkernorth.trivia.BuildConfig
 import com.tinkernorth.trivia.R
 import com.tinkernorth.trivia.databinding.ActivitySettingsBinding
 import com.tinkernorth.trivia.source.store.CrashReportingStore
@@ -18,13 +19,17 @@ import com.tinkernorth.trivia.source.store.SlideshowPreferences
 import com.tinkernorth.trivia.source.store.SlideshowPreferencesStore
 import com.tinkernorth.trivia.source.system.LOCAL_NETWORK_PERMISSION
 import com.tinkernorth.trivia.source.system.hasLocalNetworkPermission
+import com.tinkernorth.trivia.source.update.UpdateNotices
 import com.tinkernorth.trivia.ui.common.BaseScreenActivity
 import com.tinkernorth.trivia.ui.common.ContextStringLookup
+import com.tinkernorth.trivia.ui.common.TriviaNavigator
 import com.tinkernorth.trivia.ui.common.actAsSwitchFor
 import com.tinkernorth.trivia.ui.common.observeWhileStarted
+import com.tinkernorth.trivia.ui.common.openLink
 import com.tinkernorth.trivia.ui.common.resolve
 import com.tinkernorth.trivia.ui.common.scaleOnFocus
 import com.tinkernorth.trivia.ui.common.setupTriviaToolbar
+import com.tinkernorth.trivia.ui.common.shortUrlOf
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
 
@@ -33,7 +38,9 @@ import javax.inject.Inject
  * server dialog to change it, goes back to the default server while another is in use, and checks that
  * the server answers, saying how it went on the card itself. SLIDESHOW's rows of chips write the host's
  * choices straight to their store, which a trivia already playing follows. DIAGNOSTICS is the crash
- * reports switch, a card the remote presses.
+ * reports switch, a card the remote presses. UPDATES shows only on a build with update notices. ABOUT
+ * opens the Support screen, the privacy policy and the source code (as QR codes first on a TV) and the
+ * open source licences, over the version.
  *
  * The focus starts on Change server. A server elsewhere on the local network needs the host's permission
  * on Android 17 and later, so Check connection asks for it first, as the pack list does before loading.
@@ -44,7 +51,10 @@ class SettingsActivity : BaseScreenActivity() {
 
     @Inject lateinit var crashReporting: CrashReportingStore
 
+    @Inject lateinit var updateNotices: UpdateNotices
+
     private val viewModel: SettingsViewModel by viewModels()
+    private val nav by lazy { TriviaNavigator(this) }
     private lateinit var binding: ActivitySettingsBinding
     private var serverDialog: AlertDialog? = null
     private var rendered = false
@@ -60,6 +70,8 @@ class SettingsActivity : BaseScreenActivity() {
         bindServerSection()
         bindSlideshowSection()
         bindDiagnosticsSection()
+        bindUpdatesSection()
+        bindAboutSection()
         observeWhileStarted(viewModel.uiState, ::render)
         // A server dialog that was open when the screen was made again opens again with what was typed.
         savedInstanceState?.getString(KEY_TYPED_ADDRESS)?.let(::openServerDialog)
@@ -141,6 +153,24 @@ class SettingsActivity : BaseScreenActivity() {
         val alreadyShowing = binding.switchCrashReports.isChecked == enabled
         if (alreadyShowing) return
         binding.switchCrashReports.isChecked = enabled
+    }
+
+    // The section's cards join it with the update notices themselves.
+    private fun bindUpdatesSection() {
+        binding.tvSectionUpdates.isVisible = updateNotices.supported
+    }
+
+    private fun bindAboutSection() {
+        val privacyPolicy = getString(R.string.url_privacy_policy)
+        val sourceCode = getString(R.string.url_source_code)
+        listOf(binding.cardSupport, binding.cardPrivacyPolicy, binding.cardSourceCode, binding.cardLicenses).forEach { it.scaleOnFocus() }
+        binding.tvPrivacyPolicyUrl.text = shortUrlOf(privacyPolicy)
+        binding.tvSourceCodeUrl.text = shortUrlOf(sourceCode)
+        binding.cardSupport.setOnClickListener { nav.toDonate() }
+        binding.cardPrivacyPolicy.setOnClickListener { openLink(privacyPolicy, getString(R.string.settings_privacy_policy)) }
+        binding.cardSourceCode.setOnClickListener { openLink(sourceCode, getString(R.string.settings_source_code)) }
+        binding.cardLicenses.setOnClickListener { nav.toLicenses() }
+        binding.tvVersion.text = versionLineOf(BuildConfig.VERSION_NAME, BuildConfig.VERSION_CODE).resolve(ContextStringLookup(this))
     }
 
     private fun openServerDialog(typed: String?) {

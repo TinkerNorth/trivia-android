@@ -7,6 +7,11 @@
                  line says what the server answered).
       SLIDESHOW  Music, Seconds per slide, When the trivia ends and Slide theme: each a card with a
                  row of chips, one always chosen. The remote enters a row on its chosen chip.
+      DIAGNOSTICS  Share crash reports: a card that is a switch.
+      UPDATES    Only on a build that checks for updates (none does yet); the screen shows it.
+      ABOUT      Support, Privacy policy and Source code (their short web addresses under the title),
+                 Open source licences; then the version and the lockup, which the remote scrolls to
+                 from the last card.
 
     Every card the remote can pick is clickable and focusable, and the screen lifts it on focus;
     in a card that holds chips, the chips take the focus instead. The focus starts on Change server. The column pads its own edges and leaves them unclipped, so
@@ -417,6 +422,169 @@
                         android:importantForAccessibility="no" />
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
+
+            <!-- ═══ UPDATES ══════════════════════════════════════════════ -->
+            <TextView
+                android:id="@+id/tvSectionUpdates"
+                style="@style/TextAppearance.Trivia.Label"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/settings_section_gap"
+                android:accessibilityHeading="true"
+                android:text="@string/settings_section_updates"
+                android:visibility="gone"
+                tools:targetApi="28" />
+
+            <!-- ═══ ABOUT ════════════════════════════════════════════════ -->
+            <TextView
+                style="@style/TextAppearance.Trivia.Label"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/settings_section_gap"
+                android:layout_marginBottom="@dimen/settings_card_gap"
+                android:accessibilityHeading="true"
+                android:text="@string/settings_section_about"
+                tools:targetApi="28" />
+
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/cardSupport"
+                style="@style/Widget.Trivia.Card.Focusable"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:clickable="true"
+                android:focusable="true">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical">
+
+                    <TextView
+                        style="@style/TextAppearance.Trivia.Title"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/settings_support_title" />
+
+                    <TextView
+                        style="@style/TextAppearance.Trivia.Body"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/spacing_xs"
+                        android:text="@string/settings_support_body" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/cardPrivacyPolicy"
+                style="@style/Widget.Trivia.Card.Focusable"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/settings_card_gap"
+                android:clickable="true"
+                android:focusable="true">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical">
+
+                    <TextView
+                        style="@style/TextAppearance.Trivia.Title"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/settings_privacy_policy" />
+
+                    <TextView
+                        android:id="@+id/tvPrivacyPolicyUrl"
+                        style="@style/TextAppearance.Trivia.Body.Mono"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/spacing_xs"
+                        tools:text="trivia.tinkernorth.com/privacy" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/cardSourceCode"
+                style="@style/Widget.Trivia.Card.Focusable"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/settings_card_gap"
+                android:clickable="true"
+                android:focusable="true">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical">
+
+                    <TextView
+                        style="@style/TextAppearance.Trivia.Title"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/settings_source_code" />
+
+                    <TextView
+                        android:id="@+id/tvSourceCodeUrl"
+                        style="@style/TextAppearance.Trivia.Body.Mono"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/spacing_xs"
+                        tools:text="github.com/TinkerNorth/trivia-android" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/cardLicenses"
+                style="@style/Widget.Trivia.Card.Focusable"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/settings_card_gap"
+                android:clickable="true"
+                android:focusable="true">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical">
+
+                    <TextView
+                        style="@style/TextAppearance.Trivia.Title"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/licenses_title" />
+
+                    <TextView
+                        style="@style/TextAppearance.Trivia.Body"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/spacing_xs"
+                        android:text="@string/settings_licenses_body" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <!-- ═══ FOOTER ═══════════════════════════════════════════════ -->
+            <TextView
+                style="@style/TextAppearance.Trivia.Label"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/settings_section_gap"
+                android:text="@string/settings_version_label" />
+
+            <TextView
+                android:id="@+id/tvVersion"
+                style="@style/TextAppearance.Trivia.Body.Mono"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/spacing_xs"
+                tools:text="1.2.3 · build 10203" />
+
+            <TextView
+                style="@style/TextAppearance.Trivia.Label"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/settings_section_gap"
+                android:text="@string/brand_lockup" />
         </LinearLayout>
     </androidx.core.widget.NestedScrollView>
 </LinearLayout>

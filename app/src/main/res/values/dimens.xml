@@ -92,6 +92,13 @@
     <dimen name="dialog_content_padding_horizontal">@dimen/size_24</dimen>
 
     <!-- ============================================================
+         QR CODE (dialog_qr.xml): a link's code, quiet zone included. Big
+         enough for a phone to read from the sofa, small enough for the
+         dialog to fit a TV's height with its title, address and buttons.
+         ============================================================ -->
+    <dimen name="qr_code_size">@dimen/size_200</dimen>
+
+    <!-- ============================================================
          BUTTON (Widget.Trivia.Button and its variants)
          ============================================================ -->
     <dimen name="button_min_height">@dimen/size_48</dimen>

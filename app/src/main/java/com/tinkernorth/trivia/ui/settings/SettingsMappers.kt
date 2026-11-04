@@ -8,6 +8,7 @@ import com.tinkernorth.trivia.R
 import com.tinkernorth.trivia.core.net.DEFAULT_SERVER_ADDRESS
 import com.tinkernorth.trivia.source.store.ServerState
 import com.tinkernorth.trivia.ui.common.UiText
+import com.tinkernorth.trivia.ui.common.dotJoined
 import com.tinkernorth.trivia.ui.common.shortUrlOf
 import com.tinkernorth.trivia.ui.packs.catalogProblemMessageOf
 
@@ -17,6 +18,12 @@ fun serverLineOf(server: ServerState): UiText =
 
 /** The card that goes back to the default server, naming it the short way: trivia.tinkernorth.com. */
 fun useDefaultServerLine(): UiText = UiText.Res(R.string.settings_use_default_server, listOf(shortUrlOf(DEFAULT_SERVER_ADDRESS)))
+
+/** The version at the foot of Settings: "1.2.3 · build 10203". */
+fun versionLineOf(
+    versionName: String,
+    versionCode: Int,
+): UiText = dotJoined(listOf(UiText.Verbatim(versionName), UiText.Res(R.string.settings_version_build, listOf(versionCode))))
 
 /** How a status line reads: muted while something is under way, then in the colour of how it went. */
 enum class StatusTone {

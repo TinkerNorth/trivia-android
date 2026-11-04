@@ -74,4 +74,10 @@
     <color name="tn_red_text_light" tools:ignore="UnusedResources">#FF9C434B</color>
     <color name="tn_logo" tools:ignore="UnusedResources">#FF82CADF</color>
     <color name="tn_green_text_light" tools:ignore="UnusedResources">#FF597542</color>
+
+    <!-- ===== Outside the palette =====
+         Pure black and white, for QR codes only: the one place contrast matters more than the
+         brand, because a phone's camera reads the code across a room. -->
+    <color name="black">#FF000000</color>
+    <color name="white">#FFFFFFFF</color>
 </resources>

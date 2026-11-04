@@ -228,6 +228,9 @@ dependencies {
     implementation(libs.kotlinx.serialization.json)
     // The music that loops under the slides; only Media3's stable API is used.
     implementation(libs.androidx.media3.exoplayer)
+    // QR codes for web addresses: most TVs have no browser, so a link shows as a code a phone can scan.
+    // The tests decode every code with the same library.
+    implementation(libs.zxing.core)
     implementation(libs.hilt.android)
     ksp(libs.hilt.compiler)
     // Firebase SDKs always on classpath; controller no-ops when google-services.json is absent.

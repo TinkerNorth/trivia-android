@@ -138,4 +138,10 @@
     <color name="colorSupport" tools:ignore="UnusedResources">@color/nord11</color>
     <color name="colorSupportFill" tools:ignore="UnusedResources">@color/tn_red_fill</color>
     <color name="colorSupportText" tools:ignore="UnusedResources">@color/tn_red_text_dark</color>
+
+    <!-- ===== QR code =====
+         A link's QR code (QrCodeView) is black modules on white, whatever the theme around it:
+         that is what every scanner reads best. -->
+    <color name="colorQrDark">@color/black</color>
+    <color name="colorQrLight">@color/white</color>
 </resources>

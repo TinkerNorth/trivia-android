@@ -88,4 +88,10 @@ class SettingsMappersTest {
         assertEquals(R.color.colorSuccess, statusColorOf(StatusTone.Success))
         assertEquals(R.color.colorErrorText, statusColorOf(StatusTone.Failure))
     }
+
+    @Test
+    fun `the version reads as the version name and the build number`() {
+        assertEquals("1.2.3 · build 10203", versionLineOf("1.2.3", 10203).text())
+        assertEquals("0.0.0 · build 1", versionLineOf("0.0.0", 1).text())
+    }
 }
