@@ -31,6 +31,8 @@
 
 # ── LiteRT ──────────────────────────────────────────────────────────────────
 # The interpreter's native layer looks its Java classes, fields and methods up
-# by name, so none of them may be renamed or stripped. Kept whole until a
-# minified build has run on-device segmentation on a device; narrow it then.
+# by name, and TensorFlowLite finds the interpreter factory by reflection, so
+# none of them may be renamed or stripped. A minified build cuts portraits out
+# on the device with this rule. The package is a few dozen small classes, so it
+# stays whole rather than narrowed to what one device happened to exercise.
 -keep class org.tensorflow.lite.** { *; }
