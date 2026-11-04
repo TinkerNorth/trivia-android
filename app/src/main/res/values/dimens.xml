@@ -76,10 +76,14 @@
     <dimen name="pack_cover_height">@dimen/size_72</dimen>
 
     <!-- ============================================================
-         SETTINGS (activity_settings.xml): the room between a section's
-         header and its cards, and between the cards.
+         SETTINGS (activity_settings.xml): the room above each section's
+         header after the first, between a header and its cards and
+         between the cards, and between the chips of a choice row (across
+         and, when the row wraps, down).
          ============================================================ -->
+    <dimen name="settings_section_gap">@dimen/size_24</dimen>
     <dimen name="settings_card_gap">@dimen/size_12</dimen>
+    <dimen name="settings_chip_gap">@dimen/size_12</dimen>
 
     <!-- ============================================================
          DIALOG CONTENT: a dialog's own view (the server dialog's address

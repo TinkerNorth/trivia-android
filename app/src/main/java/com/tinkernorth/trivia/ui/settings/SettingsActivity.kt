@@ -8,8 +8,13 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
 import androidx.appcompat.app.AlertDialog
 import androidx.core.view.isVisible
+import com.google.android.material.chip.Chip
+import com.google.android.material.chip.ChipGroup
+import com.tinkernorth.trivia.R
 import com.tinkernorth.trivia.databinding.ActivitySettingsBinding
 import com.tinkernorth.trivia.source.store.ServerState
+import com.tinkernorth.trivia.source.store.SlideshowPreferences
+import com.tinkernorth.trivia.source.store.SlideshowPreferencesStore
 import com.tinkernorth.trivia.source.system.LOCAL_NETWORK_PERMISSION
 import com.tinkernorth.trivia.source.system.hasLocalNetworkPermission
 import com.tinkernorth.trivia.ui.common.BaseScreenActivity
@@ -19,17 +24,21 @@ import com.tinkernorth.trivia.ui.common.resolve
 import com.tinkernorth.trivia.ui.common.scaleOnFocus
 import com.tinkernorth.trivia.ui.common.setupTriviaToolbar
 import dagger.hilt.android.AndroidEntryPoint
+import javax.inject.Inject
 
 /**
  * Settings, reached from the main menu and from the pack list. SERVER shows the server in use, opens the
  * server dialog to change it, goes back to the default server while another is in use, and checks that
- * the server answers, saying how it went on the card itself.
+ * the server answers, saying how it went on the card itself. SLIDESHOW's rows of chips write the host's
+ * choices straight to their store, which a trivia already playing follows.
  *
  * The focus starts on Change server. A server elsewhere on the local network needs the host's permission
  * on Android 17 and later, so Check connection asks for it first, as the pack list does before loading.
  */
 @AndroidEntryPoint
 class SettingsActivity : BaseScreenActivity() {
+    @Inject lateinit var slideshow: SlideshowPreferencesStore
+
     private val viewModel: SettingsViewModel by viewModels()
     private lateinit var binding: ActivitySettingsBinding
     private var serverDialog: AlertDialog? = null
@@ -44,6 +53,7 @@ class SettingsActivity : BaseScreenActivity() {
         binding = setScaffoldContent(ActivitySettingsBinding::inflate)
         setupTriviaToolbar(binding.toolbar)
         bindServerSection()
+        bindSlideshowSection()
         observeWhileStarted(viewModel.uiState, ::render)
         // A server dialog that was open when the screen was made again opens again with what was typed.
         savedInstanceState?.getString(KEY_TYPED_ADDRESS)?.let(::openServerDialog)
@@ -66,6 +76,46 @@ class SettingsActivity : BaseScreenActivity() {
         binding.cardChangeServer.setOnClickListener { openServerDialog(typed = null) }
         binding.cardUseDefault.setOnClickListener { viewModel.useDefaultServer() }
         binding.cardCheckConnection.setOnClickListener { checkConnection() }
+    }
+
+    // Observe-then-bind: the chips show the stored choices before any listener is there to write one back,
+    // and a listener writes only a choice the store does not hold yet.
+    private fun bindSlideshowSection() {
+        labelSlideshowChips()
+        showSlideshow(slideshow.state.value)
+        binding.chipGroupMusic.onChosen(::musicForChip) { level ->
+            if (level != slideshow.state.value.musicLevel) slideshow.setMusicLevel(level)
+        }
+        binding.chipGroupSeconds.onChosen(::secondsForChip) { choice ->
+            if (choice.seconds != slideshow.state.value.secondsPerSlide) slideshow.setSecondsPerSlide(choice.seconds)
+        }
+        binding.chipGroupEnd.onChosen(::endForChip) { behaviour ->
+            if (behaviour != slideshow.state.value.endBehaviour) slideshow.setEndBehaviour(behaviour)
+        }
+        binding.chipGroupTheme.onChosen(::themeForChip) { choice ->
+            if (choice != slideshow.state.value.slideTheme) slideshow.setSlideTheme(choice)
+        }
+        observeWhileStarted(slideshow.state, ::showSlideshow)
+    }
+
+    private fun labelSlideshowChips() {
+        SECONDS_CHIPS.forEach { (chipId, choice) ->
+            val seconds = choice.seconds ?: return@forEach
+            val chip = binding.chipGroupSeconds.findViewById<Chip>(chipId)
+            chip.text = getString(R.string.settings_seconds_choice, seconds)
+            chip.contentDescription = resources.getQuantityString(R.plurals.settings_seconds_choice_spoken, seconds, seconds)
+        }
+        val brand = getString(R.string.brand_tinkernorth)
+        binding.chipThemeDark.text = getString(R.string.settings_theme_dark, brand)
+        binding.chipThemeLight.text = getString(R.string.settings_theme_light, brand)
+    }
+
+    // ChipGroup.check does nothing for the chip already chosen, so showing the same choices again is free.
+    private fun showSlideshow(preferences: SlideshowPreferences) {
+        binding.chipGroupMusic.check(chipForMusic(preferences.musicLevel))
+        binding.chipGroupSeconds.check(chipForSeconds(preferences.secondsPerSlide))
+        binding.chipGroupEnd.check(chipForEnd(preferences.endBehaviour))
+        binding.chipGroupTheme.check(chipForTheme(preferences.slideTheme))
     }
 
     private fun openServerDialog(typed: String?) {
@@ -108,4 +158,12 @@ class SettingsActivity : BaseScreenActivity() {
     private companion object {
         const val KEY_TYPED_ADDRESS = "typed_server_address"
     }
+}
+
+// Hands the row's chosen value to [onChoice] whenever the host picks another chip.
+private fun <T : Any> ChipGroup.onChosen(
+    valueOf: (Int?) -> T?,
+    onChoice: (T) -> Unit,
+) {
+    setOnCheckedStateChangeListener { _, checkedIds -> valueOf(checkedIds.firstOrNull())?.let(onChoice) }
 }

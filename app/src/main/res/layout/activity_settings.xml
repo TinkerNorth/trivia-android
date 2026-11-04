@@ -2,12 +2,14 @@
 <!--
     Settings: the screen title over one scrolling column of sections, each an eyebrow over its cards.
 
-      SERVER   Change server (the address in use under its title; opens the server dialog), Use the
-               default server (only while another server is in use) and Check connection (its line
-               says what the server answered).
+      SERVER     Change server (the address in use under its title; opens the server dialog), Use
+                 the default server (only while another server is in use) and Check connection (its
+                 line says what the server answered).
+      SLIDESHOW  Music, Seconds per slide, When the trivia ends and Slide theme: each a card with a
+                 row of chips, one always chosen. The remote enters a row on its chosen chip.
 
     Every card the remote can pick is clickable and focusable, and the screen lifts it on focus;
-    the focus starts on Change server. The column pads its own edges and leaves them unclipped, so
+    in a card that holds chips, the chips take the focus instead. The focus starts on Change server. The column pads its own edges and leaves them unclipped, so
     a lifted card has room to grow, and this screen's root clips the scroll view in turn, so cards
     scrolled out of it never cover the title.
 -->
@@ -131,6 +133,228 @@
                         android:visibility="gone"
                         tools:text="Connected. 3 packs available."
                         tools:visibility="visible" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <!-- ═══ SLIDESHOW ════════════════════════════════════════════ -->
+            <TextView
+                style="@style/TextAppearance.Trivia.Label"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/settings_section_gap"
+                android:layout_marginBottom="@dimen/settings_card_gap"
+                android:accessibilityHeading="true"
+                android:text="@string/settings_section_slideshow"
+                tools:targetApi="28" />
+
+            <com.google.android.material.card.MaterialCardView
+                style="@style/Widget.Trivia.Card.Padded"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical">
+
+                    <TextView
+                        style="@style/TextAppearance.Trivia.Title"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/settings_music" />
+
+                    <com.tinkernorth.trivia.ui.common.ChoiceChipGroup
+                        android:id="@+id/chipGroupMusic"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/spacing_md"
+                        app:chipSpacingHorizontal="@dimen/settings_chip_gap"
+                        app:chipSpacingVertical="@dimen/settings_chip_gap"
+                        app:selectionRequired="true"
+                        app:singleSelection="true">
+
+                        <com.google.android.material.chip.Chip
+                            android:id="@+id/chipMusicOff"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="@string/settings_music_off" />
+
+                        <com.google.android.material.chip.Chip
+                            android:id="@+id/chipMusicLow"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="@string/settings_music_low" />
+
+                        <com.google.android.material.chip.Chip
+                            android:id="@+id/chipMusicMedium"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="@string/settings_music_medium" />
+
+                        <com.google.android.material.chip.Chip
+                            android:id="@+id/chipMusicHigh"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="@string/settings_music_high" />
+                    </com.tinkernorth.trivia.ui.common.ChoiceChipGroup>
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <com.google.android.material.card.MaterialCardView
+                style="@style/Widget.Trivia.Card.Padded"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/settings_card_gap">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical">
+
+                    <TextView
+                        style="@style/TextAppearance.Trivia.Title"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/settings_seconds_per_slide" />
+
+                    <!-- The numbered chips are labelled in code, in the language's own digits. -->
+                    <com.tinkernorth.trivia.ui.common.ChoiceChipGroup
+                        android:id="@+id/chipGroupSeconds"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/spacing_md"
+                        app:chipSpacingHorizontal="@dimen/settings_chip_gap"
+                        app:chipSpacingVertical="@dimen/settings_chip_gap"
+                        app:selectionRequired="true"
+                        app:singleSelection="true">
+
+                        <com.google.android.material.chip.Chip
+                            android:id="@+id/chipSecondsPack"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="@string/settings_pack_default" />
+
+                        <com.google.android.material.chip.Chip
+                            android:id="@+id/chipSeconds15"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            tools:text="15" />
+
+                        <com.google.android.material.chip.Chip
+                            android:id="@+id/chipSeconds20"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            tools:text="20" />
+
+                        <com.google.android.material.chip.Chip
+                            android:id="@+id/chipSeconds30"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            tools:text="30" />
+
+                        <com.google.android.material.chip.Chip
+                            android:id="@+id/chipSeconds45"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            tools:text="45" />
+
+                        <com.google.android.material.chip.Chip
+                            android:id="@+id/chipSeconds60"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            tools:text="60" />
+                    </com.tinkernorth.trivia.ui.common.ChoiceChipGroup>
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <com.google.android.material.card.MaterialCardView
+                style="@style/Widget.Trivia.Card.Padded"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/settings_card_gap">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical">
+
+                    <TextView
+                        style="@style/TextAppearance.Trivia.Title"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/settings_end" />
+
+                    <com.tinkernorth.trivia.ui.common.ChoiceChipGroup
+                        android:id="@+id/chipGroupEnd"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/spacing_md"
+                        app:chipSpacingHorizontal="@dimen/settings_chip_gap"
+                        app:chipSpacingVertical="@dimen/settings_chip_gap"
+                        app:selectionRequired="true"
+                        app:singleSelection="true">
+
+                        <com.google.android.material.chip.Chip
+                            android:id="@+id/chipEndShow"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="@string/settings_end_show" />
+
+                        <com.google.android.material.chip.Chip
+                            android:id="@+id/chipEndStartOver"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="@string/settings_end_start_over" />
+                    </com.tinkernorth.trivia.ui.common.ChoiceChipGroup>
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <com.google.android.material.card.MaterialCardView
+                style="@style/Widget.Trivia.Card.Padded"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/settings_card_gap">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical">
+
+                    <TextView
+                        style="@style/TextAppearance.Trivia.Title"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/settings_slide_theme" />
+
+                    <!-- The app's own themes are labelled in code, around the maker's name. -->
+                    <com.tinkernorth.trivia.ui.common.ChoiceChipGroup
+                        android:id="@+id/chipGroupTheme"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/spacing_md"
+                        app:chipSpacingHorizontal="@dimen/settings_chip_gap"
+                        app:chipSpacingVertical="@dimen/settings_chip_gap"
+                        app:selectionRequired="true"
+                        app:singleSelection="true">
+
+                        <com.google.android.material.chip.Chip
+                            android:id="@+id/chipThemePack"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="@string/settings_pack_default" />
+
+                        <com.google.android.material.chip.Chip
+                            android:id="@+id/chipThemeDark"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            tools:text="TinkerNorth dark" />
+
+                        <com.google.android.material.chip.Chip
+                            android:id="@+id/chipThemeLight"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            tools:text="TinkerNorth light" />
+                    </com.tinkernorth.trivia.ui.common.ChoiceChipGroup>
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
         </LinearLayout>

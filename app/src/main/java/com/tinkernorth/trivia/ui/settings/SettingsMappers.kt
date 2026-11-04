@@ -25,6 +25,11 @@ enum class StatusTone {
     Failure,
 }
 
+/** A Seconds per slide chip's choice: [seconds] for every slide, or null for each pack's own seconds. */
+data class SecondsChoice(
+    val seconds: Int?,
+)
+
 /** A line that reports how something went, such as the answer to Check connection. */
 data class StatusLine(
     val text: UiText,
