@@ -357,6 +357,66 @@
                     </com.tinkernorth.trivia.ui.common.ChoiceChipGroup>
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
+
+            <!-- ═══ DIAGNOSTICS ══════════════════════════════════════════ -->
+            <TextView
+                style="@style/TextAppearance.Trivia.Label"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/settings_section_gap"
+                android:layout_marginBottom="@dimen/settings_card_gap"
+                android:accessibilityHeading="true"
+                android:text="@string/settings_section_diagnostics"
+                tools:targetApi="28" />
+
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/cardCrashReports"
+                style="@style/Widget.Trivia.Card.Focusable"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:clickable="true"
+                android:focusable="true">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+
+                        <TextView
+                            style="@style/TextAppearance.Trivia.Title"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="@string/settings_crash_reports" />
+
+                        <!-- Filled in code around the maker's name. -->
+                        <TextView
+                            android:id="@+id/tvCrashReportsBody"
+                            style="@style/TextAppearance.Trivia.Body"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="@dimen/spacing_xs"
+                            tools:text="Share anonymised crash logs and stack traces with TinkerNorth to help fix bugs. No questions, answers or photos are included." />
+                    </LinearLayout>
+
+                    <!-- Shows the choice only: the card takes the focus and the click, and speaks as
+                         the switch (actAsSwitchFor). -->
+                    <com.google.android.material.materialswitch.MaterialSwitch
+                        android:id="@+id/switchCrashReports"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="@dimen/spacing_3xl"
+                        android:clickable="false"
+                        android:focusable="false"
+                        android:importantForAccessibility="no" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
         </LinearLayout>
     </androidx.core.widget.NestedScrollView>
 </LinearLayout>

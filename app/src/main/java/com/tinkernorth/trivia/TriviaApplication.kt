@@ -7,6 +7,8 @@ import android.app.Application
 import android.content.pm.ApplicationInfo
 import android.os.StrictMode
 import androidx.appcompat.app.AppCompatDelegate
+import androidx.lifecycle.ProcessLifecycleOwner
+import com.tinkernorth.trivia.composer.CrashReportingController
 import com.tinkernorth.trivia.di.IoDispatcher
 import com.tinkernorth.trivia.source.session.SessionFilesGateway
 import com.tinkernorth.trivia.source.store.SessionStore
@@ -14,7 +16,9 @@ import dagger.Lazy
 import dagger.hilt.android.HiltAndroidApp
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import javax.inject.Inject
 
 @HiltAndroidApp
@@ -29,11 +33,24 @@ class TriviaApplication : Application() {
     // Lazy: the store reads its file when it is made, which belongs on the IO dispatcher, not here.
     @Inject lateinit var sessionStore: Lazy<SessionStore>
 
+    // Lazy for the same reason: its store reads the user preferences when it is made.
+    @Inject lateinit var crashReporting: Lazy<CrashReportingController>
+
     override fun onCreate() {
         super.onCreate()
         installStrictModeIfDebuggable()
         installProcessWideDefaults()
+        followCrashReportingChoice()
         sweepSessionFolders()
+    }
+
+    // Made on the IO dispatcher, then watched for the life of the process: the host's choice reaches
+    // Crashlytics at every start and whenever it changes in Settings.
+    private fun followCrashReportingChoice() {
+        processScope.launch(io) {
+            val controller = crashReporting.get()
+            withContext(Dispatchers.Main) { ProcessLifecycleOwner.get().lifecycle.addObserver(controller) }
+        }
     }
 
     // What sessions left behind (stopped, replaced, or cut short by a crash or a kill mid-preparation)

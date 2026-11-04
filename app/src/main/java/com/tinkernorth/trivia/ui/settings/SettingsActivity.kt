@@ -12,6 +12,7 @@ import com.google.android.material.chip.Chip
 import com.google.android.material.chip.ChipGroup
 import com.tinkernorth.trivia.R
 import com.tinkernorth.trivia.databinding.ActivitySettingsBinding
+import com.tinkernorth.trivia.source.store.CrashReportingStore
 import com.tinkernorth.trivia.source.store.ServerState
 import com.tinkernorth.trivia.source.store.SlideshowPreferences
 import com.tinkernorth.trivia.source.store.SlideshowPreferencesStore
@@ -19,6 +20,7 @@ import com.tinkernorth.trivia.source.system.LOCAL_NETWORK_PERMISSION
 import com.tinkernorth.trivia.source.system.hasLocalNetworkPermission
 import com.tinkernorth.trivia.ui.common.BaseScreenActivity
 import com.tinkernorth.trivia.ui.common.ContextStringLookup
+import com.tinkernorth.trivia.ui.common.actAsSwitchFor
 import com.tinkernorth.trivia.ui.common.observeWhileStarted
 import com.tinkernorth.trivia.ui.common.resolve
 import com.tinkernorth.trivia.ui.common.scaleOnFocus
@@ -30,7 +32,8 @@ import javax.inject.Inject
  * Settings, reached from the main menu and from the pack list. SERVER shows the server in use, opens the
  * server dialog to change it, goes back to the default server while another is in use, and checks that
  * the server answers, saying how it went on the card itself. SLIDESHOW's rows of chips write the host's
- * choices straight to their store, which a trivia already playing follows.
+ * choices straight to their store, which a trivia already playing follows. DIAGNOSTICS is the crash
+ * reports switch, a card the remote presses.
  *
  * The focus starts on Change server. A server elsewhere on the local network needs the host's permission
  * on Android 17 and later, so Check connection asks for it first, as the pack list does before loading.
@@ -38,6 +41,8 @@ import javax.inject.Inject
 @AndroidEntryPoint
 class SettingsActivity : BaseScreenActivity() {
     @Inject lateinit var slideshow: SlideshowPreferencesStore
+
+    @Inject lateinit var crashReporting: CrashReportingStore
 
     private val viewModel: SettingsViewModel by viewModels()
     private lateinit var binding: ActivitySettingsBinding
@@ -54,6 +59,7 @@ class SettingsActivity : BaseScreenActivity() {
         setupTriviaToolbar(binding.toolbar)
         bindServerSection()
         bindSlideshowSection()
+        bindDiagnosticsSection()
         observeWhileStarted(viewModel.uiState, ::render)
         // A server dialog that was open when the screen was made again opens again with what was typed.
         savedInstanceState?.getString(KEY_TYPED_ADDRESS)?.let(::openServerDialog)
@@ -116,6 +122,25 @@ class SettingsActivity : BaseScreenActivity() {
         binding.chipGroupSeconds.check(chipForSeconds(preferences.secondsPerSlide))
         binding.chipGroupEnd.check(chipForEnd(preferences.endBehaviour))
         binding.chipGroupTheme.check(chipForTheme(preferences.slideTheme))
+    }
+
+    // Observe-then-bind: the switch shows the stored choice before the card can change it, and only the
+    // store moves the switch, so the first frame never writes the preference back.
+    private fun bindDiagnosticsSection() {
+        val card = binding.cardCrashReports
+        binding.tvCrashReportsBody.text = getString(R.string.settings_crash_reports_body, getString(R.string.brand_tinkernorth))
+        card.scaleOnFocus()
+        card.actAsSwitchFor(binding.switchCrashReports)
+        showCrashReports(crashReporting.state.value)
+        binding.switchCrashReports.jumpDrawablesToCurrentState()
+        card.setOnClickListener { crashReporting.setEnabled(!crashReporting.state.value) }
+        observeWhileStarted(crashReporting.state, ::showCrashReports)
+    }
+
+    private fun showCrashReports(enabled: Boolean) {
+        val alreadyShowing = binding.switchCrashReports.isChecked == enabled
+        if (alreadyShowing) return
+        binding.switchCrashReports.isChecked = enabled
     }
 
     private fun openServerDialog(typed: String?) {
