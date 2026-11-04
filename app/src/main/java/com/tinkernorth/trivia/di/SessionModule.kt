@@ -6,8 +6,8 @@ package com.tinkernorth.trivia.di
 import com.tinkernorth.trivia.source.music.ExoMusicGateway
 import com.tinkernorth.trivia.source.music.MusicGateway
 import com.tinkernorth.trivia.source.portrait.BitmapMaskGateway
+import com.tinkernorth.trivia.source.portrait.LiteRtSegmentationGateway
 import com.tinkernorth.trivia.source.portrait.MaskGateway
-import com.tinkernorth.trivia.source.portrait.NoSegmentationGateway
 import com.tinkernorth.trivia.source.portrait.SegmentationGateway
 import com.tinkernorth.trivia.source.session.GlyphChecker
 import com.tinkernorth.trivia.source.session.PaintGlyphChecker
@@ -31,7 +31,7 @@ abstract class SessionModule {
 
     @Binds
     @Singleton
-    abstract fun bindSegmentationGateway(gateway: NoSegmentationGateway): SegmentationGateway
+    abstract fun bindSegmentationGateway(gateway: LiteRtSegmentationGateway): SegmentationGateway
 
     @Binds
     @Singleton

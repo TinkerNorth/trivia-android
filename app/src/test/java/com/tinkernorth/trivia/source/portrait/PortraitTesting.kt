@@ -7,7 +7,7 @@ import com.tinkernorth.trivia.core.media.sniffImage
 import com.tinkernorth.trivia.core.model.Focus
 import java.io.File
 
-/** Fails every portrait, as the app does until segmentation ships, or cuts each one out when told to. */
+/** Fails every portrait, as a device the segmentation runtime cannot run on does, or cuts each one out when told to. */
 internal class FakeSegmentation(
     private val succeeds: Boolean = false,
 ) : SegmentationGateway {

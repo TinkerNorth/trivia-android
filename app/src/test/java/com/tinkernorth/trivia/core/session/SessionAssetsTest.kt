@@ -24,12 +24,20 @@ class SessionAssetsTest {
             files = files,
             portraits = mapOf("star-ride" to StoredPortrait(PortraitMode.Placeholder, reveal = "o1.jpg")),
             emojiWithoutGlyphs = listOf("pooh-emoji"),
-            report = DegradeReport(unknownTypeQuestions = 1, failedPictures = 1, emojiWithoutGlyphs = 1),
+            report = DegradeReport(unknownTypeQuestions = 1, failedPictures = 1, emojiWithoutGlyphs = 1, portraitsNotCutOut = 1),
         )
 
     @Test
     fun `assets read back as they were written`() {
         assertEquals(assets, decodeSessionAssets(encodeSessionAssets(assets, json), json))
+    }
+
+    @Test
+    fun `assets written before portraits left uncut were counted read with none`() {
+        val older = encodeSessionAssets(assets, json).decodeToString().replace(",\"portraitsNotCutOut\":1", "")
+
+        val report = decodeSessionAssets(older.toByteArray(), json)?.report
+        assertEquals(DegradeReport(unknownTypeQuestions = 1, failedPictures = 1, emojiWithoutGlyphs = 1), report)
     }
 
     @Test

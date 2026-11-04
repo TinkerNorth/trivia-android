@@ -212,6 +212,15 @@ android {
         // into the next.
         execution = "ANDROIDX_TEST_ORCHESTRATOR"
     }
+
+    sourceSets {
+        getByName("androidTest") {
+            // The instrumented segmentation test cuts a real photo out: the space sample's public domain
+            // portraits under api/, carried in the test APK only.
+            val samplePortraits = rootProject.layout.projectDirectory.dir("api/sample/v1/media/space")
+            assets.directories += samplePortraits.asFile.path
+        }
+    }
 }
 
 dependencies {

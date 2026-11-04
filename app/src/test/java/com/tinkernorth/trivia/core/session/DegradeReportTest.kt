@@ -79,8 +79,21 @@ class DegradeReportTest {
     }
 
     @Test
+    fun `portraits the device could not cut out are reported as the caller counted them`() {
+        val report = degradeReportOf(ParseReport(), emptyList(), emptyMap(), emojiWithoutGlyphs = 0, portraitsNotCutOut = 2)
+
+        assertEquals(DegradeReport(portraitsNotCutOut = 2), report)
+    }
+
+    @Test
     fun `a whole pack makes no ready line parts`() {
         assertEquals(emptyList<ReadyLinePart>(), readyLineParts(DegradeReport(emojiWithoutGlyphs = 3)))
+    }
+
+    // What only the device can find out stays off the Ready line, which check_trivia_server.py mirrors.
+    @Test
+    fun `portraits left uncut make no ready line part`() {
+        assertEquals(emptyList<ReadyLinePart>(), readyLineParts(DegradeReport(portraitsNotCutOut = 2)))
     }
 
     @Test

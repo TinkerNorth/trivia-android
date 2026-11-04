@@ -198,7 +198,8 @@ class PreparationCoordinatorTest {
             assertEquals("sample-space", session.packTheme.id)
             assertEquals(catalog.themes.getValue("sample-space"), session.packTheme)
             assertEquals(catalog.audio.getValue("sample-chime"), session.music)
-            assertEquals(DegradeReport(), session.assets.report)
+            // Every file arrived; only Sally Ride's photo is left uncut, as the fake device cuts nothing out.
+            assertEquals(DegradeReport(portraitsNotCutOut = 1), session.assets.report)
             val kept = session.assets.files
             assertEquals(mediaFileName(url(FONT), "ttf"), kept[url(FONT)])
             assertEquals(mediaFileName(url(CHIME), "ogg"), kept[url(CHIME)])
@@ -251,6 +252,19 @@ class PreparationCoordinatorTest {
             val ride = StoredPortrait(PortraitMode.OnDevice, mask = "star-ride.mask.png", reveal = "star-ride.cutout.png")
             assertEquals(ride, session.assets.portraits["star-ride"])
             assertTrue(File(session.folder, "star-ride.mask.png").isFile)
+            assertEquals(DegradeReport(), session.assets.report)
+        }
+
+    @Test
+    fun `a portrait the device cannot cut out shows its photo, and the report counts it outside the Ready line`() =
+        runTest {
+            val session = prepared(request(SPACE))
+
+            val ride = StoredPortrait(PortraitMode.Placeholder, reveal = mediaFileName(url(ORIGINAL), "jpg"))
+            assertEquals(ride, session.assets.portraits["star-ride"])
+            assertEquals(1, session.assets.report.portraitsNotCutOut)
+            assertEquals(emptyList<ReadyLinePart>(), readyLineParts(session.assets.report))
+            assertFalse(File(session.folder, "star-ride.mask.png").exists())
         }
 
     @Test
@@ -281,7 +295,8 @@ class PreparationCoordinatorTest {
 
             assertNull(session.music)
             assertNull(session.assets.music)
-            assertEquals(DegradeReport(musicFailed = true), session.assets.report)
+            // Sally Ride's photo is left uncut as well: the fake device cuts nothing out.
+            assertEquals(DegradeReport(musicFailed = true, portraitsNotCutOut = 1), session.assets.report)
         }
 
     @Test

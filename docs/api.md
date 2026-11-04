@@ -646,7 +646,11 @@ pack, the app also reads the transparency itself: a silhouette or cutout
 that is less than 5% or more than 95% solid (at least half opaque)
 outlines no shape, so the app takes the next step down the order. Such a
 picture is not counted as missing, because `check_trivia_server.py`
-judges a picture by its first bytes and cannot see this.
+judges a picture by its first bytes and cannot see this. A cut-out made
+on the device is judged the same way, and its largest piece must also
+hold at least 30% of what the device found; when it falls short, or the
+device cannot run the segmentation at all, the portrait is the
+placeholder, and the Ready line does not count that either.
 
 The medallion shows the largest square of a picture, centred on `focus`
 as far as the picture's edges allow, cut to a circle; a square picture

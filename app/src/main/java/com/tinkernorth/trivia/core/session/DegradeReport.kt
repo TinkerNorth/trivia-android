@@ -26,6 +26,10 @@ data class DegradeReport(
     val fontsFailed: Boolean = false,
     // Emoji questions shown as text that this device's fonts cannot fully draw; not part of the Ready line.
     val emojiWithoutGlyphs: Int = 0,
+    // Mystery stars whose original photo arrived but that this device could not cut out, or whose cut-out
+    // missed the quality gate, so they show the placeholder; not part of the Ready line, which
+    // check_trivia_server.py mirrors without a device to try.
+    val portraitsNotCutOut: Int = 0,
 )
 
 /** One part of the Ready line ("Ready. 3 questions need a newer version of Trivia and …"), in its order. */
@@ -72,13 +76,15 @@ fun readyLineParts(report: DegradeReport): List<ReadyLinePart> =
 /**
  * The report of a session whose pack read as [parse] and whose [media] came to [outcomes] (by URL). A
  * picture counts as missing once however often it is used, and so does a silhouette or cutout that
- * arrived without transparency.
+ * arrived without transparency. [emojiWithoutGlyphs] and [portraitsNotCutOut] are what the device
+ * itself found, counted by the caller.
  */
 fun degradeReportOf(
     parse: ParseReport,
     media: List<MediaFile>,
     outcomes: Map<String, MediaOutcome>,
     emojiWithoutGlyphs: Int,
+    portraitsNotCutOut: Int = 0,
 ): DegradeReport {
     val unknownType = parse.skipped.count { it.reason == SkipReason.UnknownType }
     val missing = media.filterNot { isUsable(it, outcomes[it.url]) }
@@ -89,6 +95,7 @@ fun degradeReportOf(
         musicFailed = missing.any { it.kind == MediaKind.Audio },
         fontsFailed = missing.any { it.kind == MediaKind.Font },
         emojiWithoutGlyphs = emojiWithoutGlyphs,
+        portraitsNotCutOut = portraitsNotCutOut,
     )
 }
 

@@ -5,8 +5,6 @@ package com.tinkernorth.trivia.source.portrait
 
 import com.tinkernorth.trivia.core.model.Focus
 import java.io.File
-import javax.inject.Inject
-import javax.inject.Singleton
 
 /** Where a portrait cut out on the device goes, both as PNG: the person's shape as transparency, and the cutout. */
 data class PortraitFiles(
@@ -32,17 +30,3 @@ interface SegmentationGateway {
     /** Frees whatever cutting out holds; called once when a preparation ends, however it ends. */
     fun release()
 }
-
-/** Cuts nothing out, so every portrait that would need it is drawn as a placeholder. */
-@Singleton
-class NoSegmentationGateway
-    @Inject
-    constructor() : SegmentationGateway {
-        override suspend fun cutOut(
-            original: File,
-            focus: Focus,
-            target: PortraitFiles,
-        ): Boolean = false
-
-        override fun release() = Unit
-    }

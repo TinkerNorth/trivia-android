@@ -70,6 +70,7 @@ class PlayerCopyTest {
     fun `a whole pack is just ready`() {
         assertEquals("Ready.", readyLineOf(DegradeReport()).english())
         assertEquals("Ready.", readyLineOf(DegradeReport(emojiWithoutGlyphs = 2)).english())
+        assertEquals("Ready.", readyLineOf(DegradeReport(portraitsNotCutOut = 1)).english())
     }
 
     @Test

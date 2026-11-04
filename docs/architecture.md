@@ -99,9 +99,15 @@ backup and device transfer.
   the platform's decoder (`BitmapMaskGateway`); the arithmetic is in
   `core/portrait/MaskMath.kt`.
 - `SegmentationGateway` is the boundary to on-device image segmentation,
-  which cuts a mystery star out of an ordinary photo during preparation;
-  `NoSegmentationGateway` cuts nothing out, so such portraits show the
-  placeholder.
+  which cuts a mystery star out of an ordinary photo during preparation.
+  `LiteRtSegmentationGateway` runs the bundled selfie segmentation model
+  with LiteRT on the CPU: one interpreter per preparation, on a thread of
+  its own, closed when the preparation ends. It cuts out the square around
+  the face, keeps the largest piece of what the model finds with its holes
+  filled, feathers the edge and holds the result to a quality gate; any
+  failure, the runtime's own included, leaves that portrait to the
+  placeholder. The arithmetic is in `core/portrait/CutOutMath.kt` and
+  `MaskMath.kt`.
 - `GlyphChecker` says whether the device's fonts can draw a piece of text,
   so preparation can flag emoji that an older TV would show as boxes.
 
@@ -273,6 +279,12 @@ backup and device transfer.
 - Dish's crash reports switch takes the focus itself. Trivia's card does,
   with the brand focus treatment, and speaks to a screen reader as the
   switch.
+- Dish ships no native code. Trivia's on-device segmentation runtime,
+  LiteRT, is native, so the app is built for `armeabi-v7a`, `arm64-v8a`
+  and `x86_64`, keeps the runtime's classes whole under R8 (its native
+  layer and its interpreter factory are reached by name), and leaves out
+  the runtime's Google Play model delivery library and the JNI library of
+  its newer API, which the classic interpreter never uses.
 - Dish builds its release variants only when it publishes a release.
   Trivia's local gate (`scripts/ci_local.sh`) builds both flavors'
   release APKs on every run, minified exactly as shipped but unsigned,

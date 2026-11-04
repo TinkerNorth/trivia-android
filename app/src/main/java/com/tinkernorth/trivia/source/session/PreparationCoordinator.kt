@@ -19,6 +19,7 @@ import com.tinkernorth.trivia.core.model.Pack
 import com.tinkernorth.trivia.core.model.PackEntry
 import com.tinkernorth.trivia.core.model.ParseReport
 import com.tinkernorth.trivia.core.model.Parsed
+import com.tinkernorth.trivia.core.model.PortraitMode
 import com.tinkernorth.trivia.core.model.Question
 import com.tinkernorth.trivia.core.model.SlideTheme
 import com.tinkernorth.trivia.core.net.DocumentGateway
@@ -219,11 +220,11 @@ class PreparationCoordinator internal constructor(
         val budget = DownloadBudget(MAX_PACK_DOWNLOAD_BYTES - fetched.bytes.size)
         val outcomes = downloadAll(sessionId, choices.media, budget)
         val kept = outcomes.mapNotNull { (url, outcome) -> (outcome as? MediaOutcome.Kept)?.let { url to it.fileName } }.toMap()
-        val portraits = portraitsOf(sessionId, fetched.pack, outcomes, kept)
+        val made = portraitsOf(sessionId, fetched.pack, outcomes, kept)
         progressState.value = PreparationProgress(PreparationStage.Finishing)
         val textEmoji = emojiWithoutPictures(fetched.pack, kept.keys)
         val glyphless = textEmoji.filterNot { glyphs.canDraw(it.emoji) }.map(Question::id)
-        val report = degradeReportOf(fetched.report, choices.media, outcomes, glyphless.size)
+        val report = degradeReportOf(fetched.report, choices.media, outcomes, glyphless.size, made.notCutOut)
         // A track that did not arrive is not the session's: the bundled one plays, with its own credit.
         val music = choices.music?.takeIf { it.url in kept }
         val assets =
@@ -232,7 +233,7 @@ class PreparationCoordinator internal constructor(
                 theme = themeDocumentOf(choices.packTheme),
                 music = music?.let(::audioTrackDocumentOf),
                 files = kept,
-                portraits = portraits,
+                portraits = made.portraits,
                 emojiWithoutGlyphs = glyphless,
                 report = report,
             )
@@ -343,22 +344,33 @@ class PreparationCoordinator internal constructor(
         pack: Pack,
         outcomes: Map<String, MediaOutcome>,
         kept: Map<String, String>,
-    ): Map<String, StoredPortrait> {
+    ): MadePortraits {
         val stars = pack.questions.filterIsInstance<Question.MysteryStar>().map { star -> star to availabilityOf(star, outcomes) }
         val toMake = stars.filter { (star, arrived) -> portraitPlanFor(star.portrait, arrived) !is PortraitPlan.Placeholder }
         if (toMake.isNotEmpty()) progressState.value = PreparationProgress(PreparationStage.CuttingOut, done = 0, total = toMake.size)
         val folder = PortraitFolder(kept) { name -> files.fileOf(sessionId, name) }
-        val made = toMake.map { (star, _) -> star.id }.toSet()
+        val counted = toMake.map { (star, _) -> star.id }.toSet()
         var done = 0
-        return stars.associate { (star, arrived) ->
-            val portrait = portraits.portraitOf(star, arrived, folder)
-            if (star.id in made) {
-                done += 1
-                progressState.update { it.copy(done = done) }
+        val made =
+            stars.associate { (star, arrived) ->
+                val portrait = portraits.portraitOf(star, arrived, folder)
+                if (star.id in counted) {
+                    done += 1
+                    progressState.update { it.copy(done = done) }
+                }
+                star.id to portrait
             }
-            star.id to portrait
-        }
+        // An original that arrived puts cutting it out on the device ahead of the placeholder, so a star
+        // left on the placeholder with its original is one the device could not cut out.
+        val notCutOut = stars.count { (star, arrived) -> arrived.original != null && made[star.id]?.mode == PortraitMode.Placeholder }
+        return MadePortraits(made, notCutOut)
     }
+
+    // Each mystery star's portrait by question id, and how many of them the device could not cut out.
+    private class MadePortraits(
+        val portraits: Map<String, StoredPortrait>,
+        val notCutOut: Int,
+    )
 
     // The theme, music and files preparation chose for a pack, before any of them is fetched.
     private class Choices(
