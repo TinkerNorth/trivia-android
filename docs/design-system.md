@@ -95,6 +95,7 @@ own numbering, plus the values tinkernorth.com adds around it:
 | `tn_logo` | `#82CADF` | the logo artwork's own colour |
 | `tn_green_text_light` | `#597542` | light slide theme only |
 | `nord0_a80` | `#CC2E3440` | the page colour at 80%: the scrim |
+| `black`, `white` | `#000000`, `#FFFFFF` | outside the palette, for QR codes only |
 
 Entries nothing in the chrome paints with yet carry
 `tools:ignore="UnusedResources"` and say why; the first chrome consumer of
@@ -117,11 +118,13 @@ attributes they back, and the app roles below.
 | `colorFocus` | `nord8` | the focus ring |
 | `colorOutline` | `tn_text_secondary_dark` | boundaries a viewer has to find: outlined buttons, chips, text fields |
 | `colorError` | `nord11` | error fills, borders and large text |
-| `colorSuccess` | `nord14` | success, ahead of its first screen |
+| `colorSuccess` | `nord14` | a status line that went well: "Connected" under Check connection |
+| `colorErrorText` | `tn_red_text_dark` | red text at body size: a failed status line, a text field's error |
 | `colorSupport` | `nord11` | the support heart and stroke |
 | `colorSupportFill` | `tn_red_fill` | the solid support button |
 | `colorSupportText` | `tn_red_text_dark` | red text at body size |
 | `colorScrim` | `nord0_a80` | dims the paused slide under the pause card; no text sits on it |
+| `colorQrDark`, `colorQrLight` | `black`, `white` | a link's QR code, whatever the theme around it: what every scanner reads best |
 
 **Material slots.** `Theme.Trivia` pins all 46 Material 3 colour
 attributes (primary, secondary and tertiary with their containers and
@@ -177,6 +180,9 @@ folder.
 | card | `card_padding_horizontal` (24), `card_padding_vertical` (20) |
 | main menu | `menu_column_max_width` (480), `menu_card_gap` (16 [12]), `menu_column_padding_horizontal` (24), `menu_column_padding_vertical` (8) |
 | pack list | `pack_message_max_width` (560), `pack_cover_width` (128 [192]), `pack_cover_height` (72 [108]) |
+| settings | `settings_section_gap` (24), `settings_card_gap` (12), `settings_chip_gap` (12), `settings_scroll_fade` (32) |
+| licences | `licenses_section_gap` (24), `licenses_row_gap` (12) |
+| dialogs | `dialog_content_padding_horizontal` (24), `qr_code_size` (200) |
 | button | `button_min_height` (48 [56]), `button_padding_horizontal` (24 [32]) |
 | chip | `chip_min_height` (40 [48]), `chip_padding_horizontal` (16 [20]) |
 | slide artboard | `slide_*`: margins (48, 27), content top and bottom (96, 60), gaps, card corner, stroke and padding, chips, decorations, the countdown bar, the true or false cards, medallion, recap, verdict and badge, the answer cards with their letter and check badges, the quote card, the letter tiles, the hint, the emoji box, and the mystery star's medallion (288, ring 8), credit band, clue cards, name and reveal line; artboard dp, never overridden for TV |
@@ -205,6 +211,9 @@ and scaled to the screen, so its sizes are the same everywhere. A
 TV. The main menu is the one so far: five cards stacked under the lockup
 and the title do not fit a TV's 540dp height, so on a TV the brand sits in
 a column of its own beside the cards, with the same view ids.
+`values-television/themes.xml` holds the one style a TV needs different:
+`MaterialAlertDialog.Trivia`, whose room above and below a dialog is the
+overscan-safe margin rather than Material's 80dp (see "Theme").
 
 ### Elevation → `values/elevations.xml`
 
@@ -258,6 +267,7 @@ with `parent=""` so its attribute list is fully enumerated:
 | `Headline` | 24sp | 32sp | Roboto Mono SemiBold | primary | 0.01 / 1.15 | screen titles (the toolbar) |
 | `Title` | 18sp | 22sp | Inter Medium | on-surface strong | none / 1.2 | card and row titles |
 | `Body` | 16sp | 18sp | Inter Regular | muted | none / 1.35 | descriptions, supporting copy |
+| `Body.Mono` | 16sp | 18sp | Roboto Mono Regular | on-surface | none / 1.2 | text read character by character or typed elsewhere: the server address, a web address, the version |
 | `Label` | 14sp | 16sp | Roboto Mono SemiBold | muted | 0.08 / none | eyebrows, section headers, the lockup |
 | `Button` | 16sp | 20sp | Inter Medium | per button style | none | button labels, sentence case |
 | `Chip` | 14sp | 18sp | Roboto Mono SemiBold | per chip state | none | option chip labels |
@@ -335,6 +345,7 @@ draws on a mystery star's medallion, sized to the disc.
 | `Theme.Trivia.Overlay` | `values/themes.xml`, cutout modes in `values-v28/` and `values-v30/` | full-screen screens (the player) |
 | `Theme.App.Starting` | `values/themes.xml` | the launcher activity's splash: `colorBackground` and the launcher icon's foreground layer, then `Theme.Trivia` |
 | `ThemeOverlay.Trivia.MaterialAlertDialog` | `values/themes.xml` | every `MaterialAlertDialogBuilder` dialog: the dialog type styles, a filled positive button and outlined negative and neutral ones |
+| `MaterialAlertDialog.Trivia` | `values/themes.xml`, `values-television/themes.xml` | the dialog itself (`alertDialogStyle`): Material's on phones and tablets; on a TV the room above and below it is the overscan-safe margin, not Material's 80dp, which would cut a tall dialog on a 540dp screen |
 
 **Shape ramp.** The brand has two radii, as on tinkernorth.com: 8dp for
 small surfaces and 16dp for containers. `shapeAppearanceCornerExtraSmall`
@@ -374,7 +385,12 @@ list is what keeps them working.
    overscan margins, so the lift needs room inside it. A `RecyclerView`
    leaves its padding unclipped for that (the pack list). A scroll view
    clips its one child to that child's own bounds whatever it is told, so
-   a scrolling column pads the column itself (the main menu on a TV).
+   a scrolling column pads the column itself (the main menu on a TV). A
+   scroll view also stops with the focused view flush against its edge,
+   which cuts a lifted card's ring; Settings' scroll view has vertical
+   fading edges (`settings_scroll_fade`), and a scroll view keeps the focus
+   a fade's length from an edge that fades, which also shows there is
+   more.
 4. **Material's focused state layer** still applies. On a card it sits
    under the ring and lifts the focused fill from `nord1` to about `nord2`,
    which helps; on a filled accent button it is drawn over the ring and
@@ -400,6 +416,16 @@ list is what keeps them working.
    such a card shows the focus with its stroke, which
    `card_trivia_stroke` turns `colorFocus`, and the lift; its words are
    dimmed, never its focus.
+9. **A row of choices is entered on its choice.** `ChoiceChipGroup`
+   offers a focus search from outside the row only its chosen chip, so
+   moving down Settings lands on each row's current choice rather than on
+   whichever chip sits under the focus; inside the row left and right walk
+   every chip. A screen reader and touch still reach every chip.
+10. **A switch is its card.** A card whose only control is a switch (Share
+    crash reports) takes the focus and the click itself, with the ring and
+    the lift; the switch inside is neither focusable nor clickable and only
+    shows the choice, and `actAsSwitchFor` makes the card speak to a screen
+    reader as that switch, on or off.
 
 ### `Widget.Trivia.*` styles
 
@@ -409,8 +435,11 @@ list is what keeps them working.
 | `Widget.Trivia.Button.Outlined` | `themes.xml` | `Widget.Material3.Button.OutlinedButton` | the same, with Material's outline and accent text | secondary actions (`materialButtonOutlinedStyle`) |
 | `Widget.Trivia.Button.Dialog`, `Widget.Trivia.Button.Outlined.Dialog` | `themes.xml` | the two above | start and top margins, so adjacent pills never touch, side by side or stacked (a three-button bar stacks on a TV) | the dialog button bar |
 | `Widget.Trivia.Card` | `styles_widgets.xml` | `Widget.Material3.CardView.Outlined` | the card surface, a 2dp `card_trivia_stroke` hairline, no elevation | every `MaterialCardView` (`materialCardViewStyle`) |
-| `Widget.Trivia.Card.Focusable` | `styles_widgets.xml` | `Widget.Trivia.Card` | content padding for a title | a card the viewer picks: the layout sets `clickable` and `focusable`, the screen calls `scaleOnFocus()` |
-| `Widget.Trivia.Chip` | `styles_widgets.xml` | `Widget.Material3.Chip.Filter` | the `chip_trivia_*` selectors, pill, `Chip` type, no check mark | every `Chip`, an option among mutually exclusive choices (`chipStyle`) |
+| `Widget.Trivia.Card.Padded` | `styles_widgets.xml` | `Widget.Trivia.Card` | content padding | a card that holds what the viewer picks (a Settings row of chips) |
+| `Widget.Trivia.Card.Focusable` | `styles_widgets.xml` | `Widget.Trivia.Card.Padded` | nothing more: the name says the card is picked | a card the viewer picks: the layout sets `clickable` and `focusable`, the screen calls `scaleOnFocus()` |
+| `Widget.Trivia.Chip` | `styles_widgets.xml` | `Widget.Material3.Chip.Filter` | the `chip_trivia_*` selectors, pill, `Chip` type, no check mark | every `Chip`, an option among mutually exclusive choices (`chipStyle`); a row of them is a `ChoiceChipGroup` |
+| `Widget.Trivia.TextInputLayout` | `styles_widgets.xml` | `Widget.Material3.TextInputLayout.OutlinedBox` | the error and its outline in `colorErrorText`, no error icon | every `TextInputLayout` (`textInputStyle`) |
+| `Widget.Trivia.TextInputEditText.Address` | `styles_widgets.xml` | `Widget.Material3.TextInputEditText.OutlinedBox` | `Body.Mono` type | a field for a web address (the server dialog) |
 | `Widget.Trivia.Toolbar` | `styles_widgets.xml` | `Widget.Material3.Toolbar` | page background, `Headline` title, back arrow spoken as "Back" | every `Toolbar` (`toolbarStyle`); call `setupTriviaToolbar` |
 
 Buttons live in `themes.xml` next to `Theme.Trivia`, which wires them as
@@ -585,6 +614,7 @@ regular) are not "large" under that definition, so body pairs are held to
 | `colorOnPrimary` (`nord0`) | `colorPrimary` (`nord8`) | 6.24:1 | AA |
 | `colorOnPrimary` (`nord0`) | focused filled button (`#7FB2C1`) | 5.38:1 | AA |
 | `colorSupportText` (`#E89BA3`) | `colorBackground` / `colorSurface` | 5.74:1 / 4.62:1 | AA |
+| `colorErrorText` (`#E89BA3`) | `colorBackground` / `colorSurface` (a failed status line, a dialog field's error) | 5.74:1 / 4.62:1 | AA |
 | `colorSuccess` (`nord14`) | `colorBackground` / `colorSurface` | 6.13:1 / 4.94:1 | AA |
 | `colorOnSecondary` (`nord0`) | `colorSecondary` (`nord9`) | 4.64:1 | AA |
 | `colorOnTertiary` (`nord0`) | `colorTertiary` (`nord13`) | 8.00:1 | AAA |
@@ -616,6 +646,7 @@ large bold text, never for body copy.
 | focus ring (`colorFocus`, `nord8`) | `colorBackground` / `colorSurface` | 6.24:1 / 5.03:1 | passes 3:1 |
 | focus ring on a filled button (`#7FB2C1`) | its painted gap (`nord0`) | 5.38:1 | passes 3:1 |
 | `colorOutline` (`#AAB4C4`) | `colorBackground` / `colorSurface` | 5.97:1 / 4.81:1 | passes 3:1 |
+| QR code modules (`colorQrDark`) | its quiet zone (`colorQrLight`) | 21:1 | the most a scanner can be given |
 
 ### Decorative on purpose
 
@@ -674,6 +705,10 @@ signals a selected state), it must be revisited.
 | Rows that cannot be used | not focusable | focusable without a click, focus shown by the stroke and the lift | the remote has to reach a card to read why it cannot be picked, and to scroll past it |
 | Launcher art | a PNG foreground per density | vector foreground and monochrome layers, Android 7 PNGs, TV banner and Play graphics, all rendered by `scripts/render_brand_assets.py` | one geometry for every size, so they cannot drift apart |
 | Splash icon | the adaptive launcher icon | the launcher icon's foreground layer | below Android 12 the backport shows only the middle 48dp of an adaptive icon, which would cut off the gear's teeth |
+| Links | open in the browser, a warning when there is none | on a TV a QR code dialog first (black on white, quiet zone, short address); phones fall back to it | most TVs have no browser, and a phone held up to the screen is quicker anyway |
+| Choice rows | a chip group the focus enters wherever it lands | `ChoiceChipGroup`, entered on its chosen chip | a viewer moving down reads each row's current choice |
+| Switch rows | the switch takes the focus | the card does, and speaks as the switch | a large target with the brand focus treatment |
+| Dialogs on a TV | Material's 80dp above and below | the overscan-safe margin | 80dp of a 540dp screen cut tall dialogs |
 
 ---
 
@@ -696,10 +731,12 @@ signals a selected state), it must be revisited.
 | Font licences | `app/src/main/assets/licenses/fonts/` |
 | TextAppearance roles | `app/src/main/res/values/text_appearance.xml` |
 | Widget styles (except buttons) | `app/src/main/res/values/styles_widgets.xml` |
-| Themes, buttons, shape ramp, dialog overlay | `app/src/main/res/values/themes.xml` (cutout modes in `values-v28/`, `values-v30/`) |
+| Themes, buttons, shape ramp, dialog overlay | `app/src/main/res/values/themes.xml` (cutout modes in `values-v28/`, `values-v30/`; the TV dialog in `values-television/themes.xml`) |
 | Screen scaffold | `app/src/main/res/layout/screen_scaffold.xml`, `ui/common/BaseScreenActivity.kt` |
 | Activity extensions | `app/src/main/java/com/tinkernorth/trivia/ui/common/ActivityExtensions.kt` |
 | Focus lift | `app/src/main/java/com/tinkernorth/trivia/ui/common/FocusScale.kt` |
+| Choice rows, switch cards | `ui/common/ChoiceChipGroup.kt`, `ui/common/SwitchCard.kt` |
+| QR codes and links | `ui/common/QrCode.kt` (modules, placement, read-back), `QrCodeView.kt`, `QrDialog.kt` (`openLink`), `ExternalLinks.kt` |
 | Resource rule tests | `app/src/test/java/com/tinkernorth/trivia/res/LayoutResourceRulesTest.kt`, `DesignTokenRulesTest.kt` |
 | Launcher icon, TV banner, Play graphics | `scripts/render_brand_assets.py`, which writes `res/drawable/ic_launcher_*.xml`, `res/mipmap-*/ic_launcher.*`, `res/drawable-*dpi/banner.png` and `play/metadata/android/en-US/images/` |
 

@@ -14,8 +14,10 @@ where it departs from Dish.
 ```
 com.tinkernorth.trivia/
   TriviaApplication     Hilt entry point: process-wide defaults, StrictMode
-                        on debug builds, the startup sweep of session folders
+                        on debug builds, the startup sweep of session folders,
+                        the crash reporting controller
   architecture/         base classes (abstracts/)
+  composer/             composers and controllers over the sources
   core/                 pure code: models, content parsing, the HTTP client,
                         the slideshow machine, portrait and session rules
   di/                   Hilt modules
@@ -181,6 +183,44 @@ backup and device transfer.
   the player: it clears every screen above the menu and makes it again, so
   leaving a trivia never lands on the pack list or stacks a second menu.
 
+### Settings, links and licences
+
+- `SettingsActivity` binds its stores directly, as Dish's does, apart from
+  the SERVER section. `SettingsViewModel` holds the server in use and the
+  answer to Check connection, which asks the catalog source for the
+  catalog afresh and waits until the server has answered
+  (`CatalogState.isSettled`: a catalog still being read again is no
+  answer). Picking another server drops a check under way, whose answer
+  would be about the server left. `connectionStatusOf` maps the answer to
+  the card's line, in the pack list's words for a failure.
+- `CrashReportingStore` and `composer/CrashReportingController` are
+  Dish's: the host's choice, on until turned off, and the controller that
+  hands it to Crashlytics for the life of the process. A build without
+  `google-services.json` has no Firebase, so the controller only records
+  the choice.
+- `UpdateNotices` is what the screens see of update notices. Until the
+  GitHub build checks for updates, every build binds `NoUpdateNotices`
+  and Settings keeps its UPDATES heading hidden.
+- `openLink` (`ui/common/QrDialog.kt`) opens a web page the way the device
+  can: a TV shows the page's QR code first (`QrCodeView`: black on white,
+  a four-module quiet zone, the short address under it), while a phone
+  opens its browser and falls back to the code. `qrModulesOf` reads every
+  code back with a scanner's decoder before it is drawn and moves to the
+  next mask when the encoder's best-scoring one leaves the code
+  unreadable.
+- `ChoiceChipGroup` is a row of chips the D-pad enters on its chosen
+  chip; `actAsSwitchFor` makes a card the control for the switch it
+  shows.
+- `LicensesActivity` lists the bundled fonts, music and model, then the
+  build's libraries from `assets/licenses/licenses.json`, with licence
+  names and addresses as plain text. `LicenseTextActivity` shows a
+  bundled licence text in blocks the D-pad scrolls. Each flavor's list is
+  written by the build's `generateLicenseManifests` from that flavor's
+  release runtime classpath, walking up parent POMs for a licence a POM
+  does not state itself, and `checkLicenseManifests`
+  (`scripts/ci_local.sh`) fails while a committed list no longer matches
+  the dependencies.
+
 ## Where Trivia departs from Dish
 
 - Dish keeps everything in `SharedPreferences`. Trivia keeps whole files
@@ -214,3 +254,22 @@ backup and device transfer.
   needs a newer version of the app keeps its focus on the pack list,
   without a click, so the remote can reach its card, read why it cannot be
   played and scroll past it.
+- Dish's Settings has no ViewModel. Trivia's SERVER section has one,
+  because a connection check outlives the click that starts it: it waits
+  for the server, and its answer has to go when the host picks another
+  server.
+- Dish opens a link in the browser and warns when there is none. On a TV,
+  where there usually is none, Trivia shows the page's QR code first, and
+  a phone falls back to it.
+- Dish's licences screen lists its libraries and opens a licence in the
+  browser. Trivia's also credits the bundled fonts, music and model, and
+  shows every licence's name and address as text, with the bundled
+  licence texts on a screen of their own.
+- Dish generates one licences list into `src/main` from the release
+  classpath while it builds a release, which stopped working when its
+  flavors arrived. Trivia commits one list per flavor, generated from
+  that flavor's classpath when the dependencies change, and the local CI
+  check fails until a stale list is generated again.
+- Dish's crash reports switch takes the focus itself. Trivia's card does,
+  with the brand focus treatment, and speaks to a screen reader as the
+  switch.
