@@ -1199,6 +1199,32 @@
       ]
     },
     {
+      "group": "com.google.ai.edge.litert",
+      "artifact": "litert",
+      "version": "2.3.0",
+      "name": "LiteRT Android Implementation",
+      "url": "https://ai.google.dev/edge/litert",
+      "licenses": [
+        {
+          "name": "The Apache Software License, Version 2.0",
+          "url": "http://www.apache.org/licenses/LICENSE-2.0.txt"
+        }
+      ]
+    },
+    {
+      "group": "com.google.ai.edge.litert",
+      "artifact": "litert-api",
+      "version": "2.3.0",
+      "name": "LiteRT Android API",
+      "url": "https://ai.google.dev/edge/litert",
+      "licenses": [
+        {
+          "name": "The Apache Software License, Version 2.0",
+          "url": "http://www.apache.org/licenses/LICENSE-2.0.txt"
+        }
+      ]
+    },
+    {
       "group": "com.google.android.datatransport",
       "artifact": "transport-api",
       "version": "3.2.0",
@@ -1383,7 +1409,7 @@
     {
       "group": "com.google.errorprone",
       "artifact": "error_prone_annotations",
-      "version": "2.26.0",
+      "version": "2.41.0",
       "name": "error-prone annotations",
       "url": null,
       "licenses": [
@@ -1565,12 +1591,12 @@
     {
       "group": "com.google.guava",
       "artifact": "failureaccess",
-      "version": "1.0.2",
+      "version": "1.0.3",
       "name": "Guava InternalFutureFailureAccess and InternalFutures",
       "url": null,
       "licenses": [
         {
-          "name": "The Apache Software License, Version 2.0",
+          "name": "Apache License, Version 2.0",
           "url": "http://www.apache.org/licenses/LICENSE-2.0.txt"
         }
       ]
@@ -1578,7 +1604,7 @@
     {
       "group": "com.google.guava",
       "artifact": "guava",
-      "version": "33.3.1-android",
+      "version": "33.5.0-android",
       "name": "Guava: Google Core Libraries for Java",
       "url": "https://github.com/google/guava",
       "licenses": [
@@ -1597,6 +1623,19 @@
       "licenses": [
         {
           "name": "The Apache Software License, Version 2.0",
+          "url": "http://www.apache.org/licenses/LICENSE-2.0.txt"
+        }
+      ]
+    },
+    {
+      "group": "com.google.j2objc",
+      "artifact": "j2objc-annotations",
+      "version": "3.1",
+      "name": "J2ObjC Annotations",
+      "url": "https://github.com/google/j2objc/",
+      "licenses": [
+        {
+          "name": "Apache License, Version 2.0",
           "url": "http://www.apache.org/licenses/LICENSE-2.0.txt"
         }
       ]
@@ -1762,6 +1801,19 @@
       "artifact": "kotlinx-coroutines-core-jvm",
       "version": "1.11.0",
       "name": "kotlinx-coroutines-core",
+      "url": "https://github.com/Kotlin/kotlinx.coroutines",
+      "licenses": [
+        {
+          "name": "Apache-2.0",
+          "url": "https://www.apache.org/licenses/LICENSE-2.0.txt"
+        }
+      ]
+    },
+    {
+      "group": "org.jetbrains.kotlinx",
+      "artifact": "kotlinx-coroutines-guava",
+      "version": "1.11.0",
+      "name": "kotlinx-coroutines-guava",
       "url": "https://github.com/Kotlin/kotlinx.coroutines",
       "licenses": [
         {

@@ -9,6 +9,11 @@
          Asked for only when the configured server is a private, link-local or .local host. -->
     <uses-permission android:name="android.permission.ACCESS_LOCAL_NETWORK" />
 
+    <!-- The on-device segmentation runtime (LiteRT) asks for these to download models through
+         Google Play. Its model ships inside the app, so nothing here runs a foreground service. -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" tools:node="remove" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" tools:node="remove" />
+
     <!-- One APK for TVs, phones and tablets: a TV has no touchscreen and a phone has no
          leanback launcher, so neither is required. -->
     <uses-feature android:name="android.software.leanback" android:required="false" />

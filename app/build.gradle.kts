@@ -153,6 +153,9 @@ android {
         jniLibs {
             // Map the 16KB-aligned .so straight from the APK instead of extracting to disk on install.
             useLegacyPackaging = false
+            // Only LiteRT's newer CompiledModel API loads liblitert_jni.so; the classic interpreter used
+            // here loads libLiteRt.so alone, so the other library would be dead weight in every ABI.
+            excludes += "**/liblitert_jni.so"
         }
     }
 
@@ -231,6 +234,15 @@ dependencies {
     // QR codes for web addresses: most TVs have no browser, so a link shows as a code a phone can scan.
     // The tests decode every code with the same library.
     implementation(libs.zxing.core)
+    // On-device image segmentation: cuts a mystery star out of an ordinary photo while a pack is
+    // prepared, with the selfie segmentation model bundled in assets/models. CPU only; its native
+    // libraries are the reason for the ABI filters above.
+    implementation(libs.litert) {
+        // Google Play's model delivery library fetches models through the Play Store and brings
+        // WorkManager, Room, a wake lock and boot receivers with it. The model ships inside the app, and
+        // the classic interpreter used here never reaches that code.
+        exclude(group = "com.google.android.play", module = "ai-delivery")
+    }
     implementation(libs.hilt.android)
     ksp(libs.hilt.compiler)
     // Firebase SDKs always on classpath; controller no-ops when google-services.json is absent.
