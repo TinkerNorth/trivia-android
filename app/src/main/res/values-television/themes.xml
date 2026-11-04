@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    TEN-FOOT DIALOGS: Material leaves 80dp above and below a dialog on any screen 480dp tall or more,
+    which on a TV's 540dp takes almost a third of the height, enough to cut a QR code dialog's last
+    lines. On a TV the room above and below is the overscan-safe margin instead.
+-->
+<resources>
+    <style name="MaterialAlertDialog.Trivia" parent="MaterialAlertDialog.Material3">
+        <item name="backgroundInsetTop">@dimen/screen_safe_margin_vertical</item>
+        <item name="backgroundInsetBottom">@dimen/screen_safe_margin_vertical</item>
+    </style>
+</resources>

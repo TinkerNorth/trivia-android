@@ -19,8 +19,8 @@
     <string name="action_close">Close</string>
 
     <!-- The QR code dialog (dialog_qr.xml), titled with the page's name: the page's code, its short
-         address under it and a line saying what to do. Open in browser is offered until a browser
-         fails to open; the dialog then comes back with the second line instead. -->
+         address under it and a line saying what to do. Open in browser is offered until nothing on
+         the device can open the page; the second line then takes the first one's place. -->
     <string name="qr_hint">Scan the code with your phone to open the page.</string>
     <string name="qr_no_browser">There\'s no browser on this device. Scan the code with your phone to open the page.</string>
     <string name="action_open_in_browser">Open in browser</string>

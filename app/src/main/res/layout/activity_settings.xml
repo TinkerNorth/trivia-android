@@ -14,9 +14,12 @@
                  from the last card.
 
     Every card the remote can pick is clickable and focusable, and the screen lifts it on focus;
-    in a card that holds chips, the chips take the focus instead. The focus starts on Change server. The column pads its own edges and leaves them unclipped, so
-    a lifted card has room to grow, and this screen's root clips the scroll view in turn, so cards
-    scrolled out of it never cover the title.
+    in a card that holds chips, the chips take the focus instead. The focus starts on Change server.
+    The column pads its own edges and leaves them unclipped, so a lifted card has room to grow, and
+    this screen's root clips the scroll view in turn, so cards scrolled out of it never cover the
+    title. The scroll view's edges fade, and it keeps the focus a fade's length from them: a card
+    lifted at the edge keeps its ring, a row of chips shows its whole card, and the fade says
+    there is more.
 -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
@@ -35,7 +38,9 @@
         android:id="@+id/settingsScroll"
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:layout_weight="1">
+        android:layout_weight="1"
+        android:fadingEdgeLength="@dimen/settings_scroll_fade"
+        android:requiresFadingEdge="vertical">
 
         <LinearLayout
             android:id="@+id/settingsColumn"

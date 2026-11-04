@@ -235,12 +235,17 @@
     </style>
 
     <style name="ThemeOverlay.Trivia.MaterialAlertDialog" parent="ThemeOverlay.Material3.MaterialAlertDialog">
+        <item name="alertDialogStyle">@style/MaterialAlertDialog.Trivia</item>
         <item name="materialAlertDialogTitleTextStyle">@style/TextAppearance.Trivia.Dialog.Title</item>
         <item name="materialAlertDialogBodyTextStyle">@style/TextAppearance.Trivia.Dialog.Body</item>
         <item name="buttonBarPositiveButtonStyle">@style/Widget.Trivia.Button.Dialog</item>
         <item name="buttonBarNegativeButtonStyle">@style/Widget.Trivia.Button.Outlined.Dialog</item>
         <item name="buttonBarNeutralButtonStyle">@style/Widget.Trivia.Button.Outlined.Dialog</item>
     </style>
+
+    <!-- The dialog itself: Material's, with Material's own room around it on phones and tablets.
+         values-television narrows that room on a TV. -->
+    <style name="MaterialAlertDialog.Trivia" parent="MaterialAlertDialog.Material3" />
 
     <!-- core-splashscreen: the platform splash on Android 12+, a faithful backport below it, so
          a cold start looks the same across the whole minSdk range. The system draws this
