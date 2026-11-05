@@ -1,0 +1,734 @@
+name: Release
+
+# A bare version tag (`X.Y.Z`, no `v`) builds, hardens and publishes a
+# release: the security gates and the CI gates run again against the tagged
+# commit, the GitHub APK and the Google Play AAB are built and signed,
+# scanned with Grype, described by SPDX and CycloneDX SBOMs, signed with
+# cosign and attested with SLSA provenance, and the GitHub Release is
+# published with the version's section of CHANGELOG.md as its notes. A tag
+# whose version has no section there fails before anything is built.
+# Running the workflow by hand on a tag repeats that release; running it on
+# a branch is a dry run that builds, scans, signs and attests as a tag
+# would, keeps everything as workflow artifacts and publishes nothing.
+#
+# Every release also ships latest.json, the schema-1 update manifest the
+# GitHub build of the app fetches from the stable permalink
+# releases/latest/download/latest.json, with trivia.apk as its asset. The
+# release is uploaded as a DRAFT and published afterwards: GitHub never
+# points releases/latest at a draft, so the assets upload while the
+# permalink still resolves to the previous release, and the flip is what
+# makes publication atomic for every client polling it.
+#
+# Required secrets (a tag fails in `required-secrets` without all four; a
+# dry run without them builds unsigned artifacts named `-unsigned`):
+#
+#   KEYSTORE_BASE64               base64 of the .jks/.keystore signing keystore
+#   KEYSTORE_PASSWORD             keystore password
+#   KEY_ALIAS                     alias of the signing key
+#   KEY_PASSWORD                  password of the signing key
+#
+# Optional:
+#
+#   GOOGLE_SERVICES_JSON_BASE64   base64 of app/google-services.json. When
+#                                 set, Crashlytics is wired into the build
+#                                 and the R8 mappings are uploaded to
+#                                 Firebase. When unset, the build still
+#                                 succeeds but ships without crash reporting.
+#   PLAY_SERVICE_ACCOUNT_JSON     Google Play service-account key (raw
+#                                 JSON). When set, publish-play uploads the
+#                                 signed AAB with its mapping and per-locale
+#                                 release notes, and the committed store
+#                                 listing (text, graphics and screenshots
+#                                 from play/metadata), to the Play track the
+#                                 PLAY_TRACK repository variable names
+#                                 (production when it is unset). A run by
+#                                 hand can pick another track or the draft
+#                                 status, which Play requires while the app
+#                                 itself is still a draft. The app record and
+#                                 its FIRST build must be created manually in
+#                                 the Play Console before the API can publish.
+#
+# Pin map (verify with `gh api repos/<owner>/<repo>/git/ref/tags/<tag>`):
+#   actions/checkout                @ v7.0.1  → 3d3c42e5aac5ba805825da76410c181273ba90b1
+#   actions/setup-java              @ v6.2.0  → 77dd5b2ce225ea11469928ac317850245a74ae78
+#   actions/setup-python            @ v7.1.0  → 6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+#   actions/upload-artifact         @ v7.0.2  → cf430e030ddbb5b0abf93d22962f4752f3646cd9
+#   actions/download-artifact       @ v8.0.2  → 9000827ccba6bdab643e8b6fd33ac0654aef8333
+#   gradle/actions/setup-gradle     @ v6.4.1  → 8da46b539cd8fe6ab27ca75128919a18d757604c
+#   anchore/sbom-action             @ v0.24.3 → 66cbf4bc1f1c0d2edc94016e65bc221b6bb0ad6c
+#   anchore/scan-action             @ v7.4.2  → 27805bf3b4e84b4a5c980df22ed233c00390a439
+#   github/codeql-action/upload-sarif @ v4.39.3 → 33d7b85da1a04171e211befe2c739303b9a4c066
+#   softprops/action-gh-release     @ v3.0.3  → efb35369e0ad2afab669f228072c1b0d510eae64
+#   slsa-framework/slsa-github-generator/.github/workflows/generator_generic_slsa3.yml
+#                                   @ v2.1.0  → f7dd8c54c2067bafc12ca7a55595d5ee9b75204a
+#
+# cosign is installed directly from upstream (see the harden job).
+
+on:
+  push:
+    tags:
+      - "[0-9]+.[0-9]+.[0-9]+"
+  workflow_dispatch:
+    inputs:
+      play_track:
+        description: "Google Play track for the AAB (blank: the PLAY_TRACK variable, else production)"
+        required: false
+        default: ""
+      play_release_status:
+        description: "Google Play release status: completed, or draft while the app is a draft in the Play Console"
+        required: false
+        default: "completed"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  notes:
+    name: Release notes from CHANGELOG.md
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      # The notes are the version's section, from its heading to the next
+      # version, rule or link reference, so the GitHub Release says what the
+      # changelog says. A dry run cuts the Unreleased section instead.
+      - name: Cut the version's section
+        shell: bash
+        run: |
+          set -euo pipefail
+          section="Unreleased"
+          if [ "${GITHUB_REF_TYPE}" = "tag" ]; then
+            section="${GITHUB_REF_NAME}"
+          fi
+          awk -v v="$section" '
+            index($0, "## [" v "]") == 1 { on = 1; next }
+            on && (/^## / || /^---[[:space:]]*$/ || /^\[[^]]+\]: /) { exit }
+            on { lines[++n] = $0 }
+            END {
+              first = 1
+              while (first <= n && lines[first] ~ /^[[:space:]]*$/) first++
+              last = n
+              while (last >= first && lines[last] ~ /^[[:space:]]*$/) last--
+              for (i = first; i <= last; i++) print lines[i]
+            }
+          ' CHANGELOG.md > release-notes.md
+          if [ ! -s release-notes.md ]; then
+            if [ "${GITHUB_REF_TYPE}" = "tag" ]; then
+              echo "::error::CHANGELOG.md has no [${section}] section. Stage the changelog before tagging."
+              exit 1
+            fi
+            echo "::warning::CHANGELOG.md has nothing under [${section}]."
+          fi
+          cat release-notes.md
+
+      - name: Upload release notes
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release-notes
+          path: release-notes.md
+          if-no-files-found: error
+          retention-days: 14
+
+  gates:
+    name: Security gates against the tag
+    # _security.yml declares these; granting less fails the run at startup.
+    permissions:
+      contents: read
+      pull-requests: read
+    uses: ./.github/workflows/_security.yml
+    with:
+      osv_scan_paths: |
+        .
+      shipped_lockfile_script: scripts/shipped_libraries_lockfile.py
+      gitleaks_enabled: true
+      # Dependency review compares a pull request with its base; a tag has neither.
+      dependency_review_enabled: false
+      action_pin_lint_enabled: true
+      allowlist_expiry_enabled: true
+
+  # The fast gates of android-ci.yml, through the script that mirrors them,
+  # so a tag on a commit that never passed CI cannot ship.
+  checks:
+    name: CI gates against the tag
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@77dd5b2ce225ea11469928ac317850245a74ae78 # v6.2.0
+        with:
+          java-version: "17"
+          distribution: temurin
+
+      # Also validates gradle-wrapper.jar against the published checksums.
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
+
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+
+      - name: Run the CI gates (scripts/ci_local.sh)
+        run: |
+          chmod +x gradlew scripts/ci_local.sh
+          scripts/ci_local.sh --no-instrumented
+
+  required-secrets:
+    name: Required release secrets gate
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Verify keystore secrets are present for tagged releases
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ "${GITHUB_REF_TYPE}" != "tag" ]; then
+            echo "::notice::Dry run from ${GITHUB_REF_NAME}: unsigned artifacts are allowed and nothing is published."
+            exit 0
+          fi
+          missing=()
+          [ -z "${KEYSTORE_BASE64:-}" ] && missing+=("KEYSTORE_BASE64")
+          [ -z "${KEYSTORE_PASSWORD:-}" ] && missing+=("KEYSTORE_PASSWORD")
+          [ -z "${KEY_ALIAS:-}" ] && missing+=("KEY_ALIAS")
+          [ -z "${KEY_PASSWORD:-}" ] && missing+=("KEY_PASSWORD")
+          if [ "${#missing[@]}" -gt 0 ]; then
+            echo "::error::Tagged release on $GITHUB_REF requires keystore secrets, but the following are missing: ${missing[*]}"
+            echo "::error::Add the missing repository secrets and run the workflow again on the tag. Unsigned -unsigned artifacts are NOT permitted for tags."
+            exit 1
+          fi
+
+  release:
+    name: Build + sign APK/AAB
+    needs: [notes, gates, checks, required-secrets]
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    outputs:
+      version_code: ${{ steps.ver.outputs.code }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@77dd5b2ce225ea11469928ac317850245a74ae78 # v6.2.0
+        with:
+          java-version: "17"
+          distribution: temurin
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
+
+      - name: Decode keystore (if present)
+        id: keystore
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ -n "${KEYSTORE_BASE64:-}" ]; then
+            printf '%s' "${KEYSTORE_BASE64}" | base64 -d > "${RUNNER_TEMP}/release.keystore"
+            echo "path=${RUNNER_TEMP}/release.keystore" >> "$GITHUB_OUTPUT"
+            echo "present=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "present=false" >> "$GITHUB_OUTPUT"
+            echo "::warning::KEYSTORE_BASE64 not set. Release artifacts will be unsigned."
+          fi
+
+      - name: Decode google-services.json (if secret present)
+        id: firebase
+        env:
+          GOOGLE_SERVICES_JSON_BASE64: ${{ secrets.GOOGLE_SERVICES_JSON_BASE64 }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ -n "${GOOGLE_SERVICES_JSON_BASE64:-}" ]; then
+            printf '%s' "${GOOGLE_SERVICES_JSON_BASE64}" | base64 -d > app/google-services.json
+            echo "Firebase Crashlytics will be enabled in this build."
+          else
+            echo "::warning::GOOGLE_SERVICES_JSON_BASE64 not set. Crashlytics will not be wired into this build."
+          fi
+
+      # The tag is the version: X.Y.Z, with versionCode X*10000 + Y*100 + Z
+      # as the build computes it from `git describe`, so Y and Z stay below
+      # 100 or two versions would share a code. A dry run builds what an
+      # untagged tree builds, 0.0.0 with code 1.
+      - name: Compute version from tag
+        id: ver
+        shell: bash
+        run: |
+          set -euo pipefail
+          name="0.0.0"
+          code=1
+          if [ "${GITHUB_REF_TYPE}" = "tag" ]; then
+            name="${GITHUB_REF_NAME}"
+            [[ "$name" =~ ^(0|[1-9][0-9]*)\.(0|[1-9][0-9]?)\.(0|[1-9][0-9]?)$ ]] \
+              || { echo "::error::Tag '$name' is not MAJOR.MINOR.PATCH with a minor and a patch below 100."; exit 1; }
+            code=$((BASH_REMATCH[1] * 10000 + BASH_REMATCH[2] * 100 + BASH_REMATCH[3]))
+            [ "$code" -ge 1 ] || { echo "::error::Tag '$name' gives versionCode 0, which Android refuses."; exit 1; }
+          fi
+          echo "code=$code" >> "$GITHUB_OUTPUT"
+          echo "name=$name" >> "$GITHUB_OUTPUT"
+          echo "Resolved versionCode=$code versionName=$name"
+
+      - name: Grant execute permission for gradlew
+        run: chmod +x gradlew
+
+      # Two distribution flavors: `github` ships the APK published to GitHub
+      # Releases (its own tip links and update check), `play` builds the AAB
+      # uploaded to Google Play (tips through Play Billing). Only the flavor
+      # each channel needs is built. With google-services.json present, the
+      # Crashlytics plugin uploads each R8 mapping as part of the build.
+      - name: Build release APK (github) + AAB (play)
+        env:
+          TRIVIA_KEYSTORE_FILE: ${{ steps.keystore.outputs.path }}
+          TRIVIA_KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          TRIVIA_KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          TRIVIA_KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+          TRIVIA_VERSION_CODE: ${{ steps.ver.outputs.code }}
+          TRIVIA_VERSION_NAME: ${{ steps.ver.outputs.name }}
+        run: ./gradlew :app:assembleGithubRelease :app:bundlePlayRelease
+
+      # A missing keystore secret must not leave an unsigned APK under a name
+      # that says it is signed, so a signed run proves its signatures.
+      - name: Verify the signatures
+        if: ${{ steps.keystore.outputs.present == 'true' }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          apksigner="$(find "${ANDROID_HOME}/build-tools" -mindepth 2 -maxdepth 2 -name apksigner | sort -V | tail -1)"
+          for apk in app/build/outputs/apk/github/release/*.apk; do
+            "$apksigner" verify --print-certs "$apk"
+          done
+          for aab in app/build/outputs/bundle/playRelease/*.aab; do
+            jarsigner -verify "$aab" | tee "${RUNNER_TEMP}/jarsigner.log"
+            grep -q '^jar verified\.' "${RUNNER_TEMP}/jarsigner.log" \
+              || { echo "::error::$aab is not signed."; exit 1; }
+          done
+
+      - name: Stage artifacts
+        env:
+          KEYSTORE_PRESENT: ${{ steps.keystore.outputs.present }}
+          VERSION_NAME: ${{ steps.ver.outputs.name }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p dist
+          suffix=""
+          if [ "${KEYSTORE_PRESENT}" != "true" ]; then
+            suffix="-unsigned"
+          fi
+          base="trivia-${VERSION_NAME}${suffix}"
+          apk=$(find app/build/outputs/apk/github/release -maxdepth 1 -name '*.apk' | head -1)
+          aab=$(find app/build/outputs/bundle/playRelease -maxdepth 1 -name '*.aab' | head -1)
+          github_mapping=app/build/outputs/mapping/githubRelease/mapping.txt
+          play_mapping=app/build/outputs/mapping/playRelease/mapping.txt
+          for built in "$apk" "$aab" "$github_mapping" "$play_mapping"; do
+            [ -n "$built" ] && [ -f "$built" ] \
+              || { echo "::error::A release output is missing (${built:-the APK or the AAB})."; exit 1; }
+          done
+          cp "$apk" "dist/${base}.apk"
+          # Stable-name copy: releases/latest/download/trivia.apk is a
+          # permanent link to the newest sideload build. The README links it,
+          # so the name is a public API; it never carries the version or the
+          # -unsigned suffix (tagged builds hard-fail without the keystore).
+          cp "$apk" dist/trivia.apk
+          cp "$aab" "dist/${base}.aab"
+          # R8 mapping files for de-obfuscating stack traces, one per flavor
+          # and named for it: the Play upload below has to pick the play one.
+          cp "$github_mapping" "dist/${base}-github-mapping.txt"
+          cp "$play_mapping" "dist/${base}-play-mapping.txt"
+          ls -l dist/
+
+      # Update manifest, fetched by the GitHub build of the app from the
+      # stable permalink releases/latest/download/latest.json. The client only
+      # opens the release page, but the sha256 and size make the file a
+      # complete description of the release for anything that verifies it.
+      # The version assert prevents the drift where the shipped APK
+      # self-reports an older version than the manifest and every client is
+      # told about an update forever. minimumSupportedVersion comes from the
+      # reviewed packaging/update-policy.json, never from the tag, and may
+      # never be above the version being released.
+      - name: Emit update manifest (latest.json)
+        env:
+          VERSION_NAME: ${{ steps.ver.outputs.name }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          version="${VERSION_NAME}"
+          [ -f dist/trivia.apk ] \
+            || { echo "::error::dist/trivia.apk is missing; no manifest without its asset"; exit 1; }
+          aapt2="$(find "${ANDROID_HOME}/build-tools" -mindepth 2 -maxdepth 2 -name aapt2 | sort -V | tail -1)"
+          apk_version="$("$aapt2" dump badging dist/trivia.apk | sed -n "s/.*versionName='\([^']*\)'.*/\1/p" | head -1)"
+          [ "$apk_version" = "$version" ] \
+            || { echo "::error::trivia.apk reports versionName '$apk_version' but the release is '$version'"; exit 1; }
+          min_supported="$(jq -r .minimumSupportedVersion packaging/update-policy.json)"
+          [[ "$min_supported" =~ ^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]] \
+            || { echo "::error::packaging/update-policy.json minimumSupportedVersion '$min_supported' is malformed"; exit 1; }
+          newest="$(printf '%s\n%s\n' "$min_supported" "$version" | sort -V | tail -1)"
+          if [ "$newest" != "$version" ]; then
+            if [ "${GITHUB_REF_TYPE}" = "tag" ]; then
+              echo "::error::minimumSupportedVersion ${min_supported} is above the version being released (${version})."
+              exit 1
+            fi
+            echo "::warning::minimumSupportedVersion ${min_supported} is above the dry run's ${version}; a client would refuse this manifest."
+          fi
+          jq -n \
+            --arg version "$version" \
+            --arg publishedAt "$(date -u +%Y-%m-%dT%H:%M:%SZ)" \
+            --arg min "$min_supported" \
+            --arg notes "https://github.com/${GITHUB_REPOSITORY}/releases/tag/${version}" \
+            --arg url "https://github.com/${GITHUB_REPOSITORY}/releases/download/${version}/trivia.apk" \
+            --arg sha256 "$(sha256sum dist/trivia.apk | cut -d' ' -f1)" \
+            --argjson size "$(stat -c %s dist/trivia.apk)" \
+            '{schema: 1, product: "trivia-android", version: $version, channel: "stable",
+              publishedAt: $publishedAt, minimumSupportedVersion: $min, releaseNotesUrl: $notes,
+              assets: {"trivia.apk": {url: $url, sha256: $sha256, size: $size}}}' \
+            > dist/latest.json
+          cat dist/latest.json
+
+      - name: Upload release artifacts
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: android
+          path: dist/
+          if-no-files-found: error
+          retention-days: 14
+
+  harden:
+    name: Harden artifacts (scan, SBOM, sign)
+    needs: [release]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      id-token: write
+      security-events: write
+    outputs:
+      hashes: ${{ steps.hashes.outputs.hashes }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Download release artifacts
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: android
+          path: release
+
+      # Grype and Syft find no libraries inside an APK or an AAB (their
+      # catalogers read jars and manifests, not dex), so the libraries both
+      # builds ship go beside them as a Gradle lockfile, written from the
+      # licences lists the CI gates hold to the dependencies.
+      - name: Gather the scan inputs
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p scan
+          cp release/trivia-*.apk release/trivia-*.aab scan/
+          python3 scripts/shipped_libraries_lockfile.py scan/gradle.lockfile
+          ls -l scan/
+
+      - name: Vulnerability scan (Grype)
+        uses: anchore/scan-action@27805bf3b4e84b4a5c980df22ed233c00390a439 # v7.4.2
+        id: grype
+        with:
+          path: scan/
+          severity-cutoff: high
+          fail-build: true
+          only-fixed: false
+          add-cpes-if-none: true
+          output-format: sarif
+
+      - name: Upload Grype SARIF to code scanning
+        # Soft-fail: the grype step above is the gate, this is observability.
+        if: ${{ always() && steps.grype.outputs.sarif != '' }}
+        continue-on-error: true
+        uses: github/codeql-action/upload-sarif@33d7b85da1a04171e211befe2c739303b9a4c066 # v4.39.3
+        with:
+          sarif_file: ${{ steps.grype.outputs.sarif }}
+          category: release-grype
+
+      - name: Generate SBOM (SPDX)
+        uses: anchore/sbom-action@66cbf4bc1f1c0d2edc94016e65bc221b6bb0ad6c # v0.24.3
+        with:
+          path: scan/
+          format: spdx-json
+          output-file: release/trivia-android.sbom.spdx.json
+          upload-artifact: false
+          upload-release-assets: false
+
+      - name: Generate SBOM (CycloneDX)
+        uses: anchore/sbom-action@66cbf4bc1f1c0d2edc94016e65bc221b6bb0ad6c # v0.24.3
+        with:
+          path: scan/
+          format: cyclonedx-json
+          output-file: release/trivia-android.sbom.cdx.json
+          upload-artifact: false
+          upload-release-assets: false
+
+      - name: Install cosign (upstream binary)
+        shell: bash
+        env:
+          # cosign 3 writes Sigstore bundles only; the .sig and .crt files
+          # SECURITY.md verifies come from the 2.x line.
+          COSIGN_VERSION: "2.6.5"
+          COSIGN_SHA256: "c3b4f5410e608af03a5eb0aaac84a4313d8da131248e08ff1759ac70c79d1644" # cosign-linux-amd64 v2.6.5
+        run: |
+          set -euo pipefail
+          curl -fsSL -o /tmp/cosign \
+            "https://github.com/sigstore/cosign/releases/download/v${COSIGN_VERSION}/cosign-linux-amd64"
+          echo "${COSIGN_SHA256}  /tmp/cosign" | sha256sum -c -
+          chmod +x /tmp/cosign
+          sudo mv /tmp/cosign /usr/local/bin/cosign
+          cosign version
+
+      - name: Cosign-sign each artifact (keyless)
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd release
+          for f in *; do
+            cosign sign-blob --yes \
+              --output-signature "${f}.sig" \
+              --output-certificate "${f}.crt" \
+              "$f"
+          done
+          ls -l
+
+      # Written after the signatures, so it covers every artifact, its
+      # signature and certificate, and the SBOMs; then signed itself.
+      - name: Generate and sign SHA256SUMS
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd release
+          find . -maxdepth 1 -type f ! -name 'SHA256SUMS*' -printf '%f\n' \
+            | LC_ALL=C sort \
+            | xargs -d '\n' sha256sum --binary > SHA256SUMS
+          cat SHA256SUMS
+          cosign sign-blob --yes \
+            --output-signature SHA256SUMS.sig \
+            --output-certificate SHA256SUMS.crt \
+            SHA256SUMS
+
+      - name: Compute base64 SHA256 hashes for SLSA provenance
+        id: hashes
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd release
+          h=$(find . -maxdepth 1 -type f ! -name '*.sig' ! -name '*.crt' \
+                  -printf '%f\n' \
+                | LC_ALL=C sort \
+                | xargs -d '\n' sha256sum \
+                | base64 -w0)
+          echo "hashes=${h}" >> "$GITHUB_OUTPUT"
+
+      - name: Upload hardened bundle
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release-bundle
+          path: release/
+          if-no-files-found: error
+          retention-days: 14
+
+  provenance:
+    name: SLSA L3 provenance
+    needs: [harden]
+    permissions:
+      id-token: write
+      contents: write
+      actions: read
+    uses: slsa-framework/slsa-github-generator/.github/workflows/generator_generic_slsa3.yml@v2.1.0 # f7dd8c54c2067bafc12ca7a55595d5ee9b75204a
+    with:
+      base64-subjects: ${{ needs.harden.outputs.hashes }}
+      provenance-name: trivia-android.intoto.jsonl
+      upload-assets: false
+
+  publish:
+    name: Publish to GitHub Releases
+    needs: [notes, harden, provenance]
+    if: ${{ github.ref_type == 'tag' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: write # creates the GitHub Release
+    steps:
+      - name: Download hardened bundle
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: release-bundle
+          path: release
+
+      - name: Download SLSA provenance
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: ${{ needs.provenance.outputs.provenance-name }}
+          path: release
+
+      - name: Download release notes
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: release-notes
+          path: notes
+
+      - name: Show what we're about to publish
+        run: find release -type f -printf '%p\n' | sort
+
+      # draft: true is load-bearing. GitHub never points releases/latest at a
+      # draft, so the assets upload while the update permalink still resolves
+      # to the previous release; the flip below is what makes publication
+      # atomic for every client polling latest.json.
+      - name: Upload to GitHub Releases (as draft)
+        uses: softprops/action-gh-release@efb35369e0ad2afab669f228072c1b0d510eae64 # v3.0.3
+        with:
+          tag_name: ${{ github.ref_name }}
+          name: ${{ github.ref_name }}
+          body_path: notes/release-notes.md
+          draft: true
+          files: release/*
+          fail_on_unmatched_files: true
+
+      # A patch for an older minor must not become "latest": the GitHub
+      # build's update check and the README's download link both follow it.
+      - name: Flip release from draft to published
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ github.ref_name }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          highest="$( { gh release list --exclude-drafts --exclude-pre-releases --limit 1000 --json tagName --jq '.[].tagName'; echo "$TAG"; } \
+            | grep -E '^[0-9]+\.[0-9]+\.[0-9]+$' | sort -V | tail -1)"
+          latest="--latest=false"
+          if [ "$highest" = "$TAG" ]; then
+            latest="--latest"
+          fi
+          gh release edit "$TAG" --draft=false "$latest"
+          draft="$(gh release view "$TAG" --json isDraft --jq .isDraft)"
+          [ "$draft" = "false" ] || { echo "::error::release is still a draft"; exit 1; }
+
+  publish-play:
+    name: Upload AAB to Google Play
+    # After the GitHub Release, so Play only ever gets a bundle that passed
+    # every scan and carries its signatures and provenance.
+    needs: [release, publish]
+    if: ${{ github.ref_type == 'tag' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - name: Gate on Play credentials
+        id: gate
+        env:
+          PLAY_SERVICE_ACCOUNT_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ -z "${PLAY_SERVICE_ACCOUNT_JSON:-}" ]; then
+            echo "::notice::PLAY_SERVICE_ACCOUNT_JSON not set. Skipping the Play upload."
+            echo "enabled=false" >> "$GITHUB_OUTPUT"
+          else
+            printf '%s' "${PLAY_SERVICE_ACCOUNT_JSON}" > "${RUNNER_TEMP}/play-key.json"
+            echo "enabled=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Checkout
+        if: ${{ steps.gate.outputs.enabled == 'true' }}
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Download release artifacts
+        if: ${{ steps.gate.outputs.enabled == 'true' }}
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: android
+          path: dist
+
+      - name: Locate signed AAB and mapping
+        if: ${{ steps.gate.outputs.enabled == 'true' }}
+        id: artifacts
+        shell: bash
+        run: |
+          set -euo pipefail
+          if compgen -G 'dist/*-unsigned.aab' > /dev/null; then
+            echo "::error::Only an unsigned AAB was built, and Play requires a signed bundle."
+            exit 1
+          fi
+          aab=$(find dist -maxdepth 1 -name '*.aab' | head -1)
+          if [ -z "$aab" ]; then
+            echo "::error::No AAB found in the release artifacts."
+            exit 1
+          fi
+          echo "aab=$aab" >> "$GITHUB_OUTPUT"
+          mapping=$(find dist -maxdepth 1 -name '*-play-mapping.txt' | head -1)
+          echo "mapping=$mapping" >> "$GITHUB_OUTPUT"
+
+      - name: Lint metadata before upload
+        if: ${{ steps.gate.outputs.enabled == 'true' }}
+        env:
+          EXPECTED_VERSION_CODE: ${{ needs.release.outputs.version_code }}
+        run: python3 scripts/check_play_metadata.py
+
+      - name: Flatten feature graphics, icons and TV banners for Supply
+        if: ${{ steps.gate.outputs.enabled == 'true' }}
+        shell: bash
+        # Supply expects flat images/featureGraphic.png, images/icon.png and
+        # images/tvBanner.png; the repo keeps the active file as a named PNG
+        # inside images/featureGraphic/, images/icon/ and images/tvBanner/.
+        run: |
+          set -euo pipefail
+          for dir in play/metadata/android/*/images/featureGraphic play/metadata/android/*/images/icon play/metadata/android/*/images/tvBanner; do
+            [ -d "$dir" ] || continue
+            active=$(find "$dir" -maxdepth 1 -name '*.png' | LC_ALL=C sort | head -1)
+            if [ -n "$active" ]; then
+              cp "$active" "$(dirname "$dir")/$(basename "$dir").png"
+            fi
+          done
+
+      - name: Install fastlane
+        if: ${{ steps.gate.outputs.enabled == 'true' }}
+        run: sudo gem install fastlane -N -v "~> 2.226"
+
+      - name: Upload to Play (AAB + store listing)
+        if: ${{ steps.gate.outputs.enabled == 'true' }}
+        env:
+          PLAY_TRACK: ${{ inputs.play_track || vars.PLAY_TRACK || 'production' }}
+          PLAY_RELEASE_STATUS: ${{ inputs.play_release_status || 'completed' }}
+          AAB: ${{ steps.artifacts.outputs.aab }}
+          MAPPING: ${{ steps.artifacts.outputs.mapping }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          case "${PLAY_RELEASE_STATUS}" in
+            completed|draft|inProgress|halted) ;;
+            *) echo "::error::'${PLAY_RELEASE_STATUS}' is not a Play release status."; exit 1 ;;
+          esac
+          mapping_args=()
+          [ -n "${MAPPING}" ] && mapping_args=(--mapping "${MAPPING}")
+          fastlane supply \
+            --json_key "${RUNNER_TEMP}/play-key.json" \
+            --package_name com.tinkernorth.trivia \
+            --track "${PLAY_TRACK}" \
+            --release_status "${PLAY_RELEASE_STATUS}" \
+            --aab "${AAB}" \
+            "${mapping_args[@]}" \
+            --metadata_path play/metadata/android \
+            --skip_upload_metadata false \
+            --skip_upload_images false \
+            --skip_upload_screenshots false \
+            --skip_upload_apk true

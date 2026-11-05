@@ -495,7 +495,14 @@ A release is a version tag on `main`; `release.yml` does the rest.
    section of `CHANGELOG.md` as its notes and the `latest.json` that the
    GitHub build's update check reads. When the Google Play credentials are
    set, it also uploads the AAB and the listing to the Google Play track
-   that the `PLAY_TRACK` variable names.
+   that the `PLAY_TRACK` variable names. A tag whose version has no
+   section in `CHANGELOG.md` fails before anything is built.
+
+Running `release.yml` by hand on a tag repeats that release, and can pick
+another Google Play track or the draft status Google Play requires while
+the app itself is a draft. Running it on a branch is a dry run: it builds,
+scans and signs as a tag would, keeps the results as workflow artifacts,
+and publishes nothing.
 
 `packaging/update-policy.json` names the oldest version the GitHub build
 may keep running without being told to update. Raise it only for a

@@ -151,13 +151,20 @@ GitHub Actions.
 
 **On every tagged release** (also blocking):
 
-- A rerun of every pull request gate against the tagged commit.
+- A rerun of the pull request gates against the tagged commit: the
+  action-pin lint, the allowlist expiry check, OSV-Scanner, gitleaks and
+  every check of the build. Dependency review compares a pull request
+  with its base, and CodeQL analysed the same commit on its way to `main`.
+- Changelog gate: a tag whose version has no section in `CHANGELOG.md`
+  is refused, because that section is the release's notes.
 - Required-secrets gate: a tag is refused when the Android signing
-  keystore is missing. Manual runs of the workflow without it produce
-  `-unsigned` artifacts for testing the pipeline.
-- Artifact vulnerability scan: Anchore Grype over the APK and the AAB,
-  failing on high and critical findings.
-- SBOM generation: Syft, both SPDX-JSON and CycloneDX-JSON.
+  keystore is missing. Manual runs of the workflow from a branch are dry
+  runs: without the keystore they produce `-unsigned` artifacts for
+  testing the pipeline, and they publish nothing.
+- Artifact vulnerability scan: Anchore Grype over the APK, the AAB and
+  every library they ship, failing on high and critical findings.
+- SBOM generation: Syft, both SPDX-JSON and CycloneDX-JSON, listing every
+  library the APK and the AAB ship.
 - `SHA256SUMS` over every artifact, its signatures and the SBOMs.
 - Cosign keyless signing: every artifact and `SHA256SUMS` get a `.sig`
   and a `.crt`, anchored in the Sigstore transparency log.
