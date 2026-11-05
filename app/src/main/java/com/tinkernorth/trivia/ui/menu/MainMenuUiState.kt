@@ -10,15 +10,18 @@ import com.tinkernorth.trivia.composer.MainMenuState
 import com.tinkernorth.trivia.ui.common.UiText
 import com.tinkernorth.trivia.ui.common.dotJoined
 import com.tinkernorth.trivia.ui.donate.donatePillShown
+import com.tinkernorth.trivia.ui.update.UpdatePillCopy
+import com.tinkernorth.trivia.ui.update.updatePillCopy
 
 /**
  * What the main menu shows: the Resume card when a trivia is kept for later, with Start over beside it
- * and Stop trivia further down; Start new trivia, Settings and Support always; and the support reminder
- * row when Dish's rule says so.
+ * and Stop trivia further down; Start new trivia, Settings and Support always; the support reminder row
+ * when Dish's rule says so; and the update notice while a newer release is on offer.
  */
 data class MainMenuUiState(
     val resume: ResumeCard? = null,
     val supportReminder: Boolean = false,
+    val update: UpdatePillCopy? = null,
 )
 
 /** The Resume card: the kept trivia's pack, for the confirmations, and the [line] under "Resume". */
@@ -35,6 +38,7 @@ fun mainMenuUiStateOf(
     MainMenuUiState(
         resume = state.kept?.let { ResumeCard(it.packTitle, resumeLineOf(it)) },
         supportReminder = donatePillShown(state.reminderDismissedAtMs, state.supporter, nowMs),
+        update = updatePillCopy(state.update),
     )
 
 /**

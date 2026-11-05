@@ -14,6 +14,7 @@ import com.tinkernorth.trivia.source.session.phase
 import com.tinkernorth.trivia.source.session.slide
 import com.tinkernorth.trivia.source.store.DonatePillStore
 import com.tinkernorth.trivia.source.store.mapBackedPrefs
+import com.tinkernorth.trivia.source.update.FakeUpdateNotices
 import com.tinkernorth.trivia.ui.common.EnglishStrings
 import com.tinkernorth.trivia.ui.common.resolve
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -41,6 +42,8 @@ class MainMenuViewModelTest {
     // The wall clock the menu decides the support reminder by.
     private var clockMs = 1_790_000_000_000L
 
+    private val updates = FakeUpdateNotices()
+
     private class Menu(
         val viewModel: MainMenuViewModel,
         val rig: CoordinatorRig,
@@ -48,6 +51,13 @@ class MainMenuViewModelTest {
         val composer: MainMenuComposer,
         val reminder: DonatePillStore,
     )
+
+    // Whether the same menu's ViewModel, made again as a screen made again makes it, shows the reminder by
+    // the clock as it stands now.
+    private fun Menu.remindsWhenMadeAgain(): Boolean {
+        val again = MainMenuViewModel(composer, coordinator, reminder, updates) { clockMs }
+        return again.uiState.value.supportReminder
+    }
 
     private val Menu.line: String? get() =
         viewModel.uiState.value.resume
@@ -63,7 +73,7 @@ class MainMenuViewModelTest {
         val coordinator = rig.restarted()
         val reminder = DonatePillStore(mapBackedPrefs().first)
         val composer = MainMenuComposer(rig.store.state, backgroundScope, reminder.state)
-        val viewModel = MainMenuViewModel(composer, coordinator, reminder) { clockMs }
+        val viewModel = MainMenuViewModel(composer, coordinator, reminder, updates) { clockMs }
         backgroundScope.launch { viewModel.uiState.collect {} }
         runCurrent()
         return Menu(viewModel, rig, coordinator, composer, reminder)
@@ -158,9 +168,17 @@ class MainMenuViewModelTest {
             assertEquals(clockMs, menu.reminder.state.value)
 
             clockMs += 24L * 60 * 60 * 1000 - 1
-            assertFalse(MainMenuViewModel(menu.composer, menu.coordinator, menu.reminder) { clockMs }.uiState.value.supportReminder)
+            assertFalse(menu.remindsWhenMadeAgain())
             clockMs += 1
-            assertTrue(MainMenuViewModel(menu.composer, menu.coordinator, menu.reminder) { clockMs }.uiState.value.supportReminder)
+            assertTrue(menu.remindsWhenMadeAgain())
+        }
+
+    @Test
+    fun `skip this version goes to the update notices`() =
+        runTest {
+            menu().viewModel.skipUpdate()
+
+            assertEquals(1, updates.skips)
         }
 }
 

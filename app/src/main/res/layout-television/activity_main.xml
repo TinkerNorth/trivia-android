@@ -5,8 +5,9 @@
     Stop trivia show only while a trivia is kept for later; the screen gives the focus to Resume, or
     to Start new trivia without one. The card column scrolls, which it needs only with the system
     font set large, and pads its cards so a focused card can grow without being clipped. The support
-    reminder stands at the foot of the brand column, where it never takes the first focus; the
-    remote reaches it with left from any card, or down from the last.
+    reminder, and over it the update notice while a newer release is on offer, stand at the foot of
+    the brand column, where they never take the first focus; the remote reaches them with left from
+    any card, or down from the last.
 -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
@@ -16,7 +17,8 @@
     android:baselineAligned="false"
     android:orientation="horizontal">
 
-    <!-- The brand column: the lockup and the title, with the support reminder row held to its foot.
+    <!-- The brand column: the lockup and the title, with the update notice and the support reminder
+         rows held to its foot.
          It scrolls only when its rows cannot fit under the title, and never takes the focus itself:
          an empty column is no place for the remote to land. -->
     <androidx.core.widget.NestedScrollView
@@ -52,17 +54,32 @@
                 app:layout_constraintTop_toBottomOf="@id/tvBrandLockup"
                 tools:targetApi="28" />
 
+            <!-- The update notice over the reminder, the two held together to the column's foot; without
+                 the notice the reminder keeps the notice's gap under the title. -->
+            <include
+                android:id="@+id/updatePill"
+                layout="@layout/view_update_pill"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/spacing_6xl"
+                app:layout_constraintBottom_toTopOf="@id/donatePill"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toBottomOf="@id/tvTitle"
+                app:layout_constraintVertical_bias="1"
+                app:layout_constraintVertical_chainStyle="packed" />
+
             <include
                 android:id="@+id/donatePill"
                 layout="@layout/view_donate_pill"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/spacing_6xl"
+                android:layout_marginTop="@dimen/menu_card_gap"
                 app:layout_constraintBottom_toBottomOf="parent"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toBottomOf="@id/tvTitle"
-                app:layout_constraintVertical_bias="1" />
+                app:layout_constraintTop_toBottomOf="@id/updatePill"
+                app:layout_goneMarginTop="@dimen/spacing_6xl" />
         </androidx.constraintlayout.widget.ConstraintLayout>
     </androidx.core.widget.NestedScrollView>
 

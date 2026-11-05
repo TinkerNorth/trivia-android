@@ -7,8 +7,11 @@ import com.tinkernorth.trivia.R
 import com.tinkernorth.trivia.composer.KeptProgress
 import com.tinkernorth.trivia.composer.KeptTrivia
 import com.tinkernorth.trivia.composer.MainMenuState
+import com.tinkernorth.trivia.source.update.UpdateNoticePhase
+import com.tinkernorth.trivia.source.update.UpdateNoticeStatus
 import com.tinkernorth.trivia.ui.common.EnglishStrings
 import com.tinkernorth.trivia.ui.common.resolve
+import com.tinkernorth.trivia.ui.update.PillLine
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -71,6 +74,18 @@ class MainMenuUiStateTest {
     }
 
     @Test
+    fun `the update notice shows only while a release is on offer`() {
+        assertNull(mainMenuUiStateOf(MainMenuState(), NOW_MS).update)
+        assertNull(mainMenuUiStateOf(MainMenuState(update = UpdateNoticeStatus(phase = UpdateNoticePhase.UpToDate)), NOW_MS).update)
+
+        val offered = UpdateNoticeStatus(phase = UpdateNoticePhase.Available, availableVersion = "1.2.0", downloadUrl = RELEASE_PAGE)
+        val copy = mainMenuUiStateOf(MainMenuState(update = offered), NOW_MS).update
+
+        assertEquals(PillLine.WithVersion(R.string.update_pill_headline, "1.2.0"), copy?.headline)
+        assertTrue(copy?.dismissible == true)
+    }
+
+    @Test
     fun `a monthly supporter's menu never shows the reminder`() {
         assertFalse(mainMenuUiStateOf(MainMenuState(supporter = true), NOW_MS).supportReminder)
     }
@@ -79,6 +94,7 @@ class MainMenuUiStateTest {
 // Built from the character itself: the formatter turns an escape in a test input into the character.
 private val NBSP = Char(0xA0)
 private const val NOW_MS = 1_790_000_000_000L
+private const val RELEASE_PAGE = "https://example.invalid"
 private const val DAY_MS = 24L * 60 * 60 * 1000
 private val POSITION = "Question${NBSP}12${NBSP}of${NBSP}60"
 

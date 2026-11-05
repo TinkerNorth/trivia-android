@@ -19,6 +19,8 @@ import com.tinkernorth.trivia.source.store.SlideshowPreferences
 import com.tinkernorth.trivia.source.store.SlideshowPreferencesStore
 import com.tinkernorth.trivia.source.system.LOCAL_NETWORK_PERMISSION
 import com.tinkernorth.trivia.source.system.hasLocalNetworkPermission
+import com.tinkernorth.trivia.source.update.UpdateNoticePhase
+import com.tinkernorth.trivia.source.update.UpdateNoticeStatus
 import com.tinkernorth.trivia.source.update.UpdateNotices
 import com.tinkernorth.trivia.ui.common.BaseScreenActivity
 import com.tinkernorth.trivia.ui.common.ContextStringLookup
@@ -31,6 +33,8 @@ import com.tinkernorth.trivia.ui.common.scaleOnFocus
 import com.tinkernorth.trivia.ui.common.setupTriviaToolbar
 import com.tinkernorth.trivia.ui.common.shortUrlOf
 import com.tinkernorth.trivia.ui.common.statusColorOf
+import com.tinkernorth.trivia.ui.update.openUpdate
+import com.tinkernorth.trivia.ui.update.updateStatusLine
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
 
@@ -39,7 +43,8 @@ import javax.inject.Inject
  * server dialog to change it, goes back to the default server while another is in use, and checks that
  * the server answers, saying how it went on the card itself. SLIDESHOW's rows of chips write the host's
  * choices straight to their store, which a trivia already playing follows. DIAGNOSTICS is the crash
- * reports switch, a card the remote presses. UPDATES shows only on a build with update notices. ABOUT
+ * reports switch, a card the remote presses. UPDATES shows only on the GitHub build, which checks for
+ * updates: its switch, and a card that checks now or opens the release on offer. ABOUT
  * opens the Support screen, the privacy policy and the source code (as QR codes first on a TV) and the
  * open source licences, over the version.
  *
@@ -156,9 +161,37 @@ class SettingsActivity : BaseScreenActivity() {
         binding.switchCrashReports.isChecked = enabled
     }
 
-    // The section's cards join it with the update notices themselves.
+    // Dish's update section: the switch is a card the remote presses (observe-then-bind, as crash reports),
+    // and the second card's words follow the check; picking it checks again, or opens the release on offer.
     private fun bindUpdatesSection() {
-        binding.tvSectionUpdates.isVisible = updateNotices.supported
+        val updates = binding.groupUpdates
+        updates.root.isVisible = updateNotices.supported
+        if (!updateNotices.supported) return
+        listOf(updates.cardUpdateChecks, updates.cardUpdateStatus).forEach { it.scaleOnFocus() }
+        updates.cardUpdateChecks.actAsSwitchFor(updates.switchUpdateChecks)
+        // Set before the status is shown: setting a click listener makes a view clickable again.
+        updates.cardUpdateStatus.setOnClickListener { onUpdateStatusPicked() }
+        showUpdateStatus(updateNotices.status.value)
+        updates.switchUpdateChecks.jumpDrawablesToCurrentState()
+        updates.cardUpdateChecks.setOnClickListener { updateNotices.setChecksEnabled(!updateNotices.status.value.checksEnabled) }
+        observeWhileStarted(updateNotices.status, ::showUpdateStatus)
+    }
+
+    private fun showUpdateStatus(status: UpdateNoticeStatus) {
+        val updates = binding.groupUpdates
+        if (updates.switchUpdateChecks.isChecked != status.checksEnabled) updates.switchUpdateChecks.isChecked = status.checksEnabled
+        val line = updateStatusLine(status)
+        updates.tvUpdateStatusTitle.setText(line.title)
+        updates.tvUpdateStatusBody.text = line.versionArg?.let { getString(line.body, it) } ?: getString(line.body)
+        // With checks off the card does nothing, and its line says so; it keeps the focus, as a pack that
+        // cannot be played does, so the remote can read why.
+        updates.cardUpdateStatus.isClickable = line.actionable
+    }
+
+    // The same card is the download link once a release is on offer.
+    private fun onUpdateStatusPicked() {
+        val status = updateNotices.status.value
+        if (status.phase == UpdateNoticePhase.Available) openUpdate(status.downloadUrl) else updateNotices.checkNow()
     }
 
     private fun bindAboutSection() {

@@ -221,6 +221,18 @@ backup and device transfer.
   Google Play build binds `NoUpdateNotices`, because Play updates what it
   distributes. A build of no release (0.0.0, built from a tree without a
   release tag) is never offered an update (`currentVersionOf`).
+- Settings' UPDATES section and the main menu's update notice show only
+  where `UpdateNotices.supported` says so, the GitHub build. UPDATES holds
+  the switch for automatic checks, a card as crash reports' is, and a card
+  whose words follow the check (`updateStatusLine`): it checks again, or
+  opens the release on offer. The notice (`view_update_pill.xml`, drawn by
+  `UpdatePill` from `updatePillCopy`) shows while a newer release is on
+  offer, over the support reminder, with Skip this version (left out for
+  a required update) and Download; `MainMenuComposer` joins the status
+  with the menu's other inputs. Download opens the release through
+  `openUpdate`: a TV shows the QR code of the newest release's page
+  (github.com/TinkerNorth/trivia-android/releases/latest), a phone opens
+  the release itself.
 - `openLink` (`ui/common/QrDialog.kt`) opens a web page the way the device
   can: a TV shows the page's QR code first (`QrCodeView`: black on white,
   a four-module quiet zone, the short address under it), while a phone
@@ -317,7 +329,8 @@ backup and device transfer.
 - Dish takes the focus away from a row that cannot be used. A pack that
   needs a newer version of the app keeps its focus on the pack list,
   without a click, so the remote can reach its card, read why it cannot be
-  played and scroll past it.
+  played and scroll past it; so does Settings' update card while automatic
+  checks are off, whose line says so.
 - Dish's Settings has no ViewModel. Trivia's SERVER section has one,
   because a connection check outlives the click that starts it: it waits
   for the server, and its answer has to go when the host picks another
@@ -334,6 +347,12 @@ backup and device transfer.
   from the preferences on each screen's creation; Trivia's menu follows
   `SupporterStatus` and `DonatePillStore` as flows, so the row also goes
   the moment a plan is bought.
+- Dish's update notice is a floating pill picked as a whole, with a small
+  cross to skip the version. Trivia's is a row with two real buttons, Skip
+  this version and Download, over the support reminder, and never takes a
+  screen's first focus. On a TV Download shows the QR code of the newest
+  release's page, a short address that never changes, rather than the
+  release's own.
 - Dish's GitHub build opens each way to leave a tip in the browser, and has
   no QR code. Most TVs have no browser, so on a TV Trivia's shows the page
   that lists every way as a QR code with its short address, and each way

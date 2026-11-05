@@ -8,6 +8,8 @@ import com.tinkernorth.trivia.architecture.testing.fakeUpstream
 import com.tinkernorth.trivia.architecture.testing.probe
 import com.tinkernorth.trivia.core.slideshow.SessionSnapshot
 import com.tinkernorth.trivia.core.slideshow.SessionStatus
+import com.tinkernorth.trivia.source.update.UpdateNoticePhase
+import com.tinkernorth.trivia.source.update.UpdateNoticeStatus
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.runCurrent
 import org.junit.Assert.assertEquals
@@ -104,8 +106,25 @@ class MainMenuComposerTest {
             )
         }
 
+    @Test
+    fun `the update check joins the menu as it goes`() =
+        composerTest {
+            val idle = UpdateNoticeStatus(phase = UpdateNoticePhase.Idle)
+            val updates = fakeUpstream(idle)
+            val composer = MainMenuComposer(fakeUpstream<SessionSnapshot?>(null), backgroundScope, updates = updates)
+            val probe = composer.probe(this)
+            runCurrent()
+
+            val offered = UpdateNoticeStatus(phase = UpdateNoticePhase.Available, availableVersion = "1.2.0", downloadUrl = NOTES)
+            updates.value = offered
+            runCurrent()
+
+            probe.assertSequence(MainMenuState(update = idle), MainMenuState(update = offered))
+        }
+
     private companion object {
         const val PUT_OFF_MS = 1_790_000_000_000L
+        const val NOTES = "https://github.com/TinkerNorth/trivia-android/releases/tag/1.2.0"
     }
 }
 

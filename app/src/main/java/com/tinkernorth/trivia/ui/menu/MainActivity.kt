@@ -16,13 +16,16 @@ import com.tinkernorth.trivia.ui.common.observeWhileStarted
 import com.tinkernorth.trivia.ui.common.resolve
 import com.tinkernorth.trivia.ui.common.scaleOnFocus
 import com.tinkernorth.trivia.ui.donate.DonatePill
+import com.tinkernorth.trivia.ui.update.UpdatePill
+import com.tinkernorth.trivia.ui.update.openUpdate
 import dagger.hilt.android.AndroidEntryPoint
 
 /**
  * The main menu, the app's launcher screen: Resume (with Start over beside it) and Stop trivia while a
  * trivia is kept for later, then Start new trivia, Settings and Support. Back leaves the app as from
- * any launcher screen. The support reminder row stands at the foot of the brand column on a TV and under
- * the cards on a phone; it never takes the first focus, and Not now hands the focus back to the cards.
+ * any launcher screen. The support reminder row, and over it the update notice while a newer release is
+ * on offer, stand at the foot of the brand column on a TV and under the cards on a phone; neither takes the
+ * first focus, and Not now or Skip this version hands the focus back to the cards.
  *
  * The focus starts on Resume when there is a trivia to resume and on Start new trivia otherwise; when
  * Stop takes Resume away, the focus moves to Start new trivia rather than to wherever the system puts it.
@@ -35,6 +38,7 @@ class MainActivity : BaseScreenActivity() {
     private val nav by lazy { TriviaNavigator(this) }
     private lateinit var binding: ActivityMainBinding
     private lateinit var donatePill: DonatePill
+    private lateinit var updatePill: UpdatePill
 
     // Whether the last render showed a kept trivia; null before the first render.
     private var showedResume: Boolean? = null
@@ -49,6 +53,7 @@ class MainActivity : BaseScreenActivity() {
         binding = setScaffoldContent(ActivityMainBinding::inflate)
         bindCards()
         donatePill = DonatePill(binding.donatePill, onSupport = nav::toDonate, onNotNow = ::putOffSupportReminder)
+        updatePill = UpdatePill(binding.updatePill, onDownload = { openUpdate(it) }, onSkip = ::skipUpdate)
         observeWhileStarted(viewModel.uiState, ::render)
     }
 
@@ -76,6 +81,7 @@ class MainActivity : BaseScreenActivity() {
         binding.cardStop.isVisible = resume != null
         binding.tvResumeLine.text = resume?.line?.resolve(ContextStringLookup(this))
         donatePill.render(state.supportReminder)
+        updatePill.render(state.update)
         val before = showedResume
         showedResume = resume != null
         when {
@@ -94,6 +100,12 @@ class MainActivity : BaseScreenActivity() {
     private fun putOffSupportReminder() {
         focusFirstCard()
         viewModel.putOffSupportReminder()
+    }
+
+    // The focus leaves the notice before it slides away, as it does the reminder's.
+    private fun skipUpdate() {
+        focusFirstCard()
+        viewModel.skipUpdate()
     }
 
     private fun resume() {

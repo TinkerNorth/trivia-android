@@ -8,6 +8,7 @@ import androidx.lifecycle.viewModelScope
 import com.tinkernorth.trivia.composer.MainMenuComposer
 import com.tinkernorth.trivia.source.session.SessionCoordinator
 import com.tinkernorth.trivia.source.store.DonatePillStore
+import com.tinkernorth.trivia.source.update.UpdateNotices
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -27,6 +28,7 @@ class MainMenuViewModel internal constructor(
     composer: MainMenuComposer,
     private val coordinator: SessionCoordinator,
     private val reminder: DonatePillStore,
+    private val updates: UpdateNotices,
     private val nowMs: () -> Long,
 ) : ViewModel() {
     @Inject
@@ -34,7 +36,8 @@ class MainMenuViewModel internal constructor(
         composer: MainMenuComposer,
         coordinator: SessionCoordinator,
         reminder: DonatePillStore,
-    ) : this(composer, coordinator, reminder, System::currentTimeMillis)
+        updates: UpdateNotices,
+    ) : this(composer, coordinator, reminder, updates, System::currentTimeMillis)
 
     val uiState: StateFlow<MainMenuUiState> =
         composer.state
@@ -52,6 +55,9 @@ class MainMenuViewModel internal constructor(
 
     /** Not now on the support reminder: it stays away for a day. */
     fun putOffSupportReminder() = reminder.dismiss(nowMs())
+
+    /** Skip this version on the update notice: that release is no longer offered. */
+    fun skipUpdate() = updates.skipAvailableVersion()
 
     private companion object {
         // Long enough to outlast a screen being made again, short enough to stop soon after it goes.

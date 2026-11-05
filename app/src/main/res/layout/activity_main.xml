@@ -5,8 +5,8 @@
     Start over under it, and Stop trivia show only while a trivia is kept for later; the screen gives
     the focus to Resume, or to Start new trivia without one. The column stops widening on a tablet
     and scrolls on a short screen. Nothing inside the scroll clips, so a focused card can grow into
-    the padding. The support reminder row stands at the foot of the column, where it never takes the
-    first focus.
+    the padding. The update notice, while a newer release is on offer, and the support reminder row
+    stand at the foot of the column, where they never take the first focus.
 -->
 <androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
@@ -182,6 +182,13 @@
                     android:layout_height="wrap_content"
                     android:text="@string/menu_support" />
             </com.google.android.material.card.MaterialCardView>
+
+            <include
+                android:id="@+id/updatePill"
+                layout="@layout/view_update_pill"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/menu_card_gap" />
 
             <include
                 android:id="@+id/donatePill"

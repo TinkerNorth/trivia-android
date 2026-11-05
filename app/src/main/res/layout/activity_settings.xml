@@ -8,7 +8,9 @@
       SLIDESHOW  Music, Seconds per slide, When the trivia ends and Slide theme: each a card with a
                  row of chips, one always chosen. The remote enters a row on its chosen chip.
       DIAGNOSTICS  Share crash reports: a card that is a switch.
-      UPDATES    Only on a build that checks for updates (none does yet); the screen shows it.
+      UPDATES    Only on the GitHub build, which checks for updates (settings_updates.xml): Check
+                 for updates automatically (a card that is a switch), then a card whose words
+                 follow the check, which checks again or opens the release on offer.
       ABOUT      Support, Privacy policy and Source code (their short web addresses under the title),
                  Open source licences; then the version and the lockup, which the remote scrolls to
                  from the last card.
@@ -429,16 +431,9 @@
             </com.google.android.material.card.MaterialCardView>
 
             <!-- ═══ UPDATES ══════════════════════════════════════════════ -->
-            <TextView
-                android:id="@+id/tvSectionUpdates"
-                style="@style/TextAppearance.Trivia.Label"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/settings_section_gap"
-                android:accessibilityHeading="true"
-                android:text="@string/settings_section_updates"
-                android:visibility="gone"
-                tools:targetApi="28" />
+            <include
+                android:id="@+id/groupUpdates"
+                layout="@layout/settings_updates" />
 
             <!-- ═══ ABOUT ════════════════════════════════════════════════ -->
             <TextView

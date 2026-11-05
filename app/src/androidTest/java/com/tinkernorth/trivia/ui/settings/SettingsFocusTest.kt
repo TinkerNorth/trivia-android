@@ -19,6 +19,7 @@ import androidx.test.espresso.matcher.ViewMatchers.withText
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.google.android.material.chip.Chip
+import com.tinkernorth.trivia.BuildConfig
 import com.tinkernorth.trivia.R
 import com.tinkernorth.trivia.ui.awaitScreen
 import com.tinkernorth.trivia.ui.focusWalk
@@ -131,6 +132,10 @@ class SettingsFocusTest {
         const val SECONDS_PER_SLIDE = "slideshow_seconds_per_slide"
         const val MUSIC_LEVEL = "slideshow_music_level"
 
+        // UPDATES shows only on the GitHub build, which checks for updates.
+        val UPDATE_ROWS =
+            if (BuildConfig.FLAVOR == "github") listOf(R.id.cardUpdateChecks, R.id.cardUpdateStatus) else emptyList()
+
         // Every row the remote stops on with the default server and the default choices, top to bottom.
         val ROWS =
             listOf(
@@ -141,10 +146,12 @@ class SettingsFocusTest {
                 R.id.chipEndShow,
                 R.id.chipThemePack,
                 R.id.cardCrashReports,
-                R.id.cardSupport,
-                R.id.cardPrivacyPolicy,
-                R.id.cardSourceCode,
-                R.id.cardLicenses,
-            )
+            ) + UPDATE_ROWS +
+                listOf(
+                    R.id.cardSupport,
+                    R.id.cardPrivacyPolicy,
+                    R.id.cardSourceCode,
+                    R.id.cardLicenses,
+                )
     }
 }

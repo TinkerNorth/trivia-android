@@ -184,6 +184,7 @@ folder.
 | settings | `settings_section_gap` (24), `settings_card_gap` (12), `settings_chip_gap` (12), `settings_scroll_fade` (32) |
 | licences | `licenses_section_gap` (24), `licenses_row_gap` (12) |
 | support | `donate_hero_badge_size` (72), `donate_hero_heart_size` (40), `donate_badge_size` (40), `donate_heart_size` (24), `donate_why_dot_size` (8), `donate_section_gap` (24), `donate_card_gap` (12), `donate_column_gap` (24); the Google Play build's own `donate_tier_gap` (12), in its `dimens_donate.xml` |
+| update notice | `update_badge_size` (40), `update_icon_size` (24) |
 | dialogs | `dialog_content_padding_horizontal` (24), `qr_code_size` (200) |
 | button | `button_min_height` (48 [56]), `button_padding_horizontal` (24 [32]) |
 | chip | `chip_min_height` (40 [48]), `chip_padding_horizontal` (16 [20]) |
@@ -234,7 +235,7 @@ when a surface first needs one.
 | Token | Value | Use |
 |---|---|---|
 | `motion_duration_short` | 150 ms | the focus lift on cards (`FocusScale.kt`): it has to settle before the next press of the D-pad |
-| `motion_duration_medium` | 250 ms | screen transitions (`fade_through_enter`, `fade_through_exit`); a row sliding in or out (`PillMotion.kt`: the support reminder) |
+| `motion_duration_medium` | 250 ms | screen transitions (`fade_through_enter`, `fade_through_exit`); a row sliding in or out (`PillMotion.kt`: the support reminder, the update notice) |
 | `motion_duration_pulse` | 750 ms | one beat of the support reminder's heart (1 to 1.12 and back, for as long as the row shows) |
 
 Both run on `trivia_ease_emphasized`, cubic-bezier(0.2, 0, 0, 1): a sharp
@@ -533,6 +534,18 @@ left from any card or down from the last; on a phone it follows the
 cards. The end screen sets it at the foot of its buttons' column on a TV
 and after the credits on a phone.
 
+**The update notice** (`view_update_pill.xml`, the GitHub build only,
+while a newer release is on offer): a `Card.Padded` with an arrow
+pointing up on an accent badge, "Trivia 1.2.0 is available." in `Title`
+and "Download it from GitHub →" in `Body`, then Skip this version
+(outlined, left out for a required update) and Download, in that order.
+Like the reminder it takes no focus itself, never a screen's first, and
+slides in and out; on the main menu it stands over the reminder. Settings
+shows its UPDATES section on the GitHub build alone: Check for updates
+automatically, a card that is its switch, then a card whose title and
+line follow the check, which checks again or, with a release on offer,
+becomes Download update.
+
 **Shared.** `donate_hero.xml` (the heart on its `colorSupport` badge, the
 `Label.Support` eyebrow, the `Headline`, the lead), `donate_why.xml` (a
 red dot and a paragraph per reason) and the thanks. Each build's
@@ -726,6 +739,7 @@ large bold text, never for body copy.
 | `colorOutline` (`#AAB4C4`) | `colorBackground` / `colorSurface` | 5.97:1 / 4.81:1 | passes 3:1 |
 | QR code modules (`colorQrDark`) | its quiet zone (`colorQrLight`) | 21:1 | the most a scanner can be given |
 | the heart (`colorOnSupport`, `nord6`) | its badge (`colorSupport`, `nord11`) | 3.55:1 | passes 3:1 for a graphic; the words beside it carry the meaning |
+| the update arrow (`colorOnPrimary`, `nord0`) | its badge (`colorPrimary`, `nord8`) | 6.24:1 | passes 3:1 |
 
 ### Decorative on purpose
 
@@ -783,6 +797,7 @@ signals a selected state), it must be revisited.
 | Support screen on a TV | one scrolling column | two columns: the ways to leave a tip, and why support matters in a card the remote scrolls | text below the fold has nothing a remote can focus |
 | Toolbar arrow | focusable | not focusable on a TV | the remote's Back key does its job |
 | Rows that cannot be used | not focusable | focusable without a click, focus shown by the stroke and the lift | the remote has to reach a card to read why it cannot be picked, and to scroll past it |
+| Reminder and update notices | floating pills picked as a whole, a small cross to dismiss | rows with two real buttons, never a screen's first focus | a remote's focus rarely finds a small cross, and a pill over a menu hides what it covers |
 | Launcher art | a PNG foreground per density | vector foreground and monochrome layers, Android 7 PNGs, TV banner and Play graphics, all rendered by `scripts/render_brand_assets.py` | one geometry for every size, so they cannot drift apart |
 | Splash icon | the adaptive launcher icon | the launcher icon's foreground layer | below Android 12 the backport shows only the middle 48dp of an adaptive icon, which would cut off the gear's teeth |
 | Links | open in the browser, a warning when there is none | on a TV a QR code dialog first (black on white, quiet zone, short address); phones fall back to it | most TVs have no browser, and a phone held up to the screen is quicker anyway |
@@ -799,6 +814,7 @@ signals a selected state), it must be revisited.
 | Support screen, both builds | `app/src/main/res/layout/donate_hero.xml`, `donate_why.xml`, `drawable/ic_heart.xml`, `bg_support_badge.xml`, `bg_support_dot.xml`, `values/strings_donate.xml`; each build's `activity_donate.xml` and `strings_donate.xml` |
 | Support screen, GitHub | `app/src/github/res/layout/activity_donate.xml`, `layout-television/activity_donate.xml`, `donate_rail_card.xml`, `drawable/bg_recommended_badge.xml` |
 | Support screen, Google Play | `app/src/play/res/layout/activity_donate.xml`, `layout-television/activity_donate.xml`, `donate_supporter_card.xml`, `donate_tier_button.xml`, `donate_tier_button_current.xml` |
+| Update notice and UPDATES, GitHub | `app/src/main/res/layout/view_update_pill.xml`, `settings_updates.xml`, `drawable/ic_arrow_upward.xml`, `bg_update_badge.xml`, `values/strings_update.xml`; `ui/update/` (`UpdatePill`, `updatePillCopy`, `updateStatusLine`) |
 | Status lines | `ui/common/StatusLine.kt` (`StatusLine`, `StatusTone`, `statusColorOf`) |
 | Colour primitives | `app/src/main/res/values/colors_primitives.xml` |
 | Colour semantics | `app/src/main/res/values/colors.xml` |

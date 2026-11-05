@@ -12,6 +12,9 @@ import com.tinkernorth.trivia.core.slideshow.slideKindOf
 import com.tinkernorth.trivia.source.store.DonatePillStore
 import com.tinkernorth.trivia.source.store.SessionStore
 import com.tinkernorth.trivia.source.support.SupporterStatus
+import com.tinkernorth.trivia.source.update.UpdateNoticePhase
+import com.tinkernorth.trivia.source.update.UpdateNoticeStatus
+import com.tinkernorth.trivia.source.update.UpdateNotices
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -24,13 +27,18 @@ import javax.inject.Singleton
 /**
  * What the main menu shows beyond its fixed entries: the trivia kept for later, when there is one, and the
  * support reminder's inputs, which the screen weighs against its clock as it is made: when the host last
- * put the reminder off (0 when never) and whether they hold a monthly support plan.
+ * put the reminder off (0 when never) and whether they hold a monthly support plan; and where the update
+ * check stands, which only the GitHub build runs.
  */
 data class MainMenuState(
     val kept: KeptTrivia? = null,
     val reminderDismissedAtMs: Long = 0,
     val supporter: Boolean = false,
+    val update: UpdateNoticeStatus = NO_UPDATES,
 )
+
+// What a build without update checks reports.
+private val NO_UPDATES = UpdateNoticeStatus(phase = UpdateNoticePhase.Disabled, checksEnabled = false)
 
 /**
  * A trivia kept for later, as its snapshot has it: its pack, the question it stands on (from 1) of how
@@ -60,7 +68,7 @@ enum class KeptProgress {
  * The main menu's state. The trivia kept for later comes from the session store alone: every session on the
  * go keeps a snapshot there from the moment it is ready, so the menu knows whether and where a trivia is kept
  * without reading the session back from its folder. The support reminder's inputs come from its store and
- * from the build's supporter status.
+ * from the build's supporter status, and the update notice from the build's update notices.
  */
 @Singleton
 class MainMenuComposer internal constructor(
@@ -68,25 +76,31 @@ class MainMenuComposer internal constructor(
     scope: CoroutineScope,
     private val reminderDismissedAt: StateFlow<Long> = MutableStateFlow(0L),
     private val supporter: StateFlow<Boolean> = MutableStateFlow(false),
-) : AbstractComposer<MainMenuState>(scope, mainMenuStateOf(snapshots.value, reminderDismissedAt.value, supporter.value)) {
+    private val updates: StateFlow<UpdateNoticeStatus> = MutableStateFlow(NO_UPDATES),
+) : AbstractComposer<MainMenuState>(
+        scope,
+        mainMenuStateOf(snapshots.value, reminderDismissedAt.value, supporter.value, updates.value),
+    ) {
     @Inject
     constructor(
         sessions: SessionStore,
         reminder: DonatePillStore,
         supporter: SupporterStatus,
+        updates: UpdateNotices,
         scope: CoroutineScope,
-    ) : this(sessions.state, scope, reminder.state, supporter.active)
+    ) : this(sessions.state, scope, reminder.state, supporter.active, updates.status)
 
     override fun upstream(): Flow<MainMenuState> =
-        combine(snapshots, reminderDismissedAt, supporter, ::mainMenuStateOf).distinctUntilChanged()
+        combine(snapshots, reminderDismissedAt, supporter, updates, ::mainMenuStateOf).distinctUntilChanged()
 }
 
-/** The main menu's state with the kept [snapshot], or with none, and the support reminder's inputs. */
+/** The main menu's state with the kept [snapshot], or with none, the support reminder's inputs and the update check. */
 fun mainMenuStateOf(
     snapshot: SessionSnapshot?,
     reminderDismissedAtMs: Long = 0,
     supporter: Boolean = false,
-): MainMenuState = MainMenuState(snapshot?.let(::keptTriviaOf), reminderDismissedAtMs, supporter)
+    update: UpdateNoticeStatus = NO_UPDATES,
+): MainMenuState = MainMenuState(snapshot?.let(::keptTriviaOf), reminderDismissedAtMs, supporter, update)
 
 private fun keptTriviaOf(snapshot: SessionSnapshot): KeptTrivia =
     KeptTrivia(

@@ -112,6 +112,13 @@
     <dimen name="donate_column_gap">@dimen/size_24</dimen>
 
     <!-- ============================================================
+         UPDATE NOTICE (view_update_pill.xml): the accent badge and the
+         arrow on it.
+         ============================================================ -->
+    <dimen name="update_badge_size">@dimen/size_40</dimen>
+    <dimen name="update_icon_size">@dimen/size_24</dimen>
+
+    <!-- ============================================================
          DIALOG CONTENT: a dialog's own view (the server dialog's address
          field) lines up with the title Material draws above it.
          ============================================================ -->
