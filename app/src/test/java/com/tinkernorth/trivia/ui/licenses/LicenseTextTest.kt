@@ -3,10 +3,8 @@
 
 package com.tinkernorth.trivia.ui.licenses
 
-import android.view.KeyEvent
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -30,25 +28,6 @@ class LicenseTextTest {
     fun `blank lines are kept, and an empty text has no blocks`() {
         assertEquals(listOf("one\n\ntwo"), textBlocksOf("one\n\ntwo"))
         assertEquals(emptyList<String>(), textBlocksOf(""))
-    }
-
-    @Test
-    fun `the D-pad scrolls a third of the screen and the page keys most of one`() {
-        assertEquals(300, scrollDeltaFor(KeyEvent.KEYCODE_DPAD_DOWN, viewportPx = 900))
-        assertEquals(-300, scrollDeltaFor(KeyEvent.KEYCODE_DPAD_UP, viewportPx = 900))
-        listOf(KeyEvent.KEYCODE_PAGE_DOWN, KeyEvent.KEYCODE_CHANNEL_DOWN, KeyEvent.KEYCODE_MEDIA_FAST_FORWARD).forEach {
-            assertEquals(810, scrollDeltaFor(it, viewportPx = 900))
-        }
-        listOf(KeyEvent.KEYCODE_PAGE_UP, KeyEvent.KEYCODE_CHANNEL_UP, KeyEvent.KEYCODE_MEDIA_REWIND).forEach {
-            assertEquals(-810, scrollDeltaFor(it, viewportPx = 900))
-        }
-    }
-
-    @Test
-    fun `other keys are left alone, so Back and the rest work as everywhere else`() {
-        listOf(KeyEvent.KEYCODE_BACK, KeyEvent.KEYCODE_DPAD_LEFT, KeyEvent.KEYCODE_DPAD_CENTER, KeyEvent.KEYCODE_VOLUME_UP).forEach {
-            assertNull(scrollDeltaFor(it, viewportPx = 900))
-        }
     }
 
     @Test

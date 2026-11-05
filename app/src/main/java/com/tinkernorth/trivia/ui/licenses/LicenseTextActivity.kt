@@ -17,6 +17,7 @@ import com.tinkernorth.trivia.databinding.ActivityLicenseTextBinding
 import com.tinkernorth.trivia.databinding.ItemLicenseTextBinding
 import com.tinkernorth.trivia.di.IoDispatcher
 import com.tinkernorth.trivia.ui.common.BaseScreenActivity
+import com.tinkernorth.trivia.ui.common.scrollDeltaFor
 import com.tinkernorth.trivia.ui.common.setupTriviaToolbar
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.CoroutineDispatcher
