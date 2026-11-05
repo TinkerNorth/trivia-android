@@ -1,0 +1,180 @@
+name: Store Screenshots
+
+# Captures the Play screenshot set on CI emulators with the
+# TriviaScreenshots instrumented harness and the play build: one matrix leg
+# per form factor and locale, cropped to Play's dimensions, checked for
+# foreign dialogs and uploaded as artifacts laid out for play/metadata
+# (download them together with `gh run download <run> -p 'screenshots-*'`
+# and they merge into one tree). It runs on demand only: a human reviews
+# the captures before they replace the committed set, which is what every
+# release uploads.
+#
+# The TV leg boots an Android TV system image, because a phone image resized
+# with wm overrides never switches the UI mode to television, so neither the
+# TV resources nor the TV focus treatment would show. API 36 is the first
+# level with an x86_64 TV image, and the app ships no 32-bit x86 libraries.
+#
+# Pin map (verify with `gh api repos/<owner>/<repo>/git/ref/tags/<tag>`):
+#   actions/checkout                     @ v7.0.1  → 3d3c42e5aac5ba805825da76410c181273ba90b1
+#   actions/setup-java                   @ v6.2.0  → 77dd5b2ce225ea11469928ac317850245a74ae78
+#   actions/setup-python                 @ v7.1.0  → 6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+#   actions/upload-artifact              @ v7.0.2  → cf430e030ddbb5b0abf93d22962f4752f3646cd9
+#   gradle/actions/setup-gradle          @ v6.4.1  → 8da46b539cd8fe6ab27ca75128919a18d757604c
+#   reactivecircus/android-emulator-runner @ v2.38.0 → a421e43855164a8197daf9d8d40fe71c6996bb0d
+
+on:
+  workflow_dispatch:
+    inputs:
+      locales:
+        description: "Space-separated Play locale tags to capture (blank: every listing locale under play/metadata/android)"
+        required: false
+        default: ""
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # The locale list arrives as a string (workflow inputs cannot be arrays),
+  # so this job turns it into the JSON the capture matrix needs.
+  plan:
+    name: Plan locales
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      locales: ${{ steps.plan.outputs.locales }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Locales to JSON
+        id: plan
+        env:
+          LOCALES: ${{ inputs.locales }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          read -ra requested <<< "${LOCALES}"
+          if [ "${#requested[@]}" -eq 0 ]; then
+            mapfile -t requested < <(find play/metadata/android -mindepth 1 -maxdepth 1 -type d -printf '%f\n' | LC_ALL=C sort)
+          fi
+          [ "${#requested[@]}" -gt 0 ] || { echo "::error::No locales to capture."; exit 1; }
+          for loc in "${requested[@]}"; do
+            [[ "$loc" =~ ^[A-Za-z]{2,3}(-[A-Za-z0-9]{2,8})*$ ]] \
+              || { echo "::error::'$loc' is not a locale tag."; exit 1; }
+          done
+          json=$(printf '"%s"\n' "${requested[@]}" | paste -sd, -)
+          echo "locales=[${json}]" >> "$GITHUB_OUTPUT"
+          echo "Capturing: [${json}]"
+
+  capture:
+    name: Capture (${{ matrix.form }}, ${{ matrix.locale }})
+    needs: [plan]
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        locale: ${{ fromJSON(needs.plan.outputs.locales) }}
+        form: [tv, phone]
+        # Keyed by form, so each entry only attaches its settings to the
+        # locale × form combinations rather than adding a leg of its own.
+        include:
+          - form: tv
+            api-level: 36
+            target: android-tv
+            profile: tv_1080p
+            size: ""
+            density: ""
+            crop: "1920 1080"
+          - form: phone
+            api-level: 35
+            target: google_apis
+            profile: pixel_6
+            size: 1080x1920
+            density: "420"
+            crop: "1080 1920"
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@77dd5b2ce225ea11469928ac317850245a74ae78 # v6.2.0
+        with:
+          java-version: "17"
+          distribution: temurin
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
+
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+
+      - name: Install Pillow
+        run: python -m pip install 'pillow==11.1.0'
+
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' \
+            | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Build app and test APKs
+        run: |
+          chmod +x gradlew
+          ./gradlew :app:assemblePlayDebug :app:assemblePlayDebugAndroidTest
+
+      - name: Capture screenshots
+        uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
+        env:
+          CAPTURE_SIZE: ${{ matrix.size }}
+          CAPTURE_DENSITY: ${{ matrix.density }}
+          CAPTURE_LOCALES: ${{ matrix.locale }}
+        with:
+          api-level: ${{ matrix.api-level }}
+          target: ${{ matrix.target }}
+          arch: x86_64
+          profile: ${{ matrix.profile }}
+          disable-animations: true
+          emulator-options: -no-snapshot-save -no-window -noaudio -no-boot-anim -gpu swiftshader_indirect
+          # The runner executes each script line as its own shell; keep this a single command.
+          script: bash scripts/ci_capture_screenshots.sh
+
+      - name: Crop to Play dimensions
+        env:
+          CROP: ${{ matrix.crop }}
+        run: |
+          read -ra size <<< "${CROP}"
+          python scripts/crop_play_screenshots.py captures "${size[@]}"
+
+      # The crop keeps Play's dimensions; this keeps Play's content. A capture
+      # with a system dialog over the app fails the leg here instead of
+      # reaching the store listing's screenshots.
+      - name: Refuse captures with a foreign dialog
+        run: python scripts/check_capture_clean.py captures
+
+      - name: Stage into play/metadata layout
+        env:
+          FORM: ${{ matrix.form }}
+        run: |
+          set -euo pipefail
+          for locdir in captures/screengrab/*/; do
+            loc=$(basename "$locdir")
+            dest="stage/play/metadata/android/${loc}/images/${FORM}Screenshots"
+            mkdir -p "$dest"
+            cp "$locdir"*.png "$dest/"
+          done
+          find stage -name '*.png' | wc -l
+
+      - name: Upload screenshots
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: screenshots-${{ matrix.form }}-${{ matrix.locale }}
+          path: stage/
+          retention-days: 14
