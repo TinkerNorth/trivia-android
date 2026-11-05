@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Postavke (activity_settings.xml). Zaglavlja odjeljaka su nadnaslovi, napisani velikim slovima. -->
+    <string name="settings_section_server">SERVER</string>
+
+    <!-- SERVER: kartica koja otvara dijalog servera, s adresom servera koji se koristi ispod naslova. -->
+    <string name="settings_change_server">Promijeni server</string>
+    <!-- Adresa servera koji se koristi kad je to zadani server: „https://trivia.tinkernorth.com
+         (zadani)“. -->
+    <string name="settings_server_default">%1$s (zadani)</string>
+    <!-- Prikazuje se samo dok se koristi neki drugi server; %1$s je naziv zadanog servera,
+         trivia.tinkernorth.com. -->
+    <string name="settings_use_default_server">Koristi zadani server (%1$s)</string>
+    <string name="settings_check_connection">Provjeri vezu</string>
+    <!-- Red ispod Provjeri vezu dok se server pita za pakete, i njegov odgovor. Kad server nije dostupan
+         ili se ne može pročitati, red kaže zašto, riječima liste paketa (packs_failed_*). -->
+    <string name="settings_checking">Provjera…</string>
+    <plurals name="settings_connected">
+        <item quantity="one">Povezano. Dostupan je %1$d paket.</item>
+        <item quantity="few">Povezano. Dostupna su %1$d paketa.</item>
+        <item quantity="other">Povezano. Dostupno je %1$d paketa.</item>
+    </plurals>
+    <string name="settings_connected_no_packs">Povezano. Ovaj server još ne nudi nijedan paket pitanja.</string>
+
+    <!-- SLAJDOVI: svaka kartica je naslov iznad reda čipova, od kojih je uvijek jedan odabran. Izbori
+         djeluju i na kviz koji je već u toku. -->
+    <string name="settings_section_slideshow">SLAJDOVI</string>
+    <string name="settings_music">Muzika</string>
+    <string name="settings_music_off">Isključeno</string>
+    <string name="settings_music_low">Tiho</string>
+    <string name="settings_music_medium">Srednje</string>
+    <string name="settings_music_high">Glasno</string>
+    <string name="settings_seconds_per_slide">Sekundi po slajdu</string>
+    <!-- Čip za Sekundi po slajdu i za Temu slajdova: ono što svaki paket traži. -->
+    <string name="settings_pack_default">Kao u paketu</string>
+    <!-- Čip za Sekundi po slajdu: broj sekundi, koje naslov kartice imenuje kao sekunde. -->
+    <string name="settings_seconds_choice">%1$d</string>
+    <!-- Izgovara se za čip Sekundi po slajdu. -->
+    <plurals name="settings_seconds_choice_spoken">
+        <item quantity="one">%1$d sekunda</item>
+        <item quantity="few">%1$d sekunde</item>
+        <item quantity="other">%1$d sekundi</item>
+    </plurals>
+    <string name="settings_end">Kad se kviz završi</string>
+    <string name="settings_end_show">Prikaži završni ekran</string>
+    <string name="settings_end_start_over">Počni ispočetka</string>
+    <string name="settings_slide_theme">Tema slajdova</string>
+    <!-- Vlastite teme slajdova u aplikaciji; %1$s je TinkerNorth (brand_tinkernorth). -->
+    <string name="settings_theme_dark">%1$s tamna</string>
+    <string name="settings_theme_light">%1$s svijetla</string>
+
+    <!-- DIJAGNOSTIKA: izvještaji o padovima idu TinkerNorthu dok ih domaćin ne isključi; kartica je
+         prekidač. %1$s je TinkerNorth (brand_tinkernorth). -->
+    <string name="settings_section_diagnostics">DIJAGNOSTIKA</string>
+    <string name="settings_crash_reports">Podijeli izvještaje o padovima</string>
+    <string name="settings_crash_reports_body">Podijelite anonimne dnevnike padova i stack trace s timom %1$s kako biste pomogli u ispravljanju grešaka. Pitanja, odgovori i fotografije nisu uključeni.</string>
+
+    <!-- AŽURIRANJA: provjera ažuriranja u GitHub verziji, prikazuje se samo u verzijama koje provjeravaju
+         ažuriranja. -->
+    <string name="settings_section_updates">AŽURIRANJA</string>
+
+    <!-- O APLIKACIJI. Podržite aplikaciju Trivia otvara ekran Podrška, s redom ispod iz strings_donate.xml
+         svake verzije (settings_support_body) o tome kako ta verzija prima bakšiš; Politika privatnosti i
+         Izvorni kod prikazuju kratku adresu stranice ispod naslova i otvaraju je (na televizoru prvo kao
+         QR kod); Licence otvorenog koda otvara zasluge (naslov licenses_title). -->
+    <string name="settings_section_about">O APLIKACIJI</string>
+    <string name="settings_support_title">Podržite aplikaciju Trivia</string>
+    <string name="settings_privacy_policy">Politika privatnosti</string>
+    <string name="settings_source_code">Izvorni kod</string>
+    <string name="settings_licenses_body">Napomene o bibliotekama, fontovima, muzici i modelu s kojima je Trivia napravljena.</string>
+    <!-- Dno postavki: oznaka verzije, pa „1.2.3 · build 10203“ (verzija, srednja tačka i ovaj string s
+         brojem builda). -->
+    <string name="settings_version_label">VERZIJA</string>
+    <string name="settings_version_build">build %1$d</string>
+
+    <!-- Dijalog servera (dialog_server.xml), s naslovom settings_change_server. Njegova dugmad su
+         Sačuvaj, Otkaži i, dok se koristi neki drugi server, Koristi zadani server. -->
+    <string name="server_dialog_hint">Adresa servera</string>
+    <string name="server_dialog_helper">Trivia dodaje https:// ako ga izostavite.</string>
+    <string name="action_save">Sačuvaj</string>
+    <!-- Ispod polja za adresu kad se adresa ne može koristiti, s onim što treba popraviti. -->
+    <string name="server_error_blank">Unesite adresu servera.</string>
+    <string name="server_error_not_a_web_address">To nije web adresa.</string>
+    <string name="server_error_scheme">Koristite adresu koja počinje sa https://.</string>
+    <string name="server_error_cleartext">Trivia se sa serverima povezuje samo preko https://.</string>
+    <string name="server_error_no_host">Adresa treba sadržavati naziv servera, na primjer trivia.example.com.</string>
+    <string name="server_error_user_info">Izostavite korisničko ime i lozinku iz adrese.</string>
+    <string name="server_error_query">Izostavite dio od ? ili # nadalje.</string>
+    <string name="server_error_characters">Adresa sadrži razmak ili neki drugi znak koji web adresa ne može imati.</string>
+</resources>

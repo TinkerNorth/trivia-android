@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Licence otvorenog koda (activity_licenses.xml, s naslovom licenses_title): ono što aplikacija
+         donosi sa sobom, pa biblioteke s kojima je napravljena, svaka s nazivom svoje licence i web
+         adresom licence kao običnim tekstom. Odabir stavke otvara njenu licencu, kao tekst koji aplikacija
+         donosi ili kao web stranicu licence (na televizoru prvo njen QR kod). Zaglavlja odjeljaka su
+         nadnaslovi, napisani velikim slovima. -->
+    <string name="licenses_section_media">UGRAĐENI MEDIJI I MODELI</string>
+    <string name="licenses_section_libraries">BIBLIOTEKE</string>
+
+    <!-- Fontovi tekstova same aplikacije; njihovi nazivi se ne prevode. -->
+    <string name="licenses_font_about">Font</string>
+    <!-- Muzika koja svira kad paket ne donese svoju; red ispod nje je player_bundled_music_credit. -->
+    <string name="licenses_music">Zadana muzika</string>
+    <string name="licenses_model">Model za segmentaciju selfija</string>
+    <string name="licenses_model_about">MediaPipe Selfie Segmentation kompanije Google, koji izrezuje portrete na samom uređaju.</string>
+    <string name="licenses_litert_notices">Obavještenja trećih strana za LiteRT</string>
+    <string name="licenses_litert_notices_about">Obavještenja za otvoreni kod unutar LiteRT-a, okruženja na uređaju koje pokreće model.</string>
+</resources>

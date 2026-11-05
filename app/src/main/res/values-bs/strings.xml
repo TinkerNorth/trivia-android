@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Trivia</string>
+
+    <!-- Zajedničke radnje. -->
+    <!-- Izgovara se za strelicu nazad na alatnoj traci, koja nema vidljivu oznaku. -->
+    <string name="action_back">Nazad</string>
+    <string name="action_cancel">Otkaži</string>
+    <string name="action_close">Zatvori</string>
+
+    <!-- Dijalog s QR kodom (dialog_qr.xml), s nazivom stranice kao naslovom: kod stranice, njena kratka
+         adresa ispod njega i red koji kaže šta treba uraditi. Otvori u pregledniku se nudi sve dok
+         nešto na uređaju može otvoriti stranicu; tada drugi red zauzima mjesto prvog. -->
+    <string name="qr_hint">Skenirajte kod telefonom da biste otvorili stranicu.</string>
+    <string name="qr_no_browser">Na ovom uređaju nema preglednika. Skenirajte kod telefonom da biste otvorili stranicu.</string>
+    <string name="action_open_in_browser">Otvori u pregledniku</string>
+
+    <!-- Naslovi ekrana: Postavke (activity_settings.xml, tekstovi u strings_settings.xml) i Licence
+         otvorenog koda (activity_licenses.xml, strings_licenses.xml). Naslov ekrana Podrška je uz njegove
+         tekstove u strings_donate.xml. -->
+    <string name="settings_title">Postavke</string>
+    <string name="licenses_title">Licence otvorenog koda</string>
+</resources>

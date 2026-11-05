@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Glavni meni (activity_main.xml). Nastavi, Počni ispočetka i Zaustavi kviz prikazuju se samo dok
+         je neki kviz sačuvan za kasnije. -->
+    <string name="menu_resume">Nastavi</string>
+    <string name="menu_start_over">Počni ispočetka</string>
+    <string name="menu_start_new">Pokreni novi kviz</string>
+    <string name="menu_stop">Zaustavi kviz</string>
+    <string name="menu_settings">Postavke</string>
+    <string name="menu_support">Podrška</string>
+
+    <!-- Red ispod Nastavi, koji kaže dokle je stigao sačuvani kviz: „Filmska večer · Pitanje 12 od 60 ·
+         Pauzirano“, s „Odgovor“ iza pitanja dok se prikazuje slajd s njegovim odgovorom. Kviz koji još
+         nije počeo glasi „Filmska večer · Spremno za početak“, a onaj na kraju „Filmska večer ·
+         Završeno“. Riječi pozicije i fraze „Spremno za početak“ spojene su neprelomivim razmacima
+         ( ), tako da red koji se prelama nikad ne razdvaja nijednu od tih fraza. -->
+    <string name="menu_resume_position">Pitanje %1$d od %2$d</string>
+    <string name="menu_resume_answer">Odgovor</string>
+    <string name="menu_resume_paused">Pauzirano</string>
+    <string name="menu_resume_ready">Spremno za početak</string>
+    <string name="menu_resume_finished">Završeno</string>
+
+    <!-- Pita se prije Počni ispočetka; %1$s je paket sačuvanog kviza. Dugmad su Počni ispočetka i
+         Otkaži, koje ima fokus. -->
+    <string name="menu_start_over_title">Početi ispočetka?</string>
+    <string name="menu_start_over_message">%1$s se vraća na prvo pitanje.</string>
+
+    <!-- Pita se prije Zaustavi kviz. Dugmad su Zaustavi i Otkaži, koje ima fokus. -->
+    <string name="menu_stop_title">Zaustaviti kviz?</string>
+    <string name="menu_stop_message">Izgubit ćete dosadašnji napredak.</string>
+</resources>

@@ -1,0 +1,148 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Slajdovi (view_slide_chrome.xml i view_slide_* layouti). Oznake čipova, kartica i bedževa pišu
+         se velikim slovima u samom stringu, tako da svaki jezik bira svoja velika slova. -->
+    <!-- Čip runde na vrhu slajda: vrsta pitanja, onako kako bi je voditelj najavio. -->
+    <string name="slide_round_standard">FILMSKI KVIZ</string>
+    <string name="slide_round_odd_one_out">PRONAĐI ULJEZA</string>
+    <string name="slide_round_where_in_the_world">GDJE U SVIJETU?</string>
+    <string name="slide_round_who_said_it">KO JE TO REKAO?</string>
+    <string name="slide_round_true_false">TAČNO ILI NETAČNO</string>
+    <string name="slide_round_finish_the_line">DOVRŠI REPLIKU</string>
+    <string name="slide_round_mixed_up_title">ZBRKANI NASLOV</string>
+    <string name="slide_round_emoji">FILM U EMOJIJIMA</string>
+    <string name="slide_round_mystery_star">TAJANSTVENA ZVIJEZDA</string>
+    <!-- Čip pored čipa runde na svakom slajdu s odgovorom. -->
+    <string name="slide_answer">ODGOVOR</string>
+    <!-- Dvije kartice pitanja tačno ili netačno i presuda na slajdu s njegovim odgovorom. -->
+    <string name="slide_true">TAČNO</string>
+    <string name="slide_false">NETAČNO</string>
+    <!-- Bedž na kartici s presudom: razigrano „da“ kad je tvrdnja bila tačna, „ne“ kad je bila netačna. -->
+    <string name="slide_verdict_true">JESTE</string>
+    <string name="slide_verdict_false">NIJE</string>
+    <string name="slide_fun_fact">ZANIMLJIVOST</string>
+    <!-- Pitanje ko je to rekao prikazuje citat (%1$s) između navodnika koje koristi ovaj jezik. -->
+    <string name="slide_quote">„%1$s“</string>
+    <!-- Ispod citata pitanja dovrši repliku: ko je izgovara (%1$s) i u kojem filmu (%2$s), „Anna,
+         Snježno kraljevstvo“. -->
+    <string name="slide_attribution">%1$s, %2$s</string>
+    <!-- Ispod pločica zbrkanog naslova: pomoć iz paketa, %1$s. -->
+    <string name="slide_hint">Pomoć: %1$s</string>
+    <!-- Pitanje tajanstvena zvijezda: njegov naslov i red ispod njega, koji kaže koliko tragova slijedi
+         (pitanje ih ima jedan, dva ili tri). -->
+    <string name="slide_star_title">Ko je ova filmska zvijezda?</string>
+    <string name="slide_star_lead_one">Jedan trag. Viknite ime.</string>
+    <string name="slide_star_lead_two">Dva traga. Viknite ime.</string>
+    <string name="slide_star_lead_three">Tri traga. Viknite ime.</string>
+    <!-- Iznad imena tajanstvene zvijezde na slajdu s odgovorom. -->
+    <string name="slide_star_its">TO JE…</string>
+
+    <!-- Plejer: priprema paketa za igru (overlay_prepare.xml). -->
+    <string name="player_preparing_title">Pripremamo kviz…</string>
+    <string name="player_preparing_reading">Čitamo paket…</string>
+    <string name="player_preparing_downloading">Preuzimamo slike i muziku…</string>
+    <string name="player_preparing_cutting_out">Izrezujemo tajanstvene zvijezde…</string>
+    <string name="player_preparing_finishing">Skoro gotovo…</string>
+    <!-- Dokle je korak stigao, u datotekama: „12 od 40“. -->
+    <string name="player_preparing_count">%1$d od %2$d</string>
+
+    <!-- Plejer: kad se paket ne može pripremiti (overlay_failure.xml). -->
+    <string name="player_failed_title">Priprema kviza nije uspjela</string>
+    <string name="player_failed_access_refused">Server je odbio pristup.</string>
+    <string name="player_failed_unreachable">Server nije dostupan. Provjerite vezu, pa pokušajte ponovo.</string>
+    <string name="player_failed_insecure">Nije moguće uspostaviti sigurnu vezu sa serverom.</string>
+    <string name="player_failed_needs_newer_app">Ovaj paket traži noviju verziju aplikacije Trivia.</string>
+    <string name="player_failed_too_large">Ovaj paket je prevelik za čitanje.</string>
+    <string name="player_failed_no_questions">Ovaj paket nema pitanja koja ova verzija aplikacije Trivia može prikazati.</string>
+    <string name="player_failed_unreadable">Ovaj paket se nije mogao pročitati.</string>
+    <string name="player_failed_local_network">Trivia treba dozvolu za pristup uređajima u vašoj lokalnoj mreži. Dozvolite to u postavkama sistema, pa pokušajte ponovo.</string>
+    <!-- %1$s: slobodan prostor koji paketu može trebati, napisan onako kako uređaj piše veličine
+         datoteka („260 MB“). -->
+    <string name="player_failed_no_space">Ovom paketu treba do %1$s slobodnog prostora. Oslobodite malo mjesta, pa pokušajte ponovo.</string>
+    <string name="player_failed_unexpected">Server je poslao nešto što Trivia nije očekivala.</string>
+    <string name="player_failed_storage">Paket se nije mogao sačuvati na ovom uređaju.</string>
+
+    <!-- Plejer: kartica spremnosti (overlay_ready.xml). Njen prvi red glasi „<paket> · 60 pitanja ·
+         Oko 60 minuta“. -->
+    <plurals name="player_ready_questions">
+        <item quantity="one">%1$d pitanje</item>
+        <item quantity="few">%1$d pitanja</item>
+        <item quantity="other">%1$d pitanja</item>
+    </plurals>
+    <plurals name="player_ready_minutes">
+        <item quantity="one">Oko %1$d minute</item>
+        <item quantity="few">Oko %1$d minute</item>
+        <item quantity="other">Oko %1$d minuta</item>
+    </plurals>
+    <!-- Red spremnosti kad ništa nije preskočeno niti nedostaje. -->
+    <string name="player_ready">Spremno.</string>
+    <!-- Red spremnosti kad nešto jeste: %1$s je spisak onoga što, sastavljen od dijelova ispod („1 pitanje
+         traži noviju verziju aplikacije Trivia i 2 slike se nisu mogle preuzeti“), s velikim prvim
+         slovom. -->
+    <string name="player_ready_with_notes">Spremno. %1$s.</string>
+    <plurals name="player_ready_needs_newer_app">
+        <item quantity="one">%1$d pitanje traži noviju verziju aplikacije Trivia</item>
+        <item quantity="few">%1$d pitanja traže noviju verziju aplikacije Trivia</item>
+        <item quantity="other">%1$d pitanja traži noviju verziju aplikacije Trivia</item>
+    </plurals>
+    <plurals name="player_ready_unreadable">
+        <item quantity="one">%1$d pitanje se nije moglo pročitati</item>
+        <item quantity="few">%1$d pitanja se nisu mogla pročitati</item>
+        <item quantity="other">%1$d pitanja se nije moglo pročitati</item>
+    </plurals>
+    <plurals name="player_ready_pictures_missing">
+        <item quantity="one">%1$d slika se nije mogla preuzeti</item>
+        <item quantity="few">%1$d slike se nisu mogle preuzeti</item>
+        <item quantity="other">%1$d slika se nije moglo preuzeti</item>
+    </plurals>
+    <string name="player_ready_music_missing">muzika se nije mogla preuzeti</string>
+    <string name="player_ready_fonts_missing">fontovi teme se nisu mogli učitati</string>
+    <!-- Kako red spremnosti spaja svoje dijelove. Dva dijela: „A i B“. Više: prva dva spojena s
+         player_list_more („A, B“), svaki sljedeći dio dodan na isti način, a posljednji s
+         player_list_last („A, B i C“). -->
+    <string name="player_list_pair">%1$s i %2$s</string>
+    <string name="player_list_more">%1$s, %2$s</string>
+    <string name="player_list_last">%1$s i %2$s</string>
+
+    <!-- Plejer: sloj pauze (overlay_pause.xml). -->
+    <string name="player_paused">PAUZA</string>
+    <!-- Dokle je kviz stigao: pitanje %1$d od %2$d. -->
+    <string name="player_position">Pitanje %1$d od %2$d</string>
+    <!-- Slijedi broj pitanja dok se prikazuje slajd s odgovorom na to pitanje. -->
+    <string name="player_position_answer">Odgovor</string>
+    <plurals name="player_minutes_left">
+        <item quantity="one">Još oko %1$d minute</item>
+        <item quantity="few">Još oko %1$d minute</item>
+        <item quantity="other">Još oko %1$d minuta</item>
+    </plurals>
+    <string name="player_about_pack">O OVOM PAKETU</string>
+    <!-- %1$s: navod autora muzike koja svira. -->
+    <string name="player_music_credit">Muzika: %1$s</string>
+
+    <!-- Plejer: pitanje prije početka ispočetka (dijalog iz sloja pauze). -->
+    <string name="player_start_over_title">Početi ispočetka?</string>
+    <string name="player_start_over_message">Kviz se vraća na prvo pitanje.</string>
+
+    <!-- Plejer: dijalog za izlazak (Nazad ili Stop na daljinskom, ili Napusti na sloju pauze). -->
+    <string name="player_leave_title">Napustiti kviz?</string>
+    <string name="player_leave_message">Pauzirajte ga da biste kasnije nastavili iz glavnog menija.</string>
+
+    <!-- Završni ekran (activity_end.xml), nakon posljednjeg slajda. %1$s: naslov paketa. Njegova dugmad
+         su Igraj ponovo i Glavni meni (action_play_again, action_main_menu), a ispod player_about_pack
+         navodi autore paketa i muzike. -->
+    <string name="player_end_title">To je kraj kviza %1$s</string>
+
+    <!-- Dugmad plejera. -->
+    <string name="action_start">Počni</string>
+    <string name="action_resume">Nastavi</string>
+    <string name="action_previous">Prethodno</string>
+    <string name="action_next">Sljedeće</string>
+    <string name="action_start_over">Počni ispočetka</string>
+    <string name="action_leave">Napusti</string>
+    <string name="action_pause_for_later">Pauziraj za kasnije</string>
+    <string name="action_stay">Ostani</string>
+    <string name="action_stop">Zaustavi</string>
+    <string name="action_retry">Pokušaj ponovo</string>
+    <string name="action_play_again">Igraj ponovo</string>
+    <string name="action_main_menu">Glavni meni</string>
+</resources>
