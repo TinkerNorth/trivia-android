@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Menu principal (activity_main.xml). Reprendre, Recommencer et Arrêter le quiz n'apparaissent que
-         tant qu'un quiz est gardé pour plus tard. -->
+    <!-- Menu principal (activity_main.xml). Reprendre, Relancer et Arrêter le quiz n'apparaissent que tant
+         qu'un quiz est gardé pour plus tard. Relancer est à côté de Reprendre, donc il reste court. -->
     <string name="menu_resume">Reprendre</string>
-    <string name="menu_start_over">Recommencer</string>
+    <string name="menu_start_over">Relancer</string>
     <string name="menu_start_new">Nouveau quiz</string>
     <string name="menu_stop">Arrêter le quiz</string>
     <string name="menu_settings">Paramètres</string>
@@ -21,7 +21,7 @@
     <string name="menu_resume_ready">Prêt\u00A0à\u00A0commencer</string>
     <string name="menu_resume_finished">Terminé</string>
 
-    <!-- Demandé avant Recommencer ; %1$s est le pack du quiz gardé. Ses boutons sont Recommencer et
+    <!-- Demandé avant Relancer ; %1$s est le pack du quiz gardé. Ses boutons sont Recommencer et
          Annuler, qui a le focus. -->
     <string name="menu_start_over_title">Recommencer\u00A0?</string>
     <string name="menu_start_over_message">%1$s revient à la première question.</string>
