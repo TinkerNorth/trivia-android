@@ -5,6 +5,7 @@ package com.tinkernorth.trivia.ui
 
 import android.app.Activity
 import android.graphics.Rect
+import android.os.ParcelFileDescriptor
 import android.os.SystemClock
 import android.view.View
 import androidx.test.core.app.ActivityScenario
@@ -47,6 +48,34 @@ internal fun <A : Activity> ActivityScenario<A>.awaitScreen(
 /** The focus as a remote user starts: out of touch mode, where a TV always is. */
 internal fun leaveTouchMode() {
     InstrumentationRegistry.getInstrumentation().setInTouchMode(false)
+}
+
+/**
+ * Runs [block] with animations removed, as a host can remove them in the system settings, and puts the
+ * setting back after. A key press here waits until the screen has nothing left to do, which never comes
+ * while an endless animation runs (the support reminder's heart beats for as long as the row shows); with
+ * animations removed the app draws the row still.
+ */
+internal fun withAnimationsRemoved(block: () -> Unit) {
+    val before = shell("settings get global $ANIMATOR_DURATION_SCALE").trim()
+    shell("settings put global $ANIMATOR_DURATION_SCALE 0")
+    try {
+        block()
+    } finally {
+        val restore =
+            if (before == "null" || before.isEmpty()) {
+                "delete global $ANIMATOR_DURATION_SCALE"
+            } else {
+                "put global $ANIMATOR_DURATION_SCALE $before"
+            }
+        shell("settings $restore")
+    }
+}
+
+// Runs a shell command as the instrumentation and waits for it to finish, returning what it printed.
+private fun shell(command: String): String {
+    val output = InstrumentationRegistry.getInstrumentation().uiAutomation.executeShellCommand(command)
+    return ParcelFileDescriptor.AutoCloseInputStream(output).use { it.readBytes().decodeToString() }
 }
 
 private fun pressKey(keyCode: Int) {
@@ -101,6 +130,7 @@ private fun boundsOf(view: View): Rect {
     return Rect(location[0], location[1], location[0] + view.width, location[1] + view.height)
 }
 
+private const val ANIMATOR_DURATION_SCALE = "animator_duration_scale"
 private const val AWAIT_MS = 10_000L
 private const val SETTLE_MS = 2_000L
 private const val POLL_MS = 50L

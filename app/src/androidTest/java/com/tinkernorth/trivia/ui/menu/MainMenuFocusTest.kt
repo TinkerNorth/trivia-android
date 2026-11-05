@@ -16,6 +16,7 @@ import com.tinkernorth.trivia.core.slideshow.SessionStatus
 import com.tinkernorth.trivia.ui.awaitScreen
 import com.tinkernorth.trivia.ui.focusWalk
 import com.tinkernorth.trivia.ui.leaveTouchMode
+import com.tinkernorth.trivia.ui.withAnimationsRemoved
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Before
@@ -26,7 +27,8 @@ import org.junit.runner.RunWith
  * The main menu with the remote: where the focus starts with and without a trivia kept for later, that
  * pressing down walks its cards in order without the focus ever dropping or leaving the screen, and that
  * the support reminder never takes the first focus, is reached with the remote, and goes with Not now.
- * The walks over the cards alone put the reminder off first, as a host who said Not now would see them.
+ * The walks over the cards alone put the reminder off first, as a host who said Not now would see them;
+ * the reminder's own walks run with animations removed, since its heart would beat through them.
  */
 @RunWith(AndroidJUnit4::class)
 class MainMenuFocusTest {
@@ -80,43 +82,45 @@ class MainMenuFocusTest {
     }
 
     @Test
-    fun the_support_reminder_never_takes_the_first_focus_and_left_from_the_cards_reaches_it() {
-        ActivityScenario.launch(MainActivity::class.java).use { scenario ->
-            scenario.awaitScreen("the reminder") { it.findViewById<View>(R.id.donatePill).isShown && it.currentFocus != null }
+    fun the_support_reminder_never_takes_the_first_focus_and_left_from_the_cards_reaches_it() =
+        withAnimationsRemoved {
+            ActivityScenario.launch(MainActivity::class.java).use { scenario ->
+                scenario.awaitScreen("the reminder") { it.findViewById<View>(R.id.donatePill).isShown && it.currentFocus != null }
 
-            val walk =
-                scenario.focusWalk(
-                    listOf(
-                        KeyEvent.KEYCODE_DPAD_LEFT,
-                        KeyEvent.KEYCODE_DPAD_LEFT,
-                        KeyEvent.KEYCODE_DPAD_RIGHT,
-                        KeyEvent.KEYCODE_DPAD_RIGHT,
-                    ),
-                    View::getId,
+                val walk =
+                    scenario.focusWalk(
+                        listOf(
+                            KeyEvent.KEYCODE_DPAD_LEFT,
+                            KeyEvent.KEYCODE_DPAD_LEFT,
+                            KeyEvent.KEYCODE_DPAD_RIGHT,
+                            KeyEvent.KEYCODE_DPAD_RIGHT,
+                        ),
+                        View::getId,
+                    )
+
+                assertEquals(
+                    listOf(R.id.cardStartNew, R.id.btnDonatePillSupport, R.id.btnDonatePillDismiss, R.id.btnDonatePillSupport),
+                    walk.take(4),
                 )
-
-            assertEquals(
-                listOf(R.id.cardStartNew, R.id.btnDonatePillSupport, R.id.btnDonatePillDismiss, R.id.btnDonatePillSupport),
-                walk.take(4),
-            )
-            assertTrue("right from the reminder returns to the cards", walk.last() in MENU_CARDS)
+                assertTrue("right from the reminder returns to the cards", walk.last() in MENU_CARDS)
+            }
         }
-    }
 
     @Test
-    fun not_now_puts_the_reminder_away_for_a_day_and_hands_the_focus_back_to_the_cards() {
-        ActivityScenario.launch(MainActivity::class.java).use { scenario ->
-            scenario.awaitScreen("the reminder") { it.findViewById<View>(R.id.donatePill).isShown && it.currentFocus != null }
+    fun not_now_puts_the_reminder_away_for_a_day_and_hands_the_focus_back_to_the_cards() =
+        withAnimationsRemoved {
+            ActivityScenario.launch(MainActivity::class.java).use { scenario ->
+                scenario.awaitScreen("the reminder") { it.findViewById<View>(R.id.donatePill).isShown && it.currentFocus != null }
 
-            val keys = listOf(KeyEvent.KEYCODE_DPAD_LEFT, KeyEvent.KEYCODE_DPAD_LEFT, KeyEvent.KEYCODE_DPAD_CENTER)
-            val walk = scenario.focusWalk(keys, View::getId)
-            scenario.awaitScreen("the reminder to go") { !it.findViewById<View>(R.id.donatePill).isShown }
+                val keys = listOf(KeyEvent.KEYCODE_DPAD_LEFT, KeyEvent.KEYCODE_DPAD_LEFT, KeyEvent.KEYCODE_DPAD_CENTER)
+                val walk = scenario.focusWalk(keys, View::getId)
+                scenario.awaitScreen("the reminder to go") { !it.findViewById<View>(R.id.donatePill).isShown }
 
-            assertEquals(listOf(R.id.cardStartNew, R.id.btnDonatePillSupport, R.id.btnDonatePillDismiss, R.id.cardStartNew), walk)
-            val putOffAt = preferences().getLong(DISMISSED_AT, 0L)
-            assertTrue("Not now is remembered", System.currentTimeMillis() - putOffAt in 0 until DAY_MS)
+                assertEquals(listOf(R.id.cardStartNew, R.id.btnDonatePillSupport, R.id.btnDonatePillDismiss, R.id.cardStartNew), walk)
+                val putOffAt = preferences().getLong(DISMISSED_AT, 0L)
+                assertTrue("Not now is remembered", System.currentTimeMillis() - putOffAt in 0 until DAY_MS)
+            }
         }
-    }
 
     private fun preferences() = app.getSharedPreferences(USER_PREFERENCES, Context.MODE_PRIVATE)
 
