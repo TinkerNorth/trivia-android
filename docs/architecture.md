@@ -677,3 +677,9 @@ pack list or stacks a second menu.
   because R8 breaks code that is reached by name only when it runs on a
   device: the on-device segmentation runtime's native layer and
   kotlinx.serialization's serializers.
+- Dish's `scripts/check-translations.py` compares only `values/strings.xml`
+  with each language's copy. Trivia's reads the languages from
+  `locales_config.xml` and compares every English strings file of
+  `src/main` and both flavors with the same file in each language,
+  plurals and placeholders included, and holds the Play listing's texts
+  to the dash rule the strings follow.
