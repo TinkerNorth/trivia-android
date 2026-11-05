@@ -1,0 +1,40 @@
+Trivia pretvara vaš televizor u kviz za filmsku večer. Odaberite paket i on teče kao video: svako pitanje ostaje na ekranu 30 sekundi, zatim slijedi njegov odgovor, dok traka odbrojavanja prolazi preko slajda, a ispod svira muzika u petlji. Niko ne mora stajati kod daljinskog, pa i domaćin može igrati. Napravljena je za Android TV i Google TV, a radi i na telefonima i tabletima. Bez naloga, bez reklama.
+
+KAKO RADI NA TELEVIZORU
+
+• Pokrenite aplikaciju Trivia s početnog ekrana televizora i odaberite paket daljinskim upravljačem.
+• Prije nego što kviz počne, Trivia preuzme svaku sliku, font i muzičku numeru koju paket koristi, tako da se usred kviza ništa ne učitava.
+• Pitanja i odgovori se smjenjuju sami, po 30 sekundi, osim ako paket ili vaše postavke ne kažu drugačije.
+• Pauzirajte, preskočite, vratite se ili počnite ispočetka strelicama ili medijskim tipkama daljinskog.
+• Ako stanete na pola, kviz čeka u glavnom meniju, pauziran tamo gdje ste stali, čak i nakon što se aplikacija zatvori.
+• Krupna slova, margine podalje od ivica ekrana, a svaki ekran radi samo sa strelicama daljinskog.
+• Linkovi se prikazuju kao QR kodovi koje skenirate telefonom, jer većina televizora nema preglednik.
+
+Na telefonu ili tabletu slajdovi se prilagođavaju ekranu, a dodir ih pauzira.
+
+DEVET VRSTA RUNDI
+
+• Višestruki izbor: filmski kviz, pronađi uljeza, gdje u svijetu i ko je to rekao
+• Tačno ili netačno
+• Dovrši repliku
+• Zbrkani naslovi
+• Filmovi u emojijima
+• Tajanstvena zvijezda: pogodite ko se krije iza siluete, pa pogledajte fotografiju. Kad paket donese samo običnu fotografiju, Trivia izreže osobu na samom uređaju.
+
+PRILAGODITE KVIZ SEBI
+
+• Jačina muzike, sekunde po slajdu i tamna ili svijetla tema slajdova
+• Završni ekran s napomenama o paketu, ili počnite ispočetka i igrajte cijelo veče
+• Paketi mogu donijeti svoje boje, fontove i muziku
+
+POKRENITE VLASTITI SERVER
+
+Trivia učitava pakete s trivia.tinkernorth.com ili s bilo kojeg HTTPS servera koji unesete u postavkama. Trivia server nije ništa više od foldera sa statičnim datotekama: liste paketa, samih paketa i njihovih slika, fontova i muzike. Format sadržaja, primjer servera i alat koji čita server onako kako ga čita aplikacija javni su i besplatni za svakoga.
+
+PRIVATNOST
+
+Trivia traži pakete od trivia servera i ne govori mu ništa o vama: bez naloga, bez identifikatora uređaja, bez kolačića. Neobavezni izvještaji o padovima pomažu u ispravljanju grešaka, a možete ih isključiti u postavkama.
+
+ZA ENTUZIJASTE
+
+Trivia je besplatna i otvorenog koda pod licencom LGPL-3.0. Izvorni kod, API za sadržaj i sigurnosna politika javni su na GitHubu na github.com/TinkerNorth/trivia-android.

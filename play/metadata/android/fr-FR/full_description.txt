@@ -1,0 +1,40 @@
+Trivia transforme votre téléviseur en jeu télévisé pour vos soirées ciné. Choisissez un pack et il se déroule comme une vidéo : chaque question reste 30 secondes à l'écran, puis vient sa réponse, pendant qu'une barre de compte à rebours se vide sur la diapositive et que la musique tourne en boucle. Personne n'a besoin de rester près de la télécommande, alors l'hôte peut jouer aussi. Conçu pour Android TV et Google TV, il fonctionne aussi sur les téléphones et les tablettes. Sans compte, sans publicité.
+
+COMMENT ÇA MARCHE SUR UNE TV
+
+• Lancez Trivia depuis l'écran d'accueil de votre TV et choisissez un pack avec la télécommande.
+• Avant le début du quiz, Trivia télécharge chaque image, police et musique du pack, pour que rien ne se charge en plein milieu.
+• Questions et réponses s'enchaînent toutes seules, 30 secondes chacune, sauf si le pack ou vos paramètres en décident autrement.
+• Mettez en pause, passez, revenez en arrière ou recommencez avec la croix directionnelle ou les touches multimédias de la télécommande.
+• Arrêtez-vous en cours de route et le quiz vous attend dans le menu principal, en pause là où vous l'avez laissé, même après la fermeture de l'appli.
+• Gros caractères, marges à l'écart des bords de l'écran, et chaque écran s'utilise avec la seule croix directionnelle.
+• Les liens s'affichent sous forme de codes QR à scanner avec votre téléphone, car la plupart des téléviseurs n'ont pas de navigateur.
+
+Sur un téléphone ou une tablette, les diapositives s'adaptent à l'écran et un appui les met en pause.
+
+NEUF TYPES DE MANCHES
+
+• Choix multiple : quiz ciné, l'intrus, où dans le monde ? et qui l'a dit ?
+• Vrai ou faux
+• Complétez la réplique
+• Titres mélangés
+• Films en émojis
+• Star mystère : devinez qui se cache derrière la silhouette, puis découvrez la photo. Quand un pack n'apporte qu'une photo ordinaire, Trivia détoure la personne directement sur l'appareil.
+
+FAITES-EN VOTRE SPECTACLE
+
+• Volume de la musique, secondes par diapositive et thème sombre ou clair pour les diapositives
+• Un écran de fin avec les crédits du pack, ou recommencez et continuez toute la soirée
+• Les packs peuvent apporter leurs propres couleurs, polices et musiques
+
+HÉBERGEZ VOTRE PROPRE SERVEUR
+
+Trivia charge ses packs depuis trivia.tinkernorth.com ou depuis n'importe quel serveur HTTPS que vous indiquez dans les Paramètres. Un serveur de quiz n'est rien de plus qu'un dossier de fichiers statiques : une liste de packs, les packs eux-mêmes, et leurs images, polices et musiques. Le format du contenu, un serveur d'exemple et un vérificateur qui lit un serveur comme le fait l'appli sont publics et libres d'utilisation pour tous.
+
+CONFIDENTIALITÉ
+
+Trivia demande les packs au serveur de quiz et ne lui dit rien sur vous : pas de compte, pas d'identifiant d'appareil, pas de cookie. Les rapports de plantage facultatifs aident à corriger les bugs, et vous pouvez les désactiver dans les Paramètres.
+
+POUR LES BIDOUILLEURS
+
+Trivia est gratuit et open source sous licence LGPL-3.0. Le code source, l'API de contenu et la politique de sécurité sont publics sur GitHub, à l'adresse github.com/TinkerNorth/trivia-android.

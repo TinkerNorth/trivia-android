@@ -1,0 +1,7 @@
+Trivia 1.0.0: die erste Version, eine Filmquiz-Diashow für deinen Fernseher.
+
+• Wähle ein Paket, und es läuft wie ein Video: Frage, Antwort, Countdown und Musik.
+• Neun Arten von Runden, von Wahr oder falsch bis zum Star-Rätsel mit Freistellung auf dem Gerät.
+• Pausieren, überspringen, später weitermachen: mit Fernbedienung, Medientasten oder Tippen.
+• Pakete kommen von trivia.tinkernorth.com oder einem Server deiner Wahl.
+• Kostenlos und Open Source (LGPL-3.0). Keine Werbung, keine Konten.

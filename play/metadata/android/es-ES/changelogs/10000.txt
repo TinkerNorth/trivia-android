@@ -1,0 +1,7 @@
+Trivia 1.0.0: la primera versión, una trivia de cine en diapositivas para tu TV.
+
+• Elige un paquete y se reproduce como un vídeo: pregunta, respuesta, barra de tiempo y música.
+• Nueve tipos de ronda, de verdadero o falso a estrellas misteriosas recortadas en el dispositivo.
+• Pausa, salta y sigue después con el control remoto, sus teclas multimedia o un toque.
+• Paquetes de trivia.tinkernorth.com o del servidor que elijas.
+• Gratis y de código abierto (LGPL-3.0). Sin anuncios ni cuentas.

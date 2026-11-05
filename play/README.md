@@ -43,6 +43,12 @@ play/
           tvBanner/             1280x720, required for Android TV
           tvScreenshots/        1920x1080, 1 to 8 (not captured yet)
           phoneScreenshots/     2 to 8 (not captured yet)
+      de-DE/                    German, the same files as en-US
+      es-ES/                    Spanish
+      fr-FR/                    French
+      pt-BR/                    Brazilian Portuguese
+    unsupported/
+      bs/                       Bosnian, parked: Play has no Bosnian listing
 ```
 
 `title.txt`, `short_description.txt` and `full_description.txt` end
@@ -130,18 +136,21 @@ committed. Screenshot folders upload as they are.
 
 ## Locales
 
-English (United States) is the canonical listing and, for now, the only
-one, because the app ships in English only
-(`app/src/main/res/xml/locales_config.xml`). A listing language joins
-when the app gains that language, under Play's code for it: `de-DE`,
-`es-ES`, `fr-FR`, and `pt-BR` for Android's `pt-rBR`. Each listing locale
-needs a title and both descriptions, the release notes of every version
-from then on, its own copy of the icon, the feature graphic and the TV
-banner, and its own TV and phone screenshots; `check_play_metadata.py`
-fails a locale without them, and `store-screenshots.yml` captures every
-locale folder it finds. Play offers no Bosnian listing; a Bosnian listing
-would wait under `play/metadata/unsupported/bs/`, outside what supply
-uploads, until it does.
+English (United States) is the canonical listing. The app also ships in
+Bosnian, German, Spanish, French and Brazilian Portuguese
+(`app/src/main/res/xml/locales_config.xml`), and the listing follows it
+under Play's codes: `de-DE`, `es-ES`, `fr-FR`, and `pt-BR` for Android's
+`pt-rBR`. Each listing locale has a title and both descriptions, the
+release notes of every version from 1.0.0 on, its own copy of the icon,
+the feature graphic and the TV banner (their only words are the names
+"Trivia" and "TinkerNorth"), and its own TV and phone screenshots;
+`check_play_metadata.py` fails a locale without them, and
+`store-screenshots.yml` captures every locale folder it finds. Play
+offers no Bosnian listing language, so the Bosnian listing waits under
+`play/metadata/unsupported/bs/`, outside what supply uploads, until it
+does; it keeps its texts and release notes in step with the others but
+has no images. A change to the English listing, and every release's
+notes, lands in all six languages in the same pull request.
 
 ## Android TV
 

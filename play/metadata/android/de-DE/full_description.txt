@@ -1,0 +1,40 @@
+Trivia macht deinen Fernseher zur Quizshow für den Filmabend. Wähle ein Paket, und es läuft wie ein Video: Jede Frage bleibt 30 Sekunden auf dem Bildschirm, dann kommt ihre Antwort, während ein Countdown-Balken über die Folie läuft und darunter Musik in Schleife spielt. Niemand muss an der Fernbedienung stehen, also kann auch der Gastgeber mitspielen. Gemacht für Android TV und Google TV, und es läuft auch auf Smartphones und Tablets. Keine Konten, keine Werbung.
+
+SO FUNKTIONIERT ES AUF DEM FERNSEHER
+
+• Starte Trivia auf dem Startbildschirm deines Fernsehers und wähle mit der Fernbedienung ein Paket.
+• Bevor die Show beginnt, lädt Trivia jedes Bild, jede Schrift und jeden Musiktitel des Pakets herunter, damit mitten in der Show nichts nachlädt.
+• Fragen und Antworten wechseln sich von selbst ab, je 30 Sekunden, sofern das Paket oder deine Einstellungen nichts anderes vorgeben.
+• Pausieren, überspringen, zurückgehen oder neu starten mit dem Steuerkreuz oder den Medientasten der Fernbedienung.
+• Hörst du mittendrin auf, wartet das Quiz im Hauptmenü, pausiert an der Stelle, an der du aufgehört hast, auch wenn die App inzwischen geschlossen wurde.
+• Große Schrift, Ränder mit Abstand zum Bildschirmrand, und jeder Bildschirm lässt sich allein mit dem Steuerkreuz bedienen.
+• Links erscheinen als QR-Codes, die du mit deinem Handy scannst, denn die meisten Fernseher haben keinen Browser.
+
+Auf einem Smartphone oder Tablet passen sich die Folien dem Bildschirm an, und ein Tippen pausiert sie.
+
+NEUN ARTEN VON RUNDEN
+
+• Multiple Choice: Filmquiz, „Was passt nicht?“, „Wo auf der Welt?“ und „Wer hat das gesagt?“
+• Wahr oder falsch
+• Ergänze das Zitat
+• Titelsalat
+• Emoji-Filme
+• Star-Rätsel: Rate, wer sich hinter der Silhouette versteckt, dann siehst du das Foto. Bringt ein Paket nur ein gewöhnliches Foto mit, stellt Trivia die Person direkt auf dem Gerät frei.
+
+MACH ES ZU DEINER SHOW
+
+• Lautstärke der Musik, Sekunden pro Folie und ein dunkles oder helles Folien-Design
+• Ein Endbildschirm mit den Quellenangaben des Pakets, oder neu starten und den ganzen Abend weiterspielen
+• Pakete können eigene Farben, Schriften und Musik mitbringen
+
+BETREIBE DEINEN EIGENEN SERVER
+
+Trivia lädt seine Pakete von trivia.tinkernorth.com oder von jedem HTTPS-Server, den du in den Einstellungen einträgst. Ein Trivia-Server ist nichts weiter als ein Ordner mit statischen Dateien: eine Liste der Pakete, die Pakete selbst und ihre Bilder, Schriften und Musik. Das Inhaltsformat, ein Beispielserver und ein Prüfprogramm, das einen Server so liest wie die App, sind öffentlich und für alle frei nutzbar.
+
+DATENSCHUTZ
+
+Trivia fragt den Trivia-Server nach Paketen und verrät ihm nichts über dich: keine Konten, keine Gerätekennungen, keine Cookies. Optionale Absturzberichte helfen, Fehler zu beheben, und du kannst sie in den Einstellungen ausschalten.
+
+FÜR BASTLER
+
+Trivia ist kostenlos und Open Source unter der LGPL-3.0. Quellcode, Inhalts-API und Sicherheitsrichtlinie sind öffentlich auf GitHub unter github.com/TinkerNorth/trivia-android.

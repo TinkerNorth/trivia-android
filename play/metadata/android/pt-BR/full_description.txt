@@ -1,0 +1,40 @@
+O Trivia transforma sua TV em um programa de perguntas para a noite de cinema. Escolha um pacote e ele roda como um vídeo: cada pergunta fica 30 segundos na tela, depois vem a resposta, enquanto uma barra de contagem regressiva se esvazia no slide e a música toca em loop. Ninguém precisa ficar no controle remoto, então quem organiza também pode jogar. Feito para Android TV e Google TV, e também funciona em celulares e tablets. Sem contas, sem anúncios.
+
+COMO FUNCIONA NA TV
+
+• Abra o Trivia na tela inicial da sua TV e escolha um pacote com o controle remoto.
+• Antes de o show começar, o Trivia baixa todas as imagens, fontes e músicas que o pacote usa, para que nada carregue no meio do show.
+• Perguntas e respostas se alternam sozinhas, 30 segundos cada, a menos que o pacote ou suas configurações digam outra coisa.
+• Pause, pule, volte ou recomece com o direcional ou com as teclas de mídia do controle remoto.
+• Parou no meio? O quiz espera no menu principal, pausado onde você parou, mesmo depois que o app é fechado.
+• Letras grandes, margens longe das bordas da tela, e todas as telas funcionam só com o direcional.
+• Os links aparecem como QR codes para escanear com o celular, porque a maioria das TVs não tem navegador.
+
+No celular ou tablet, os slides se ajustam à tela e um toque os pausa.
+
+NOVE TIPOS DE RODADA
+
+• Múltipla escolha: quiz de cinema, qual é o intruso?, em que lugar do mundo? e quem disse isso?
+• Verdadeiro ou falso
+• Complete a fala
+• Títulos embaralhados
+• Filmes em emojis
+• Estrela misteriosa: adivinhe quem se esconde atrás da silhueta e depois veja a foto. Quando um pacote traz só uma foto comum, o Trivia recorta a pessoa no próprio aparelho.
+
+DO SEU JEITO
+
+• Volume da música, segundos por slide e um tema escuro ou claro para os slides
+• Uma tela final com os créditos do pacote, ou recomece e continue a noite toda
+• Os pacotes podem trazer suas próprias cores, fontes e músicas
+
+TENHA SEU PRÓPRIO SERVIDOR
+
+O Trivia carrega os pacotes de trivia.tinkernorth.com ou de qualquer servidor HTTPS que você informar nas Configurações. Um servidor de quiz não passa de uma pasta de arquivos estáticos: uma lista de pacotes, os próprios pacotes e suas imagens, fontes e músicas. O formato do conteúdo, um servidor de exemplo e um verificador que lê um servidor do mesmo jeito que o app são públicos e livres para qualquer pessoa usar.
+
+PRIVACIDADE
+
+O Trivia pede os pacotes ao servidor de quiz e não conta nada sobre você: sem contas, sem identificadores do aparelho, sem cookies. Relatórios de falhas opcionais ajudam a corrigir bugs, e você pode desativá-los nas Configurações.
+
+PARA QUEM GOSTA DE EXPLORAR
+
+O Trivia é gratuito e de código aberto sob a LGPL-3.0. O código-fonte, a API de conteúdo e a política de segurança são públicos no GitHub, em github.com/TinkerNorth/trivia-android.
