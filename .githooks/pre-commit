@@ -5,8 +5,9 @@
 #   1. SPDX licence header on staged Kotlin files: the licence line and the
 #      copyright line, then a blank line. LicenseHeaderTest enforces the same
 #      rule (plus the package line) in CI.
-#   2. Translation completeness and the dash rule when any strings*.xml file
-#      is staged. Mirrors the MissingTranslation lint check that CI runs via
+#   2. Translation completeness and the dash rule when any strings*.xml file,
+#      the language list (xml/locales_config.xml) or a Play listing text is
+#      staged. Mirrors the MissingTranslation lint check that CI runs via
 #      ./gradlew lintGithubDebug lintPlayDebug, but ~30× faster (Python,
 #      no Gradle warmup).
 #
@@ -49,17 +50,19 @@ fi
 
 # ── translations and dashes ──────────────────────────────────────────────
 # Triggered only when a strings*.xml file is touched, in any source set
-# (main or a flavor) and any values folder (the source or a locale).
+# (main or a flavor) and any values folder (the source or a locale), or the
+# language list, or a text of the Play listing.
 staged_strings=$(git diff --cached --name-only --diff-filter=ACMR \
-    | grep -E '^app/src/[^/]+/res/values[^/]*/strings[^/]*\.xml$' || true)
+    | grep -E '^app/src/[^/]+/res/values[^/]*/strings[^/]*\.xml$|^app/src/main/res/xml/locales_config\.xml$|^play/metadata/.+\.txt$' || true)
 
 if [ -n "$staged_strings" ]; then
     if command -v python3 >/dev/null 2>&1; then
-        echo "▶ check-translations (staged strings*.xml)"
+        echo "▶ check-translations (staged strings, languages or listing)"
         if ! python3 "$REPO_ROOT/scripts/check-translations.py"; then
             echo
-            echo "✗ commit blocked: a string in values/strings.xml is not"
-            echo "  translated in every locale, or a user-facing string carries"
+            echo "✗ commit blocked: a string of a values/strings*.xml file is"
+            echo "  not translated in every language, a translation lost a"
+            echo "  placeholder, or a user-facing string or listing text carries"
             echo "  an em dash or a spaced en dash. Fix the strings above, mark a"
             echo "  brand constant or URL translatable=\"false\", or rerun the"
             echo "  commit with --no-verify if you know what you're doing."

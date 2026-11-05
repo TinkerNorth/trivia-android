@@ -24,11 +24,14 @@ scripts/setup-hooks.sh
 
 The pre-commit hook needs only git and Python 3. It checks that every
 staged Kotlin file starts with the licence header, and it runs
-`scripts/check-translations.py` when a `strings*.xml` file is staged, which
-fails on a string missing from a shipped locale and on an em dash or a
-spaced en dash in any string. It skips formatting to stay fast: CI runs
-`ktlintCheck`, `detekt` and lint, so anything that slips locally fails the
-pull request.
+`scripts/check-translations.py` when a `strings*.xml` file, the language
+list (`app/src/main/res/xml/locales_config.xml`) or a Play listing text is
+staged. The script fails on a string or plural missing from the same
+strings file of any language the list offers, in `src/main` and in each
+flavor, on a translation that lost a placeholder, and on an em dash or a
+spaced en dash in any string or in the listing. It skips formatting to
+stay fast: CI runs `ktlintCheck`, `detekt` and lint, so anything that
+slips locally fails the pull request.
 
 `scripts/check_trivia_server.py`, `scripts/serve_sample_api.py` and
 `scripts/check-translations.py` need Python 3.10 or newer and nothing
