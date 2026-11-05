@@ -1,0 +1,7 @@
+Trivia 1.0.0: the first release, a movie-night trivia slideshow for your TV.
+
+• Pick a pack and it plays like a video: question, answer, countdown bar and music.
+• Nine kinds of round, from true or false to mystery stars cut out on the device.
+• Pause, skip and pick up later with the remote, its media keys or a tap.
+• Packs come from trivia.tinkernorth.com or any server you choose.
+• Free and open source (LGPL-3.0). No ads, no accounts.
