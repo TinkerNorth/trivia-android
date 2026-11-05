@@ -136,7 +136,9 @@ reviewer.
 - Action-pin lint: every `uses:` line must reference a 40-character SHA.
 - Allowlist expiry: `.security/allowlist.yaml` entries must be unexpired.
 - Dependency review: GitHub's advisory database (pull requests only).
-- OSV-Scanner: the Gradle dependencies, by exact Maven coordinates.
+- OSV-Scanner: every library either build ships, by exact Maven
+  coordinates, read from each flavor's licences list (which CI keeps in
+  step with the dependencies).
 - Gitleaks: secret scanning over the full history.
 - CodeQL: `java-kotlin`, with the security-extended and
   security-and-quality query packs.

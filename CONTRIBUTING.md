@@ -389,9 +389,10 @@ schema is in the file). Required fields: `cve`, `reason`, `owner`,
 ### Running security checks locally
 
 ```bash
-# Action-pin lint
-grep -REn '^\s*uses:' .github/workflows/ \
-  | grep -vE '@[0-9a-f]{40}\b' \
+# Action-pin lint (CI allows local reusable workflows and the SLSA
+# generator, which is referenced by its tag)
+grep -REn '^\s*(- )?uses:' .github/workflows/ \
+  | grep -vE '@[0-9a-f]{40}\b|uses: \./|slsa-github-generator/' \
   || echo "all pinned"
 
 # Allowlist expiry
@@ -403,8 +404,10 @@ for e in data.get('exceptions', []) or []:
         print('EXPIRED:', e); sys.exit(1)
 PY
 
-# OSV-Scanner
-osv-scanner --recursive --skip-git .
+# OSV-Scanner 2, over the libraries both flavors ship (it reads Gradle
+# lockfiles, not the version catalog)
+python3 scripts/shipped_libraries_lockfile.py build/osv/gradle.lockfile
+osv-scanner scan source --recursive --lockfile=build/osv/gradle.lockfile .
 
 # Gitleaks
 gitleaks detect --no-banner --redact --source .

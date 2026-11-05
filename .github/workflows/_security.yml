@@ -1,0 +1,330 @@
+name: _security (reusable)
+
+# Reusable security jobs, the set every TinkerNorth repository runs.
+# security.yml calls them on every push, pull request and week, and
+# release.yml again against a version tag.
+#
+# Callers invoke this with:
+#
+#   jobs:
+#     shared:
+#       uses: ./.github/workflows/_security.yml
+#       with:
+#         osv_scan_paths: '.'                 # comma- or newline-separated
+#         osv_config: 'osv-scanner.toml'      # optional, repo-relative
+#         shipped_lockfile_script: 'scripts/shipped_libraries_lockfile.py'
+#         gitleaks_enabled: true
+#         dependency_review_enabled: true
+#         action_pin_lint_enabled: true
+#         allowlist_expiry_enabled: true
+#
+# Where this copy departs from the shared file: OSV-Scanner also reads the
+# libraries the product ships from shipped_lockfile_script, because it
+# learns a Gradle build's exact dependencies only from a lockfile and this
+# build keeps none; dependency review blocks, because the repository is
+# public and the review needs no Advanced Security licence; and no job asks
+# for security-events, which none of them uses.
+#
+# Pin map (owner/repo @ tag → 40-char SHA), verify on update with
+# `gh api repos/<owner>/<repo>/git/ref/tags/<tag>`:
+#   actions/checkout                         @ v7.0.1  → 3d3c42e5aac5ba805825da76410c181273ba90b1
+#   actions/dependency-review-action         @ v5.0.0  → a1d282b36b6f3519aa1f3fc636f609c47dddb294
+#   actions/setup-python                     @ v7.1.0  → 6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+#   actions/upload-artifact                  @ v7.0.2  → cf430e030ddbb5b0abf93d22962f4752f3646cd9
+#
+# OSV-Scanner and gitleaks are installed directly from upstream release
+# binaries (see the respective jobs below) rather than via third-party
+# action wrappers, so their version pins live in each job's env block
+# and not in this list.
+
+on:
+  workflow_call:
+    inputs:
+      osv_scan_paths:
+        description: "Newline- or comma-separated list of paths to scan with OSV-Scanner. Empty disables that step."
+        required: false
+        type: string
+        default: ""
+      osv_config:
+        description: "Path to an OSV-Scanner config file (`osv-scanner.toml`) carrying [[PackageOverrides]] / [[IgnoredVulns]] entries. Empty disables."
+        required: false
+        type: string
+        default: ""
+      shipped_lockfile_script:
+        description: "Repo-relative script that writes the libraries the product ships as a Gradle lockfile at the path it is given, for OSV-Scanner. Empty disables."
+        required: false
+        type: string
+        default: ""
+      gitleaks_enabled:
+        description: "Run gitleaks secret scanning."
+        required: false
+        type: boolean
+        default: true
+      dependency_review_enabled:
+        description: "Run actions/dependency-review-action (PR-only)."
+        required: false
+        type: boolean
+        default: true
+      action_pin_lint_enabled:
+        description: "Lint .github/workflows/** for 40-char SHA pins on every uses: line."
+        required: false
+        type: boolean
+        default: true
+      allowlist_expiry_enabled:
+        description: "Fail if any entry in .security/allowlist.yaml has an expired `expires:` date."
+        required: false
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+  pull-requests: read
+
+jobs:
+  action-pin-lint:
+    if: ${{ inputs.action_pin_lint_enabled }}
+    name: Action pin lint (40-char SHA required)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Verify every uses reference is a 40-char commit SHA
+        shell: bash
+        run: |
+          set -euo pipefail
+          fail=0
+          while IFS= read -r -d '' file; do
+            # Strip trailing comments before parsing so `# v1.2.3` tag hints are fine.
+            # Match only YAML mapping keys: optional indent, optional list dash, then `uses:`.
+            # This avoids false positives from string literals inside `run: |` blocks.
+            awk '
+              /^[[:space:]]*#/ { next }
+              {
+                sub(/[[:space:]]+#.*$/, "", $0)
+              }
+              /^[[:space:]]*-?[[:space:]]*uses:[[:space:]]+[^[:space:]]+/ {
+                line = $0
+                sub(/^[[:space:]]*-?[[:space:]]*uses:[[:space:]]+/, "", line)
+                if (line ~ /^\.\//) { next }
+                if (line ~ /^docker:\/\/[^@]+@sha256:[0-9a-f]{64}$/) { next }
+                # SLSA builders resolve their release binary by tag; OIDC identity covers integrity.
+                if (line ~ /^slsa-framework\/slsa-github-generator\/\.github\/workflows\/[^@]+@v[0-9]+\.[0-9]+\.[0-9]+$/) { next }
+                if (line !~ /@[0-9a-f]{40}([[:space:]]|$)/) {
+                  printf "%s: %s\n", FILENAME, line
+                  exit 2
+                }
+                if (line ~ /@0{40}([[:space:]]|$)/) {
+                  printf "%s: %s (forbidden all-zero placeholder pin)\n", FILENAME, line
+                  exit 2
+                }
+              }
+            ' "$file" || fail=1
+          done < <(find .github/workflows -type f \( -name '*.yml' -o -name '*.yaml' \) -print0)
+          if [ "$fail" -ne 0 ]; then
+            echo
+            echo "::error::One or more workflow files reference an action without a 40-char SHA pin."
+            echo "Replace floating tags (e.g. @v4) with the matching commit SHA:"
+            echo "  gh api repos/<owner>/<repo>/git/ref/tags/<tag> -q .object.sha"
+            exit 1
+          fi
+          echo "All action references are pinned to 40-char SHAs."
+
+  allowlist-expiry:
+    if: ${{ inputs.allowlist_expiry_enabled }}
+    name: Vulnerability allowlist expiry check
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+
+      - name: Validate .security/allowlist.yaml
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ ! -f .security/allowlist.yaml ]; then
+            echo "::warning::.security/allowlist.yaml not found, skipping expiry check."
+            exit 0
+          fi
+          python -m pip install --quiet 'pyyaml==6.0.2'
+          python - <<'PY'
+          import datetime, sys, yaml, pathlib
+          p = pathlib.Path('.security/allowlist.yaml')
+          data = yaml.safe_load(p.read_text()) or {}
+          today = datetime.date.today()
+          fail = False
+          for i, entry in enumerate(data.get('exceptions', []) or []):
+              cve = entry.get('cve', f'<entry #{i}>')
+              for required in ('cve', 'reason', 'owner', 'expires'):
+                  if not entry.get(required):
+                      print(f"::error file=.security/allowlist.yaml::{cve}: missing required field '{required}'")
+                      fail = True
+              expires = entry.get('expires')
+              if isinstance(expires, str):
+                  expires = datetime.date.fromisoformat(expires)
+              if isinstance(expires, datetime.date) and expires < today:
+                  print(f"::error file=.security/allowlist.yaml::{cve}: expired on {expires}. Re-evaluate or remove.")
+                  fail = True
+          sys.exit(1 if fail else 0)
+          PY
+
+  osv-scanner:
+    if: ${{ inputs.osv_scan_paths != '' || inputs.osv_config != '' || inputs.shipped_lockfile_script != '' }}
+    name: OSV-Scanner (vendored + manifest deps)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      # Install OSV-Scanner directly from upstream release rather than via a
+      # third-party action wrapper. This avoids action-interface drift and
+      # keeps the supply-chain surface minimal.
+      - name: Install OSV-Scanner
+        shell: bash
+        env:
+          OSV_SCANNER_VERSION: "2.7.0"
+          # SHA-256 of osv-scanner_linux_amd64 from the upstream release.
+          # Update in lockstep with OSV_SCANNER_VERSION; verify against
+          # `osv-scanner_SHA256SUMS` on the release page.
+          OSV_SCANNER_SHA256: "160c6253e2922e9e0a6a9771c5c4c40a4b3c6090b34a3cdd5e80c96cc2e4218b" # osv-scanner_linux_amd64 v2.7.0
+        run: |
+          set -euo pipefail
+          url="https://github.com/google/osv-scanner/releases/download/v${OSV_SCANNER_VERSION}/osv-scanner_linux_amd64"
+          curl -fsSL -o /tmp/osv-scanner "$url"
+          echo "${OSV_SCANNER_SHA256}  /tmp/osv-scanner" | sha256sum -c -
+          chmod +x /tmp/osv-scanner
+          sudo mv /tmp/osv-scanner /usr/local/bin/osv-scanner
+          osv-scanner --version
+
+      # A version catalog is not a lockfile, so the caller's script lists the
+      # exact coordinates of everything the product ships in a form
+      # OSV-Scanner reads.
+      - name: List the shipped libraries as a Gradle lockfile
+        if: ${{ inputs.shipped_lockfile_script != '' }}
+        shell: bash
+        env:
+          SHIPPED_LOCKFILE_SCRIPT: ${{ inputs.shipped_lockfile_script }}
+        run: |
+          set -euo pipefail
+          python3 "${SHIPPED_LOCKFILE_SCRIPT}" "${RUNNER_TEMP}/osv/gradle.lockfile"
+
+      - name: Run OSV-Scanner
+        shell: bash
+        env:
+          OSV_SCAN_PATHS: ${{ inputs.osv_scan_paths }}
+          OSV_CONFIG: ${{ inputs.osv_config }}
+        run: |
+          set -uo pipefail
+          # OSV-Scanner 2 skips the repository's own git directory and
+          # anything .gitignore names without being asked.
+          args=(scan source --recursive)
+          if [ -n "${OSV_CONFIG}" ] && [ -f "${OSV_CONFIG}" ]; then
+            args+=("--config=${OSV_CONFIG}")
+          fi
+          shipped="${RUNNER_TEMP}/osv/gradle.lockfile"
+          if [ -f "$shipped" ]; then
+            args+=("--lockfile=${shipped}")
+          fi
+          while IFS= read -r p; do
+            p="${p%%#*}"; p="${p%%[[:space:]]}"; p="${p##[[:space:]]}"
+            [ -n "$p" ] || continue
+            IFS=',' read -ra parts <<< "$p"
+            for q in "${parts[@]}"; do
+              q="${q##[[:space:]]}"; q="${q%%[[:space:]]}"
+              [ -n "$q" ] && args+=("$q")
+            done
+          done <<< "${OSV_SCAN_PATHS}"
+          echo "+ osv-scanner ${args[*]}"
+          set +e
+          out=$(osv-scanner "${args[@]}" 2>&1)
+          rc=$?
+          set -e
+          printf '%s\n' "$out"
+          # OSV-Scanner exit codes:
+          #   0   - no vulnerabilities found
+          #   1   - vulnerabilities found
+          #   128 - no package sources discovered (e.g. C/C++ vendored headers
+          #         without a manifest). Treat as a non-fatal warning so the
+          #         scanner can be wired in incrementally per repo.
+          #   129 - the OSV API failed, 130 - a bad config, 127 - anything else
+          if [ "$rc" -eq 128 ] || \
+             { [ "$rc" -ne 0 ] && printf '%s' "$out" | grep -q 'No package sources found'; }; then
+            echo "::warning::OSV-Scanner found no package sources in the requested paths, treating as non-fatal."
+            exit 0
+          fi
+          exit "$rc"
+
+  dependency-review:
+    if: ${{ inputs.dependency_review_enabled && github.event_name == 'pull_request' }}
+    name: Dependency review (GitHub advisory DB)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Review changed dependencies
+        uses: actions/dependency-review-action@a1d282b36b6f3519aa1f3fc636f609c47dddb294 # v5.0.0
+        with:
+          fail-on-severity: high
+          comment-summary-in-pr: on-failure
+
+  gitleaks:
+    if: ${{ inputs.gitleaks_enabled }}
+    name: Secret scan (gitleaks)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Checkout (full history)
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+
+      # Install gitleaks directly from the upstream release rather than via
+      # gitleaks/gitleaks-action, which now requires a paid licence for
+      # org accounts. Pin both the version and the binary SHA-256.
+      - name: Install gitleaks
+        shell: bash
+        env:
+          GITLEAKS_VERSION: "8.30.1"
+          # SHA-256 of gitleaks_<version>_linux_x64.tar.gz from the upstream
+          # release; verify with `gitleaks_<version>_checksums.txt`.
+          GITLEAKS_SHA256: "551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb" # gitleaks_8.30.1_linux_x64.tar.gz
+        run: |
+          set -euo pipefail
+          url="https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
+          curl -fsSL -o /tmp/gitleaks.tar.gz "$url"
+          echo "${GITLEAKS_SHA256}  /tmp/gitleaks.tar.gz" | sha256sum -c -
+          tar -xzf /tmp/gitleaks.tar.gz -C /tmp gitleaks
+          sudo mv /tmp/gitleaks /usr/local/bin/gitleaks
+          gitleaks version
+
+      - name: Run gitleaks
+        shell: bash
+        run: |
+          set -euo pipefail
+          # `detect` scans the full git history; `--redact` keeps secrets out
+          # of the log; non-zero exit code if any leak is found.
+          gitleaks detect \
+            --source=. \
+            --redact \
+            --verbose \
+            --exit-code=1 \
+            --report-format=sarif \
+            --report-path=gitleaks-report.sarif
+
+      - name: Upload gitleaks SARIF
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: gitleaks-report
+          path: gitleaks-report.sarif
+          if-no-files-found: ignore

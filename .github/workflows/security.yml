@@ -1,0 +1,40 @@
+name: Security
+
+# Security gates for trivia-android on every push, pull request and week.
+# Pulls the shared jobs from this repo's local copy of `_security.yml`
+# (action-pin lint, allowlist expiry, OSV-Scanner, dependency review,
+# gitleaks). CodeQL lives in codeql.yml.
+#
+# Known-vulnerable-dependency coverage: OSV-Scanner and dependency review
+# here (OSV and GitHub advisory data, exact Maven coordinates), Grype over
+# the release artifacts and the libraries they ship in release.yml, and
+# Dependabot updates.
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  schedule:
+    - cron: "0 6 * * 1"
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+  pull-requests: read
+
+jobs:
+  shared:
+    uses: ./.github/workflows/_security.yml
+    with:
+      # OSV-Scanner walks the tree for any lockfile, and reads the libraries
+      # both flavors ship from their licences lists.
+      osv_scan_paths: |
+        .
+      shipped_lockfile_script: scripts/shipped_libraries_lockfile.py
+      gitleaks_enabled: true
+      dependency_review_enabled: true
+      action_pin_lint_enabled: true
+      allowlist_expiry_enabled: true
