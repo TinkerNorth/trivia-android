@@ -2,8 +2,8 @@
 <!--
     Support (GitHub releases) on a TV: two columns under the title, so nothing sits out of the
     remote's reach. On the left, the page that lists every way to leave a tip,
-    tinkernorth.com/donate, as a QR code with its short address, then the recommended way as the
-    main button, which has the focus, and a card for each way; each opens as its own QR code first,
+    tinkernorth.com/donate, as a QR code with its short address under it, then the recommended way
+    as the main button, which has the focus, and a card for each way; each opens as its own QR code first,
     since most TVs have no browser. On the right, why support matters (donate_hero, donate_why and
     the thanks) in a card that takes the focus, and scrolls with the remote, only while its text
     runs past the screen (scrollsTextWithDpad). The left column pads its edges and leaves them
@@ -70,14 +70,6 @@
                         android:text="@string/donate_page_title" />
 
                     <TextView
-                        android:id="@+id/donatePageUrl"
-                        style="@style/TextAppearance.Trivia.Body.Mono"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="@dimen/spacing_xs"
-                        tools:text="tinkernorth.com/donate" />
-
-                    <TextView
                         style="@style/TextAppearance.Trivia.Body"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
@@ -85,6 +77,16 @@
                         android:text="@string/qr_hint" />
                 </LinearLayout>
             </LinearLayout>
+
+            <!-- The page's short address, to type: under the code, the column's full width, so it
+                 never breaks, and right over the main button. -->
+            <TextView
+                android:id="@+id/donatePageUrl"
+                style="@style/TextAppearance.Trivia.Body.Mono"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/spacing_md"
+                tools:text="tinkernorth.com/donate" />
 
             <Button
                 android:id="@+id/btnDonateCta"
