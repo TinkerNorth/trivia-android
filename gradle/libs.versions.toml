@@ -22,6 +22,7 @@ coroutines = "1.11.0"
 serialization = "1.11.0"
 profileinstaller = "1.4.1"
 media3 = "1.11.1"
+# A LiteRT bump needs more than this line: see "Updating dependencies" in CONTRIBUTING.md.
 litert = "2.3.0"
 zxing = "3.5.4"
 firebaseBom = "34.19.0"
