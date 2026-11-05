@@ -4,41 +4,67 @@
     the right, in the order the remote moves through them. Resume, with Start over beside it, and
     Stop trivia show only while a trivia is kept for later; the screen gives the focus to Resume, or
     to Start new trivia without one. The card column scrolls, which it needs only with the system
-    font set large, and pads its cards so a focused card can grow without being clipped.
+    font set large, and pads its cards so a focused card can grow without being clipped. The support
+    reminder stands at the foot of the brand column, where it never takes the first focus; the
+    remote reaches it with left from any card, or down from the last.
 -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:baselineAligned="false"
     android:orientation="horizontal">
 
-    <!-- The brand column. The support reminder and update rows join its foot, where they never
-         take the first focus. -->
-    <LinearLayout
+    <!-- The brand column: the lockup and the title, with the support reminder row held to its foot.
+         It scrolls only when its rows cannot fit under the title, and never takes the focus itself:
+         an empty column is no place for the remote to land. -->
+    <androidx.core.widget.NestedScrollView
         android:layout_width="0dp"
         android:layout_height="match_parent"
-        android:layout_weight="1"
-        android:orientation="vertical"
-        android:paddingVertical="@dimen/menu_column_padding_vertical">
+        android:layout_weight="2"
+        android:fillViewport="true"
+        android:focusable="false">
 
-        <TextView
-            android:id="@+id/tvBrandLockup"
-            style="@style/TextAppearance.Trivia.Label"
-            android:layout_width="wrap_content"
+        <androidx.constraintlayout.widget.ConstraintLayout
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="@string/brand_lockup" />
+            android:paddingVertical="@dimen/menu_column_padding_vertical">
 
-        <TextView
-            android:id="@+id/tvTitle"
-            style="@style/TextAppearance.Trivia.Display"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/spacing_xs"
-            android:accessibilityHeading="true"
-            android:text="@string/app_name"
-            tools:targetApi="28" />
-    </LinearLayout>
+            <TextView
+                android:id="@+id/tvBrandLockup"
+                style="@style/TextAppearance.Trivia.Label"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/brand_lockup"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toTopOf="parent" />
+
+            <TextView
+                android:id="@+id/tvTitle"
+                style="@style/TextAppearance.Trivia.Display"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/spacing_xs"
+                android:accessibilityHeading="true"
+                android:text="@string/app_name"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toBottomOf="@id/tvBrandLockup"
+                tools:targetApi="28" />
+
+            <include
+                android:id="@+id/donatePill"
+                layout="@layout/view_donate_pill"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/spacing_6xl"
+                app:layout_constraintBottom_toBottomOf="parent"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toBottomOf="@id/tvTitle"
+                app:layout_constraintVertical_bias="1" />
+        </androidx.constraintlayout.widget.ConstraintLayout>
+    </androidx.core.widget.NestedScrollView>
 
     <!-- A scroll view clips its child to the child's own bounds, so the room a focused card grows
          into is the card column's padding, not the scroll view's. This screen's root clips the
@@ -46,7 +72,7 @@
     <androidx.core.widget.NestedScrollView
         android:layout_width="0dp"
         android:layout_height="match_parent"
-        android:layout_weight="2">
+        android:layout_weight="3">
 
         <LinearLayout
             android:id="@+id/menuCards"

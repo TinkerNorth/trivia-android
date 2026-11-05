@@ -2,5 +2,7 @@
 <resources>
     <!-- Support copy of the GitHub build, where tips and monthly sponsorships go through GitHub
          Sponsors, Ko-fi and Buy Me a Coffee. The copy both builds share is in src/main. -->
+    <!-- The support reminder's line under its headline ("Trivia is free and open source."). -->
+    <string name="donate_bar_ask">Leave a tip to keep it that way →</string>
     <string name="donate_lead">Trivia is free, open source, ad-free, and analytics-free. No paywalled features, no upsells, and no plans for any of that. Tips and sponsorships are what keep it true.</string>
 </resources>

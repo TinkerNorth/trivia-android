@@ -14,6 +14,12 @@
     <string name="donate_why_hosting">Hosting. trivia.tinkernorth.com serves every question, picture and song, and tinkernorth.com hosts the rest. AWS isn\'t free, even at our traffic scale.</string>
     <string name="donate_why_play">Google Play developer fee. A one-time $25 fee plus the time required to keep the Play listing compliant with every new policy round.</string>
     <string name="donate_why_time">Time. Honest answer: most of it. Trivia is a nights-and-weekends project. Your support lets me say \"yes\" to working on it instead of taking on extra consulting.</string>
+    <!-- The support reminder (view_donate_pill.xml) on the main menu: the headline over the ask
+         line (each build's donate_bar_ask), then its two buttons. Not now puts it off for a day. -->
+    <string name="donate_bar_headline">Trivia is free and open source.</string>
+    <string name="donate_bar_support">Support</string>
+    <string name="donate_bar_dismiss">Not now</string>
+
     <!-- The sign-off at the foot of the screen, signed with the developer's first name. -->
     <string name="donate_thanks">Thank you. Every dollar, every star, every shared link. They all add up. Emir</string>
 </resources>

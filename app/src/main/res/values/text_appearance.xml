@@ -97,10 +97,9 @@
         <item name="android:lineSpacingMultiplier">1.35</item>
     </style>
 
-    <!-- BODY.SUPPORT: a line on the Support screen that leads somewhere or names the plan, in the
-         support red that reads at body size (colorSupportText). The Google Play build's screen is
-         its only user until the support reminder's ask line, and the ignore goes then. -->
-    <style name="TextAppearance.Trivia.Body.Support" parent="" tools:ignore="UnusedResources">
+    <!-- BODY.SUPPORT: a line that leads to support or names the plan (the support reminder's ask,
+         a supporter's plan), in the support red that reads at body size (colorSupportText). -->
+    <style name="TextAppearance.Trivia.Body.Support" parent="">
         <item name="android:textSize">@dimen/text_body</item>
         <item name="android:textColor">@color/colorSupportText</item>
         <item name="android:fontFamily">@font/inter</item>

@@ -82,6 +82,31 @@ class MainMenuComposerTest {
 
             assertEquals(1, probe.sequence.size)
         }
+
+    @Test
+    fun `the support reminder's inputs join the menu as they change`() =
+        composerTest {
+            val dismissedAt = fakeUpstream(0L)
+            val supporter = fakeUpstream(false)
+            val composer = MainMenuComposer(fakeUpstream<SessionSnapshot?>(null), backgroundScope, dismissedAt, supporter)
+            val probe = composer.probe(this)
+            runCurrent()
+
+            dismissedAt.value = PUT_OFF_MS
+            runCurrent()
+            supporter.value = true
+            runCurrent()
+
+            probe.assertSequence(
+                MainMenuState(),
+                MainMenuState(reminderDismissedAtMs = PUT_OFF_MS),
+                MainMenuState(reminderDismissedAtMs = PUT_OFF_MS, supporter = true),
+            )
+        }
+
+    private companion object {
+        const val PUT_OFF_MS = 1_790_000_000_000L
+    }
 }
 
 private fun snapshot(

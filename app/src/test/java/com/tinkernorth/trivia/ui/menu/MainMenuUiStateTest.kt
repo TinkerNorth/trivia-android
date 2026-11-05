@@ -10,6 +10,7 @@ import com.tinkernorth.trivia.composer.MainMenuState
 import com.tinkernorth.trivia.ui.common.EnglishStrings
 import com.tinkernorth.trivia.ui.common.resolve
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -22,12 +23,12 @@ class MainMenuUiStateTest {
 
     @Test
     fun `without a kept trivia there is no Resume card`() {
-        assertNull(mainMenuUiStateOf(MainMenuState()).resume)
+        assertNull(mainMenuUiStateOf(MainMenuState(), NOW_MS).resume)
     }
 
     @Test
     fun `the Resume card names the kept trivia's pack`() {
-        val card = mainMenuUiStateOf(MainMenuState(kept(progress = KeptProgress.Paused))).resume
+        val card = mainMenuUiStateOf(MainMenuState(kept(progress = KeptProgress.Paused)), NOW_MS).resume
 
         assertEquals("Movie night", card?.packTitle)
         assertEquals("Movie night · $POSITION · Paused", card?.line?.resolve(english))
@@ -55,10 +56,30 @@ class MainMenuUiStateTest {
     fun `a trivia at its end has finished`() {
         assertEquals("Movie night · Finished", lineOf(kept(progress = KeptProgress.Finished, onAnswer = true)))
     }
+
+    @Test
+    fun `the support reminder shows on a menu that was never told not now`() {
+        assertTrue(mainMenuUiStateOf(MainMenuState(), NOW_MS).supportReminder)
+    }
+
+    @Test
+    fun `not now keeps the reminder off the menu for a day, by the clock the menu is made with`() {
+        val putOff = MainMenuState(reminderDismissedAtMs = NOW_MS)
+
+        assertFalse(mainMenuUiStateOf(putOff, NOW_MS + DAY_MS - 1).supportReminder)
+        assertTrue(mainMenuUiStateOf(putOff, NOW_MS + DAY_MS).supportReminder)
+    }
+
+    @Test
+    fun `a monthly supporter's menu never shows the reminder`() {
+        assertFalse(mainMenuUiStateOf(MainMenuState(supporter = true), NOW_MS).supportReminder)
+    }
 }
 
 // Built from the character itself: the formatter turns an escape in a test input into the character.
 private val NBSP = Char(0xA0)
+private const val NOW_MS = 1_790_000_000_000L
+private const val DAY_MS = 24L * 60 * 60 * 1000
 private val POSITION = "Question${NBSP}12${NBSP}of${NBSP}60"
 
 private fun kept(

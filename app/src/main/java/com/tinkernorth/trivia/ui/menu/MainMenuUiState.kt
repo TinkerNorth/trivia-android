@@ -9,13 +9,16 @@ import com.tinkernorth.trivia.composer.KeptTrivia
 import com.tinkernorth.trivia.composer.MainMenuState
 import com.tinkernorth.trivia.ui.common.UiText
 import com.tinkernorth.trivia.ui.common.dotJoined
+import com.tinkernorth.trivia.ui.donate.donatePillShown
 
 /**
  * What the main menu shows: the Resume card when a trivia is kept for later, with Start over beside it
- * and Stop trivia further down; Start new trivia, Settings and Support always.
+ * and Stop trivia further down; Start new trivia, Settings and Support always; and the support reminder
+ * row when Dish's rule says so.
  */
 data class MainMenuUiState(
     val resume: ResumeCard? = null,
+    val supportReminder: Boolean = false,
 )
 
 /** The Resume card: the kept trivia's pack, for the confirmations, and the [line] under "Resume". */
@@ -24,9 +27,15 @@ data class ResumeCard(
     val line: UiText,
 )
 
-/** The main menu for [state]. */
-fun mainMenuUiStateOf(state: MainMenuState): MainMenuUiState =
-    MainMenuUiState(resume = state.kept?.let { ResumeCard(it.packTitle, resumeLineOf(it)) })
+/** The main menu for [state], with the support reminder decided at [nowMs] on the wall clock. */
+fun mainMenuUiStateOf(
+    state: MainMenuState,
+    nowMs: Long,
+): MainMenuUiState =
+    MainMenuUiState(
+        resume = state.kept?.let { ResumeCard(it.packTitle, resumeLineOf(it)) },
+        supportReminder = donatePillShown(state.reminderDismissedAtMs, state.supporter, nowMs),
+    )
 
 /**
  * Where the kept trivia stands, under "Resume": "<pack> · Question 12 of 60 · Paused", with "Answer"

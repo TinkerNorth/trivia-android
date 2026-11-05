@@ -132,12 +132,12 @@
     <!-- ===== Support =====
          TinkerNorth's support red, as on tinkernorth.com. colorSupport is the heart's badge, the
          dot of each reason on the Support screen and the support stroke; colorOnSupport the
-         heart drawn on it (3.55:1, a graphic, never body text). colorSupportText is red text
-         that reads at body size. colorSupportFill, the solid support button, is declared ahead
-         of its first button and carries tools:ignore="UnusedResources" until then. -->
+         heart drawn on it (3.55:1, a graphic, never body text). colorSupportFill is the solid
+         support button, with colorOnSupport text on it (4.55:1). colorSupportText is red text
+         that reads at body size. -->
     <color name="colorSupport">@color/nord11</color>
     <color name="colorOnSupport">@color/nord6</color>
-    <color name="colorSupportFill" tools:ignore="UnusedResources">@color/tn_red_fill</color>
+    <color name="colorSupportFill">@color/tn_red_fill</color>
     <color name="colorSupportText">@color/tn_red_text_dark</color>
 
     <!-- ===== QR code =====

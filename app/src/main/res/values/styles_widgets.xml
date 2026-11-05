@@ -47,6 +47,13 @@
          the 1.05x lift. -->
     <style name="Widget.Trivia.Card.Focusable" parent="Widget.Trivia.Card.Padded" />
 
+    <!-- The support reminder's card (view_donate_pill.xml): the padded card outlined in the support
+         red, as tinkernorth.com draws its support pill. It takes no focus itself, so its stroke
+         needs no focused state: its two buttons do. -->
+    <style name="Widget.Trivia.Card.Support" parent="Widget.Trivia.Card.Padded">
+        <item name="strokeColor">@color/colorSupport</item>
+    </style>
+
     <!-- ============================================================
          CHIP
          Every Chip (chipStyle on Theme.Trivia): the option chip, one of

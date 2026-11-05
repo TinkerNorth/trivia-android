@@ -15,12 +15,14 @@ import com.tinkernorth.trivia.ui.common.TriviaNavigator
 import com.tinkernorth.trivia.ui.common.observeWhileStarted
 import com.tinkernorth.trivia.ui.common.resolve
 import com.tinkernorth.trivia.ui.common.scaleOnFocus
+import com.tinkernorth.trivia.ui.donate.DonatePill
 import dagger.hilt.android.AndroidEntryPoint
 
 /**
  * The main menu, the app's launcher screen: Resume (with Start over beside it) and Stop trivia while a
  * trivia is kept for later, then Start new trivia, Settings and Support. Back leaves the app as from
- * any launcher screen.
+ * any launcher screen. The support reminder row stands at the foot of the brand column on a TV and under
+ * the cards on a phone; it never takes the first focus, and Not now hands the focus back to the cards.
  *
  * The focus starts on Resume when there is a trivia to resume and on Start new trivia otherwise; when
  * Stop takes Resume away, the focus moves to Start new trivia rather than to wherever the system puts it.
@@ -32,6 +34,7 @@ class MainActivity : BaseScreenActivity() {
     private val viewModel: MainMenuViewModel by viewModels()
     private val nav by lazy { TriviaNavigator(this) }
     private lateinit var binding: ActivityMainBinding
+    private lateinit var donatePill: DonatePill
 
     // Whether the last render showed a kept trivia; null before the first render.
     private var showedResume: Boolean? = null
@@ -45,6 +48,7 @@ class MainActivity : BaseScreenActivity() {
         super.onCreate(savedInstanceState)
         binding = setScaffoldContent(ActivityMainBinding::inflate)
         bindCards()
+        donatePill = DonatePill(binding.donatePill, onSupport = nav::toDonate, onNotNow = ::putOffSupportReminder)
         observeWhileStarted(viewModel.uiState, ::render)
     }
 
@@ -71,6 +75,7 @@ class MainActivity : BaseScreenActivity() {
         binding.rowResume.isVisible = resume != null
         binding.cardStop.isVisible = resume != null
         binding.tvResumeLine.text = resume?.line?.resolve(ContextStringLookup(this))
+        donatePill.render(state.supportReminder)
         val before = showedResume
         showedResume = resume != null
         when {
@@ -83,6 +88,12 @@ class MainActivity : BaseScreenActivity() {
     private fun focusFirstCard() {
         val first = if (showedResume == true) binding.cardResume else binding.cardStartNew
         first.requestFocus()
+    }
+
+    // The focus leaves the reminder before it slides away, for the card a menu opening fresh focuses.
+    private fun putOffSupportReminder() {
+        focusFirstCard()
+        viewModel.putOffSupportReminder()
     }
 
     private fun resume() {

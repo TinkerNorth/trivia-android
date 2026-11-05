@@ -12,6 +12,8 @@ import com.tinkernorth.trivia.source.session.SessionCoordinator
 import com.tinkernorth.trivia.source.session.SessionPhase
 import com.tinkernorth.trivia.source.session.phase
 import com.tinkernorth.trivia.source.session.slide
+import com.tinkernorth.trivia.source.store.DonatePillStore
+import com.tinkernorth.trivia.source.store.mapBackedPrefs
 import com.tinkernorth.trivia.ui.common.EnglishStrings
 import com.tinkernorth.trivia.ui.common.resolve
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -22,6 +24,7 @@ import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
@@ -35,10 +38,15 @@ class MainMenuViewModelTest {
 
     private val english = EnglishStrings()
 
+    // The wall clock the menu decides the support reminder by.
+    private var clockMs = 1_790_000_000_000L
+
     private class Menu(
         val viewModel: MainMenuViewModel,
         val rig: CoordinatorRig,
         val coordinator: SessionCoordinator,
+        val composer: MainMenuComposer,
+        val reminder: DonatePillStore,
     )
 
     private val Menu.line: String? get() =
@@ -53,10 +61,12 @@ class MainMenuViewModelTest {
         rig.setUp(rig.coordinator())
         runCurrent()
         val coordinator = rig.restarted()
-        val viewModel = MainMenuViewModel(MainMenuComposer(rig.store.state, backgroundScope), coordinator)
+        val reminder = DonatePillStore(mapBackedPrefs().first)
+        val composer = MainMenuComposer(rig.store.state, backgroundScope, reminder.state)
+        val viewModel = MainMenuViewModel(composer, coordinator, reminder) { clockMs }
         backgroundScope.launch { viewModel.uiState.collect {} }
         runCurrent()
-        return Menu(viewModel, rig, coordinator)
+        return Menu(viewModel, rig, coordinator, composer, reminder)
     }
 
     private fun CoordinatorRig.pausedAtSecondQuestion(coordinator: SessionCoordinator) {
@@ -134,6 +144,23 @@ class MainMenuViewModelTest {
             assertNull(menu.viewModel.uiState.value.resume)
             assertNull(menu.rig.stored)
             assertFalse(menu.rig.folderOf(keptId).exists())
+        }
+
+    @Test
+    fun `not now takes the support reminder off the menu until a menu made a day later`() =
+        runTest {
+            val menu = menu()
+            assertTrue(menu.viewModel.uiState.value.supportReminder)
+
+            menu.viewModel.putOffSupportReminder()
+            runCurrent()
+            assertFalse(menu.viewModel.uiState.value.supportReminder)
+            assertEquals(clockMs, menu.reminder.state.value)
+
+            clockMs += 24L * 60 * 60 * 1000 - 1
+            assertFalse(MainMenuViewModel(menu.composer, menu.coordinator, menu.reminder) { clockMs }.uiState.value.supportReminder)
+            clockMs += 1
+            assertTrue(MainMenuViewModel(menu.composer, menu.coordinator, menu.reminder) { clockMs }.uiState.value.supportReminder)
         }
 }
 

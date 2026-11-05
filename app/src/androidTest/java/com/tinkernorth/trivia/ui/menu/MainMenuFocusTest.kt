@@ -3,6 +3,7 @@
 
 package com.tinkernorth.trivia.ui.menu
 
+import android.content.Context
 import android.view.KeyEvent
 import android.view.View
 import androidx.test.core.app.ActivityScenario
@@ -16,13 +17,16 @@ import com.tinkernorth.trivia.ui.awaitScreen
 import com.tinkernorth.trivia.ui.focusWalk
 import com.tinkernorth.trivia.ui.leaveTouchMode
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 
 /**
- * The main menu with the remote: where the focus starts with and without a trivia kept for later, and
- * that pressing down walks its cards in order without the focus ever dropping or leaving the screen.
+ * The main menu with the remote: where the focus starts with and without a trivia kept for later, that
+ * pressing down walks its cards in order without the focus ever dropping or leaving the screen, and that
+ * the support reminder never takes the first focus, is reached with the remote, and goes with Not now.
+ * The walks over the cards alone put the reminder off first, as a host who said Not now would see them.
  */
 @RunWith(AndroidJUnit4::class)
 class MainMenuFocusTest {
@@ -35,6 +39,8 @@ class MainMenuFocusTest {
 
     @Test
     fun main_menu_without_a_trivia_starts_on_start_new_trivia_and_walks_its_cards() {
+        putOffTheSupportReminder()
+
         ActivityScenario.launch(MainActivity::class.java).use { scenario ->
             scenario.awaitScreen("the first focus") { it.currentFocus != null }
 
@@ -46,6 +52,7 @@ class MainMenuFocusTest {
 
     @Test
     fun main_menu_with_a_kept_trivia_starts_on_resume_and_walks_its_cards() {
+        putOffTheSupportReminder()
         app.sessionStore.get().write(KEPT)
 
         ActivityScenario.launch(MainActivity::class.java).use { scenario ->
@@ -60,6 +67,7 @@ class MainMenuFocusTest {
 
     @Test
     fun start_over_sits_beside_resume_and_down_from_it_reaches_start_new_trivia() {
+        putOffTheSupportReminder()
         app.sessionStore.get().write(KEPT)
 
         ActivityScenario.launch(MainActivity::class.java).use { scenario ->
@@ -71,7 +79,59 @@ class MainMenuFocusTest {
         }
     }
 
+    @Test
+    fun the_support_reminder_never_takes_the_first_focus_and_left_from_the_cards_reaches_it() {
+        ActivityScenario.launch(MainActivity::class.java).use { scenario ->
+            scenario.awaitScreen("the reminder") { it.findViewById<View>(R.id.donatePill).isShown && it.currentFocus != null }
+
+            val walk =
+                scenario.focusWalk(
+                    listOf(
+                        KeyEvent.KEYCODE_DPAD_LEFT,
+                        KeyEvent.KEYCODE_DPAD_LEFT,
+                        KeyEvent.KEYCODE_DPAD_RIGHT,
+                        KeyEvent.KEYCODE_DPAD_RIGHT,
+                    ),
+                    View::getId,
+                )
+
+            assertEquals(
+                listOf(R.id.cardStartNew, R.id.btnDonatePillSupport, R.id.btnDonatePillDismiss, R.id.btnDonatePillSupport),
+                walk.take(4),
+            )
+            assertTrue("right from the reminder returns to the cards", walk.last() in MENU_CARDS)
+        }
+    }
+
+    @Test
+    fun not_now_puts_the_reminder_away_for_a_day_and_hands_the_focus_back_to_the_cards() {
+        ActivityScenario.launch(MainActivity::class.java).use { scenario ->
+            scenario.awaitScreen("the reminder") { it.findViewById<View>(R.id.donatePill).isShown && it.currentFocus != null }
+
+            val keys = listOf(KeyEvent.KEYCODE_DPAD_LEFT, KeyEvent.KEYCODE_DPAD_LEFT, KeyEvent.KEYCODE_DPAD_CENTER)
+            val walk = scenario.focusWalk(keys, View::getId)
+            scenario.awaitScreen("the reminder to go") { !it.findViewById<View>(R.id.donatePill).isShown }
+
+            assertEquals(listOf(R.id.cardStartNew, R.id.btnDonatePillSupport, R.id.btnDonatePillDismiss, R.id.cardStartNew), walk)
+            val putOffAt = preferences().getLong(DISMISSED_AT, 0L)
+            assertTrue("Not now is remembered", System.currentTimeMillis() - putOffAt in 0 until DAY_MS)
+        }
+    }
+
+    private fun preferences() = app.getSharedPreferences(USER_PREFERENCES, Context.MODE_PRIVATE)
+
+    // As a host who said Not now a moment ago: the reminder stays away for the rest of the day.
+    private fun putOffTheSupportReminder() {
+        preferences().edit().putLong(DISMISSED_AT, System.currentTimeMillis()).commit()
+    }
+
     private companion object {
+        const val USER_PREFERENCES = "user_preferences"
+        const val DISMISSED_AT = "donate_pill_dismissed_at"
+        const val DAY_MS = 24L * 60 * 60 * 1000
+
+        val MENU_CARDS = setOf(R.id.cardResume, R.id.cardStartOver, R.id.cardStartNew, R.id.cardStop, R.id.cardSettings, R.id.cardSupport)
+
         // More presses than the menu has cards, so the last card is held against the bottom too.
         const val DOWNS = 6
 

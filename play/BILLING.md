@@ -133,6 +133,10 @@ for one. Useful checks, on a phone and on a Google TV device:
   and the new amount applies from the next renewal. Test subscriptions renew
   every five minutes, so cancellation and re-subscription can be exercised
   quickly.
+- Subscribe, then return to the main menu: the support reminder is gone
+  at once. It comes back once Play no longer reports a subscription,
+  which the app checks on every visit to the Support screen and once per
+  launch on a device that last saw one.
 - A failed purchase names Play's response code on the status line, and
   `adb logcat -s PlayBillingGateway:* TipJarSource:*` carries the debug
   message.

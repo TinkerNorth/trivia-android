@@ -122,7 +122,7 @@ attributes they back, and the app roles below.
 | `colorErrorText` | `tn_red_text_dark` | red text at body size: a failed status line, a text field's error |
 | `colorSupport` | `nord11` | the support heart's badge, the dot of each reason on the Support screen, the support stroke |
 | `colorOnSupport` | `nord6` | the heart drawn on its badge |
-| `colorSupportFill` | `tn_red_fill` | the solid support button |
+| `colorSupportFill` | `tn_red_fill` | the solid support button (`Button.Support`) |
 | `colorSupportText` | `tn_red_text_dark` | red text at body size: the Support screen's eyebrow |
 | `colorScrim` | `nord0_a80` | dims the paused slide under the pause card; no text sits on it |
 | `colorQrDark`, `colorQrLight` | `black`, `white` | a link's QR code, whatever the theme around it: what every scanner reads best |
@@ -232,7 +232,8 @@ when a surface first needs one.
 | Token | Value | Use |
 |---|---|---|
 | `motion_duration_short` | 150 ms | the focus lift on cards (`FocusScale.kt`): it has to settle before the next press of the D-pad |
-| `motion_duration_medium` | 250 ms | screen transitions (`fade_through_enter`, `fade_through_exit`) |
+| `motion_duration_medium` | 250 ms | screen transitions (`fade_through_enter`, `fade_through_exit`); a row sliding in or out (`PillMotion.kt`: the support reminder) |
+| `motion_duration_pulse` | 750 ms | one beat of the support reminder's heart (1 to 1.12 and back, for as long as the row shows) |
 
 Both run on `trivia_ease_emphasized`, cubic-bezier(0.2, 0, 0, 1): a sharp
 start and a long, decelerating tail. Every animation the app runs itself
@@ -448,9 +449,11 @@ list is what keeps them working.
 |---|---|---|---|---|
 | `Widget.Trivia.Button` | `themes.xml` | `Widget.Material3.Button` | pill, `Button` type, sentence case, `button_min_height`, `button_padding_horizontal`, no insets; colours from Material's selectors over the pinned accent | every filled button (the `materialButtonStyle` default) |
 | `Widget.Trivia.Button.Outlined` | `themes.xml` | `Widget.Material3.Button.OutlinedButton` | the same, with Material's outline and accent text | secondary actions (`materialButtonOutlinedStyle`) |
+| `Widget.Trivia.Button.Support` | `themes.xml` | `Widget.Trivia.Button` | `colorSupportFill` with `colorOnSupport` text (4.55:1) | the support reminder's Support |
 | `Widget.Trivia.Button.Dialog`, `Widget.Trivia.Button.Outlined.Dialog` | `themes.xml` | the two above | start and top margins, so adjacent pills never touch, side by side or stacked (a three-button bar stacks on a TV) | the dialog button bar |
 | `Widget.Trivia.Card` | `styles_widgets.xml` | `Widget.Material3.CardView.Outlined` | the card surface, a 2dp `card_trivia_stroke` hairline, no elevation | every `MaterialCardView` (`materialCardViewStyle`) |
 | `Widget.Trivia.Card.Padded` | `styles_widgets.xml` | `Widget.Trivia.Card` | content padding | a card that holds what the viewer picks (a Settings row of chips) |
+| `Widget.Trivia.Card.Support` | `styles_widgets.xml` | `Widget.Trivia.Card.Padded` | a `colorSupport` stroke | the support reminder's card, which takes no focus itself |
 | `Widget.Trivia.Card.Focusable` | `styles_widgets.xml` | `Widget.Trivia.Card.Padded` | nothing more: the name says the card is picked | a card the viewer picks: the layout sets `clickable` and `focusable`, the screen calls `scaleOnFocus()` |
 | `Widget.Trivia.Chip` | `styles_widgets.xml` | `Widget.Material3.Chip.Filter` | the `chip_trivia_*` selectors, pill, `Chip` type, no check mark | every `Chip`, an option among mutually exclusive choices (`chipStyle`); a row of them is a `ChoiceChipGroup` |
 | `Widget.Trivia.TextInputLayout` | `styles_widgets.xml` | `Widget.Material3.TextInputLayout.OutlinedBox` | the error and its outline in `colorErrorText`, no error icon | every `TextInputLayout` (`textInputStyle`) |
@@ -513,6 +516,19 @@ behind a tip. Support copy says "Support", "Leave a tip", "tip",
 "monthly supporter" and "What your support pays for", in every
 language; resource names keep Dish's `donate_*` so the two codebases line
 up.
+
+**The support reminder** (`view_donate_pill.xml`, both builds): a
+`Card.Support` with the heart on its badge, "Trivia is free and open
+source." in `Title` and the build's ask line in `Body.Support`, then Not
+now (outlined) and Support (`Button.Support`), in that order, so the
+positive action ends the row as in a dialog and the remote coming from
+the right meets it first. The card takes no focus; its buttons never take
+a screen's first focus. It slides in (`motion_duration_medium`) and its
+heart beats (`motion_duration_pulse`), both skipped with animations
+removed. On a TV's main menu it stands at the foot of the brand column,
+which scrolls only if its rows outgrow it, and the remote reaches it with
+left from any card or down from the last; on a phone it follows the
+cards.
 
 **Shared.** `donate_hero.xml` (the heart on its `colorSupport` badge, the
 `Label.Support` eyebrow, the `Headline`, the lead), `donate_why.xml` (a
@@ -667,6 +683,7 @@ regular) are not "large" under that definition, so body pairs are held to
 | `colorOnSecondaryContainer` (`nord6`) | `colorSecondaryContainer` (`nord3`) | 6.40:1 | AA |
 | `colorOnTertiaryContainer` (`nord13`) | `colorTertiaryContainer` (`nord3`) | 4.72:1 | AA |
 | `colorOnErrorContainer` (`nord6`) | `colorErrorContainer` (`tn_red_fill`) | 4.55:1 | AA |
+| `colorOnSupport` (`nord6`) | `colorSupportFill` (`tn_red_fill`): the Support button | 4.55:1 | AA |
 | `colorOnSurfaceInverse` (`nord0`) | `colorSurfaceInverse` (`nord5`) | 10.26:1 | AAA |
 | `colorPrimaryInverse` (`#3F6491`) | `colorSurfaceInverse` (`nord5`) | 5.01:1 | AA |
 | TV banner title (`nord6`) | the banner's `nord0` to `nord1` gradient and `nord8` glow, darkest pixel under the text | 8.69:1 | AAA |

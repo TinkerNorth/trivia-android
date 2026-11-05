@@ -246,6 +246,17 @@ backup and device transfer.
   since Play reports only the product, and publishes whether a plan is
   active. `DonateViewModel` keeps what Play last said about a purchase,
   and `donateStatusOf` says it on the screen's status line.
+- The support reminder is Dish's pill as a row with two buttons, Not now
+  and Support (`view_donate_pill.xml`, drawn by `DonatePill`). Dish's
+  rule decides whether it shows (`donatePillShown`): always, unless the
+  host said Not now within the last day (`DonatePillStore`, under Dish's
+  backed-up key) or holds a monthly support plan (`SupporterStatus`: the
+  Google Play build's `PlaySupporterStatus`, which asks Google Play again
+  once per launch on a device that last saw a plan; the GitHub build's
+  `NoSupporterStatus`). `MainMenuComposer` joins its inputs, and the menu
+  weighs them against the wall clock as it is made, as Dish's screens do
+  when they attach the pill. The player never shows it
+  (`DonatePillPlacementTest`).
 - Google Play's Payments policy forbids a Play-distributed app to point
   anywhere else to pay, so every external way to leave a tip lives in
   `src/github`; `PaymentRailGuardTest` fails the build if one reaches
@@ -295,6 +306,14 @@ backup and device transfer.
   banners. Trivia has none, so `DonateViewModel` keeps Play's last word and
   the screen shows it on a status line over the tips until something newer
   replaces it; the tip jar still hands each notice over once.
+- Dish's support reminder is a floating pill with a small cross to dismiss
+  it, which a remote's focus would rarely find. Trivia's is a row with
+  two real buttons, Not now and Support, at the foot of the main menu's
+  brand column on a TV and under its cards on a phone; it never takes a
+  screen's first focus. Dish's pill reads the supporter flag straight
+  from the preferences on each screen's creation; Trivia's menu follows
+  `SupporterStatus` and `DonatePillStore` as flows, so the row also goes
+  the moment a plan is bought.
 - Dish's Support screen is one scrolling column. On a TV Trivia's has two:
   the ways to leave a tip, focused on the first, beside why support
   matters in a card the remote scrolls, so no text sits where the remote
