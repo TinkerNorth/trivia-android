@@ -1,5 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Support (Google Play): the title and a line saying the ways to support are on the way. -->
+<!--
+    Support (Google Play): the title, then why support matters (donate_hero, donate_why and the
+    thanks) in one card, which takes the remote's focus and scrolls with it while its text runs
+    past the screen (scrollsTextWithDpad).
+-->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
@@ -12,10 +16,46 @@
         android:layout_height="wrap_content"
         app:title="@string/donate_title" />
 
-    <TextView
-        style="@style/TextAppearance.Trivia.Body"
+    <com.google.android.material.card.MaterialCardView
+        android:id="@+id/donateStoryPanel"
+        style="@style/Widget.Trivia.Card"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:paddingHorizontal="@dimen/spacing_3xl"
-        android:text="@string/screen_coming_soon" />
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:layout_marginHorizontal="@dimen/spacing_6xl"
+        android:layout_marginBottom="@dimen/spacing_6xl">
+
+        <androidx.core.widget.NestedScrollView
+            android:id="@+id/donateStory"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:paddingHorizontal="@dimen/card_padding_horizontal"
+                android:paddingVertical="@dimen/card_padding_vertical">
+
+                <include
+                    layout="@layout/donate_hero"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content" />
+
+                <include
+                    layout="@layout/donate_why"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/donate_section_gap" />
+
+                <TextView
+                    style="@style/TextAppearance.Trivia.Body"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/donate_section_gap"
+                    android:gravity="center"
+                    android:text="@string/donate_thanks" />
+            </LinearLayout>
+        </androidx.core.widget.NestedScrollView>
+    </com.google.android.material.card.MaterialCardView>
 </LinearLayout>

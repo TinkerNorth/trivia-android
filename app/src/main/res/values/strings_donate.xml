@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Support (activity_donate.xml in each build, donate_hero.xml, donate_why.xml). Support copy
+         speaks of support and tips only, in every language. The words that differ between the Google Play
+         build and the GitHub build, such as the screen's lead, are in each build's own
+         strings_donate.xml. -->
+    <string name="donate_title">Support Trivia</string>
+    <!-- The eyebrow over the screen's headline, written in capitals. -->
+    <string name="donate_eyebrow">SUPPORT THE PROJECT</string>
+    <string name="donate_h1">Trivia runs on coffee and goodwill.</string>
+
+    <!-- What a tip pays for: a title, then one paragraph per reason, each opening with what it is. -->
+    <string name="donate_why_title">What your support pays for</string>
+    <string name="donate_why_hosting">Hosting. trivia.tinkernorth.com serves every question, picture and song, and tinkernorth.com hosts the rest. AWS isn\'t free, even at our traffic scale.</string>
+    <string name="donate_why_play">Google Play developer fee. A one-time $25 fee plus the time required to keep the Play listing compliant with every new policy round.</string>
+    <string name="donate_why_time">Time. Honest answer: most of it. Trivia is a nights-and-weekends project. Your support lets me say \"yes\" to working on it instead of taking on extra consulting.</string>
+    <!-- The sign-off at the foot of the screen, signed with the developer's first name. -->
+    <string name="donate_thanks">Thank you. Every dollar, every star, every shared link. They all add up. Emir</string>
+</resources>

@@ -130,14 +130,15 @@
     <color name="colorSuccess">@color/nord14</color>
     <color name="colorErrorText">@color/tn_red_text_dark</color>
     <!-- ===== Support =====
-         Declared with the palette, ahead of their first screens (the donate screens and the
-         support reminder), so each carries tools:ignore="UnusedResources" until a layout or
-         style first paints with it. colorSupport is the heart and the support stroke,
-         colorSupportFill the solid support button, colorSupportText red text that reads at
-         body size. -->
-    <color name="colorSupport" tools:ignore="UnusedResources">@color/nord11</color>
+         TinkerNorth's support red, as on tinkernorth.com. colorSupport is the heart's badge, the
+         dot of each reason on the Support screen and the support stroke; colorOnSupport the
+         heart drawn on it (3.55:1, a graphic, never body text). colorSupportText is red text
+         that reads at body size. colorSupportFill, the solid support button, is declared ahead
+         of its first button and carries tools:ignore="UnusedResources" until then. -->
+    <color name="colorSupport">@color/nord11</color>
+    <color name="colorOnSupport">@color/nord6</color>
     <color name="colorSupportFill" tools:ignore="UnusedResources">@color/tn_red_fill</color>
-    <color name="colorSupportText" tools:ignore="UnusedResources">@color/tn_red_text_dark</color>
+    <color name="colorSupportText">@color/tn_red_text_dark</color>
 
     <!-- ===== QR code =====
          A link's QR code (QrCodeView) is black modules on white, whatever the theme around it:

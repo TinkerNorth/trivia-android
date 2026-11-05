@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    What a tip pays for, in both builds: the title, then each reason as a red dot and a paragraph.
+    The screen puts it in a card of its own on a phone, and under the hero in the column of text
+    beside the ways to leave a tip on a TV.
+-->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical">
+
+    <TextView
+        style="@style/TextAppearance.Trivia.Title"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:accessibilityHeading="true"
+        android:text="@string/donate_why_title"
+        tools:targetApi="28" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/spacing_3xl"
+        android:baselineAligned="false"
+        android:orientation="horizontal">
+
+        <View
+            android:layout_width="@dimen/donate_why_dot_size"
+            android:layout_height="@dimen/donate_why_dot_size"
+            android:layout_marginTop="@dimen/spacing_md"
+            android:layout_marginEnd="@dimen/spacing_3xl"
+            android:background="@drawable/bg_support_dot"
+            android:importantForAccessibility="no" />
+
+        <TextView
+            style="@style/TextAppearance.Trivia.Body"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="@string/donate_why_hosting" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/spacing_3xl"
+        android:baselineAligned="false"
+        android:orientation="horizontal">
+
+        <View
+            android:layout_width="@dimen/donate_why_dot_size"
+            android:layout_height="@dimen/donate_why_dot_size"
+            android:layout_marginTop="@dimen/spacing_md"
+            android:layout_marginEnd="@dimen/spacing_3xl"
+            android:background="@drawable/bg_support_dot"
+            android:importantForAccessibility="no" />
+
+        <TextView
+            style="@style/TextAppearance.Trivia.Body"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="@string/donate_why_play" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/spacing_3xl"
+        android:baselineAligned="false"
+        android:orientation="horizontal">
+
+        <View
+            android:layout_width="@dimen/donate_why_dot_size"
+            android:layout_height="@dimen/donate_why_dot_size"
+            android:layout_marginTop="@dimen/spacing_md"
+            android:layout_marginEnd="@dimen/spacing_3xl"
+            android:background="@drawable/bg_support_dot"
+            android:importantForAccessibility="no" />
+
+        <TextView
+            style="@style/TextAppearance.Trivia.Body"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="@string/donate_why_time" />
+    </LinearLayout>
+</LinearLayout>

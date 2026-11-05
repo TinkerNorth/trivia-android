@@ -95,6 +95,17 @@
     <dimen name="licenses_row_gap">@dimen/size_12</dimen>
 
     <!-- ============================================================
+         SUPPORT (activity_donate.xml in each build, donate_hero.xml,
+         donate_why.xml): the badge over the headline and the heart on
+         it, the dot in front of each reason, and the room between the
+         screen's parts.
+         ============================================================ -->
+    <dimen name="donate_hero_badge_size">@dimen/size_72</dimen>
+    <dimen name="donate_hero_heart_size">@dimen/size_40</dimen>
+    <dimen name="donate_why_dot_size">@dimen/size_8</dimen>
+    <dimen name="donate_section_gap">@dimen/size_24</dimen>
+
+    <!-- ============================================================
          DIALOG CONTENT: a dialog's own view (the server dialog's address
          field) lines up with the title Material draws above it.
          ============================================================ -->

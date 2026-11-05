@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    The top of the Support screen in both builds: the heart on its red badge, the eyebrow, the
+    headline and the lead, centred. On a phone it opens the screen's one column; on a TV it opens
+    the column of text beside the ways to leave a tip.
+-->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:gravity="center_horizontal"
+    android:orientation="vertical">
+
+    <FrameLayout
+        android:layout_width="@dimen/donate_hero_badge_size"
+        android:layout_height="@dimen/donate_hero_badge_size"
+        android:background="@drawable/bg_support_badge">
+
+        <ImageView
+            android:layout_width="@dimen/donate_hero_heart_size"
+            android:layout_height="@dimen/donate_hero_heart_size"
+            android:layout_gravity="center"
+            android:importantForAccessibility="no"
+            android:src="@drawable/ic_heart" />
+    </FrameLayout>
+
+    <TextView
+        style="@style/TextAppearance.Trivia.Label.Support"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/spacing_3xl"
+        android:text="@string/donate_eyebrow" />
+
+    <TextView
+        style="@style/TextAppearance.Trivia.Headline"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/spacing_md"
+        android:accessibilityHeading="true"
+        android:gravity="center"
+        android:text="@string/donate_h1"
+        tools:targetApi="28" />
+
+    <TextView
+        style="@style/TextAppearance.Trivia.Body"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/spacing_md"
+        android:gravity="center"
+        android:text="@string/donate_lead" />
+</LinearLayout>

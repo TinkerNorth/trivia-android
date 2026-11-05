@@ -6,7 +6,7 @@
 
     Naming:
       TextAppearance.Trivia.<Role>
-        Role = Display / Headline / Title / Body / Body.Mono / Label / Button / Chip
+        Role = Display / Headline / Title / Body / Body.Mono / Label / Label.Support / Button / Chip
       TextAppearance.Trivia.Slide.<Role>
         Role = Chip / Question / Choice / Option / Letter / Verdict / Recap / Badge / Label /
                FunFact / Emoji / Credit
@@ -105,6 +105,16 @@
     <style name="TextAppearance.Trivia.Label" parent="">
         <item name="android:textSize">@dimen/text_label</item>
         <item name="android:textColor">@color/colorMuted</item>
+        <item name="android:fontFamily">@font/roboto_mono_semibold</item>
+        <item name="android:textStyle">normal</item>
+        <item name="android:letterSpacing">0.08</item>
+    </style>
+
+    <!-- LABEL.SUPPORT: the Support screen's eyebrow, in the support red that reads at this size
+         (colorSupportText), as tinkernorth.com sets its support eyebrows. -->
+    <style name="TextAppearance.Trivia.Label.Support" parent="">
+        <item name="android:textSize">@dimen/text_label</item>
+        <item name="android:textColor">@color/colorSupportText</item>
         <item name="android:fontFamily">@font/roboto_mono_semibold</item>
         <item name="android:textStyle">normal</item>
         <item name="android:letterSpacing">0.08</item>

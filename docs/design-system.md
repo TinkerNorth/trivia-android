@@ -120,9 +120,10 @@ attributes they back, and the app roles below.
 | `colorError` | `nord11` | error fills, borders and large text |
 | `colorSuccess` | `nord14` | a status line that went well: "Connected" under Check connection |
 | `colorErrorText` | `tn_red_text_dark` | red text at body size: a failed status line, a text field's error |
-| `colorSupport` | `nord11` | the support heart and stroke |
+| `colorSupport` | `nord11` | the support heart's badge, the dot of each reason on the Support screen, the support stroke |
+| `colorOnSupport` | `nord6` | the heart drawn on its badge |
 | `colorSupportFill` | `tn_red_fill` | the solid support button |
-| `colorSupportText` | `tn_red_text_dark` | red text at body size |
+| `colorSupportText` | `tn_red_text_dark` | red text at body size: the Support screen's eyebrow |
 | `colorScrim` | `nord0_a80` | dims the paused slide under the pause card; no text sits on it |
 | `colorQrDark`, `colorQrLight` | `black`, `white` | a link's QR code, whatever the theme around it: what every scanner reads best |
 
@@ -182,6 +183,7 @@ folder.
 | pack list | `pack_message_max_width` (560), `pack_cover_width` (128 [192]), `pack_cover_height` (72 [108]) |
 | settings | `settings_section_gap` (24), `settings_card_gap` (12), `settings_chip_gap` (12), `settings_scroll_fade` (32) |
 | licences | `licenses_section_gap` (24), `licenses_row_gap` (12) |
+| support | `donate_hero_badge_size` (72), `donate_hero_heart_size` (40), `donate_why_dot_size` (8), `donate_section_gap` (24) |
 | dialogs | `dialog_content_padding_horizontal` (24), `qr_code_size` (200) |
 | button | `button_min_height` (48 [56]), `button_padding_horizontal` (24 [32]) |
 | chip | `chip_min_height` (40 [48]), `chip_padding_horizontal` (16 [20]) |
@@ -269,6 +271,7 @@ with `parent=""` so its attribute list is fully enumerated:
 | `Body` | 16sp | 18sp | Inter Regular | muted | none / 1.35 | descriptions, supporting copy |
 | `Body.Mono` | 16sp | 18sp | Roboto Mono Regular | on-surface | none / 1.2 | text read character by character or typed elsewhere: the server address, a web address, the version |
 | `Label` | 14sp | 16sp | Roboto Mono SemiBold | muted | 0.08 / none | eyebrows, section headers, the lockup |
+| `Label.Support` | 14sp | 16sp | Roboto Mono SemiBold | support text | 0.08 / none | the Support screen's eyebrow |
 | `Button` | 16sp | 20sp | Inter Medium | per button style | none | button labels, sentence case |
 | `Chip` | 14sp | 18sp | Roboto Mono SemiBold | per chip state | none | option chip labels |
 
@@ -426,6 +429,15 @@ list is what keeps them working.
     the lift; the switch inside is neither focusable nor clickable and only
     shows the choice, and `actAsSwitchFor` makes the card speak to a screen
     reader as that switch, on or off.
+11. **Text the screen cannot fit is a card the remote scrolls.** A column
+    of plain text that can run past the screen (why support matters, on
+    the Support screen) sits in a card that `scrollsTextWithDpad`
+    (`ui/common/DpadScroll.kt`) makes focusable while, and only while, its
+    text overflows. Focused, it shows the focus with its stroke, and up and
+    down scroll it a third of the screen at a time (the page keys most of
+    one, as on a licence's own screen); at either end the key moves the
+    focus on. Without this a remote could never reach text below the fold,
+    because nothing in it takes the focus.
 
 ### `Widget.Trivia.*` styles
 
@@ -647,6 +659,7 @@ large bold text, never for body copy.
 | focus ring on a filled button (`#7FB2C1`) | its painted gap (`nord0`) | 5.38:1 | passes 3:1 |
 | `colorOutline` (`#AAB4C4`) | `colorBackground` / `colorSurface` | 5.97:1 / 4.81:1 | passes 3:1 |
 | QR code modules (`colorQrDark`) | its quiet zone (`colorQrLight`) | 21:1 | the most a scanner can be given |
+| the heart (`colorOnSupport`, `nord6`) | its badge (`colorSupport`, `nord11`) | 3.55:1 | passes 3:1 for a graphic; the words beside it carry the meaning |
 
 ### Decorative on purpose
 
@@ -716,6 +729,7 @@ signals a selected state), it must be revisited.
 
 | Concern | File |
 |---|---|
+| Support screen, both builds | `app/src/main/res/layout/donate_hero.xml`, `donate_why.xml`, `drawable/ic_heart.xml`, `bg_support_badge.xml`, `bg_support_dot.xml`, `values/strings_donate.xml`; each build's `activity_donate.xml` and `strings_donate.xml` |
 | Colour primitives | `app/src/main/res/values/colors_primitives.xml` |
 | Colour semantics | `app/src/main/res/values/colors.xml` |
 | Colour state-list index | `app/src/main/res/values/colors_state.xml` |
@@ -737,6 +751,7 @@ signals a selected state), it must be revisited.
 | Focus lift | `app/src/main/java/com/tinkernorth/trivia/ui/common/FocusScale.kt` |
 | Choice rows, switch cards | `ui/common/ChoiceChipGroup.kt`, `ui/common/SwitchCard.kt` |
 | QR codes and links | `ui/common/QrCode.kt` (modules, placement, read-back), `QrCodeView.kt`, `QrDialog.kt` (`openLink`), `ExternalLinks.kt` |
+| Text the remote scrolls | `ui/common/DpadScroll.kt` (`scrollDeltaFor`, `scrollsTextWithDpad`) |
 | Resource rule tests | `app/src/test/java/com/tinkernorth/trivia/res/LayoutResourceRulesTest.kt`, `DesignTokenRulesTest.kt` |
 | Launcher icon, TV banner, Play graphics | `scripts/render_brand_assets.py`, which writes `res/drawable/ic_launcher_*.xml`, `res/mipmap-*/ic_launcher.*`, `res/drawable-*dpi/banner.png` and `play/metadata/android/en-US/images/` |
 
