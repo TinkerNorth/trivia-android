@@ -5,7 +5,7 @@
          lo que responde Google Play. Los textos que comparten las dos versiones están en src/main.
          Política de pagos de Google Play: aquí nunca se nombra otra forma de pago. -->
     <!-- La línea del recordatorio bajo su titular («Trivia es gratis y de código abierto.»). -->
-    <string name="donate_bar_ask">Deja una propina en Google Play para que siga así →</string>
+    <string name="donate_bar_ask">Deja una propina en Google Play para que siga así\u00A0→</string>
     <!-- Bajo Apoyar Trivia en la sección ACERCA DE de Ajustes. -->
     <string name="settings_support_body">Deja una propina al desarrollador en Google Play, una vez o cada mes.</string>
     <string name="donate_lead">Trivia es gratis, de código abierto, sin anuncios y sin analíticas. Sin funciones de pago, sin upselling y sin planes de nada de eso. Las propinas son lo que la mantiene así.</string>
@@ -31,7 +31,7 @@
     <string name="donate_monthly_active">Apoyas a Trivia cada mes. Gracias.</string>
     <string name="donate_supporter_plan">Plan actual: %1$s</string>
     <string name="donate_supporter_plan_unknown">Tu plan se renueva cada mes a través de Google Play.</string>
-    <string name="donate_manage">Gestionar o cancelar en Google Play →</string>
+    <string name="donate_manage">Gestionar o cancelar en Google Play\u00A0→</string>
     <!-- Bajo el código QR de la página de suscripciones de Google Play, que un televisor quizá no pueda
          abrir por sí mismo. -->
     <string name="donate_manage_hint">En Google Play, abre tu perfil y luego Pagos y suscripciones. O escanea el código con tu teléfono.</string>

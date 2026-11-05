@@ -3,7 +3,7 @@
     <!-- Tekstovi o podršci u GitHub verziji, u kojoj bakšiši i mjesečna sponzorstva idu preko GitHub
          Sponsors, Ko-fi i Buy Me a Coffee. Tekstovi koje dijele obje verzije su u src/main. -->
     <!-- Red podsjetnika ispod njegovog naslova („Trivia je besplatna i otvorenog koda.“). -->
-    <string name="donate_bar_ask">Ostavite bakšiš da tako i ostane →</string>
+    <string name="donate_bar_ask">Ostavite bakšiš da tako i ostane\u00A0→</string>
     <string name="donate_lead">Trivia je besplatna, otvorenog koda, bez reklama i bez analitike. Bez funkcija iza paywalla, bez upsellova i bez planova za bilo šta od toga. Bakšiši i sponzorstva su ono što je drži takvom.</string>
     <!-- Ispod Podržite aplikaciju Trivia u odjeljku O APLIKACIJI u postavkama. -->
     <string name="settings_support_body">Ostavite bakšiš preko GitHub Sponsors, Ko-fi ili Buy Me a Coffee.</string>
@@ -20,7 +20,7 @@
     <string name="donate_meta_cadence">UČESTALOST</string>
     <string name="donate_meta_pays_with">NAČIN PLAĆANJA</string>
     <!-- %1$s: naziv načina, na primjer Ko-fi. -->
-    <string name="donate_visit">Otvori %1$s →</string>
+    <string name="donate_visit">Otvori %1$s\u00A0→</string>
     <string name="donate_cadence_recurring">Mjesečno</string>
     <string name="donate_cadence_one_time">Jednokratno</string>
     <string name="donate_cadence_either">Oboje</string>

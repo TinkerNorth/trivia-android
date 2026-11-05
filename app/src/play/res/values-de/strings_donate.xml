@@ -5,7 +5,7 @@
          was Google Play antwortet. Die Texte, die beide Builds teilen, stehen in src/main. Richtlinie für
          Zahlungen von Google Play: Hier wird nie ein anderer Zahlungsweg genannt. -->
     <!-- Die Zeile der Erinnerung unter ihrer Überschrift („Trivia ist kostenlos und Open Source.“). -->
-    <string name="donate_bar_ask">Gib über Google Play ein Trinkgeld, damit es so bleibt →</string>
+    <string name="donate_bar_ask">Gib über Google Play ein Trinkgeld, damit es so bleibt\u00A0→</string>
     <!-- Unter Unterstützen im Abschnitt INFO der Einstellungen. -->
     <string name="settings_support_body">Gib dem Entwickler über Google Play ein Trinkgeld, einmalig oder monatlich.</string>
     <string name="donate_lead">Trivia ist kostenlos, Open Source, werbefrei und analysefrei. Keine Paywall-Features, keine Upsells und keine Pläne in diese Richtung. Trinkgelder sorgen dafür, dass es so bleibt.</string>
@@ -31,7 +31,7 @@
     <string name="donate_monthly_active">Du unterstützt Trivia jeden Monat. Danke.</string>
     <string name="donate_supporter_plan">Aktueller Plan: %1$s</string>
     <string name="donate_supporter_plan_unknown">Dein Plan verlängert sich jeden Monat über Google Play.</string>
-    <string name="donate_manage">In Google Play verwalten oder kündigen →</string>
+    <string name="donate_manage">In Google Play verwalten oder kündigen\u00A0→</string>
     <!-- Unter dem QR-Code der Abo-Seite von Google Play, die ein Fernseher vielleicht nicht selbst öffnet. -->
     <string name="donate_manage_hint">Öffne in Google Play dein Profil, dann Zahlungen und Abos. Oder scanne den Code mit deinem Handy.</string>
 

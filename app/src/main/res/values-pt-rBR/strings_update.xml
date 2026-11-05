@@ -23,8 +23,8 @@
          versão (na TV, primeiro como QR code). -->
     <string name="update_pill_headline">O Trivia %1$s está disponível.</string>
     <string name="update_pill_headline_required">Esta versão não é mais compatível.</string>
-    <string name="update_pill_ask">Baixar do GitHub →</string>
-    <string name="update_pill_ask_required">Atualizar para o Trivia %1$s →</string>
+    <string name="update_pill_ask">Baixar do GitHub\u00A0→</string>
+    <string name="update_pill_ask_required">Atualizar para o Trivia %1$s\u00A0→</string>
     <string name="update_pill_dismiss">Pular esta versão</string>
     <string name="update_pill_download">Baixar</string>
 </resources>

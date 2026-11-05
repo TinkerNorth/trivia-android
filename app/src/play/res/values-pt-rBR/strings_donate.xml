@@ -5,7 +5,7 @@
          responde. Os textos que as duas versões compartilham ficam em src/main. Política de pagamentos
          do Google Play: nenhuma outra forma de pagar é citada aqui. -->
     <!-- A linha do lembrete embaixo do título dele (“O Trivia é gratuito e de código aberto.”). -->
-    <string name="donate_bar_ask">Deixe uma gorjeta pelo Google Play para que continue assim →</string>
+    <string name="donate_bar_ask">Deixe uma gorjeta pelo Google Play para que continue assim\u00A0→</string>
     <!-- Embaixo de Apoiar o Trivia, na seção SOBRE das Configurações. -->
     <string name="settings_support_body">Deixe uma gorjeta para o desenvolvedor pelo Google Play, uma vez ou todo mês.</string>
     <string name="donate_lead">O Trivia é gratuito, de código aberto, sem anúncios e sem analytics. Nada de recursos pagos, nada de upsell e nenhum plano para isso. As gorjetas são o que o mantêm assim.</string>
@@ -30,7 +30,7 @@
     <string name="donate_monthly_active">Você apoia o Trivia todo mês. Obrigado.</string>
     <string name="donate_supporter_plan">Plano atual: %1$s</string>
     <string name="donate_supporter_plan_unknown">Seu plano é renovado todo mês pelo Google Play.</string>
-    <string name="donate_manage">Gerenciar ou cancelar no Google Play →</string>
+    <string name="donate_manage">Gerenciar ou cancelar no Google Play\u00A0→</string>
     <!-- Embaixo do QR code da página de assinaturas do Google Play, que uma TV talvez não consiga abrir
          sozinha. -->
     <string name="donate_manage_hint">No Google Play, abra seu perfil e depois Pagamentos e assinaturas. Ou escaneie o código com o celular.</string>

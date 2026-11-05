@@ -5,7 +5,7 @@
          et ce que répond Google Play. Les textes communs aux deux versions sont dans src/main. Règlement
          de Google Play sur les paiements : aucun autre moyen de payer n'est jamais nommé ici. -->
     <!-- La ligne du rappel sous son titre (« Trivia est gratuit et open source. »). -->
-    <string name="donate_bar_ask">Laissez un pourboire via Google Play pour que ça dure →</string>
+    <string name="donate_bar_ask">Laissez un pourboire via Google Play pour que ça dure\u00A0→</string>
     <!-- Sous Soutenir Trivia, dans la section À PROPOS des Paramètres. -->
     <string name="settings_support_body">Laissez un pourboire au développeur via Google Play, une fois ou chaque mois.</string>
     <string name="donate_lead">Trivia est gratuit, open source, sans publicité et sans analyse. Pas de fonctionnalités payantes, pas d\'upsell et aucun projet en ce sens. Les pourboires sont ce qui le garde ainsi.</string>
@@ -30,7 +30,7 @@
     <string name="donate_monthly_active">Vous soutenez Trivia chaque mois. Merci.</string>
     <string name="donate_supporter_plan">Formule actuelle\u00A0: %1$s</string>
     <string name="donate_supporter_plan_unknown">Votre formule se renouvelle chaque mois via Google Play.</string>
-    <string name="donate_manage">Gérer ou annuler dans Google Play →</string>
+    <string name="donate_manage">Gérer ou annuler dans Google Play\u00A0→</string>
     <!-- Sous le code QR de la page des abonnements de Google Play, qu'une TV ne peut peut-être pas ouvrir
          elle-même. -->
     <string name="donate_manage_hint">Dans Google Play, ouvrez votre profil, puis Paiements et abonnements. Ou scannez le code avec votre téléphone.</string>

@@ -23,8 +23,8 @@
          televizoru prvo kao QR kod). -->
     <string name="update_pill_headline">Trivia %1$s je dostupna.</string>
     <string name="update_pill_headline_required">Ova verzija više nije podržana.</string>
-    <string name="update_pill_ask">Preuzmi s GitHuba →</string>
-    <string name="update_pill_ask_required">Ažuriraj na Trivia %1$s →</string>
+    <string name="update_pill_ask">Preuzmi s GitHuba\u00A0→</string>
+    <string name="update_pill_ask_required">Ažuriraj na Trivia %1$s\u00A0→</string>
     <string name="update_pill_dismiss">Preskoči ovu verziju</string>
     <string name="update_pill_download">Preuzmi</string>
 </resources>

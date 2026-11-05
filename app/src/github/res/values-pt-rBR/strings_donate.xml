@@ -4,7 +4,7 @@
          Sponsors, pelo Ko-fi e pelo Buy Me a Coffee. Os textos que as duas versões compartilham ficam em
          src/main. -->
     <!-- A linha do lembrete embaixo do título dele (“O Trivia é gratuito e de código aberto.”). -->
-    <string name="donate_bar_ask">Deixe uma gorjeta para que continue assim →</string>
+    <string name="donate_bar_ask">Deixe uma gorjeta para que continue assim\u00A0→</string>
     <string name="donate_lead">O Trivia é gratuito, de código aberto, sem anúncios e sem analytics. Nada de recursos pagos, nada de upsell e nenhum plano para isso. Gorjetas e patrocínios são o que o mantêm assim.</string>
     <!-- Embaixo de Apoiar o Trivia, na seção SOBRE das Configurações. -->
     <string name="settings_support_body">Deixe uma gorjeta pelo GitHub Sponsors, Ko-fi ou Buy Me a Coffee.</string>
@@ -22,7 +22,7 @@
     <string name="donate_meta_cadence">FREQUÊNCIA</string>
     <string name="donate_meta_pays_with">FORMAS DE PAGAMENTO</string>
     <!-- %1$s: o nome da forma, como Ko-fi. -->
-    <string name="donate_visit">Abrir %1$s →</string>
+    <string name="donate_visit">Abrir %1$s\u00A0→</string>
     <string name="donate_cadence_recurring">Recorrente</string>
     <string name="donate_cadence_one_time">Uma vez</string>
     <string name="donate_cadence_either">As duas</string>

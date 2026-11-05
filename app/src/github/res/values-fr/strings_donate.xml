@@ -4,7 +4,7 @@
          GitHub Sponsors, Ko-fi et Buy Me a Coffee. Les textes communs aux deux versions sont dans
          src/main. -->
     <!-- La ligne du rappel sous son titre (« Trivia est gratuit et open source. »). -->
-    <string name="donate_bar_ask">Laissez un pourboire pour que ça dure →</string>
+    <string name="donate_bar_ask">Laissez un pourboire pour que ça dure\u00A0→</string>
     <string name="donate_lead">Trivia est gratuit, open source, sans publicité et sans analyse. Pas de fonctionnalités payantes, pas d\'upsell et aucun projet en ce sens. Les pourboires et le sponsoring sont ce qui le garde ainsi.</string>
     <!-- Sous Soutenir Trivia, dans la section À PROPOS des Paramètres. -->
     <string name="settings_support_body">Laissez un pourboire via GitHub Sponsors, Ko-fi ou Buy Me a Coffee.</string>
@@ -22,7 +22,7 @@
     <string name="donate_meta_cadence">FRÉQUENCE</string>
     <string name="donate_meta_pays_with">MOYENS DE PAIEMENT</string>
     <!-- %1$s : le nom de la façon, par exemple Ko-fi. -->
-    <string name="donate_visit">Ouvrir %1$s →</string>
+    <string name="donate_visit">Ouvrir %1$s\u00A0→</string>
     <string name="donate_cadence_recurring">Récurrent</string>
     <string name="donate_cadence_one_time">Ponctuel</string>
     <string name="donate_cadence_either">Au choix</string>

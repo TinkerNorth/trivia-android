@@ -23,8 +23,8 @@
          und Herunterladen, das die Version öffnet (auf einem Fernseher zuerst als QR-Code). -->
     <string name="update_pill_headline">Trivia %1$s ist verfügbar.</string>
     <string name="update_pill_headline_required">Diese Version wird nicht mehr unterstützt.</string>
-    <string name="update_pill_ask">Von GitHub herunterladen →</string>
-    <string name="update_pill_ask_required">Auf Trivia %1$s aktualisieren →</string>
+    <string name="update_pill_ask">Von GitHub herunterladen\u00A0→</string>
+    <string name="update_pill_ask_required">Auf Trivia %1$s aktualisieren\u00A0→</string>
     <string name="update_pill_dismiss">Diese Version überspringen</string>
     <string name="update_pill_download">Herunterladen</string>
 </resources>
