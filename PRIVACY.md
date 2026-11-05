@@ -27,9 +27,10 @@ you have over it. "We" means TinkerNorth, which makes Trivia.
 - We do not sell, share, or rent your data. We do not show ads. We do not
   use analytics, and we do not profile you for marketing.
 - We collect **crash reports** through Google Firebase Crashlytics so we
-  can fix bugs. They are on until you turn them off: on the main menu,
-  open *Settings* and turn *Share crash reports* off. Firebase deletes
-  reports after 90 days.
+  can fix bugs, with a short record of each session of the app so that
+  Crashlytics can tell how often it crashes. They are on until you turn
+  them off: on the main menu, open *Settings* and turn *Share crash
+  reports* off. Firebase deletes reports after 90 days.
 - The **GitHub build** (the APK from our releases page) asks GitHub
   whether a newer release exists, at most once an hour and only while the
   app is on screen, and sends nothing about you. You can turn that off in
@@ -124,15 +125,27 @@ a report contains:
   Firebase's words, "does not uniquely identify a user or physical
   device". Crashlytics uses it only to rotate its installation UUID.
 
-Trivia adds nothing of its own to a report: no custom keys, no logs, no
-user identifiers and no errors it caught. A report holds none of your
-settings, none of the packs you play and none of their questions, answers
-or photos. Like any connection, the upload shows Google the IP address it
-comes from.
+**Session records.** So that Crashlytics can tell how often the app
+crashes, the Firebase Sessions SDK that comes with it also sends Google a
+short record when a session of the app begins, crash or not: when the app
+starts, and when it comes back after a while in the background. A record
+carries the session's ID and when it began, the Firebase installation ID,
+the app's package name and version, the Android version, the device's
+maker and model, and the type of network connection. Like crash reports,
+session records are sent only while *Share crash reports* is on.
+
+Trivia adds nothing of its own to a report or a record: no custom keys,
+no logs, no user identifiers and no errors it caught. They hold none of
+your settings, none of the packs you play and none of their questions,
+answers or photos. Like any connection, an upload shows Google the IP
+address it comes from.
 
 Firebase uses this data to provide crash reporting, and Crashlytics keeps
 crash reports and the identifiers that come with them for 90 days before
-it starts deleting them from its live and backup systems. See Google's
+it starts deleting them from its live and backup systems. Firebase's
+installations service, which issues the Firebase installation ID, keeps
+that ID until we ask Firebase to delete it, and then removes it within 180
+days. See Google's
 [Firebase privacy and security](https://firebase.google.com/support/privacy)
 page.
 
@@ -140,10 +153,10 @@ page.
 crash reports* off (under DIAGNOSTICS). The switch is on by default.
 Turning it off tells Crashlytics to stop collecting, and the app repeats
 your choice at every start. Crashlytics applies a switch-off from the next
-time the app starts; from then on it sends no reports. It keeps any crash
-on the device instead, and only if you turn the switch back on may those
-reports be sent. Reports already sent are deleted after 90 days, as
-above.
+time the app starts; from then on it sends no reports and no session
+records. It keeps any crash on the device instead, and only if you turn
+the switch back on may those reports be sent. Reports already sent are
+deleted after 90 days, as above.
 
 ---
 
@@ -249,9 +262,9 @@ SMS, call log, photos or files, the advertising ID, or device admin.
 
 ## 4. Data sharing and processors
 
-- **Google LLC**, through Firebase Crashlytics, processes crash reports on
-  our behalf. We are the data controller; Google is the processor. See
-  Google's
+- **Google LLC**, through Firebase Crashlytics, processes crash reports
+  and session records on our behalf. We are the data controller; Google
+  is the processor. See Google's
   [Data Processing and Security Terms](https://firebase.google.com/terms/data-processing-terms).
 - **Amazon Web Services** hosts the default trivia server and delivers its
   files on our behalf (section 2.2).
