@@ -264,7 +264,7 @@ slsa-verifier verify-artifact \
 This proves the artifact was produced by a tagged run of `release.yml` on
 this repository. The output ends with `PASSED: SLSA verification passed`.
 
-### 5) (Optional) Compare the SBOM with the last release
+### 5) Compare the SBOM with the last release (optional)
 
 ```bash
 diff <(jq -S . prev-release/trivia-android.sbom.spdx.json) \

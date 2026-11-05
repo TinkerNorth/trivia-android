@@ -1,4 +1,4 @@
-# Trivia Android: Design System
+# Trivia Android: design system
 
 A rigid, two-tier token system plus a small library of `TextAppearance`,
 `Widget`, theme and activity-extension building blocks, tuned for a TV
@@ -558,7 +558,7 @@ outlined in the support red on the first, the blurb, CADENCE and PAYS
 WITH, and "Open … →"), each opened through `openLink`. On a phone
 everything is one column under the hero. On a TV
 (`layout-television/activity_donate.xml`) the left column starts with
-the QR code of tinkernorth.com/donate (`qr_code_size`) beside "Every way
+the QR code of `tinkernorth.com/donate` (`qr_code_size`) beside "Every way
 to leave a tip, on one page" and the page's short address, with the main
 button under them holding the first focus, then the cards; the right
 column is the same card of text as the Google Play build's.
