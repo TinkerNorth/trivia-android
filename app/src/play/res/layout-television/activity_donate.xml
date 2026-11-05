@@ -3,9 +3,11 @@
     Support (Google Play) on a TV: two columns under the title, so nothing sits out of the
     remote's reach. The left column is the ways to leave a tip: the status line, the one-time tips,
     the supporter's card while a monthly plan is active, and the monthly plans; DonateActivity adds
-    the tips once Google Play's prices arrive and focuses the first. The right column is why support
-    matters (donate_hero, donate_why and the thanks) in a card that takes the focus, and scrolls
-    with the remote, only while its text runs past the screen (scrollsTextWithDpad).
+    the tips once Google Play's prices arrive and focuses the first. The column itself never takes
+    the focus (DonateActivity turns that off), so with no tip to pick the card on the right has it.
+    The right column is why support matters (donate_hero, donate_why and the thanks) in a card that
+    takes the focus, and scrolls with the remote, only while its text runs past the screen
+    (scrollsTextWithDpad).
 -->
 <androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"

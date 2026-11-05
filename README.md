@@ -193,6 +193,7 @@ app/
   src/debug/                       The debug launcher and network config
   src/test/                        JVM unit tests (testGithub/, testPlay/ per flavor)
   src/androidTest/                 Instrumented tests: integration and focus walks
+                                   (androidTestPlay/ for the Google Play build's own)
 api/                               The content API: schemas, OpenAPI, fixtures,
                                    the sample server
 docs/

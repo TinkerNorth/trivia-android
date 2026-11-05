@@ -572,9 +572,11 @@ the way there on the TV itself. On a phone everything is one column under
 the hero; on a TV (`layout-television/activity_donate.xml`) the tips make
 the left column, the first focused once Google Play's prices arrive, and
 the hero, the reasons and the thanks fill a card on the right that takes
-the focus, and scrolls, only while its text overflows. The status line is
-muted while Google Play is asked, green for thanks and in
-`colorErrorText` when billing is unavailable or a purchase failed.
+the focus, and scrolls, only while its text overflows; with no tip to
+pick (Google Play not answered yet, or not on the device), that card has
+the first focus. The status line is muted while Google Play is asked,
+green for thanks and in `colorErrorText` when billing is unavailable or a
+purchase failed.
 
 ---
 

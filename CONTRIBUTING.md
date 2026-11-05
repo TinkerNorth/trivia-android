@@ -264,7 +264,9 @@ change.
   device: the `integration` package (the HTTP client, a session's media
   and on-device segmentation, run on Android itself) and a focus walk per
   screen, which presses the D-pad from the first focus and checks that
-  the focus never gets lost.
+  the focus never gets lost. `app/src/androidTestPlay` holds the Google
+  Play build's own (its Support screen); `scripts/ci_local.sh` runs them
+  after the shared ones.
 
 ### Test-driven, every flow
 

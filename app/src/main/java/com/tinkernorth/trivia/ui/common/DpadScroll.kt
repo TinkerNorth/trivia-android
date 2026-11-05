@@ -36,6 +36,9 @@ fun scrollDeltaFor(
  */
 fun View.scrollsTextWithDpad(scroll: NestedScrollView) {
     val panel = this
+    // A scroll view makes itself focusable, and would take the focus without showing it; the card is the
+    // one stop, and once it becomes one on a screen where nothing has the focus, Android hands it the focus.
+    scroll.isFocusable = false
     val followOverflow = View.OnLayoutChangeListener { _, _, _, _, _, _, _, _, _ -> panel.isFocusable = scroll.overflows() }
     scroll.addOnLayoutChangeListener(followOverflow)
     scroll.getChildAt(0)?.addOnLayoutChangeListener(followOverflow)

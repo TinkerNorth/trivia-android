@@ -31,7 +31,8 @@ import dagger.hilt.android.AndroidEntryPoint
  * Play. A status line over the tips says what Google Play is doing and what it answered.
  *
  * On a TV the tips make the left column, the first one focused once Google Play's prices arrive, and why
- * support matters is on the right, in a card the remote scrolls; on a phone it is all one column.
+ * support matters is on the right, in a card the remote scrolls, which has the focus while there is no tip
+ * to pick; on a phone it is all one column.
  */
 @AndroidEntryPoint
 class DonateActivity : BaseScreenActivity() {
@@ -43,7 +44,11 @@ class DonateActivity : BaseScreenActivity() {
         super.onCreate(savedInstanceState)
         binding = setScaffoldContent(ActivityDonateBinding::inflate)
         setupTriviaToolbar(binding.toolbar)
-        // Only a TV's layout sets the story beside the tips.
+        // Only a TV's layout sets the story beside the tips, in a column of their own. A scroll view takes the
+        // focus itself, and draws none, while nothing in it can; this column never does, so with no tip to
+        // pick (Google Play not answered yet, or not on this device) the first focus goes to the story's card,
+        // the one stop left for the remote.
+        binding.donateWays?.isFocusable = false
         val story = binding.donateStory
         if (story != null) binding.donateStoryPanel?.scrollsTextWithDpad(story)
         binding.supporterCard.manageSubscription.setOnClickListener { openManageSubscription() }
