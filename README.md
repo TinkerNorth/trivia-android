@@ -202,7 +202,7 @@ docs/
   design-system.md                 Tokens, styles, TV focus and layout rules
 packaging/update-policy.json       The oldest version the GitHub build may keep
                                    running without being told to update
-play/                              Google Play listing graphics, products, billing notes
+play/                              Google Play listing, Play Console notes, tip products
 scripts/                           Local CI, sample server, server checker, brand assets
 gradle/libs.versions.toml          Version catalog
 .github/workflows/                 CI, security and release pipelines

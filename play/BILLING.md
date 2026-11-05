@@ -161,5 +161,6 @@ purchase events, plan changes and the status line against a fake gateway.
   cancel, and links to Play's manage-subscriptions page, as the
   Subscriptions policy requires.
 - Purchases grant nothing; the app must never gate a feature behind one.
-- Payment details never reach the app, so the Data Safety form declares no
-  financial data (see `DATA_SAFETY.md`).
+- Payment details never reach the app, and what it learns about a
+  purchase stays on the device, so the Data safety form declares neither
+  financial info nor purchase history (see `DATA_SAFETY.md`).
