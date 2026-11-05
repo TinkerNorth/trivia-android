@@ -1,0 +1,104 @@
+name: Play Listing Sync
+
+# Pushes the committed store listing (per-locale text, feature graphic, icon
+# and TV banner and, on request, screenshots) to the Play Console from
+# play/metadata. Binary releases ride release.yml's publish-play job
+# instead; this workflow only syncs listing content, so listing edits do
+# not require cutting a release.
+#
+# Images default to off here: every release uploads the committed images
+# and screenshots with its bundle. Turn upload_images on only to push a
+# refreshed set (or a new feature graphic, icon or TV banner) between
+# releases.
+#
+# Requires the PLAY_SERVICE_ACCOUNT_JSON secret (raw JSON key). The app
+# record and its first build must already exist in the Play Console.
+#
+# Pin map (verify with `gh api repos/<owner>/<repo>/git/ref/tags/<tag>`):
+#   actions/checkout                @ v7.0.1  → 3d3c42e5aac5ba805825da76410c181273ba90b1
+
+on:
+  workflow_dispatch:
+    inputs:
+      validate_only:
+        description: "Dry run: validate against the Play API without committing"
+        type: boolean
+        default: true
+      upload_images:
+        description: "Also upload screenshots, feature graphics, icons and TV banners (releases upload them with every bundle)"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+# One listing per app: a second run waits rather than editing the same
+# Play listing from another ref at the same time.
+concurrency:
+  group: ${{ github.workflow }}
+  cancel-in-progress: false
+
+jobs:
+  sync-listing:
+    name: Sync listing to Play
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - name: Gate on Play credentials
+        id: gate
+        env:
+          PLAY_SERVICE_ACCOUNT_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ -z "${PLAY_SERVICE_ACCOUNT_JSON:-}" ]; then
+            echo "::error::PLAY_SERVICE_ACCOUNT_JSON not set. Add the service-account key secret first."
+            exit 1
+          fi
+          printf '%s' "${PLAY_SERVICE_ACCOUNT_JSON}" > "${RUNNER_TEMP}/play-key.json"
+
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Lint metadata before upload
+        run: python3 scripts/check_play_metadata.py
+
+      - name: Flatten feature graphics, icons and TV banners for Supply
+        shell: bash
+        # Supply expects flat images/featureGraphic.png, images/icon.png and
+        # images/tvBanner.png; the repo keeps the active file as a named PNG
+        # inside images/featureGraphic/, images/icon/ and images/tvBanner/.
+        run: |
+          set -euo pipefail
+          for dir in play/metadata/android/*/images/featureGraphic play/metadata/android/*/images/icon play/metadata/android/*/images/tvBanner; do
+            [ -d "$dir" ] || continue
+            active=$(find "$dir" -maxdepth 1 -name '*.png' | LC_ALL=C sort | head -1)
+            if [ -n "$active" ]; then
+              cp "$active" "$(dirname "$dir")/$(basename "$dir").png"
+            fi
+          done
+          find play/metadata -maxdepth 4 \( -name 'featureGraphic.png' -o -name 'icon.png' -o -name 'tvBanner.png' \)
+
+      - name: Install fastlane
+        run: sudo gem install fastlane -N -v "~> 2.226"
+
+      - name: Sync listing
+        env:
+          VALIDATE_ONLY: ${{ inputs.validate_only }}
+          UPLOAD_IMAGES: ${{ inputs.upload_images }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          image_args=(--skip_upload_images true --skip_upload_screenshots true)
+          if [ "${UPLOAD_IMAGES}" = "true" ]; then
+            image_args=(--skip_upload_images false --skip_upload_screenshots false)
+          fi
+          fastlane supply \
+            --json_key "${RUNNER_TEMP}/play-key.json" \
+            --package_name com.tinkernorth.trivia \
+            --metadata_path play/metadata/android \
+            --skip_upload_aab true \
+            --skip_upload_apk true \
+            --skip_upload_changelogs true \
+            "${image_args[@]}" \
+            --validate_only "${VALIDATE_ONLY}"
