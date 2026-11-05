@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Texte zur Unterstützung im GitHub-Build, in dem Trinkgelder und monatliches Sponsoring über GitHub
+         Sponsors, Ko-fi und Buy Me a Coffee laufen. Die Texte, die beide Builds teilen, stehen in src/main. -->
+    <!-- Die Zeile der Erinnerung unter ihrer Überschrift („Trivia ist kostenlos und Open Source.“). -->
+    <string name="donate_bar_ask">Gib ein Trinkgeld, damit es so bleibt →</string>
+    <string name="donate_lead">Trivia ist kostenlos, Open Source, werbefrei und analysefrei. Keine Paywall-Features, keine Upsells und keine Pläne in diese Richtung. Trinkgelder und Sponsoring sorgen dafür, dass es so bleibt.</string>
+    <!-- Unter Unterstützen im Abschnitt INFO der Einstellungen. -->
+    <string name="settings_support_body">Gib ein Trinkgeld über GitHub Sponsors, Ko-fi oder Buy Me a Coffee.</string>
+
+    <!-- Auf einem Fernseher neben dem QR-Code der Seite auf tinkernorth.com, die jeden Weg auflistet, ein
+         Trinkgeld zu geben; die kurze Adresse der Seite folgt. -->
+    <string name="donate_page_title">Alle Wege, ein Trinkgeld zu geben, auf einer Seite</string>
+    <!-- Der empfohlene Weg zuerst: %1$s ist GitHub Sponsors. -->
+    <string name="donate_cta_recommended">Auf %1$s sponsern (empfohlen)</string>
+
+    <!-- Eine Karte für jeden Weg, ein Trinkgeld zu geben: sein Name, ein Badge auf dem empfohlenen, was er
+         ist, wie oft er ein Trinkgeld nimmt und womit man bezahlt, dann der Link. Eyebrows und das Badge
+         sind in Großbuchstaben geschrieben. -->
+    <string name="donate_badge_recommended">EMPFOHLEN</string>
+    <string name="donate_meta_cadence">HÄUFIGKEIT</string>
+    <string name="donate_meta_pays_with">BEZAHLUNG MIT</string>
+    <!-- %1$s: der Name des Wegs, etwa Ko-fi. -->
+    <string name="donate_visit">%1$s öffnen →</string>
+    <string name="donate_cadence_recurring">Wiederkehrend</string>
+    <string name="donate_cadence_one_time">Einmalig</string>
+    <string name="donate_cadence_either">Beides</string>
+    <string name="donate_tier_sponsors_blurb">Monatliches Sponsoring, abgewickelt über GitHub. Niedrigste Gebühren, keine Plattformbeteiligung. Der stabilste Weg, Trivia Monat für Monat zu unterstützen, und der einzige, den GitHub über den GitHub Sponsors Matching Fund Dollar für Dollar verdoppelt, wo förderfähig.</string>
+    <string name="donate_tier_sponsors_currencies">Karte, PayPal, GitHub-Guthaben</string>
+    <string name="donate_tier_kofi_blurb">Trinkgeldkasse. Lad uns auf einen Kaffee ein, kein Konto nötig. Ko-fi nimmt bei einmaligen Trinkgeldern keine Gebühr, also kommt jeder Euro beim Projekt an.</string>
+    <string name="donate_tier_kofi_currencies">Karte, Apple Pay, Google Pay, PayPal</string>
+    <string name="donate_tier_bmac_blurb">Schnelles einmaliges Geschenk oder eine monatliche Mitgliedschaft. Karte, Apple Pay oder Google Pay. Ideal, wenn du kein GitHub-Konto hast.</string>
+    <string name="donate_tier_bmac_currencies">Karte, Apple Pay, Google Pay</string>
+</resources>

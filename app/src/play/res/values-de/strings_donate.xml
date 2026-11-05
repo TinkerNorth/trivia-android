@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Texte zur Unterstützung im Google-Play-Build, in dem Trinkgelder über das Abrechnungssystem von
+         Google Play laufen: die Einleitung des Bildschirms, die einmaligen Trinkgelder, der Monatsplan und
+         was Google Play antwortet. Die Texte, die beide Builds teilen, stehen in src/main. Richtlinie für
+         Zahlungen von Google Play: Hier wird nie ein anderer Zahlungsweg genannt. -->
+    <!-- Die Zeile der Erinnerung unter ihrer Überschrift („Trivia ist kostenlos und Open Source.“). -->
+    <string name="donate_bar_ask">Gib über Google Play ein Trinkgeld, damit es so bleibt →</string>
+    <!-- Unter Unterstützen im Abschnitt INFO der Einstellungen. -->
+    <string name="settings_support_body">Gib dem Entwickler über Google Play ein Trinkgeld, einmalig oder monatlich.</string>
+    <string name="donate_lead">Trivia ist kostenlos, Open Source, werbefrei und analysefrei. Keine Paywall-Features, keine Upsells und keine Pläne in diese Richtung. Trinkgelder sorgen dafür, dass es so bleibt.</string>
+
+    <!-- Die einmaligen Trinkgelder: eine Karte mit donate_tip_title als Titel über einer Reihe von Preisen
+         aus Google Play. -->
+    <string name="donate_tip_title">Einmaliges Trinkgeld</string>
+    <string name="donate_tip_body">Wähle einen Betrag. Google Play übernimmt Zahlung und Beleg. Ein Trinkgeld schaltet nichts frei; Trivia bleibt für alle gleich.</string>
+
+    <!-- Der Monatsplan: eine Karte über einer Reihe von Monatspreisen. Solange ein Plan aktiv ist, sagt
+         der Text stattdessen, wie man ihn ändert, und der gewählte Preis ist markiert. -->
+    <string name="donate_monthly_title">Monatliche Unterstützung</string>
+    <string name="donate_monthly_body">Verlängert sich jeden Monat zum angezeigten Preis, bis du kündigst. Kündigen kannst du jederzeit in Google Play unter Zahlungen und Abos.</string>
+    <string name="donate_monthly_switch">Wähle einen anderen Betrag, um deinen Plan zu ändern. Google Play berechnet den neuen Betrag ab deiner nächsten Verlängerung.</string>
+    <!-- Ein Monatspreis: „5,00 CA$ / Monat“. -->
+    <string name="donate_per_month">%1$s / Monat</string>
+    <!-- Der Preis des bereits gewählten Plans, markiert: „✓ 5,00 CA$ / Monat“. -->
+    <string name="donate_plan_current">✓ %1$s</string>
+
+    <!-- Die Karte, die monatliche Unterstützer sehen, mit dem Preis des Plans, wenn dieses Gerät ihn
+         gekauft hat. -->
+    <string name="donate_supporter_title">Deine monatliche Unterstützung</string>
+    <string name="donate_monthly_active">Du unterstützt Trivia jeden Monat. Danke.</string>
+    <string name="donate_supporter_plan">Aktueller Plan: %1$s</string>
+    <string name="donate_supporter_plan_unknown">Dein Plan verlängert sich jeden Monat über Google Play.</string>
+    <string name="donate_manage">In Google Play verwalten oder kündigen →</string>
+    <!-- Unter dem QR-Code der Abo-Seite von Google Play, die ein Fernseher vielleicht nicht selbst öffnet. -->
+    <string name="donate_manage_hint">Öffne in Google Play dein Profil, dann Zahlungen und Abos. Oder scanne den Code mit deinem Handy.</string>
+
+    <!-- Die Statuszeile über den Trinkgeldern: während Google Play gefragt wird, wenn es nicht erreichbar
+         ist, und was es zu einem Kauf geantwortet hat. -->
+    <string name="donate_loading">Verbindung zu Google Play…</string>
+    <string name="donate_unavailable">Die Abrechnung über Google Play ist auf diesem Gerät gerade nicht verfügbar.</string>
+    <string name="donate_pending">Deine Zahlung steht noch aus. Google Play schließt sie ab, und Trivia bedankt sich dann.</string>
+    <!-- Die einzigen beiden Strings der App mit einem Ausrufezeichen. -->
+    <string name="donate_thanks_tip">Danke für das Trinkgeld!</string>
+    <string name="donate_thanks_monthly">Danke, dass du Trivia jeden Monat unterstützt!</string>
+    <string name="donate_error">Google Play konnte das nicht abschließen. Es wurde nichts abgebucht.</string>
+    <!-- Nach einem Kauf, den Google Play abgelehnt hat: donate_error, dann dies; %1$d ist der Antwortcode
+         von Google Play. -->
+    <string name="donate_error_code">Google Play konnte das nicht abschließen. Es wurde nichts abgebucht. (Antwortcode von Google Play: %1$d)</string>
+</resources>
