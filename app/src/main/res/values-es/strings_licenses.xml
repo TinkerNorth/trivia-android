@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Licencias de código abierto (activity_licenses.xml, titulada licenses_title): lo que la app trae
+         consigo y luego las bibliotecas con las que está hecha, cada una con su licencia por su nombre y
+         la dirección web de la licencia como texto simple. Elegir un crédito abre su licencia, como un
+         texto que trae la app o como la página web de la licencia (en un televisor, primero su código
+         QR). Los encabezados de sección son antetítulos, escritos en mayúsculas. -->
+    <string name="licenses_section_media">MULTIMEDIA Y MODELOS INCLUIDOS</string>
+    <string name="licenses_section_libraries">BIBLIOTECAS</string>
+
+    <!-- Las tipografías de los textos de la app; sus nombres no se traducen. -->
+    <string name="licenses_font_about">Tipografía</string>
+    <!-- La música que suena cuando un paquete no trae la suya; la línea debajo es
+         player_bundled_music_credit. -->
+    <string name="licenses_music">Música predeterminada</string>
+    <string name="licenses_model">Modelo de segmentación de selfies</string>
+    <string name="licenses_model_about">MediaPipe Selfie Segmentation de Google, que recorta los retratos en el propio dispositivo.</string>
+    <string name="licenses_litert_notices">Avisos de terceros de LiteRT</string>
+    <string name="licenses_litert_notices_about">Los avisos del código abierto incluido en LiteRT, el entorno de ejecución que ejecuta el modelo en el dispositivo.</string>
+</resources>

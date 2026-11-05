@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Textos de apoyo de la versión de GitHub, donde las propinas y los patrocinios mensuales pasan
+         por GitHub Sponsors, Ko-fi y Buy Me a Coffee. Los textos que comparten las dos versiones están
+         en src/main. -->
+    <!-- La línea del recordatorio bajo su titular («Trivia es gratis y de código abierto.»). -->
+    <string name="donate_bar_ask">Deja una propina para que siga así →</string>
+    <string name="donate_lead">Trivia es gratis, de código abierto, sin anuncios y sin analíticas. Sin funciones de pago, sin upselling y sin planes de nada de eso. Las propinas y los patrocinios son lo que la mantienen así.</string>
+    <!-- Bajo Apoyar Trivia en la sección ACERCA DE de Ajustes. -->
+    <string name="settings_support_body">Deja una propina a través de GitHub Sponsors, Ko-fi o Buy Me a Coffee.</string>
+
+    <!-- En un televisor, junto al código QR de la página de tinkernorth.com que reúne todas las formas
+         de dejar una propina; después va la dirección corta de la página. -->
+    <string name="donate_page_title">Todas las formas de dejar una propina, en una sola página</string>
+    <!-- La forma recomendada, primero: %1$s es GitHub Sponsors. -->
+    <string name="donate_cta_recommended">Patrocínanos en %1$s (recomendado)</string>
+
+    <!-- Una tarjeta por cada forma de dejar una propina: su nombre, una insignia en la recomendada, qué
+         es, cada cuánto recibe una propina y con qué se paga, y luego el enlace. Los antetítulos y la
+         insignia se escriben en mayúsculas. -->
+    <string name="donate_badge_recommended">RECOMENDADO</string>
+    <string name="donate_meta_cadence">FRECUENCIA</string>
+    <string name="donate_meta_pays_with">FORMAS DE PAGO</string>
+    <!-- %1$s: el nombre de la forma, como Ko-fi. -->
+    <string name="donate_visit">Abrir %1$s →</string>
+    <string name="donate_cadence_recurring">Recurrente</string>
+    <string name="donate_cadence_one_time">Una vez</string>
+    <string name="donate_cadence_either">Ambas</string>
+    <string name="donate_tier_sponsors_blurb">Patrocinio mensual, procesado por GitHub. Comisiones mínimas, sin recorte de la plataforma. La forma más estable de apoyar a Trivia mes a mes, y la única que GitHub iguala dólar a dólar a través del GitHub Sponsors Matching Fund cuando se cumplen los requisitos.</string>
+    <string name="donate_tier_sponsors_currencies">Tarjeta, PayPal, crédito de GitHub</string>
+    <string name="donate_tier_kofi_blurb">Bote de propinas. Invítanos a un café, sin necesidad de cuenta. Ko-fi no se lleva nada de las propinas únicas, así que cada dólar llega al proyecto.</string>
+    <string name="donate_tier_kofi_currencies">Tarjeta, Apple Pay, Google Pay, PayPal</string>
+    <string name="donate_tier_bmac_blurb">Un regalo rápido y único o una membresía mensual. Tarjeta, Apple Pay o Google Pay. Ideal si no tienes cuenta de GitHub.</string>
+    <string name="donate_tier_bmac_currencies">Tarjeta, Apple Pay, Google Pay</string>
+</resources>

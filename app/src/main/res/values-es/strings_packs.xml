@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Lista de paquetes (activity_pack_list.xml). -->
+    <string name="packs_title">Elige un paquete de trivia</string>
+    <string name="packs_loading">Cargando los paquetes…</string>
+    <!-- Sobre la lista cuando el servidor falló y la lista es la última que Trivia pudo leer de él, así
+         que puede estar desactualizada. -->
+    <string name="packs_stale">Mostrando la última lista que pudimos cargar</string>
+
+    <!-- La tarjeta de un paquete (item_pack.xml). Su línea de detalles dice «Desde 6 años · 12
+         preguntas · Francés»: el público tal como lo escribe el servidor, cuántas preguntas tiene el
+         paquete y su idioma cuando no es el idioma en que se muestra Trivia, cada dato solo si el
+         servidor lo indica. -->
+    <plurals name="packs_questions">
+        <item quantity="one">%1$d pregunta</item>
+        <item quantity="many">%1$d preguntas</item>
+        <item quantity="other">%1$d preguntas</item>
+    </plurals>
+    <!-- En la tarjeta de un paquete que esta versión de Trivia no puede reproducir. -->
+    <string name="packs_needs_newer_app">Requiere una versión más reciente de Trivia</string>
+
+    <!-- Cuando la lista no se puede cargar: el título y luego el motivo. -->
+    <string name="packs_failed_title">No se pudieron cargar los paquetes</string>
+    <string name="packs_failed_no_trivia">No hay ninguna trivia en esta dirección.</string>
+    <string name="packs_failed_access_refused">El servidor denegó el acceso.</string>
+    <string name="packs_failed_unreachable">No se pudo conectar con el servidor. Revisa la conexión y vuelve a intentarlo.</string>
+    <string name="packs_failed_insecure">No se pudo establecer una conexión segura con el servidor.</string>
+    <string name="packs_failed_needs_newer_app">Este servidor requiere una versión más reciente de Trivia.</string>
+    <string name="packs_failed_not_a_catalog">El servidor envió una lista de paquetes que Trivia no pudo leer.</string>
+    <string name="packs_failed_local_network">Trivia necesita permiso para acceder a los dispositivos de tu red local. Permítelo en los ajustes del sistema y vuelve a intentarlo.</string>
+    <string name="packs_failed_unexpected">El servidor envió algo que Trivia no esperaba.</string>
+
+    <!-- Cuando el servidor no ofrece ningún paquete. -->
+    <string name="packs_empty_title">Aún no hay paquetes</string>
+    <string name="packs_empty_message">Este servidor no ofrece ningún paquete de trivia. Puedes elegir otro servidor en Ajustes.</string>
+
+    <!-- Se pregunta cuando se elige un paquete mientras otra trivia está guardada para después; %1$s es
+         el paquete de esa trivia. El paquete nuevo empieza solo cuando está listo, así que la trivia
+         guardada se conserva si falla. -->
+    <string name="packs_replace_title">¿Reemplazar la trivia en curso?</string>
+    <string name="packs_replace_message">Perderás tu progreso en %1$s.</string>
+    <string name="action_replace">Reemplazar</string>
+    <string name="action_keep_it">Conservarla</string>
+
+    <!-- Botones de la lista de paquetes, bajo el motivo por el que la lista no se puede mostrar
+         (Reintentar es action_retry). -->
+    <string name="action_use_default_server">Usar el servidor predeterminado</string>
+    <string name="action_open_settings">Abrir Ajustes</string>
+</resources>

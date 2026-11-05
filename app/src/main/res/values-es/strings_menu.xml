@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Menú principal (activity_main.xml). Reanudar, Reiniciar y Detener la trivia solo aparecen
+         mientras hay una trivia guardada para después. Reiniciar está junto a Reanudar, así que es
+         corto. -->
+    <string name="menu_resume">Reanudar</string>
+    <string name="menu_start_over">Reiniciar</string>
+    <string name="menu_start_new">Empezar una trivia nueva</string>
+    <string name="menu_stop">Detener la trivia</string>
+    <string name="menu_settings">Ajustes</string>
+    <string name="menu_support">Apoyar</string>
+
+    <!-- La línea bajo Reanudar, donde está la trivia guardada: «Noche de cine · Pregunta 12 de 60 · En
+         pausa», con «Respuesta» tras la pregunta mientras se ve su diapositiva de respuesta. Una trivia
+         que aún no empezó dice «Noche de cine · Lista para empezar», y una que llegó al final, «Noche
+         de cine · Terminada». Las palabras de la posición y de «Lista para empezar» van unidas con
+         espacios de no separación (\u00A0), para que una línea que se parte nunca divida ninguna de
+         las dos frases. -->
+    <string name="menu_resume_position">Pregunta\u00A0%1$d\u00A0de\u00A0%2$d</string>
+    <string name="menu_resume_answer">Respuesta</string>
+    <string name="menu_resume_paused">En pausa</string>
+    <string name="menu_resume_ready">Lista\u00A0para\u00A0empezar</string>
+    <string name="menu_resume_finished">Terminada</string>
+
+    <!-- Se pregunta antes de Reiniciar; %1$s es el paquete de la trivia guardada. Sus botones son
+         Empezar de nuevo y Cancelar, que tiene el foco. -->
+    <string name="menu_start_over_title">¿Empezar de nuevo?</string>
+    <string name="menu_start_over_message">%1$s vuelve a la primera pregunta.</string>
+
+    <!-- Se pregunta antes de Detener la trivia. Sus botones son Detener y Cancelar, que tiene el foco. -->
+    <string name="menu_stop_title">¿Detener la trivia?</string>
+    <string name="menu_stop_message">Perderás tu progreso.</string>
+</resources>
