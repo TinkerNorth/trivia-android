@@ -251,12 +251,14 @@ that build at all.
 | `INTERNET` | Downloading the list of packs, the packs and their pictures, fonts and music from the trivia server; sending crash reports and session records while they are on; the GitHub build's update check. | Install time (a normal permission). |
 | `ACCESS_NETWORK_STATE` | Knowing whether the device is online: the GitHub build's update check asks GitHub only then. The Firebase SDKs read it too, for the type of network connection in a session record (section 2.3). | Install time. |
 | `ACCESS_LOCAL_NETWORK` | Reaching a trivia server on your local network (a private or link-local address, or a `.local` name), which Android 17 and newer allow only with this permission. | At run time, on Android 17 and newer, and only when the server you set is on your local network: when its pack list loads or you check the connection. Declining leaves servers on the internet working. |
-| `WAKE_LOCK` | Declared by Media3, the library that plays the music. Trivia does not use it: it keeps the screen on during a trivia with a window flag, which needs no permission. | Install time. |
 | `com.tinkernorth.trivia.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION` | Added by the AndroidX Core library: a permission only apps signed like Trivia can hold, which keeps the app's internal broadcasts to itself. It is not something the app asks you for. | Install time. |
 | `com.android.vending.BILLING` (Google Play build only) | Leaving a tip through Google Play (section 2.4). | Install time. |
 
 We do **not** request: location, contacts, camera, microphone, calendar,
-SMS, call log, photos or files, the advertising ID, or device admin.
+SMS, call log, photos or files, the advertising ID, device admin, or
+`WAKE_LOCK`. Media3, the library that plays the music, declares
+`WAKE_LOCK`, and the app removes it: the screen stays on during a trivia
+through a window flag, which needs no permission.
 
 ---
 

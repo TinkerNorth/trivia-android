@@ -11,7 +11,6 @@ gives the same facts to users.
 | `INTERNET` | Yes | Yes | The app |
 | `ACCESS_NETWORK_STATE` | Yes | Yes | The app |
 | `ACCESS_LOCAL_NETWORK` | Yes | Yes | The app |
-| `WAKE_LOCK` | Yes | Yes | Media3 ExoPlayer |
 | `com.tinkernorth.trivia.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION` | Yes | Yes | AndroidX Core |
 | `com.android.vending.BILLING` | No | Yes | Google Play Billing Library |
 
@@ -56,16 +55,6 @@ triggers it, and neither does a server on the device itself. Declining
 leaves every server on the internet working; the pack list then says
 that Trivia needs the permission to reach devices on the local network.
 
-## WAKE_LOCK
-
-**Why it is declared:** Media3 ExoPlayer, the library that plays the
-music, declares it for players that hold a wake lock while they play.
-Trivia never asks it to (no wake mode) and takes no wake lock of its own.
-While a pack is being prepared or played, the player screen keeps the
-display on with a window flag (`FLAG_KEEP_SCREEN_ON`), which needs no
-permission; on the ready card, paused or finished, the screen may sleep.
-A normal permission, granted at install.
-
 ## com.tinkernorth.trivia.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION
 
 **Why it is declared:** AndroidX Core adds it to every app that uses the
@@ -102,6 +91,13 @@ requires none, so that one build installs on TVs, phones and tablets:
 - Camera, microphone, contacts, calendar, SMS, call log, photos, media or
   files.
 - Notifications (`POST_NOTIFICATIONS`): the app shows none.
+- `WAKE_LOCK`. Media3 ExoPlayer, the library that plays the music,
+  declares it for players that hold a wake lock while they play. Trivia
+  never asks it to (no wake mode) and takes no wake lock of its own, so
+  its manifest removes it (`tools:node="remove"`). While a pack is being
+  prepared or played, the player screen keeps the display on with a
+  window flag (`FLAG_KEEP_SCREEN_ON`), which needs no permission; on the
+  ready card, paused or finished, the screen may sleep.
 - Foreground services. LiteRT's manifest asks for `FOREGROUND_SERVICE`
   and `FOREGROUND_SERVICE_DATA_SYNC` to download models through Google
   Play; Trivia's model ships inside the app, so its manifest removes both

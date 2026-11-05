@@ -14,6 +14,10 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" tools:node="remove" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" tools:node="remove" />
 
+    <!-- Media3 ExoPlayer asks for this to hold a wake lock while it plays, which it does only in a wake
+         mode the app never sets: the player screen keeps the display on with a window flag instead. -->
+    <uses-permission android:name="android.permission.WAKE_LOCK" tools:node="remove" />
+
     <!-- One APK for TVs, phones and tablets: a TV has no touchscreen and a phone has no
          leanback launcher, so neither is required. -->
     <uses-feature android:name="android.software.leanback" android:required="false" />

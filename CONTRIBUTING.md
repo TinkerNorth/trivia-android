@@ -450,6 +450,10 @@ clean checkout before and after it and compare the two:
   `app/src/main/assets/licenses/litert/THIRD_PARTY_NOTICE.txt` (with LF
   line endings), and run the instrumented segmentation test on a device
   from a minified build.
+- A Media3 bump: check that the merged manifest still has no `WAKE_LOCK`
+  (`app/src/main/AndroidManifest.xml` removes the one ExoPlayer asks for)
+  and that nothing gives the player a wake mode, which would need it; the
+  player screen keeps the display on with a window flag instead.
 - Firebase Analytics stays out of the app: it would add the advertising
   ID permission and analytics that [`PRIVACY.md`](PRIVACY.md) says the
   app does not have.
