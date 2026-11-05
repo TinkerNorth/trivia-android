@@ -6,6 +6,8 @@
          is ever named here. -->
     <!-- The support reminder's line under its headline ("Trivia is free and open source."). -->
     <string name="donate_bar_ask">Tip through Google Play to keep it that way →</string>
+    <!-- Under Support in Settings' ABOUT. -->
+    <string name="settings_support_body">Tip the developer through Google Play, once or monthly.</string>
     <string name="donate_lead">Trivia is free, open source, ad-free, and analytics-free. No paywalled features, no upsells, and no plans for any of that. Tips are what keep it true.</string>
 
     <!-- The one-time tips: a card titled donate_tip_title over a row of prices from Google Play. -->

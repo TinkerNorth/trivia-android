@@ -59,6 +59,14 @@ class PaymentRailGuardTest {
     }
 
     @Test
+    fun `the rule finds every way the GitHub build offers, so it is the rule that would catch one`() {
+        val github = File(moduleDir, "src/github/res/values/strings_donate.xml").readText()
+
+        OTHER_WAYS_TO_PAY.forEach { assertTrue(it, github.contains(it)) }
+        assertTrue(namesAnotherWayToPay(github))
+    }
+
+    @Test
     fun `nothing the Play build ships names another way to pay`() {
         val offenders = sweptFiles().filter { namesAnotherWayToPay(it.readText()) }.map(::relative)
 

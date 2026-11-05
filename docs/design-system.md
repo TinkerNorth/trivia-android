@@ -449,7 +449,7 @@ list is what keeps them working.
 |---|---|---|---|---|
 | `Widget.Trivia.Button` | `themes.xml` | `Widget.Material3.Button` | pill, `Button` type, sentence case, `button_min_height`, `button_padding_horizontal`, no insets; colours from Material's selectors over the pinned accent | every filled button (the `materialButtonStyle` default) |
 | `Widget.Trivia.Button.Outlined` | `themes.xml` | `Widget.Material3.Button.OutlinedButton` | the same, with Material's outline and accent text | secondary actions (`materialButtonOutlinedStyle`) |
-| `Widget.Trivia.Button.Support` | `themes.xml` | `Widget.Trivia.Button` | `colorSupportFill` with `colorOnSupport` text (4.55:1) | the support reminder's Support |
+| `Widget.Trivia.Button.Support` | `themes.xml` | `Widget.Trivia.Button` | `colorSupportFill` with `colorOnSupport` text (4.55:1) | the support reminder's Support, the GitHub build's main Support button |
 | `Widget.Trivia.Button.Dialog`, `Widget.Trivia.Button.Outlined.Dialog` | `themes.xml` | the two above | start and top margins, so adjacent pills never touch, side by side or stacked (a three-button bar stacks on a TV) | the dialog button bar |
 | `Widget.Trivia.Card` | `styles_widgets.xml` | `Widget.Material3.CardView.Outlined` | the card surface, a 2dp `card_trivia_stroke` hairline, no elevation | every `MaterialCardView` (`materialCardViewStyle`) |
 | `Widget.Trivia.Card.Padded` | `styles_widgets.xml` | `Widget.Trivia.Card` | content padding | a card that holds what the viewer picks (a Settings row of chips) |
@@ -534,6 +534,18 @@ cards.
 `Label.Support` eyebrow, the `Headline`, the lead), `donate_why.xml` (a
 red dot and a paragraph per reason) and the thanks. Each build's
 `strings_donate.xml` holds the words that differ, the lead among them.
+
+**GitHub.** The recommended way, GitHub Sponsors, as the main button
+(`Button.Support` with the heart), then a focusable card per way
+(`donate_rail_card.xml`: the name in `Title.Support`, a RECOMMENDED badge
+outlined in the support red on the first, the blurb, CADENCE and PAYS
+WITH, and "Open … →"), each opened through `openLink`. On a phone
+everything is one column under the hero. On a TV
+(`layout-television/activity_donate.xml`) the left column starts with
+the QR code of tinkernorth.com/donate (`qr_code_size`) beside "Every way
+to leave a tip, on one page" and the page's short address, with the main
+button under them holding the first focus, then the cards; the right
+column is the same card of text as the Google Play build's.
 
 **Google Play.** A status line, the one-time tips and the monthly plans
 as outlined pill buttons in `Title.Support` cards (the plan already
@@ -782,6 +794,7 @@ signals a selected state), it must be revisited.
 | Concern | File |
 |---|---|
 | Support screen, both builds | `app/src/main/res/layout/donate_hero.xml`, `donate_why.xml`, `drawable/ic_heart.xml`, `bg_support_badge.xml`, `bg_support_dot.xml`, `values/strings_donate.xml`; each build's `activity_donate.xml` and `strings_donate.xml` |
+| Support screen, GitHub | `app/src/github/res/layout/activity_donate.xml`, `layout-television/activity_donate.xml`, `donate_rail_card.xml`, `drawable/bg_recommended_badge.xml` |
 | Support screen, Google Play | `app/src/play/res/layout/activity_donate.xml`, `layout-television/activity_donate.xml`, `donate_supporter_card.xml`, `donate_tier_button.xml`, `donate_tier_button_current.xml` |
 | Status lines | `ui/common/StatusLine.kt` (`StatusLine`, `StatusTone`, `statusColorOf`) |
 | Colour primitives | `app/src/main/res/values/colors_primitives.xml` |

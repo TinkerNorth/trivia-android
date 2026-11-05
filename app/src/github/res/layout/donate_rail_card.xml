@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    One way to leave a tip in the GitHub build: its name (with a RECOMMENDED badge on the first),
+    what it is, how often it takes a tip and what it takes payment with, then the link. The whole
+    card is the link (DonateActivity opens it, as a QR code first on a TV).
+-->
+<com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    style="@style/Widget.Trivia.Card.Focusable"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:clickable="true"
+    android:focusable="true">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:baselineAligned="false"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <TextView
+                android:id="@+id/donateRailTitle"
+                style="@style/TextAppearance.Trivia.Title.Support"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                tools:text="GitHub Sponsors" />
+
+            <TextView
+                android:id="@+id/donateRailBadge"
+                style="@style/TextAppearance.Trivia.Label.Support"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="@dimen/spacing_md"
+                android:background="@drawable/bg_recommended_badge"
+                android:paddingHorizontal="@dimen/spacing_md"
+                android:paddingVertical="@dimen/spacing_xs"
+                android:text="@string/donate_badge_recommended"
+                android:visibility="gone"
+                tools:visibility="visible" />
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/donateRailBlurb"
+            style="@style/TextAppearance.Trivia.Body"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/spacing_xs"
+            tools:text="Monthly sponsorship, processed by GitHub. Lowest fees, no platform cut." />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/spacing_3xl"
+            android:baselineAligned="false"
+            android:orientation="horizontal">
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    style="@style/TextAppearance.Trivia.Label"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/donate_meta_cadence" />
+
+                <TextView
+                    android:id="@+id/donateRailCadenceValue"
+                    style="@style/TextAppearance.Trivia.Body"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    tools:text="Recurring" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="@dimen/spacing_md"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    style="@style/TextAppearance.Trivia.Label"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/donate_meta_pays_with" />
+
+                <TextView
+                    android:id="@+id/donateRailPaysValue"
+                    style="@style/TextAppearance.Trivia.Body"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    tools:text="Card, PayPal, GitHub credit" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/donateRailVisit"
+            style="@style/TextAppearance.Trivia.Body.Support"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/spacing_md"
+            tools:text="Open GitHub Sponsors →" />
+    </LinearLayout>
+</com.google.android.material.card.MaterialCardView>

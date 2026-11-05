@@ -32,6 +32,16 @@ class QrCodeTest {
         assertTrue(addresses.toString(), PRIVACY in addresses)
         assertTrue(addresses.toString(), SOURCE in addresses)
         assertTrue(addresses.toString(), "https://www.apache.org/licenses/LICENSE-2.0.txt" in addresses)
+        SUPPORT_PAGES.forEach { assertTrue(addresses.toString(), it in addresses) }
+    }
+
+    @Test
+    fun `Google Play's page for this app's monthly plan reads back from its QR code`() {
+        val template = urlStrings(File(appModuleDir(), "src/play/res/values/strings_donate.xml")).single()
+        val page = String.format(template, "supporter_monthly", "com.tinkernorth.trivia")
+
+        assertEquals("https://play.google.com/store/account/subscriptions?sku=supporter_monthly&package=com.tinkernorth.trivia", page)
+        MODULE_SIZES_PX.forEach { modulePx -> assertEquals("$page at $modulePx px", page, detect(qrModulesOf(page), modulePx)) }
     }
 
     @Test
@@ -140,6 +150,15 @@ class QrCodeTest {
     private companion object {
         const val PRIVACY = "https://trivia.tinkernorth.com/privacy/"
         const val SOURCE = "https://github.com/TinkerNorth/trivia-android"
+
+        // The GitHub build's ways to leave a tip and the page that lists them, which a TV shows as codes.
+        val SUPPORT_PAGES =
+            listOf(
+                "https://tinkernorth.com/donate",
+                "https://github.com/sponsors/TinkerNorth",
+                "https://ko-fi.com/tinkernorth",
+                "https://buymeacoffee.com/tinkernorth",
+            )
 
         // From a phone's 200dp code (about 5 px a module) to a 4K TV's (about 16).
         val MODULE_SIZES_PX = listOf(4, 6, 10, 16)

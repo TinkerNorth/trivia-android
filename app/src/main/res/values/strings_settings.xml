@@ -58,12 +58,12 @@
     <!-- UPDATES: the GitHub build's update check, shown only on builds that check for updates. -->
     <string name="settings_section_updates">UPDATES</string>
 
-    <!-- ABOUT. Support opens the Support screen; Privacy policy and Source code show the page's
-         short address under their title and open it (as a QR code first on a TV); Open source
-         licences opens the credits (titled licenses_title). -->
+    <!-- ABOUT. Support opens the Support screen, with a line under it in each build's
+         strings_donate.xml (settings_support_body) on how that build takes a tip; Privacy policy
+         and Source code show the page's short address under their title and open it (as a QR code
+         first on a TV); Open source licences opens the credits (titled licenses_title). -->
     <string name="settings_section_about">ABOUT</string>
     <string name="settings_support_title">Support Trivia</string>
-    <string name="settings_support_body">Leave a tip to help keep Trivia free and its server running.</string>
     <string name="settings_privacy_policy">Privacy policy</string>
     <string name="settings_source_code">Source code</string>
     <string name="settings_licenses_body">Credits for the libraries, fonts, music and model Trivia is built with.</string>

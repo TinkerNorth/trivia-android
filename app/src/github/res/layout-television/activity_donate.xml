@@ -1,0 +1,170 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Support (GitHub releases) on a TV: two columns under the title, so nothing sits out of the
+    remote's reach. On the left, the page that lists every way to leave a tip,
+    tinkernorth.com/donate, as a QR code with its short address, then the recommended way as the
+    main button, which has the focus, and a card for each way; each opens as its own QR code first,
+    since most TVs have no browser. On the right, why support matters (donate_hero, donate_why and
+    the thanks) in a card that takes the focus, and scrolls with the remote, only while its text
+    runs past the screen (scrollsTextWithDpad). The left column pads its edges and leaves them
+    unclipped, so a focused card can grow.
+-->
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <com.google.android.material.appbar.MaterialToolbar
+        android:id="@+id/toolbar"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
+        app:title="@string/donate_title" />
+
+    <androidx.core.widget.NestedScrollView
+        android:id="@+id/donateWays"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toStartOf="@id/donateStoryPanel"
+        app:layout_constraintHorizontal_weight="1"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/toolbar">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:clipChildren="false"
+            android:clipToPadding="false"
+            android:orientation="vertical"
+            android:paddingHorizontal="@dimen/spacing_3xl"
+            android:paddingVertical="@dimen/spacing_md">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:baselineAligned="false"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <com.tinkernorth.trivia.ui.common.QrCodeView
+                    android:id="@+id/donatePageQr"
+                    android:layout_width="@dimen/qr_code_size"
+                    android:layout_height="@dimen/qr_code_size"
+                    android:importantForAccessibility="no" />
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="@dimen/spacing_6xl"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        style="@style/TextAppearance.Trivia.Title"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="@string/donate_page_title" />
+
+                    <TextView
+                        android:id="@+id/donatePageUrl"
+                        style="@style/TextAppearance.Trivia.Body.Mono"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/spacing_xs"
+                        tools:text="tinkernorth.com/donate" />
+
+                    <TextView
+                        style="@style/TextAppearance.Trivia.Body"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/spacing_xs"
+                        android:text="@string/qr_hint" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <Button
+                android:id="@+id/btnDonateCta"
+                style="@style/Widget.Trivia.Button.Support"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/spacing_3xl"
+                android:focusedByDefault="true"
+                app:icon="@drawable/ic_heart"
+                app:iconGravity="textStart"
+                tools:targetApi="26"
+                tools:text="Sponsor on GitHub Sponsors (recommended)" />
+
+            <include
+                android:id="@+id/railSponsors"
+                layout="@layout/donate_rail_card"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/donate_section_gap" />
+
+            <include
+                android:id="@+id/railKofi"
+                layout="@layout/donate_rail_card"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/donate_card_gap" />
+
+            <include
+                android:id="@+id/railBmac"
+                layout="@layout/donate_rail_card"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/donate_card_gap" />
+        </LinearLayout>
+    </androidx.core.widget.NestedScrollView>
+
+    <com.google.android.material.card.MaterialCardView
+        android:id="@+id/donateStoryPanel"
+        style="@style/Widget.Trivia.Card"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:layout_marginStart="@dimen/donate_column_gap"
+        android:layout_marginVertical="@dimen/spacing_md"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintHorizontal_weight="1"
+        app:layout_constraintStart_toEndOf="@id/donateWays"
+        app:layout_constraintTop_toBottomOf="@id/toolbar">
+
+        <androidx.core.widget.NestedScrollView
+            android:id="@+id/donateStory"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:paddingHorizontal="@dimen/card_padding_horizontal"
+                android:paddingVertical="@dimen/card_padding_vertical">
+
+                <include
+                    layout="@layout/donate_hero"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content" />
+
+                <include
+                    layout="@layout/donate_why"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/donate_section_gap" />
+
+                <TextView
+                    style="@style/TextAppearance.Trivia.Body"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/donate_section_gap"
+                    android:gravity="center"
+                    android:text="@string/donate_thanks" />
+            </LinearLayout>
+        </androidx.core.widget.NestedScrollView>
+    </com.google.android.material.card.MaterialCardView>
+</androidx.constraintlayout.widget.ConstraintLayout>

@@ -246,6 +246,12 @@ backup and device transfer.
   since Play reports only the product, and publishes whether a plan is
   active. `DonateViewModel` keeps what Play last said about a purchase,
   and `donateStatusOf` says it on the screen's status line.
+- The GitHub build (`src/github`) lists Dish's three ways to leave a tip,
+  GitHub Sponsors (recommended, and the main button), Ko-fi and Buy Me a
+  Coffee, each opened through `openLink`: a QR code first on a TV, the
+  browser on a phone. On a TV the page that lists them all,
+  tinkernorth.com/donate, stands at the top as a QR code beside the main
+  button, which has the focus.
 - The support reminder is Dish's pill as a row with two buttons, Not now
   and Support (`view_donate_pill.xml`, drawn by `DonatePill`). Dish's
   rule decides whether it shows (`donatePillShown`): always, unless the
@@ -314,6 +320,10 @@ backup and device transfer.
   from the preferences on each screen's creation; Trivia's menu follows
   `SupporterStatus` and `DonatePillStore` as flows, so the row also goes
   the moment a plan is bought.
+- Dish's GitHub build opens each way to leave a tip in the browser, and has
+  no QR code. Most TVs have no browser, so on a TV Trivia's shows the page
+  that lists every way as a QR code with its short address, and each way
+  opens as its own QR code first.
 - Dish's Support screen is one scrolling column. On a TV Trivia's has two:
   the ways to leave a tip, focused on the first, beside why support
   matters in a card the remote scrolls, so no text sits where the remote

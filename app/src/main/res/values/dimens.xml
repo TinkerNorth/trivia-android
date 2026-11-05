@@ -8,7 +8,7 @@
     tokens a ten-foot screen needs larger (the type scale) or different (the overscan-safe
     margins), under the same names, so no layout or style knows which one it got.
 -->
-<resources xmlns:tools="http://schemas.android.com/tools">
+<resources>
     <!-- ============================================================
          SPACING (T-shirt scale for margins, gaps, and generic padding)
          ============================================================ -->
@@ -100,9 +100,7 @@
          it, the smaller badge beside a supporter's plan, the dot in front
          of each reason, the room between the screen's parts and between
          its cards, and on a TV between its two columns. The support
-         reminder takes the smaller badge and its heart. Only the Google
-         Play build's screen uses the two gaps so far: the GitHub build's
-         screen is on its way, and the ignores go with it.
+         reminder takes the smaller badge and its heart.
          ============================================================ -->
     <dimen name="donate_hero_badge_size">@dimen/size_72</dimen>
     <dimen name="donate_hero_heart_size">@dimen/size_40</dimen>
@@ -110,8 +108,8 @@
     <dimen name="donate_heart_size">@dimen/size_24</dimen>
     <dimen name="donate_why_dot_size">@dimen/size_8</dimen>
     <dimen name="donate_section_gap">@dimen/size_24</dimen>
-    <dimen name="donate_card_gap" tools:ignore="UnusedResources">@dimen/size_12</dimen>
-    <dimen name="donate_column_gap" tools:ignore="UnusedResources">@dimen/size_24</dimen>
+    <dimen name="donate_card_gap">@dimen/size_12</dimen>
+    <dimen name="donate_column_gap">@dimen/size_24</dimen>
 
     <!-- ============================================================
          DIALOG CONTENT: a dialog's own view (the server dialog's address

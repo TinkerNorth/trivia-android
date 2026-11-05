@@ -33,7 +33,7 @@
     Every style has parent="" so its attribute list is fully enumerated here: no surprise
     inheritance from Material or AppCompat text-appearance defaults.
 -->
-<resources xmlns:tools="http://schemas.android.com/tools">
+<resources>
 
     <!-- ============================================================
          DISPLAY: the product title on the main menu, the largest type in
@@ -74,10 +74,8 @@
     </style>
 
     <!-- TITLE.SUPPORT: a title on the Support screen (a way to leave a tip, a card about the
-         monthly plan), in the support red that reads at this size (colorSupportText). The Google
-         Play build's screen is its only user until the GitHub build's lists its ways to leave a
-         tip, and the ignore goes then. -->
-    <style name="TextAppearance.Trivia.Title.Support" parent="" tools:ignore="UnusedResources">
+         monthly plan), in the support red that reads at this size (colorSupportText). -->
+    <style name="TextAppearance.Trivia.Title.Support" parent="">
         <item name="android:textSize">@dimen/text_title</item>
         <item name="android:textColor">@color/colorSupportText</item>
         <item name="android:fontFamily">@font/inter_medium</item>

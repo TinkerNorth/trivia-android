@@ -5,4 +5,40 @@
     <!-- The support reminder's line under its headline ("Trivia is free and open source."). -->
     <string name="donate_bar_ask">Leave a tip to keep it that way →</string>
     <string name="donate_lead">Trivia is free, open source, ad-free, and analytics-free. No paywalled features, no upsells, and no plans for any of that. Tips and sponsorships are what keep it true.</string>
+    <!-- Under Support in Settings' ABOUT. -->
+    <string name="settings_support_body">Leave a tip through GitHub Sponsors, Ko-fi or Buy Me a Coffee.</string>
+
+    <!-- On a TV, beside the QR code of the page on tinkernorth.com that lists every way to leave a
+         tip; the page's short address follows it. -->
+    <string name="donate_page_title">Every way to leave a tip, on one page</string>
+    <!-- The recommended way, first: %1$s is GitHub Sponsors. -->
+    <string name="donate_cta_recommended">Sponsor on %1$s (recommended)</string>
+
+    <!-- A card for each way to leave a tip: its name, a badge on the recommended one, what it is,
+         how often it takes a tip and what it takes payment with, then the link. Eyebrows and the
+         badge are written in capitals. -->
+    <string name="donate_badge_recommended">RECOMMENDED</string>
+    <string name="donate_meta_cadence">CADENCE</string>
+    <string name="donate_meta_pays_with">PAYS WITH</string>
+    <!-- %1$s: the way's name, such as Ko-fi. -->
+    <string name="donate_visit">Open %1$s →</string>
+    <string name="donate_cadence_recurring">Recurring</string>
+    <string name="donate_cadence_one_time">One-time</string>
+    <string name="donate_cadence_either">Either</string>
+    <string name="donate_rail_sponsors_name" translatable="false">GitHub Sponsors</string>
+    <string name="donate_rail_kofi_name" translatable="false">Ko-fi</string>
+    <string name="donate_rail_bmac_name" translatable="false">Buy Me a Coffee</string>
+    <string name="donate_tier_sponsors_blurb">Monthly sponsorship, processed by GitHub. Lowest fees, no platform cut. The most stable way to support Trivia month after month, and the only one that GitHub matches dollar-for-dollar through the GitHub Sponsors Matching Fund where eligible.</string>
+    <string name="donate_tier_sponsors_currencies">Card, PayPal, GitHub credit</string>
+    <string name="donate_tier_kofi_blurb">Tip jar. Buy us a coffee, no account required. Ko-fi takes no cut on one-time tips, so every dollar reaches the project.</string>
+    <string name="donate_tier_kofi_currencies">Card, Apple Pay, Google Pay, PayPal</string>
+    <string name="donate_tier_bmac_blurb">Quick one-time gift or a monthly membership. Card, Apple Pay, or Google Pay. Great if you don\'t have a GitHub account.</string>
+    <string name="donate_tier_bmac_currencies">Card, Apple Pay, Google Pay</string>
+
+    <!-- The ways to leave a tip and the page that lists them all. Not translated: each lives at one
+         address, the one tinkernorth.com lists. -->
+    <string name="url_donate_page" translatable="false">https://tinkernorth.com/donate</string>
+    <string name="url_sponsors" translatable="false">https://github.com/sponsors/TinkerNorth</string>
+    <string name="url_kofi" translatable="false">https://ko-fi.com/tinkernorth</string>
+    <string name="url_bmac" translatable="false">https://buymeacoffee.com/tinkernorth</string>
 </resources>
