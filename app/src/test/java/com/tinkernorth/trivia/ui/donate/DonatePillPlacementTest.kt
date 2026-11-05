@@ -10,9 +10,9 @@ import org.junit.Test
 import java.io.File
 
 /**
- * Where the support reminder may stand: on the main menu, between trivia, and never in the player, over a
- * trivia that plays or waits paused (Dish never attaches its pill over a running stream either). The layouts
- * that lay it out are pinned, and the player's code may not bind it.
+ * Where the support reminder may stand: on the main menu and on the end screen, between trivia, and never in
+ * the player, over a trivia that plays or waits paused (Dish never attaches its pill over a running stream
+ * either). The layouts that lay it out are pinned, and the player's code may not bind it.
  */
 class DonatePillPlacementTest {
     private val moduleDir = appModuleDir()
@@ -39,11 +39,16 @@ class DonatePillPlacementTest {
     }
 
     @Test
-    fun `the reminder stands on the main menu and nowhere else`() {
+    fun `the reminder stands on the main menu and the end screen, and nowhere else`() {
         val laidOut = layoutFiles().filter { it.readText().contains(REMINDER_LAYOUT) }.map(::relative).toSet()
 
         assertEquals(
-            setOf("src/main/res/layout/activity_main.xml", "src/main/res/layout-television/activity_main.xml"),
+            setOf(
+                "src/main/res/layout/activity_main.xml",
+                "src/main/res/layout-television/activity_main.xml",
+                "src/main/res/layout/activity_end.xml",
+                "src/main/res/layout-television/activity_end.xml",
+            ),
             laidOut,
         )
     }

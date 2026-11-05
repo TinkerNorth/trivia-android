@@ -3,7 +3,6 @@
 
 package com.tinkernorth.trivia.ui.player
 
-import com.tinkernorth.trivia.R
 import com.tinkernorth.trivia.core.model.TINKERNORTH_SLIDE_THEME
 import com.tinkernorth.trivia.core.slideshow.SlideshowState
 import com.tinkernorth.trivia.core.slideshow.questionCount
@@ -69,10 +68,6 @@ sealed interface PlayerOverlay {
         val credits: String? = null,
         val music: UiText? = null,
     ) : PlayerOverlay
-
-    data class Finished(
-        val title: UiText,
-    ) : PlayerOverlay
 }
 
 /**
@@ -107,12 +102,12 @@ private fun overlayOf(
     leavingPlayingShow: Boolean,
 ): PlayerOverlay =
     when (model.phase) {
-        SessionPhase.None, SessionPhase.Restoring, SessionPhase.Playing -> PlayerOverlay.None
+        // A finished show hands over to the end screen, which is a screen of its own.
+        SessionPhase.None, SessionPhase.Restoring, SessionPhase.Playing, SessionPhase.Finished -> PlayerOverlay.None
         SessionPhase.Preparing -> preparingOverlayOf(progress)
         SessionPhase.Failed -> model.failure?.let { PlayerOverlay.Failed(failureMessageOf(it), canRetry(it)) }
         SessionPhase.Ready -> readyOverlayOf(model)
         SessionPhase.Paused -> if (leavingPlayingShow) null else pausedOverlayOf(model, nowMs)
-        SessionPhase.Finished -> finishedOverlayOf(model)
     } ?: PlayerOverlay.None
 
 private fun preparingOverlayOf(progress: PreparationProgress): PlayerOverlay =
@@ -140,11 +135,6 @@ private fun pausedOverlayOf(
         credits = creditsOf(session.pack.credits),
         music = musicCreditOf(session.music),
     )
-}
-
-private fun finishedOverlayOf(model: SessionUiModel): PlayerOverlay? {
-    val title = model.session?.metadata?.packTitle ?: return null
-    return PlayerOverlay.Finished(UiText.Res(R.string.player_end_title, listOf(title)))
 }
 
 // The pack's credits as one paragraph, in the pack's order; none when it lists none.

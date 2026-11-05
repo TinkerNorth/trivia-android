@@ -123,7 +123,9 @@
     <string name="player_leave_title">Leave trivia?</string>
     <string name="player_leave_message">Pause it to pick up later from the main menu.</string>
 
-    <!-- Player: after the last slide (overlay_end.xml). %1$s: the pack's title. -->
+    <!-- The end screen (activity_end.xml), after the last slide. %1$s: the pack's title. Its
+         buttons are Play again and Main menu (action_play_again, action_main_menu), and it credits
+         the pack and the music under player_about_pack. -->
     <string name="player_end_title">That\'s the end of %1$s</string>
 
     <!-- Player buttons. -->

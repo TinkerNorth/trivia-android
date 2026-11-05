@@ -158,10 +158,10 @@ class PlayerUiStateTest {
     }
 
     @Test
-    fun `the end shows the end card over the background and lets the screen sleep`() {
+    fun `at the end the player shows only the background, for the end screen to take over, and lets the screen sleep`() {
         val finished = show(SlideshowPhase.Finished, index = 5, elapsedBeforeMs = 30_000)
         val state = ui(model(SessionPhase.Finished, finished, currentSlide = null))
-        assertEquals("That's the end of Movie night", (state.overlay as PlayerOverlay.Finished).title.english())
+        assertEquals(PlayerOverlay.None, state.overlay)
         assertNull(state.slide)
         assertNull(state.countdown)
         assertFalse(state.keepScreenOn)

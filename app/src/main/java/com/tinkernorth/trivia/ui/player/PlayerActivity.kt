@@ -36,7 +36,7 @@ import javax.inject.Inject
  * tap pauses or resumes. The screen stays on while the host is watching something move (getting ready,
  * the ready card, a playing show) and may sleep while the show is paused. Leaving the screen for good
  * (Home, another app, the TV turned off) pauses the show where it is; being made again for a
- * configuration change does not.
+ * configuration change does not. When the show ends, the end screen takes its place.
  */
 @AndroidEntryPoint
 class PlayerActivity : BaseImmersiveActivity() {
@@ -127,8 +127,19 @@ class PlayerActivity : BaseImmersiveActivity() {
         slides.render(state)
         overlays.render(state.overlay)
         renderLeaveDialog(state.leave)
-        // Nothing to show: stopped, or nothing was ever on.
-        if (state.phase == SessionPhase.None) finish()
+        when (state.phase) {
+            // Nothing to show: stopped, or nothing was ever on.
+            SessionPhase.None -> finish()
+            SessionPhase.Finished -> showEnd()
+            else -> Unit
+        }
+    }
+
+    // The show is over: the end screen takes the player's place, once, and the music has already stopped.
+    private fun showEnd() {
+        if (isFinishing) return
+        TriviaNavigator(this).toEnd()
+        finish()
     }
 
     private fun applyKeepScreenOn(on: Boolean) {
@@ -158,8 +169,6 @@ class PlayerActivity : BaseImmersiveActivity() {
         binding.overlayPause.btnNext.setOnClickListener { viewModel.next() }
         binding.overlayPause.btnStartOver.setOnClickListener { confirmStartOver() }
         binding.overlayPause.btnLeave.setOnClickListener { viewModel.askToLeave(fromPlaying = false) }
-        binding.overlayEnd.btnPlayAgain.setOnClickListener { viewModel.startOver() }
-        binding.overlayEnd.btnMainMenu.setOnClickListener { stop() }
     }
 
     // A tap on the slide pauses or plays on, and a tap on the pause overlay outside its buttons plays
@@ -180,8 +189,8 @@ class PlayerActivity : BaseImmersiveActivity() {
         finish()
     }
 
-    // Pause for later, Stop and the end card's Main menu all land on the main menu, where the Resume card
-    // shows the trivia kept for later or is gone with the one stopped.
+    // Pause for later and Stop land on the main menu, where the Resume card shows the trivia kept for later
+    // or is gone with the one stopped.
     private fun pauseForLater() {
         viewModel.pauseForLater()
         TriviaNavigator(this).toMainMenu()

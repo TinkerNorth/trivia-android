@@ -63,6 +63,11 @@ class TriviaNavigator(
         go(R.id.playerActivity)
     }
 
+    /** The end of a trivia, after its last slide: its credits, Play again and Main menu. */
+    fun toEnd() {
+        go(R.id.endActivity)
+    }
+
     fun toSettings() {
         go(R.id.settingsActivity)
     }

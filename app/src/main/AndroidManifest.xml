@@ -68,6 +68,16 @@
             android:theme="@style/Theme.Trivia.Overlay"
             android:configChanges="keyboard|keyboardHidden|navigation|orientation|screenLayout|screenSize|smallestScreenSize" />
 
+        <!-- The end of a trivia, which the player hands over to. A screen of its own, so the support
+             reminder it shows never stands in the player. -->
+        <activity
+            android:name=".ui.end.EndActivity"
+            android:exported="false"
+            android:resizeableActivity="true"
+            android:theme="@style/Theme.Trivia"
+            android:configChanges="keyboard|keyboardHidden|navigation"
+            android:parentActivityName=".ui.menu.MainActivity" />
+
         <activity
             android:name=".ui.settings.SettingsActivity"
             android:exported="false"

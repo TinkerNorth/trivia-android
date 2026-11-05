@@ -141,6 +141,14 @@ backup and device transfer.
   dialog is up and whether the screen stays on. The remote's keys go
   through one pure function, `playerActionFor`, so the key table is
   tested without a device.
+- When the show ends, the player hands over to `EndActivity` (`ui/end`),
+  a screen of its own rather than an overlay, so the support reminder it
+  shows never stands in the player: "That's the end of <pack>", Play
+  again (the focus; the coordinator starts over and the player opens
+  again) and Main menu (the coordinator stops, and the session goes), then
+  every credit of the pack and the music's in full (`endUiStateOf`), and
+  the reminder. Back keeps the finished trivia for the main menu, as Pause
+  for later keeps a paused one.
 - `SlideCanvasLayout` lays the slide artboard out at 960 by 540 dp, a
   1080p TV's own size, and scales it to fit the screen, centred, with bars
   in the slide theme's background colour. Slides are designed once, on
@@ -261,8 +269,8 @@ backup and device transfer.
   once per launch on a device that last saw a plan; the GitHub build's
   `NoSupporterStatus`). `MainMenuComposer` joins its inputs, and the menu
   weighs them against the wall clock as it is made, as Dish's screens do
-  when they attach the pill. The player never shows it
-  (`DonatePillPlacementTest`).
+  when they attach the pill; the end screen does the same. The player
+  never shows it (`DonatePillPlacementTest`).
 - Google Play's Payments policy forbids a Play-distributed app to point
   anywhere else to pay, so every external way to leave a tip lives in
   `src/github`; `PaymentRailGuardTest` fails the build if one reaches

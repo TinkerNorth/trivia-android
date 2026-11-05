@@ -213,7 +213,9 @@ and scaled to the screen, so its sizes are the same everywhere. A
 TV. The main menu is one: five cards stacked under the lockup and the
 title do not fit a TV's 540dp height, so on a TV the brand sits in a
 column of its own beside the cards, with the same view ids. The Support
-screen is the other (see "Distribution flavors").
+screen (see "Distribution flavors") and the end screen are the others:
+on a TV each sets its plain text in a card of its own beside its buttons
+(focus treatment 11), so a remote can reach all of it.
 `values-television/themes.xml` holds the one style a TV needs different:
 `MaterialAlertDialog.Trivia`, whose room above and below a dialog is the
 overscan-safe margin rather than Material's 80dp (see "Theme").
@@ -528,7 +530,8 @@ heart beats (`motion_duration_pulse`), both skipped with animations
 removed. On a TV's main menu it stands at the foot of the brand column,
 which scrolls only if its rows outgrow it, and the remote reaches it with
 left from any card or down from the last; on a phone it follows the
-cards.
+cards. The end screen sets it at the foot of its buttons' column on a TV
+and after the credits on a phone.
 
 **Shared.** `donate_hero.xml` (the heart on its `colorSupport` badge, the
 `Label.Support` eyebrow, the `Headline`, the lead), `donate_why.xml` (a
@@ -819,6 +822,7 @@ signals a selected state), it must be revisited.
 | Choice rows, switch cards | `ui/common/ChoiceChipGroup.kt`, `ui/common/SwitchCard.kt` |
 | QR codes and links | `ui/common/QrCode.kt` (modules, placement, read-back), `QrCodeView.kt`, `QrDialog.kt` (`openLink`), `ExternalLinks.kt` |
 | Text the remote scrolls | `ui/common/DpadScroll.kt` (`scrollDeltaFor`, `scrollsTextWithDpad`) |
+| End screen | `app/src/main/res/layout/activity_end.xml`, `layout-television/activity_end.xml` |
 | Resource rule tests | `app/src/test/java/com/tinkernorth/trivia/res/LayoutResourceRulesTest.kt`, `DesignTokenRulesTest.kt` |
 | Launcher icon, TV banner, Play graphics | `scripts/render_brand_assets.py`, which writes `res/drawable/ic_launcher_*.xml`, `res/mipmap-*/ic_launcher.*`, `res/drawable-*dpi/banner.png` and `play/metadata/android/en-US/images/` |
 

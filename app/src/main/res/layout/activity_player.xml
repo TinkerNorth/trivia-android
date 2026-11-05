@@ -42,9 +42,4 @@
         android:id="@+id/overlayPause"
         layout="@layout/overlay_pause"
         android:visibility="gone" />
-
-    <include
-        android:id="@+id/overlayEnd"
-        layout="@layout/overlay_end"
-        android:visibility="gone" />
 </FrameLayout>

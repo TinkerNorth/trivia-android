@@ -26,14 +26,12 @@ class PlayerOverlays(
         binding.overlayFailure.root.isVisible = overlay is PlayerOverlay.Failed
         binding.overlayReady.root.isVisible = overlay is PlayerOverlay.Ready
         binding.overlayPause.root.isVisible = overlay is PlayerOverlay.Paused
-        binding.overlayEnd.root.isVisible = overlay is PlayerOverlay.Finished
         when (overlay) {
             PlayerOverlay.None -> Unit
             is PlayerOverlay.Preparing -> renderPreparing(overlay)
             is PlayerOverlay.Failed -> renderFailed(overlay)
             is PlayerOverlay.Ready -> renderReady(overlay)
             is PlayerOverlay.Paused -> renderPaused(overlay)
-            is PlayerOverlay.Finished -> binding.overlayEnd.endTitle.text = overlay.title.resolve(strings)
         }
         if (overlay.javaClass != shown) {
             shown = overlay.javaClass
@@ -84,6 +82,5 @@ class PlayerOverlays(
             is PlayerOverlay.Failed -> if (overlay.canRetry) binding.overlayFailure.btnRetry else binding.overlayFailure.btnCancelFailure
             is PlayerOverlay.Ready -> binding.overlayReady.btnStart
             is PlayerOverlay.Paused -> binding.overlayPause.btnResume
-            is PlayerOverlay.Finished -> binding.overlayEnd.btnPlayAgain
         }
 }
