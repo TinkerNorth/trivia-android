@@ -800,7 +800,7 @@ signals a selected state), it must be revisited.
 | Reminder and update notices | floating pills picked as a whole, a small cross to dismiss | rows with two real buttons, never a screen's first focus | a remote's focus rarely finds a small cross, and a pill over a menu hides what it covers |
 | Launcher art | a PNG foreground per density | vector foreground and monochrome layers, Android 7 PNGs, TV banner and Play graphics, all rendered by `scripts/render_brand_assets.py` | one geometry for every size, so they cannot drift apart |
 | Splash icon | the adaptive launcher icon | the launcher icon's foreground layer | below Android 12 the backport shows only the middle 48dp of an adaptive icon, which would cut off the gear's teeth |
-| Links | open in the browser, a warning when there is none | on a TV a QR code dialog first (black on white, quiet zone, short address); phones fall back to it | most TVs have no browser, and a phone held up to the screen is quicker anyway |
+| Links | open in the browser, a warning when there is none | on a TV a QR code dialog and never the browser (black on white, quiet zone, short address, Close its only button); phones fall back to it | most TVs have no browser, and a phone held up to the screen is quicker anyway |
 | Choice rows | a chip group the focus enters wherever it lands | `ChoiceChipGroup`, entered on its chosen chip | a viewer moving down reads each row's current choice |
 | Switch rows | the switch takes the focus | the card does, and speaks as the switch | a large target with the brand focus treatment |
 | Dialogs on a TV | Material's 80dp above and below | the overscan-safe margin | 80dp of a 540dp screen cut tall dialogs |

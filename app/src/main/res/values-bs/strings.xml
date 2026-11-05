@@ -9,11 +9,10 @@
     <string name="action_close">Zatvori</string>
 
     <!-- Dijalog s QR kodom (dialog_qr.xml), s nazivom stranice kao naslovom: kod stranice, njena kratka
-         adresa ispod njega i red koji kaže šta treba uraditi. Otvori u pregledniku se nudi sve dok
-         nešto na uređaju može otvoriti stranicu; tada drugi red zauzima mjesto prvog. -->
+         adresa ispod njega i red koji kaže šta treba uraditi. Televizor prikazuje prvi red; telefon
+         prikazuje dijalog samo kada nema preglednika koji bi otvorio stranicu, s drugim redom. -->
     <string name="qr_hint">Skenirajte kod telefonom da biste otvorili stranicu.</string>
     <string name="qr_no_browser">Na ovom uređaju nema preglednika. Skenirajte kod telefonom da biste otvorili stranicu.</string>
-    <string name="action_open_in_browser">Otvori u pregledniku</string>
 
     <!-- Naslovi ekrana: Postavke (activity_settings.xml, tekstovi u strings_settings.xml) i Licence
          otvorenog koda (activity_licenses.xml, strings_licenses.xml). Naslov ekrana Podrška je uz njegove

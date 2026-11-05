@@ -19,11 +19,10 @@
     <string name="action_close">Close</string>
 
     <!-- The QR code dialog (dialog_qr.xml), titled with the page's name: the page's code, its short
-         address under it and a line saying what to do. Open in browser is offered until nothing on
-         the device can open the page; the second line then takes the first one's place. -->
+         address under it and a line saying what to do. A TV shows the first line; a phone shows the
+         dialog only when it has no browser to open the page, with the second. -->
     <string name="qr_hint">Scan the code with your phone to open the page.</string>
     <string name="qr_no_browser">There\'s no browser on this device. Scan the code with your phone to open the page.</string>
-    <string name="action_open_in_browser">Open in browser</string>
 
     <!-- Web addresses the app shows. Not translated: each page lives at one address. -->
     <string name="url_privacy_policy" translatable="false">https://trivia.tinkernorth.com/privacy/</string>

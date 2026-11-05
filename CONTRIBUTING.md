@@ -194,9 +194,10 @@ thing it is meant to achieve. They apply to app and test code alike.
   (`@SegmentationDispatcher`).
 - All in-app navigation goes through `TriviaNavigator`; a raw `Intent` is
   for external targets only, and only `ui/common/ExternalLinks.kt` builds
-  a browser intent (`ExternalLinkGuardTest`). Most TVs have no browser, so
-  a web page opens through `openLink` (`ui/common/QrDialog.kt`), which
-  shows its QR code first on a TV.
+  a browser intent (`ExternalLinkGuardTest`). Most TVs have no browser,
+  and Android TV's app quality guidelines forbid starting one, so a web
+  page opens through `openLink` (`ui/common/QrDialog.kt`), which on a TV
+  only shows its QR code.
 - Views are defined in layout XML and inflated; no programmatic View
   construction. Every screen extends `BaseScreenActivity` (the scaffold,
   its insets and the TV safe margins) or, for the player,

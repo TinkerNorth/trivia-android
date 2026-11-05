@@ -12,8 +12,10 @@ import androidx.test.core.app.ActivityScenario
 import androidx.test.espresso.Espresso.onView
 import androidx.test.espresso.assertion.ViewAssertions.matches
 import androidx.test.espresso.matcher.RootMatchers.isDialog
+import androidx.test.espresso.matcher.ViewMatchers.Visibility
 import androidx.test.espresso.matcher.ViewMatchers.hasFocus
 import androidx.test.espresso.matcher.ViewMatchers.isDisplayed
+import androidx.test.espresso.matcher.ViewMatchers.withEffectiveVisibility
 import androidx.test.espresso.matcher.ViewMatchers.withId
 import androidx.test.espresso.matcher.ViewMatchers.withText
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -106,7 +108,7 @@ class SettingsFocusTest {
     }
 
     @Test
-    fun on_a_tv_a_link_opens_its_qr_code_with_close_focused() {
+    fun on_a_tv_a_link_opens_its_qr_code_with_close_focused_and_no_way_into_a_browser() {
         assumeTrue(isTelevision())
 
         ActivityScenario.launch(SettingsActivity::class.java).use { scenario ->
@@ -118,6 +120,10 @@ class SettingsFocusTest {
             onView(withText(R.string.action_close)).inRoot(isDialog()).check(matches(hasFocus()))
             onView(withId(R.id.qrCode)).inRoot(isDialog()).check(matches(isDisplayed()))
             onView(withText("trivia.tinkernorth.com/privacy")).inRoot(isDialog()).check(matches(isDisplayed()))
+            onView(withText(R.string.qr_hint)).inRoot(isDialog()).check(matches(isDisplayed()))
+            // Android TV's app quality guidelines forbid launching a browser: Close is the only button.
+            onView(withId(android.R.id.button1)).inRoot(isDialog()).check(matches(withEffectiveVisibility(Visibility.GONE)))
+            onView(withId(android.R.id.button3)).inRoot(isDialog()).check(matches(withEffectiveVisibility(Visibility.GONE)))
         }
     }
 

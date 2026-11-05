@@ -9,12 +9,11 @@
     <string name="action_close">Fechar</string>
 
     <!-- A caixa de diálogo do QR code (dialog_qr.xml), com o nome da página como título: o código da
-         página, o endereço curto dela embaixo e uma linha que diz o que fazer. Abrir no navegador é
-         oferecido enquanto algo no dispositivo puder abrir a página; depois, a segunda linha toma o
-         lugar da primeira. -->
+         página, o endereço curto dela embaixo e uma linha que diz o que fazer. Uma TV mostra a primeira
+         linha; um celular mostra a caixa de diálogo só quando não tem navegador para abrir a página,
+         com a segunda. -->
     <string name="qr_hint">Escaneie o código com o celular para abrir a página.</string>
     <string name="qr_no_browser">Este dispositivo não tem navegador. Escaneie o código com o celular para abrir a página.</string>
-    <string name="action_open_in_browser">Abrir no navegador</string>
 
     <!-- Títulos de tela: Configurações (activity_settings.xml, os textos em strings_settings.xml) e
          Licenças de código aberto (activity_licenses.xml, strings_licenses.xml). O título de Apoiar fica

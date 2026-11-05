@@ -9,12 +9,11 @@
     <string name="action_close">Schließen</string>
 
     <!-- Der QR-Code-Dialog (dialog_qr.xml), mit dem Namen der Seite als Titel: der Code der Seite, ihre
-         kurze Adresse darunter und eine Zeile, die sagt, was zu tun ist. „Im Browser öffnen“ steht da,
-         solange etwas auf dem Gerät die Seite öffnen kann; danach tritt die zweite Zeile an die Stelle
-         der ersten. -->
+         kurze Adresse darunter und eine Zeile, die sagt, was zu tun ist. Ein Fernseher zeigt die erste
+         Zeile; ein Handy zeigt den Dialog nur, wenn es keinen Browser hat, der die Seite öffnet, mit der
+         zweiten. -->
     <string name="qr_hint">Scanne den Code mit deinem Handy, um die Seite zu öffnen.</string>
     <string name="qr_no_browser">Auf diesem Gerät gibt es keinen Browser. Scanne den Code mit deinem Handy, um die Seite zu öffnen.</string>
-    <string name="action_open_in_browser">Im Browser öffnen</string>
 
     <!-- Bildschirmtitel: Einstellungen (activity_settings.xml, die Texte dazu in strings_settings.xml) und
          Open-Source-Lizenzen (activity_licenses.xml, strings_licenses.xml). Der Titel von „Unterstützen“

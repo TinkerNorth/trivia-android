@@ -309,8 +309,9 @@ backup and device transfer.
   (github.com/TinkerNorth/trivia-android/releases/latest), a phone opens
   the release itself.
 - `openLink` (`ui/common/QrDialog.kt`) opens a web page the way the device
-  can: a TV shows the page's QR code first (`QrCodeView`: black on white,
-  a four-module quiet zone, the short address under it), while a phone
+  can: a TV shows the page's QR code (`QrCodeView`: black on white, a
+  four-module quiet zone, the short address under it) and never starts a
+  browser, which Android TV's app quality guidelines forbid, while a phone
   opens its browser and falls back to the code. `qrModulesOf` reads every
   code back with a scanner's decoder before it is drawn and moves to the
   next mask when the encoder's best-scoring one leaves the code
@@ -349,8 +350,8 @@ backup and device transfer.
   and `donateStatusOf` says it on the screen's status line.
 - The GitHub build (`src/github`) lists Dish's three ways to leave a tip,
   GitHub Sponsors (recommended, and the main button), Ko-fi and Buy Me a
-  Coffee, each opened through `openLink`: a QR code first on a TV, the
-  browser on a phone. On a TV the page that lists them all,
+  Coffee, each opened through `openLink`: a QR code on a TV, the browser
+  on a phone. On a TV the page that lists them all,
   `tinkernorth.com/donate`, stands at the top as a QR code beside the main
   button, which has the focus.
 - The support reminder is Dish's pill as a row with two buttons, Not now
@@ -643,14 +644,15 @@ pack list or stacks a second menu.
 - Dish's GitHub build opens each way to leave a tip in the browser, and has
   no QR code. Most TVs have no browser, so on a TV Trivia's shows the page
   that lists every way as a QR code with its short address, and each way
-  opens as its own QR code first.
+  opens as its own QR code.
 - Dish's Support screen is one scrolling column. On a TV Trivia's has two:
   the ways to leave a tip, focused on the first, beside why support
   matters in a card the remote scrolls, so no text sits where the remote
   cannot reach it.
 - Dish opens a link in the browser and warns when there is none. On a TV,
-  where there usually is none, Trivia shows the page's QR code first, and
-  a phone falls back to it.
+  where there usually is none and Android TV's app quality guidelines
+  forbid starting one, Trivia shows the page's QR code instead, and a
+  phone falls back to it.
 - Dish's licences screen lists its libraries and opens a licence in the
   browser. Trivia's also credits the bundled fonts, music and model, and
   shows every licence's name and address as text, with the bundled

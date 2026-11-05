@@ -225,8 +225,8 @@ opting in. The criteria that concern Trivia most:
 - **TV-BU, TV-BY:** the screen stays on only while a trivia prepares,
   waits on its ready card or plays.
 - **TV-WB:** never launch a web browser on a TV. Trivia shows a link as
-  a QR code to scan with a phone; any way from that dialog into a browser
-  counts against this criterion.
+  a QR code to scan with a phone, in a dialog whose only button is Close,
+  and nothing on a TV starts a browser.
 - **TV-LG:** a game appears in the launcher's Games row, which Android's
   TV games guide ties to `android:isGame="true"` on `<application>`. The
   manifest declares `android:appCategory="game"`; check the row on a TV.
