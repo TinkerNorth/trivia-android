@@ -195,16 +195,23 @@ android {
                     .withPathSensitivity(PathSensitivity.RELATIVE)
                     .withPropertyName("apiContract")
                 test.systemProperty("trivia.apiDir", apiDirectory.asFile.absolutePath)
-                // The theme tests read the bundled theme documents and the defaults table of
-                // docs/api.md straight from the tree, so editing either reruns them as well.
+                // Other tests read the tree itself: the guards sweep every source set's code, manifests and
+                // resources (both flavors', so a flavor's run checks files its own build never compiles),
+                // the theme tests read the bundled theme documents and the defaults table of docs/api.md,
+                // and the Play build's product ids are pinned to play/products.json. Each is an input, so
+                // a change to any of them, in either flavor, reruns both flavors' tests.
                 test.inputs
-                    .dir(layout.projectDirectory.dir("src/main/res/raw"))
+                    .dir(layout.projectDirectory.dir("src"))
                     .withPathSensitivity(PathSensitivity.RELATIVE)
-                    .withPropertyName("bundledRawResources")
+                    .withPropertyName("appSources")
                 test.inputs
                     .file(rootProject.layout.projectDirectory.file("docs/api.md"))
                     .withPathSensitivity(PathSensitivity.RELATIVE)
                     .withPropertyName("apiDocument")
+                test.inputs
+                    .file(rootProject.layout.projectDirectory.file("play/products.json"))
+                    .withPathSensitivity(PathSensitivity.RELATIVE)
+                    .withPropertyName("playProducts")
             }
         }
         // Run each instrumented test in its own process via Android Test Orchestrator,

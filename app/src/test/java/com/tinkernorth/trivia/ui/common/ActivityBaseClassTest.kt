@@ -5,6 +5,7 @@ package com.tinkernorth.trivia.ui.common
 
 import android.app.Activity
 import androidx.appcompat.app.AppCompatActivity
+import com.tinkernorth.trivia.BuildConfig
 import com.tinkernorth.trivia.architecture.testing.appModuleDir
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -101,7 +102,9 @@ private fun declaredClassNames(source: String): List<String> {
 private const val NAMESPACE = "com.tinkernorth.trivia"
 private const val HILT_PREFIX = "Hilt_"
 
-private val PRODUCTION_SOURCE_SETS = listOf("main", "github", "play", "debug")
+// The sources this test build compiles: main, its own flavor and its build type. The other flavor's
+// classes are not on its classpath, and that flavor's own test run checks them.
+private val PRODUCTION_SOURCE_SETS = listOf("main", BuildConfig.FLAVOR, BuildConfig.BUILD_TYPE)
 private val ACTIVITY_NAME = Regex("""<activity\s[^>]*?android:name="([^"]+)"""")
 private val PACKAGE = Regex("""(?m)^package\s+([\w.]+)""")
 private val TOP_LEVEL_CLASS =
