@@ -1,0 +1,4 @@
+{
+  "_comment": "Reviewed release input, read by the release workflow when it emits latest.json. minimumSupportedVersion is the oldest Trivia build that may keep running unattended: clients older than this treat the update as required and ignore a skip. Raise it only for a security fix or a contract break, in its own reviewed commit, and never above the version being released.",
+  "minimumSupportedVersion": "1.0.0"
+}

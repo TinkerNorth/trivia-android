@@ -212,9 +212,15 @@ backup and device transfer.
   hands it to Crashlytics for the life of the process. A build without
   `google-services.json` has no Firebase, so the controller only records
   the choice.
-- `UpdateNotices` is what the screens see of update notices. Until the
-  GitHub build checks for updates, every build binds `NoUpdateNotices`
-  and Settings keeps its UPDATES heading hidden.
+- `UpdateNotices` is what the screens see of update notices, registered
+  on the process lifecycle so checks run only while the app is on screen.
+  The GitHub build binds Dish's `UpdateCoordinator`, which runs the pure
+  `UpdateMachine` against `UpdatePreferenceStore`, `NetworkReachability`
+  and `GitHubManifestGateway` (one GET of the latest release's
+  `latest.json`, which `parseUpdateManifest` checks field by field); the
+  Google Play build binds `NoUpdateNotices`, because Play updates what it
+  distributes. A build of no release (0.0.0, built from a tree without a
+  release tag) is never offered an update (`currentVersionOf`).
 - `openLink` (`ui/common/QrDialog.kt`) opens a web page the way the device
   can: a TV shows the page's QR code first (`QrCodeView`: black on white,
   a four-module quiet zone, the short address under it), while a phone

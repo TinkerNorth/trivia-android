@@ -12,6 +12,7 @@ import com.tinkernorth.trivia.composer.CrashReportingController
 import com.tinkernorth.trivia.di.IoDispatcher
 import com.tinkernorth.trivia.source.session.SessionFilesGateway
 import com.tinkernorth.trivia.source.store.SessionStore
+import com.tinkernorth.trivia.source.update.UpdateNotices
 import dagger.Lazy
 import dagger.hilt.android.HiltAndroidApp
 import kotlinx.coroutines.CoroutineDispatcher
@@ -36,11 +37,15 @@ class TriviaApplication : Application() {
     // Lazy for the same reason: its store reads the user preferences when it is made.
     @Inject lateinit var crashReporting: Lazy<CrashReportingController>
 
+    // Lazy too: the GitHub build's update check reads the user preferences when it is made.
+    @Inject lateinit var updateNotices: Lazy<UpdateNotices>
+
     override fun onCreate() {
         super.onCreate()
         installStrictModeIfDebuggable()
         installProcessWideDefaults()
         followCrashReportingChoice()
+        followUpdateNotices()
         sweepSessionFolders()
     }
 
@@ -50,6 +55,15 @@ class TriviaApplication : Application() {
         processScope.launch(io) {
             val controller = crashReporting.get()
             withContext(Dispatchers.Main) { ProcessLifecycleOwner.get().lifecycle.addObserver(controller) }
+        }
+    }
+
+    // The GitHub build checks for a newer release only while the app is on screen, by the process's
+    // lifecycle; the Google Play build's notices do nothing at all.
+    private fun followUpdateNotices() {
+        processScope.launch(io) {
+            val notices = updateNotices.get()
+            withContext(Dispatchers.Main) { ProcessLifecycleOwner.get().lifecycle.addObserver(notices) }
         }
     }
 

@@ -11,7 +11,7 @@ import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
 import javax.inject.Singleton
 
-// Every build shows no update notices for now; see NoUpdateNotices.
+// Play updates the app; see NoUpdateNotices.
 @Module
 @InstallIn(SingletonComponent::class)
 abstract class UpdateModule {
