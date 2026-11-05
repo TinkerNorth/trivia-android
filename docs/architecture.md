@@ -1,13 +1,38 @@
 # Architecture
 
 A map of the codebase aimed at people working in it. The content contract
-the app reads is [`api.md`](api.md); the design-system tokens are in
+the app reads is [`api.md`](api.md), and [`contract.md`](contract.md) maps
+it onto the code; the design-system tokens are in
 [`design-system.md`](design-system.md).
 
 The structure is Dish's, TinkerNorth's other Android app: the same base
 classes, the same role names and the same per-Activity navigation. This
-page names the roles Trivia adds, one sentence each, and the few places
-where it departs from Dish.
+page maps the packages, names the roles Trivia adds, follows a session
+from its preparation to its end, sets out the timing, threading and
+storage rules, and lists the places where Trivia departs from Dish.
+
+## From the server to the screen
+
+```
+trivia server: catalog.json, packs, pictures, fonts, music
+        │  GET over HTTPS (core/net: TriviaHttpClient, DocumentGateway)
+        ▼
+  CatalogSource ─── the pack list ───►  PackListActivity
+        │  the host picks a pack
+        ▼
+  PreparationCoordinator ─── one folder per session, in no-backup storage
+        │  PreparedSession
+        ▼
+  SessionCoordinator ─── reduce(state, event) in core/slideshow
+        │  SessionUiModel
+        ▼
+  PlayerViewModel  ───►  PlayerActivity: the slide, the overlays, the music
+```
+
+Everything above the session coordinator happens before the show starts:
+preparing a pack downloads every file it uses, so nothing is fetched while
+it plays. The session coordinator runs the show for the whole process,
+and the player screen only draws what it says.
 
 ## Top-level packages
 
@@ -15,7 +40,7 @@ where it departs from Dish.
 com.tinkernorth.trivia/
   TriviaApplication     Hilt entry point: process-wide defaults, StrictMode
                         on debug builds, the startup sweep of session folders,
-                        the crash reporting controller
+                        the crash reporting controller and the update notices
   architecture/         base classes (abstracts/)
   composer/             composers and controllers over the sources
   core/                 pure code: models, content parsing, the HTTP client,
@@ -28,6 +53,56 @@ com.tinkernorth.trivia/
 
 `core/` imports nothing from `source/` or `ui/`, so everything in it runs
 in a plain JVM test. Shared constants live in `core/`, never in `ui/`.
+
+### Inside the packages
+
+The source sets add to the same packages: `src/github` and `src/play` hold
+each flavor's own classes, and `src/debug` the debug builds' launcher.
+
+```
+architecture/abstracts/  AbstractStateSource, AbstractComposer, AbstractController
+composer/                MainMenuComposer, CrashReportingController
+core/content/            the strict JSON reader, catalog and pack parsing with
+                         their skip and repair rules, theme merging, colours
+core/media/              recognising pictures, fonts and audio by their first
+                         bytes; pixel limits and decode sizes
+core/model/              the wire DTOs and the domain models (Catalog, Pack,
+                         Question, SlideTheme, AudioTrack, Portrait), with the
+                         reject and skip reasons
+core/net/                TriviaHttpClient, DocumentGateway, the URL rules
+                         (Urls.kt, UriParts.kt) and every limit (Limits.kt)
+core/portrait/           which portrait a mystery star gets, and the mask and
+                         cut-out arithmetic
+core/session/            a session's files and assets.json, the media a pack
+                         uses, the theme and music choice, the Ready line
+core/slideshow/          the slideshow machine, the timeline, the countdown
+                         arithmetic, mixed-up titles, the session snapshot
+core/update/             (github) the update manifest, versions and machine
+di/                      AppModule, CatalogModule, SessionModule; UpdateModule
+                         in both flavors, SupportModule (github), BillingModule
+                         (play)
+source/billing/          (play) the Google Play tip jar
+source/catalog/          CatalogGateway, HttpCatalogGateway, CatalogCache,
+                         CatalogSource
+source/media/            BitmapLoader, CoverLoader, TypefaceLoader
+source/music/            MusicGateway, ExoMusicGateway
+source/portrait/         PortraitMaker and its mask and segmentation gateways
+source/session/          PreparationCoordinator, SessionCoordinator,
+                         SessionFilesGateway, GlyphChecker
+source/store/            the SharedPreferences stores
+source/support/          SupporterStatus: whether the host supports Trivia
+                         monthly
+source/system/           local network access; (github) NetworkReachability
+source/theme/            the app's own slide themes, read from res/raw
+source/update/           UpdateNotices; (github) UpdateCoordinator and the
+                         GitHub gateway; (play) NoUpdateNotices
+ui/common/               the base activities, TriviaNavigator, links and QR
+                         codes, the slide canvas, shared views and helpers
+ui/menu/ ui/packs/ ui/player/ ui/end/ ui/settings/ ui/licenses/ ui/donate/
+ui/update/               one package per screen, or per part of one
+debug/                   (debug builds) DebugLaunchActivity, which sets a
+                         server and starts a pack from adb
+```
 
 ## Base classes and patterns
 
@@ -276,7 +351,7 @@ backup and device transfer.
   GitHub Sponsors (recommended, and the main button), Ko-fi and Buy Me a
   Coffee, each opened through `openLink`: a QR code first on a TV, the
   browser on a phone. On a TV the page that lists them all,
-  tinkernorth.com/donate, stands at the top as a QR code beside the main
+  `tinkernorth.com/donate`, stands at the top as a QR code beside the main
   button, which has the focus.
 - The support reminder is Dish's pill as a row with two buttons, Not now
   and Support (`view_donate_pill.xml`, drawn by `DonatePill`). Dish's
@@ -296,6 +371,218 @@ backup and device transfer.
   `scripts/play_products.py` creates in Play Console, and `TipCatalogTest`
   pins the app's product ids to it; `play/BILLING.md` is the operator's
   side.
+
+## The session lifecycle
+
+The slideshow is one pure reducer, `reduce` in `core/slideshow`
+(`SlideshowMachine.kt` for the session's life, `SlideshowTiming.kt` for
+the clock, `SlideshowMoves.kt` for the host stepping through slides), and
+`SessionCoordinator` runs the effects it returns, in the order it returns
+them: the music, the tick timer, the slide on screen, decoding ahead, the
+snapshot on disk, deleting the session.
+
+| Phase | Event | Next phase |
+|---|---|---|
+| Preparing | Prepared: a pack is ready | Ready |
+| Preparing | Restore: a kept session is read back | Paused, or Ready or Finished if it stood there |
+| Ready | Start | Playing |
+| Playing | Pause, the screen going out of sight, the audio lost | Paused |
+| Paused | Resume | Playing |
+| Playing or Paused | The last slide runs out, or Next on it, with the end screen on | Finished |
+| Ready, Playing, Paused or Finished | Start over | Playing, from the first slide |
+| Any | Stop | Stopped |
+
+- **Preparing**: nothing to show yet, while a pack is prepared or a kept
+  session is read back. A pack prepared makes the session **Ready**: the
+  ready card, with the Ready line, waits for Start.
+- **Playing**: one tick timer per slide end moves the show on. Next and
+  Previous start their slide from the top and keep playing. Pause, the
+  player screen going out of sight (Home or another app, not a turned
+  screen) and losing the audio to another app or the assistant all make
+  it **Paused**, which banks the time spent in the slide; Resume plays on
+  from there, and Next and Previous move a paused show without starting
+  it.
+- **Finished**: the last slide ran out, or Next was pressed on it, while
+  Settings say "Show the end screen": the music stops and the end screen
+  takes over. With "Start over" the show goes back to its first slide
+  instead, with the music from the top, and never finishes.
+- **Stopped**: Stop (on the main menu, in the leave dialog, or the end
+  screen's Main menu) deletes the session's folder and its snapshot, and
+  every later event is ignored.
+
+Every change of where the show stands writes the snapshot: a slide
+starting, a pause, a resume, the end. A session read back after the
+process was gone (`restoreIfNeeded`, or Resume and Start over on the main
+menu) comes back paused at the slide and the time its snapshot holds; one
+that was still on the ready card comes back there, and a finished one on
+its end screen. A snapshot that cannot be read back is dropped with its
+folder.
+
+Starting another pack pauses the session on the go and prepares the new
+one into a new folder. Only when the new session's snapshot is on the
+disk is the old one's folder deleted, so a crash in between leaves one
+session or the other, never neither. A preparation cancelled or failed
+leaves the old session as it was.
+
+## The preparation pipeline
+
+`PreparationCoordinator.prepare`, in order:
+
+1. **Fetch the pack** through `DocumentGateway` (one retry after 2
+   seconds for a failure that may pass). A server on the local network is
+   asked nothing until the app holds the local network permission where
+   Android enforces it.
+2. **Read it** with `parsePack`: questions skipped, fields defaulted, text
+   shortened, as `docs/api.md` says. A pack that cannot be fetched or
+   read fails the preparation, as do too little room and a disk that
+   cannot be written: the player says why and offers Retry. Everything
+   else only degrades.
+3. **Choose the theme and the music**: the pack's, else its catalog
+   entry's, else the catalog's default, each looked up among the
+   catalog's definitions and then the built-in ids (`ThemeAndMusic.kt`);
+   the bundled theme and track when none is known. An app theme picked in
+   Settings wins over the pack's when the slides are drawn.
+4. **Check for room**: every file the pack uses (`mediaOf`) counted at its
+   size limit, up to the pack's 250 MB, plus 50 MB to spare.
+5. **Make the session folder**, named by a random id, and write
+   `pack.json` exactly as downloaded.
+6. **Download every file**, three at a time, each capped at its kind's
+   limit and at what is left of the pack's 250 MB (`DownloadBudget`). A
+   file is kept only when its first bytes are a format its use takes, and
+   is named by the SHA-256 of its URL with the extension the bytes show; a
+   file that fails counts as missing and degrades its slide.
+7. **Make the portraits**: `PortraitMaker` gives each mystery star the
+   first way down the contract's order that its pictures allow, cutting
+   the person out on the device (`LiteRtSegmentationGateway`) when only an
+   ordinary photo arrived, and the placeholder when nothing works.
+8. **Check the emoji** that will show as text against the device's fonts
+   (`GlyphChecker`), and note the questions whose emoji an older TV would
+   draw as boxes.
+9. **Write `assets.json`**: the pack's final URL, the theme and the music
+   chosen, the files kept, the portraits, the emoji without glyphs and the
+   degrade report the Ready line is made from.
+
+The coordinator then adopts the session (the section above). The stages
+(`FetchingPack`, `Downloading`, `CuttingOut`, `Finishing`, `Done`) and
+their counts live in `PreparationCoordinator.progress`, so a screen made
+again shows them at once. A preparation can be cancelled between any two
+steps: a download under way is interrupted, a cut-out under way ends after
+its model run, and the folder is deleted.
+
+## Timing rules
+
+- **One monotonic clock.** Every time the slideshow works with is
+  `SystemClock.elapsedRealtime` (`MonotonicClock`), so a TV that sets its
+  clock after it boots never stretches or skips a slide. The snapshot
+  stores durations only (the slide and the time spent in it), never a
+  clock reading, because that clock starts again with the device; its
+  wall-clock date is for display only.
+- **Two slides per question.** Each question shows a question slide, then
+  an answer slide. Each lasts the host's *Seconds per slide* when one is
+  chosen (15, 20, 30, 45 or 60), else the question's own `questionSeconds`
+  or `answerSeconds`, else the pack's, else 30 seconds, always within 5 to
+  300 seconds (`timelineFor`).
+- **Slides start on schedule.** Each slide starts at the previous slide's
+  scheduled end, never at the moment the timer woke, so the lateness of
+  a hundred ticks never adds up: a show of 120 slides of 30 seconds ends
+  exactly an hour after it started, however late its ticks.
+- **One timer.** A single delayed job waits for the current slide's end
+  and is replaced by the next. A tick that wakes early only arms the timer
+  again for the same end; one that wakes late walks on from the scheduled
+  end to the slide that holds the present moment, at most once round the
+  show.
+- **Pauses bank time.** Pausing keeps the time spent in the slide, and
+  resuming schedules only what is left of it. A change of *Seconds per
+  slide* reaches a live show: it stays on its slide and keeps the time
+  spent, up to the new length.
+- **The countdown bar is arithmetic.** `progressAt(state, nowMs)` says how
+  much of the slide has run, so `CountdownBarView` redraws only while the
+  show plays, once a frame, or once a second when the device has
+  animations turned off.
+- **The music follows the show, not the clock.** It pauses and resumes
+  with the show and plays from the top when the show starts over or loops.
+  The player exists only while a player screen is started; leaving and
+  coming back picks up where the music stood, while a session read back
+  after the process was gone starts the track from the top.
+
+## Threading
+
+- **The main thread** draws every screen, and each screen collects its
+  state only while it is started (`observeWhileStarted`). Media3's player
+  lives on it too: `ExoMusicGateway` takes commands from any thread and
+  applies them there.
+- **The application scope** (`SupervisorJob`, `Dispatchers.Default`, an
+  exception handler that logs) runs the long-lived work: the session
+  coordinator's tick timer and its preparations, the catalog source, the
+  composers and the update check.
+- **The IO dispatcher** (`@IoDispatcher`) takes everything that blocks:
+  every HTTP request, every session file and saved catalog, waiting for
+  the session snapshot to reach the disk (`SessionStore.flush`), and
+  decoding pictures and fonts. Classes that block say so (BLOCKS in their
+  documentation) and are only called from it.
+- **The segmentation thread** (`@SegmentationDispatcher`, one thread
+  named `TriviaSegmentation`) runs the on-device segmentation model: the
+  interpreter is not safe to share between threads, and one run at a time
+  keeps memory bounded on a TV with little of it.
+- **Locks, not threads, guard state.** `SessionCoordinator` takes every
+  command under one lock, from any thread, and publishes its state as a
+  `StateFlow`; `SessionStore` writes and publishes a snapshot together;
+  `SessionFilesGateway` keeps a folder being prepared out of the startup
+  sweep's reach.
+- **At start**, `TriviaApplication` makes the crash reporting controller
+  and the update notices on the IO dispatcher, since both read the
+  preferences, and registers them with the process lifecycle on the main
+  thread; the sweep of session folders runs on the IO dispatcher too.
+  Debug builds turn on StrictMode, which logs disk and network access on
+  the main thread.
+
+## Storage
+
+| What | Where | In backups |
+|---|---|---|
+| `user_preferences.xml`: the server address, the slideshow settings, the crash reports choice, when the support reminder was last put off, the GitHub build's update settings and the Google Play build's monthly plan | SharedPreferences | Yes, in cloud backup and device transfer |
+| `session_store.xml`: the snapshot of the session on the go | SharedPreferences | No: the backup rules exclude it |
+| `sessions/<session id>/`: `pack.json` as downloaded, `assets.json`, the media named by the SHA-256 of their URL, and the masks and cut-outs made for mystery stars (`<question id>.mask.png`, `<question id>.cutout.png`) | The no-backup files folder | Never |
+| `catalog_cache/`: the last catalog each server sent that the app could read, for up to four servers | The no-backup files folder | Never |
+| `covers/`: the covers on the pack list | The cache folder, which Android may clear | Never |
+
+- **Keys are a schema.** The preferences travel through backups to other
+  versions of the app, so a key is never renamed without a migration, and
+  the snapshot's fields are added, never renamed.
+- **Whole or not at all.** A session file or a saved catalog is written to
+  a partial file, synced to the disk and renamed over the old one; a
+  download streams into `<file>.tmp` and is renamed only when it is
+  complete. A file that is not whole is never read.
+- **Swept at start.** Every session folder but the kept session's goes at
+  every start, and so does every partial file left in that one.
+- Each store reads its preferences once, when it is made, and keeps them
+  as state. Nothing is written to shared or external storage.
+
+## Activities and navigation
+
+Trivia uses per-Activity navigation, wired through one `androidx.navigation`
+graph at `res/navigation/nav_graph.xml`, in which every destination is an
+activity. `TriviaNavigator` (`ui/common/`) is the only way from one screen
+to another: a typed method per destination (`toPackList`, `toPlayer`,
+`toEnd`, `toSettings`, `toLicenses`, `toLicenseText`, `toDonate`) that
+drives `ActivityNavigator` directly, since a `NavController` would stack a
+main menu under every screen opened from another activity. `toMainMenu`
+clears every screen above the menu, so leaving a trivia never lands on the
+pack list or stacks a second menu.
+
+- `MainActivity` is the launcher screen for both launchers (phones' and
+  the TV's Leanback launcher), with the splash screen.
+- `PlayerActivity` is immersive and handles a turned phone or a changed
+  screen size itself, so the slide and its overlays are only laid out
+  again; every other screen is made again on a configuration change, and
+  takes its state back from its ViewModel or the sources.
+- `DonateActivity` has one class name and a class of its own in each
+  flavor, so the shared graph opens whichever the build carries.
+- `DebugLaunchActivity` exists in debug builds only: it sets the server
+  and starts a pack from `adb` (see [`api/README.md`](../api/README.md)).
+- Back goes through `onBackPressedDispatcher` everywhere: in the player it
+  cancels a preparation or opens the leave dialog (`playerActionFor`), and
+  on the end screen it returns to the main menu.
 
 ## Where Trivia departs from Dish
 
@@ -376,12 +663,14 @@ backup and device transfer.
 - Dish's crash reports switch takes the focus itself. Trivia's card does,
   with the brand focus treatment, and speaks to a screen reader as the
   switch.
-- Dish ships no native code. Trivia's on-device segmentation runtime,
-  LiteRT, is native, so the app is built for `armeabi-v7a`, `arm64-v8a`
-  and `x86_64`, keeps the runtime's classes whole under R8 (its native
-  layer and its interpreter factory are reached by name), and leaves out
-  the runtime's Google Play model delivery library and the JNI library of
-  its newer API, which the classic interpreter never uses.
+- Dish builds its own native library from C++ with CMake, for
+  `arm64-v8a` and `x86_64`. Trivia has no native code of its own, but its
+  on-device segmentation runtime, LiteRT, arrives as prebuilt native
+  libraries, so the app is built for `armeabi-v7a` too (many TVs run a
+  32-bit userspace), keeps the runtime's classes whole under R8 (its
+  native layer and its interpreter factory are reached by name), and
+  leaves out the runtime's Google Play model delivery library and the JNI
+  library of its newer API, which the classic interpreter never uses.
 - Dish builds its release variants only when it publishes a release.
   Trivia's local gate (`scripts/ci_local.sh`) builds both flavors'
   release APKs on every run, minified exactly as shipped but unsigned,
