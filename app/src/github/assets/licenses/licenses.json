@@ -1357,7 +1357,7 @@
     {
       "group": "com.google.errorprone",
       "artifact": "error_prone_annotations",
-      "version": "2.41.0",
+      "version": "2.50.0",
       "name": "error-prone annotations",
       "url": null,
       "licenses": [
@@ -1552,7 +1552,7 @@
     {
       "group": "com.google.guava",
       "artifact": "guava",
-      "version": "33.5.0-android",
+      "version": "33.7.2-android",
       "name": "Guava: Google Core Libraries for Java",
       "url": "https://github.com/google/guava",
       "licenses": [
@@ -1851,9 +1851,9 @@
     {
       "group": "org.jspecify",
       "artifact": "jspecify",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "name": "JSpecify annotations",
-      "url": "http://jspecify.org/",
+      "url": "https://jspecify.dev/",
       "licenses": [
         {
           "name": "The Apache License, Version 2.0",

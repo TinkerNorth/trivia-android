@@ -294,6 +294,11 @@ dependencies {
         // its own copy of a library the app has. Debug builds, the ones instrumented, take the okio OkHttp
         // asks for; release builds keep Firebase's.
         add("debugImplementation", libs.okio)
+        // LiteRT asks for Guava 33.5.0, which has GHSA-xxph-c9ww-hj94: its collections can be made to
+        // allocate gigabytes while Java-deserializing. Nothing here deserializes Java objects and R8 drops
+        // Guava from both release builds, but the licences lists, which the vulnerability scans read, name
+        // the version on the classpath, so the classpath takes the fixed release.
+        implementation(libs.guava)
     }
 }
 
