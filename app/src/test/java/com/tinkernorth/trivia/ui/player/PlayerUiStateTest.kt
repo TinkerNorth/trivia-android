@@ -98,14 +98,14 @@ class PlayerUiStateTest {
     }
 
     @Test
-    fun `the ready card sums the show up and says what it lost, with the screen kept on`() {
+    fun `the ready card sums the show up and says what it lost, and lets the screen sleep until Start`() {
         val degraded = sessionOf(report = DegradeReport(failedPictures = 2))
         val state = ui(model(SessionPhase.Ready, show(SlideshowPhase.Ready), loaded = degraded))
         val overlay = state.overlay as PlayerOverlay.Ready
         assertEquals("Movie night · 3 questions · About 3 minutes", overlay.summary.english())
         assertEquals("Ready. 2 pictures could not be downloaded.", overlay.line.english())
         assertNull("the first slide waits for Start", state.slide)
-        assertTrue(state.keepScreenOn)
+        assertFalse(state.keepScreenOn)
     }
 
     @Test

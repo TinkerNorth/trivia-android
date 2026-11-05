@@ -223,7 +223,8 @@ opting in. The criteria that concern Trivia most:
 - **TV-NP:** no music after Home: the trivia pauses when the app leaves
   the screen.
 - **TV-BU, TV-BY:** the screen stays on only while a trivia prepares,
-  waits on its ready card or plays.
+  with its progress moving, or plays. On the ready card, paused or at
+  the end, the TV may start its screensaver.
 - **TV-WB:** never launch a web browser on a TV. Trivia shows a link as
   a QR code to scan with a phone, in a dialog whose only button is Close,
   and nothing on a TV starts a browser.

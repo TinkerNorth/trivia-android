@@ -33,8 +33,8 @@ import javax.inject.Inject
 /**
  * The trivia, full screen: a pure view of the session coordinator, drawn from PlayerViewModel's state.
  * The remote drives it through the key table (playerActionFor), Back through the back dispatcher, and a
- * tap pauses or resumes. The screen stays on while the host is watching something move (getting ready,
- * the ready card, a playing show) and may sleep while the show is paused. Leaving the screen for good
+ * tap pauses or resumes. The screen stays on while the host is watching something move (getting ready, a
+ * playing show) and may sleep while nothing does (the ready card, a paused show). Leaving the screen for good
  * (Home, another app, the TV turned off) pauses the show where it is; being made again for a
  * configuration change does not. When the show ends, the end screen takes its place.
  */

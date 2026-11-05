@@ -141,5 +141,8 @@ private fun pausedOverlayOf(
 private fun creditsOf(credits: List<String>): String? = credits.joinToString(separator = " ").ifEmpty { null }
 
 // The host watches these: a bar filling or a slide counting down, so the TV must not dim or start its
-// screensaver. Paused, finished or failed, the screen may sleep as it would for a paused video.
-private val SCREEN_ON_PHASES = setOf(SessionPhase.Preparing, SessionPhase.Ready, SessionPhase.Playing)
+// screensaver. On the ready card nothing moves until the host presses Start, and paused, finished or
+// failed the show stands still, so the screen may sleep as it would for a paused video: Android TV's app
+// quality guidelines ask an app to let the screensaver start while nothing the viewer started plays or
+// moves.
+private val SCREEN_ON_PHASES = setOf(SessionPhase.Preparing, SessionPhase.Playing)

@@ -61,10 +61,10 @@ that Trivia needs the permission to reach devices on the local network.
 **Why it is declared:** Media3 ExoPlayer, the library that plays the
 music, declares it for players that hold a wake lock while they play.
 Trivia never asks it to (no wake mode) and takes no wake lock of its own.
-While a pack is being prepared, waiting on its ready card or playing,
-the player screen keeps the display on with a window flag
-(`FLAG_KEEP_SCREEN_ON`), which needs no permission; paused or finished,
-the screen may sleep. A normal permission, granted at install.
+While a pack is being prepared or played, the player screen keeps the
+display on with a window flag (`FLAG_KEEP_SCREEN_ON`), which needs no
+permission; on the ready card, paused or finished, the screen may sleep.
+A normal permission, granted at install.
 
 ## com.tinkernorth.trivia.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION
 
