@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Textes de soutien de la version Google Play, où les pourboires passent par le système de
+         facturation de Google Play : le chapeau de l'écran, les pourboires uniques, la formule mensuelle
+         et ce que répond Google Play. Les textes communs aux deux versions sont dans src/main. Règlement
+         de Google Play sur les paiements : aucun autre moyen de payer n'est jamais nommé ici. -->
+    <!-- La ligne du rappel sous son titre (« Trivia est gratuit et open source. »). -->
+    <string name="donate_bar_ask">Laissez un pourboire via Google Play pour que ça dure →</string>
+    <!-- Sous Soutenir Trivia, dans la section À PROPOS des Paramètres. -->
+    <string name="settings_support_body">Laissez un pourboire au développeur via Google Play, une fois ou chaque mois.</string>
+    <string name="donate_lead">Trivia est gratuit, open source, sans publicité et sans analyse. Pas de fonctionnalités payantes, pas d\'upsell et aucun projet en ce sens. Les pourboires sont ce qui le garde ainsi.</string>
+
+    <!-- Les pourboires uniques : une carte titrée donate_tip_title au-dessus d'une rangée de prix de
+         Google Play. -->
+    <string name="donate_tip_title">Pourboire unique</string>
+    <string name="donate_tip_body">Choisissez un montant. Google Play gère le paiement et le reçu. Un pourboire ne débloque rien\u00A0; Trivia reste identique pour tout le monde.</string>
+
+    <!-- La formule mensuelle : une carte au-dessus d'une rangée de prix mensuels. Tant qu'une formule est
+         active, le texte dit plutôt comment la changer, et le prix choisi est marqué. -->
+    <string name="donate_monthly_title">Soutien mensuel</string>
+    <string name="donate_monthly_body">Se renouvelle chaque mois au prix indiqué jusqu\'à annulation. Annulez à tout moment dans Google Play, sous Paiements et abonnements.</string>
+    <string name="donate_monthly_switch">Choisissez un autre montant pour changer de formule. Google Play facture le nouveau montant à partir de votre prochain renouvellement.</string>
+    <!-- Un prix mensuel : « 5,00 $ CA / mois ». -->
+    <string name="donate_per_month">%1$s / mois</string>
+    <!-- Le prix de la formule déjà choisie, marqué : « ✓ 5,00 $ CA / mois ». -->
+    <string name="donate_plan_current">✓ %1$s</string>
+
+    <!-- La carte que voit un soutien mensuel, avec le prix de la formule quand cet appareil l'a achetée. -->
+    <string name="donate_supporter_title">Votre soutien mensuel</string>
+    <string name="donate_monthly_active">Vous soutenez Trivia chaque mois. Merci.</string>
+    <string name="donate_supporter_plan">Formule actuelle\u00A0: %1$s</string>
+    <string name="donate_supporter_plan_unknown">Votre formule se renouvelle chaque mois via Google Play.</string>
+    <string name="donate_manage">Gérer ou annuler dans Google Play →</string>
+    <!-- Sous le code QR de la page des abonnements de Google Play, qu'une TV ne peut peut-être pas ouvrir
+         elle-même. -->
+    <string name="donate_manage_hint">Dans Google Play, ouvrez votre profil, puis Paiements et abonnements. Ou scannez le code avec votre téléphone.</string>
+
+    <!-- La ligne d'état au-dessus des pourboires : pendant que Google Play est interrogé, quand il est
+         injoignable et ce qu'il a répondu à propos d'un achat. -->
+    <string name="donate_loading">Connexion à Google Play…</string>
+    <string name="donate_unavailable">La facturation Google Play n\'est pas disponible sur cet appareil pour le moment.</string>
+    <string name="donate_pending">Votre paiement est en attente. Google Play le finalisera, et Trivia vous remerciera à ce moment-là.</string>
+    <!-- Les deux seules chaînes de l'appli avec un point d'exclamation. -->
+    <string name="donate_thanks_tip">Merci pour le pourboire\u00A0!</string>
+    <string name="donate_thanks_monthly">Merci de soutenir Trivia chaque mois\u00A0!</string>
+    <string name="donate_error">Google Play n\'a pas pu finaliser l\'opération. Rien n\'a été débité.</string>
+    <!-- Après un achat refusé par Google Play : donate_error, puis ceci ; %1$d est le code de réponse de
+         Google Play. -->
+    <string name="donate_error_code">Google Play n\'a pas pu finaliser l\'opération. Rien n\'a été débité. (Code de réponse Google Play\u00A0: %1$d)</string>
+</resources>

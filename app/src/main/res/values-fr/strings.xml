@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Trivia</string>
+
+    <!-- Actions communes. -->
+    <!-- Lu à voix haute pour la flèche de retour de la barre d'outils, qui n'a pas de libellé visible. -->
+    <string name="action_back">Retour</string>
+    <string name="action_cancel">Annuler</string>
+    <string name="action_close">Fermer</string>
+
+    <!-- La boîte de dialogue du code QR (dialog_qr.xml), avec le nom de la page pour titre : le code de
+         la page, son adresse courte dessous et une ligne qui dit quoi faire. Ouvrir dans le navigateur
+         est proposé tant que quelque chose sur l'appareil peut ouvrir la page ; ensuite, la deuxième
+         ligne prend la place de la première. -->
+    <string name="qr_hint">Scannez le code avec votre téléphone pour ouvrir la page.</string>
+    <string name="qr_no_browser">Cet appareil n\'a pas de navigateur. Scannez le code avec votre téléphone pour ouvrir la page.</string>
+    <string name="action_open_in_browser">Ouvrir dans le navigateur</string>
+
+    <!-- Titres d'écran : Paramètres (activity_settings.xml, ses textes dans strings_settings.xml) et
+         Licences open source (activity_licenses.xml, strings_licenses.xml). Le titre de Soutenir est avec
+         ses textes dans strings_donate.xml. -->
+    <string name="settings_title">Paramètres</string>
+    <string name="licenses_title">Licences open source</string>
+</resources>

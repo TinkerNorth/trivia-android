@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Paramètres (activity_settings.xml). Les en-têtes de section sont des surtitres, écrits en
+         capitales. -->
+    <string name="settings_section_server">SERVEUR</string>
+
+    <!-- SERVEUR : la carte qui ouvre la boîte de dialogue du serveur, avec l'adresse du serveur utilisé
+         sous son titre. -->
+    <string name="settings_change_server">Changer de serveur</string>
+    <!-- L'adresse du serveur utilisé quand c'est celui par défaut : « https://trivia.tinkernorth.com
+         (par défaut) ». -->
+    <string name="settings_server_default">%1$s (par défaut)</string>
+    <!-- Affiché seulement tant qu'un autre serveur est utilisé ; %1$s est le nom du serveur par défaut,
+         trivia.tinkernorth.com. -->
+    <string name="settings_use_default_server">Utiliser le serveur par défaut (%1$s)</string>
+    <string name="settings_check_connection">Vérifier la connexion</string>
+    <!-- La ligne sous Vérifier la connexion pendant que le serveur est interrogé sur ses packs, puis sa
+         réponse. Quand le serveur est injoignable ou illisible, la ligne dit pourquoi, avec les mots de
+         la liste des packs (packs_failed_*). -->
+    <string name="settings_checking">Vérification…</string>
+    <plurals name="settings_connected">
+        <item quantity="one">Connecté. %1$d pack disponible.</item>
+        <item quantity="many">Connecté. %1$d packs disponibles.</item>
+        <item quantity="other">Connecté. %1$d packs disponibles.</item>
+    </plurals>
+    <string name="settings_connected_no_packs">Connecté. Ce serveur ne propose encore aucun pack de quiz.</string>
+
+    <!-- DIAPORAMA : chaque carte est un titre au-dessus d'une rangée de puces, dont une est toujours
+         choisie. Les choix s'appliquent aussi à un quiz déjà en cours. -->
+    <string name="settings_section_slideshow">DIAPORAMA</string>
+    <string name="settings_music">Musique</string>
+    <string name="settings_music_off">Coupée</string>
+    <string name="settings_music_low">Faible</string>
+    <string name="settings_music_medium">Moyenne</string>
+    <string name="settings_music_high">Forte</string>
+    <string name="settings_seconds_per_slide">Secondes par diapositive</string>
+    <!-- Une puce de Secondes par diapositive et de Thème des diapositives : ce que demande chaque pack. -->
+    <string name="settings_pack_default">Selon le pack</string>
+    <!-- Une puce de Secondes par diapositive : le nombre de secondes, que le titre de la carte nomme déjà
+         en secondes. -->
+    <string name="settings_seconds_choice">%1$d</string>
+    <!-- Lu à voix haute pour une puce de Secondes par diapositive. -->
+    <plurals name="settings_seconds_choice_spoken">
+        <item quantity="one">%1$d seconde</item>
+        <item quantity="many">%1$d secondes</item>
+        <item quantity="other">%1$d secondes</item>
+    </plurals>
+    <string name="settings_end">À la fin du quiz</string>
+    <string name="settings_end_show">Afficher l\'écran de fin</string>
+    <string name="settings_end_start_over">Recommencer</string>
+    <string name="settings_slide_theme">Thème des diapositives</string>
+    <!-- Les thèmes de diapositives propres à l'appli ; %1$s est TinkerNorth (brand_tinkernorth). -->
+    <string name="settings_theme_dark">%1$s sombre</string>
+    <string name="settings_theme_light">%1$s clair</string>
+
+    <!-- DIAGNOSTICS : les rapports de plantage vont à TinkerNorth jusqu'à ce que l'hôte les désactive ;
+         la carte est un interrupteur. %1$s est TinkerNorth (brand_tinkernorth). -->
+    <string name="settings_section_diagnostics">DIAGNOSTICS</string>
+    <string name="settings_crash_reports">Partager les rapports de plantage</string>
+    <string name="settings_crash_reports_body">Partagez avec %1$s des journaux de plantage anonymisés et des traces de pile pour aider à corriger les bugs. Aucune question, réponse ni photo n\'est incluse.</string>
+
+    <!-- MISES À JOUR : la recherche de mises à jour de la version GitHub, affichée seulement dans les
+         versions qui recherchent des mises à jour. -->
+    <string name="settings_section_updates">MISES À JOUR</string>
+
+    <!-- À PROPOS. Soutenir Trivia ouvre l'écran Soutenir, avec dessous une ligne du strings_donate.xml de
+         chaque version (settings_support_body) sur la façon dont cette version reçoit un pourboire ;
+         Politique de confidentialité et Code source affichent l'adresse courte de la page sous leur titre
+         et l'ouvrent (sur une TV, d'abord en code QR) ; Licences open source ouvre les crédits (titrés
+         licenses_title). -->
+    <string name="settings_section_about">À PROPOS</string>
+    <string name="settings_support_title">Soutenir Trivia</string>
+    <string name="settings_privacy_policy">Politique de confidentialité</string>
+    <string name="settings_source_code">Code source</string>
+    <string name="settings_licenses_body">Les crédits des bibliothèques, polices, musiques et du modèle avec lesquels Trivia est conçu.</string>
+    <!-- Le pied des Paramètres : le libellé de version, puis « 1.2.3 · build 10203 » (la version, un point
+         médian et cette chaîne avec le numéro de build). -->
+    <string name="settings_version_label">VERSION</string>
+    <string name="settings_version_build">build %1$d</string>
+
+    <!-- La boîte de dialogue du serveur (dialog_server.xml), titrée settings_change_server. Ses boutons
+         sont Enregistrer, Annuler et, tant qu'un autre serveur est utilisé, Utiliser le serveur par
+         défaut. -->
+    <string name="server_dialog_hint">Adresse du serveur</string>
+    <string name="server_dialog_helper">Trivia ajoute https:// si vous l\'omettez.</string>
+    <string name="action_save">Enregistrer</string>
+    <!-- Sous le champ d'adresse quand l'adresse ne peut pas être utilisée, en disant quoi corriger. -->
+    <string name="server_error_blank">Saisissez l\'adresse du serveur.</string>
+    <string name="server_error_not_a_web_address">Ce n\'est pas une adresse web.</string>
+    <string name="server_error_scheme">Utilisez une adresse qui commence par https://.</string>
+    <string name="server_error_cleartext">Trivia se connecte aux serveurs uniquement en https://.</string>
+    <string name="server_error_no_host">L\'adresse doit contenir un nom de serveur, par exemple trivia.example.com.</string>
+    <string name="server_error_user_info">Retirez le nom d\'utilisateur et le mot de passe de l\'adresse.</string>
+    <string name="server_error_query">Retirez la partie qui commence par ? ou #.</string>
+    <string name="server_error_characters">L\'adresse contient un espace ou un autre caractère qu\'une adresse web ne peut pas contenir.</string>
+</resources>

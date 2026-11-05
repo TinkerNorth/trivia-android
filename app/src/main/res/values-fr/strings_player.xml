@@ -1,0 +1,153 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Diapositives (view_slide_chrome.xml et les layouts view_slide_*). Les libellés des puces, des
+         cartes et des badges sont écrits en capitales dans la chaîne, pour que chaque langue choisisse
+         ses propres majuscules. -->
+    <!-- La puce de manche en haut d'une diapositive : le type de question, tel qu'un animateur
+         l'annoncerait. -->
+    <string name="slide_round_standard">QUIZ CINÉ</string>
+    <string name="slide_round_odd_one_out">L\'INTRUS</string>
+    <string name="slide_round_where_in_the_world">OÙ DANS LE MONDE\u00A0?</string>
+    <string name="slide_round_who_said_it">QUI L\'A DIT\u00A0?</string>
+    <string name="slide_round_true_false">VRAI OU FAUX</string>
+    <string name="slide_round_finish_the_line">COMPLÉTEZ LA RÉPLIQUE</string>
+    <string name="slide_round_mixed_up_title">TITRE MÉLANGÉ</string>
+    <string name="slide_round_emoji">FILM EN ÉMOJIS</string>
+    <string name="slide_round_mystery_star">STAR MYSTÈRE</string>
+    <!-- La puce à côté de la puce de manche sur chaque diapositive de réponse. -->
+    <string name="slide_answer">RÉPONSE</string>
+    <!-- Les deux cartes d'une question vrai ou faux, et le verdict sur sa diapositive de réponse. -->
+    <string name="slide_true">VRAI</string>
+    <string name="slide_false">FAUX</string>
+    <!-- Le badge de la carte du verdict : un « oui » enjoué quand l'affirmation était vraie, un « non »
+         quand elle était fausse. -->
+    <string name="slide_verdict_true">OUAIS</string>
+    <string name="slide_verdict_false">NAN</string>
+    <string name="slide_fun_fact">LE SAVIEZ-VOUS\u00A0?</string>
+    <!-- Une question qui l'a dit montre la citation (%1$s) entre les guillemets de cette langue. -->
+    <string name="slide_quote">«\u00A0%1$s\u00A0»</string>
+    <!-- Sous la citation d'une question complétez la réplique : qui la dit (%1$s) et dans quel film
+         (%2$s), « Anna, La Reine des neiges ». -->
+    <string name="slide_attribution">%1$s, %2$s</string>
+    <!-- Sous les tuiles d'un titre mélangé : l'indice du pack, %1$s. -->
+    <string name="slide_hint">Indice\u00A0: %1$s</string>
+    <!-- Une question star mystère : son titre et la ligne en dessous, qui dit combien d'indices suivent
+         (une question en a un, deux ou trois). -->
+    <string name="slide_star_title">Qui est cette star de cinéma\u00A0?</string>
+    <string name="slide_star_lead_one">Un indice. Criez le nom.</string>
+    <string name="slide_star_lead_two">Deux indices. Criez le nom.</string>
+    <string name="slide_star_lead_three">Trois indices. Criez le nom.</string>
+    <!-- Au-dessus du nom de la star mystère sur sa diapositive de réponse. -->
+    <string name="slide_star_its">C\'EST…</string>
+
+    <!-- Lecteur : préparer un pack pour le jeu (overlay_prepare.xml). -->
+    <string name="player_preparing_title">On prépare le quiz…</string>
+    <string name="player_preparing_reading">Lecture du pack…</string>
+    <string name="player_preparing_downloading">Téléchargement des images et de la musique…</string>
+    <string name="player_preparing_cutting_out">Détourage des stars mystère…</string>
+    <string name="player_preparing_finishing">Presque prêt…</string>
+    <!-- L'avancée de l'étape, en fichiers : « 12 sur 40 ». -->
+    <string name="player_preparing_count">%1$d sur %2$d</string>
+
+    <!-- Lecteur : quand le pack ne peut pas être préparé (overlay_failure.xml). -->
+    <string name="player_failed_title">Impossible de préparer le quiz</string>
+    <string name="player_failed_access_refused">Le serveur a refusé l\'accès.</string>
+    <string name="player_failed_unreachable">Impossible de joindre le serveur. Vérifiez la connexion, puis réessayez.</string>
+    <string name="player_failed_insecure">Impossible d\'établir une connexion sécurisée avec le serveur.</string>
+    <string name="player_failed_needs_newer_app">Ce pack nécessite une version plus récente de Trivia.</string>
+    <string name="player_failed_too_large">Ce pack est trop volumineux pour être lu.</string>
+    <string name="player_failed_no_questions">Ce pack ne contient aucune question que cette version de Trivia puisse afficher.</string>
+    <string name="player_failed_unreadable">Impossible de lire ce pack.</string>
+    <string name="player_failed_local_network">Trivia a besoin de l\'autorisation d\'accéder aux appareils de votre réseau local. Accordez-la dans les paramètres du système, puis réessayez.</string>
+    <!-- %1$s : l'espace libre dont le pack peut avoir besoin, écrit comme l'appareil écrit les tailles de
+         fichiers (« 260 Mo »). -->
+    <string name="player_failed_no_space">Ce pack peut nécessiter jusqu\'à %1$s d\'espace libre. Libérez de la place, puis réessayez.</string>
+    <string name="player_failed_unexpected">Le serveur a envoyé quelque chose que Trivia n\'attendait pas.</string>
+    <string name="player_failed_storage">Impossible d\'enregistrer le pack sur cet appareil.</string>
+
+    <!-- Lecteur : la carte « prêt » (overlay_ready.xml). Sa première ligne donne « <pack> · 60 questions ·
+         Environ 60 minutes ». -->
+    <plurals name="player_ready_questions">
+        <item quantity="one">%1$d question</item>
+        <item quantity="many">%1$d questions</item>
+        <item quantity="other">%1$d questions</item>
+    </plurals>
+    <plurals name="player_ready_minutes">
+        <item quantity="one">Environ %1$d minute</item>
+        <item quantity="many">Environ %1$d minutes</item>
+        <item quantity="other">Environ %1$d minutes</item>
+    </plurals>
+    <!-- La ligne « prêt » quand rien n'a été sauté ni ne manque. -->
+    <string name="player_ready">Prêt.</string>
+    <!-- La ligne « prêt » dans le cas contraire : %1$s est la liste de ce qui manque, faite des parties
+         ci-dessous (« 1 question nécessite une version plus récente de Trivia et 2 images n'ont pas pu
+         être téléchargées »), avec une majuscule initiale. -->
+    <string name="player_ready_with_notes">Prêt. %1$s.</string>
+    <plurals name="player_ready_needs_newer_app">
+        <item quantity="one">%1$d question nécessite une version plus récente de Trivia</item>
+        <item quantity="many">%1$d questions nécessitent une version plus récente de Trivia</item>
+        <item quantity="other">%1$d questions nécessitent une version plus récente de Trivia</item>
+    </plurals>
+    <plurals name="player_ready_unreadable">
+        <item quantity="one">%1$d question n\'a pas pu être lue</item>
+        <item quantity="many">%1$d questions n\'ont pas pu être lues</item>
+        <item quantity="other">%1$d questions n\'ont pas pu être lues</item>
+    </plurals>
+    <plurals name="player_ready_pictures_missing">
+        <item quantity="one">%1$d image n\'a pas pu être téléchargée</item>
+        <item quantity="many">%1$d images n\'ont pas pu être téléchargées</item>
+        <item quantity="other">%1$d images n\'ont pas pu être téléchargées</item>
+    </plurals>
+    <string name="player_ready_music_missing">la musique n\'a pas pu être téléchargée</string>
+    <string name="player_ready_fonts_missing">les polices du thème n\'ont pas pu être chargées</string>
+    <!-- Comment la ligne « prêt » relie ses parties. Deux parties : « A et B ». Davantage : les deux
+         premières reliées par player_list_more (« A, B »), chaque partie suivante ajoutée de même, et la
+         dernière par player_list_last (« A, B et C »). -->
+    <string name="player_list_pair">%1$s et %2$s</string>
+    <string name="player_list_more">%1$s, %2$s</string>
+    <string name="player_list_last">%1$s et %2$s</string>
+
+    <!-- Lecteur : le panneau de pause (overlay_pause.xml). -->
+    <string name="player_paused">EN PAUSE</string>
+    <!-- Où en est le quiz : question %1$d sur %2$d. -->
+    <string name="player_position">Question %1$d sur %2$d</string>
+    <!-- Suit le numéro de la question tant que la diapositive de réponse de cette question est
+         affichée. -->
+    <string name="player_position_answer">Réponse</string>
+    <plurals name="player_minutes_left">
+        <item quantity="one">Environ %1$d minute restante</item>
+        <item quantity="many">Environ %1$d minutes restantes</item>
+        <item quantity="other">Environ %1$d minutes restantes</item>
+    </plurals>
+    <string name="player_about_pack">À PROPOS DE CE PACK</string>
+    <!-- %1$s : les crédits de la musique en cours. -->
+    <string name="player_music_credit">Musique\u00A0: %1$s</string>
+
+    <!-- Lecteur : la question avant de recommencer (une boîte de dialogue du panneau de pause). -->
+    <string name="player_start_over_title">Recommencer\u00A0?</string>
+    <string name="player_start_over_message">Le quiz revient à la première question.</string>
+
+    <!-- Lecteur : la boîte de dialogue pour quitter (Retour ou Stop sur la télécommande, ou Quitter dans
+         le panneau de pause). -->
+    <string name="player_leave_title">Quitter le quiz\u00A0?</string>
+    <string name="player_leave_message">Mettez-le en pause pour le reprendre plus tard depuis le menu principal.</string>
+
+    <!-- L'écran de fin (activity_end.xml), après la dernière diapositive. %1$s : le titre du pack. Ses
+         boutons sont Rejouer et Menu principal (action_play_again, action_main_menu), et il crédite le
+         pack et la musique sous player_about_pack. -->
+    <string name="player_end_title">C\'est la fin de %1$s</string>
+
+    <!-- Boutons du lecteur. -->
+    <string name="action_start">Commencer</string>
+    <string name="action_resume">Reprendre</string>
+    <string name="action_previous">Précédent</string>
+    <string name="action_next">Suivant</string>
+    <string name="action_start_over">Recommencer</string>
+    <string name="action_leave">Quitter</string>
+    <string name="action_pause_for_later">Reprendre plus tard</string>
+    <string name="action_stay">Rester</string>
+    <string name="action_stop">Arrêter</string>
+    <string name="action_retry">Réessayer</string>
+    <string name="action_play_again">Rejouer</string>
+    <string name="action_main_menu">Menu principal</string>
+</resources>
