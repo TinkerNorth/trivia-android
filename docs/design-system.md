@@ -183,7 +183,7 @@ folder.
 | pack list | `pack_message_max_width` (560), `pack_cover_width` (128 [192]), `pack_cover_height` (72 [108]) |
 | settings | `settings_section_gap` (24), `settings_card_gap` (12), `settings_chip_gap` (12), `settings_scroll_fade` (32) |
 | licences | `licenses_section_gap` (24), `licenses_row_gap` (12) |
-| support | `donate_hero_badge_size` (72), `donate_hero_heart_size` (40), `donate_why_dot_size` (8), `donate_section_gap` (24) |
+| support | `donate_hero_badge_size` (72), `donate_hero_heart_size` (40), `donate_badge_size` (40), `donate_heart_size` (24), `donate_why_dot_size` (8), `donate_section_gap` (24), `donate_card_gap` (12), `donate_column_gap` (24); the Google Play build's own `donate_tier_gap` (12), in its `dimens_donate.xml` |
 | dialogs | `dialog_content_padding_horizontal` (24), `qr_code_size` (200) |
 | button | `button_min_height` (48 [56]), `button_padding_horizontal` (24 [32]) |
 | chip | `chip_min_height` (40 [48]), `chip_padding_horizontal` (16 [20]) |
@@ -210,9 +210,10 @@ overscan margins). Spacing keeps its phone values. The `slide_*` tokens
 are the exception: a slide is laid out on its own 960 by 540 dp artboard
 and scaled to the screen, so its sizes are the same everywhere. A
 `layout-television/` variant is for a screen whose structure differs on a
-TV. The main menu is the one so far: five cards stacked under the lockup
-and the title do not fit a TV's 540dp height, so on a TV the brand sits in
-a column of its own beside the cards, with the same view ids.
+TV. The main menu is one: five cards stacked under the lockup and the
+title do not fit a TV's 540dp height, so on a TV the brand sits in a
+column of its own beside the cards, with the same view ids. The Support
+screen is the other (see "Distribution flavors").
 `values-television/themes.xml` holds the one style a TV needs different:
 `MaterialAlertDialog.Trivia`, whose room above and below a dialog is the
 overscan-safe margin rather than Material's 80dp (see "Theme").
@@ -268,7 +269,9 @@ with `parent=""` so its attribute list is fully enumerated:
 | `Display` | 36sp | 48sp | Roboto Mono Bold | primary | 0.01 / 1.1 | the product title on the main menu |
 | `Headline` | 24sp | 32sp | Roboto Mono SemiBold | primary | 0.01 / 1.15 | screen titles (the toolbar) |
 | `Title` | 18sp | 22sp | Inter Medium | on-surface strong | none / 1.2 | card and row titles |
+| `Title.Support` | 18sp | 22sp | Inter Medium | support text | none / 1.2 | a title on the Support screen: a way to leave a tip, the monthly plan |
 | `Body` | 16sp | 18sp | Inter Regular | muted | none / 1.35 | descriptions, supporting copy |
+| `Body.Support` | 16sp | 18sp | Inter Regular | support text | none / 1.35 | a line on the Support screen that leads somewhere or names the plan |
 | `Body.Mono` | 16sp | 18sp | Roboto Mono Regular | on-surface | none / 1.2 | text read character by character or typed elsewhere: the server address, a web address, the version |
 | `Label` | 14sp | 16sp | Roboto Mono SemiBold | muted | 0.08 / none | eyebrows, section headers, the lockup |
 | `Label.Support` | 14sp | 16sp | Roboto Mono SemiBold | support text | 0.08 / none | the Support screen's eyebrow |
@@ -498,6 +501,37 @@ inline status row on the screen it concerns, or a dialog when the viewer
 has to decide something; every dialog declares the button that takes the
 initial focus.
 
+## Distribution flavors
+
+The two builds share every touchpoint from `src/main` and part ways
+inside the Support screen, which each brings as its own
+`ui/donate/DonateActivity` and `activity_donate.xml`: the GitHub build
+links out to the ways to leave a tip, and the Google Play build takes
+tips through Google Play's billing system, which Google Play's Payments
+policy requires of an app it distributes. Neither build gates anything
+behind a tip. Support copy says "Support", "Leave a tip", "tip",
+"monthly supporter" and "What your support pays for", in every
+language; resource names keep Dish's `donate_*` so the two codebases line
+up.
+
+**Shared.** `donate_hero.xml` (the heart on its `colorSupport` badge, the
+`Label.Support` eyebrow, the `Headline`, the lead), `donate_why.xml` (a
+red dot and a paragraph per reason) and the thanks. Each build's
+`strings_donate.xml` holds the words that differ, the lead among them.
+
+**Google Play.** A status line, the one-time tips and the monthly plans
+as outlined pill buttons in `Title.Support` cards (the plan already
+chosen is a filled, unfocusable button marked "✓"), and while a plan is
+active a card with its price and "Manage or cancel in Google Play →",
+which on a TV shows the QR code of Google Play's subscriptions page with
+the way there on the TV itself. On a phone everything is one column under
+the hero; on a TV (`layout-television/activity_donate.xml`) the tips make
+the left column, the first focused once Google Play's prices arrive, and
+the hero, the reasons and the thanks fill a card on the right that takes
+the focus, and scrolls, only while its text overflows. The status line is
+muted while Google Play is asked, green for thanks and in
+`colorErrorText` when billing is unavailable or a purchase failed.
+
 ---
 
 ## Rules
@@ -714,6 +748,7 @@ signals a selected state), it must be revisited.
 | Sizing | phone scale; `sw600dp` for tablets | `values-television/` type scale, larger buttons and chips, scaffold safe margins | `sw600dp` never matches a 960x540dp TV |
 | Corners | five radii from 4dp to 20dp | 8dp, 16dp and pills | the website's radii |
 | Feedback | a Snackbar notification bus | inline status rows and dialogs | a Snackbar cannot take D-pad focus |
+| Support screen on a TV | one scrolling column | two columns: the ways to leave a tip, and why support matters in a card the remote scrolls | text below the fold has nothing a remote can focus |
 | Toolbar arrow | focusable | not focusable on a TV | the remote's Back key does its job |
 | Rows that cannot be used | not focusable | focusable without a click, focus shown by the stroke and the lift | the remote has to reach a card to read why it cannot be picked, and to scroll past it |
 | Launcher art | a PNG foreground per density | vector foreground and monochrome layers, Android 7 PNGs, TV banner and Play graphics, all rendered by `scripts/render_brand_assets.py` | one geometry for every size, so they cannot drift apart |
@@ -730,6 +765,8 @@ signals a selected state), it must be revisited.
 | Concern | File |
 |---|---|
 | Support screen, both builds | `app/src/main/res/layout/donate_hero.xml`, `donate_why.xml`, `drawable/ic_heart.xml`, `bg_support_badge.xml`, `bg_support_dot.xml`, `values/strings_donate.xml`; each build's `activity_donate.xml` and `strings_donate.xml` |
+| Support screen, Google Play | `app/src/play/res/layout/activity_donate.xml`, `layout-television/activity_donate.xml`, `donate_supporter_card.xml`, `donate_tier_button.xml`, `donate_tier_button_current.xml` |
+| Status lines | `ui/common/StatusLine.kt` (`StatusLine`, `StatusTone`, `statusColorOf`) |
 | Colour primitives | `app/src/main/res/values/colors_primitives.xml` |
 | Colour semantics | `app/src/main/res/values/colors.xml` |
 | Colour state-list index | `app/src/main/res/values/colors_state.xml` |

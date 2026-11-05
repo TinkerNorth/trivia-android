@@ -6,7 +6,8 @@
 
     Naming:
       TextAppearance.Trivia.<Role>
-        Role = Display / Headline / Title / Body / Body.Mono / Label / Label.Support / Button / Chip
+        Role = Display / Headline / Title / Title.Support / Body / Body.Support / Body.Mono / Label /
+               Label.Support / Button / Chip
       TextAppearance.Trivia.Slide.<Role>
         Role = Chip / Question / Choice / Option / Letter / Verdict / Recap / Badge / Label /
                FunFact / Emoji / Credit
@@ -32,7 +33,7 @@
     Every style has parent="" so its attribute list is fully enumerated here: no surprise
     inheritance from Material or AppCompat text-appearance defaults.
 -->
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
 
     <!-- ============================================================
          DISPLAY: the product title on the main menu, the largest type in
@@ -72,6 +73,18 @@
         <item name="android:lineSpacingMultiplier">1.2</item>
     </style>
 
+    <!-- TITLE.SUPPORT: a title on the Support screen (a way to leave a tip, a card about the
+         monthly plan), in the support red that reads at this size (colorSupportText). The Google
+         Play build's screen is its only user until the GitHub build's lists its ways to leave a
+         tip, and the ignore goes then. -->
+    <style name="TextAppearance.Trivia.Title.Support" parent="" tools:ignore="UnusedResources">
+        <item name="android:textSize">@dimen/text_title</item>
+        <item name="android:textColor">@color/colorSupportText</item>
+        <item name="android:fontFamily">@font/inter_medium</item>
+        <item name="android:textStyle">normal</item>
+        <item name="android:lineSpacingMultiplier">1.2</item>
+    </style>
+
     <!-- ============================================================
          BODY: descriptions and supporting copy. Muted, with the line
          height a few lines of prose need at a distance.
@@ -79,6 +92,17 @@
     <style name="TextAppearance.Trivia.Body" parent="">
         <item name="android:textSize">@dimen/text_body</item>
         <item name="android:textColor">@color/colorMuted</item>
+        <item name="android:fontFamily">@font/inter</item>
+        <item name="android:textStyle">normal</item>
+        <item name="android:lineSpacingMultiplier">1.35</item>
+    </style>
+
+    <!-- BODY.SUPPORT: a line on the Support screen that leads somewhere or names the plan, in the
+         support red that reads at body size (colorSupportText). The Google Play build's screen is
+         its only user until the support reminder's ask line, and the ignore goes then. -->
+    <style name="TextAppearance.Trivia.Body.Support" parent="" tools:ignore="UnusedResources">
+        <item name="android:textSize">@dimen/text_body</item>
+        <item name="android:textColor">@color/colorSupportText</item>
         <item name="android:fontFamily">@font/inter</item>
         <item name="android:textStyle">normal</item>
         <item name="android:lineSpacingMultiplier">1.35</item>

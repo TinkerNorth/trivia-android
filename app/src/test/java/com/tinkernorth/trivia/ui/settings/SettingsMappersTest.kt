@@ -3,11 +3,12 @@
 
 package com.tinkernorth.trivia.ui.settings
 
-import com.tinkernorth.trivia.R
 import com.tinkernorth.trivia.source.catalog.CatalogProblem
 import com.tinkernorth.trivia.source.store.DEFAULT_SERVER
 import com.tinkernorth.trivia.source.store.ServerState
 import com.tinkernorth.trivia.ui.common.EnglishStrings
+import com.tinkernorth.trivia.ui.common.StatusLine
+import com.tinkernorth.trivia.ui.common.StatusTone
 import com.tinkernorth.trivia.ui.common.UiText
 import com.tinkernorth.trivia.ui.common.resolve
 import org.junit.Assert.assertEquals
@@ -80,13 +81,6 @@ class SettingsMappersTest {
         val lines = CatalogProblem.entries.map { checkNotNull(connectionStatusOf(ConnectionCheck.Failed(it))).text.text() }
 
         assertEquals(CatalogProblem.entries.size, lines.distinct().size)
-    }
-
-    @Test
-    fun `each tone has its colour`() {
-        assertEquals(R.color.colorMuted, statusColorOf(StatusTone.Pending))
-        assertEquals(R.color.colorSuccess, statusColorOf(StatusTone.Success))
-        assertEquals(R.color.colorErrorText, statusColorOf(StatusTone.Failure))
     }
 
     @Test

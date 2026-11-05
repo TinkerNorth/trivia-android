@@ -30,6 +30,7 @@ import com.tinkernorth.trivia.ui.common.resolve
 import com.tinkernorth.trivia.ui.common.scaleOnFocus
 import com.tinkernorth.trivia.ui.common.setupTriviaToolbar
 import com.tinkernorth.trivia.ui.common.shortUrlOf
+import com.tinkernorth.trivia.ui.common.statusColorOf
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
 

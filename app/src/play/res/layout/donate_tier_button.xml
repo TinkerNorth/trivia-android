@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A tip or a monthly plan to buy, labelled with Google Play's price. -->
+<com.google.android.material.button.MaterialButton xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    style="@style/Widget.Trivia.Button.Outlined"
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    tools:text="CA$5.00" />

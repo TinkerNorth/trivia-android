@@ -8,7 +8,7 @@
     tokens a ten-foot screen needs larger (the type scale) or different (the overscan-safe
     margins), under the same names, so no layout or style knows which one it got.
 -->
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <!-- ============================================================
          SPACING (T-shirt scale for margins, gaps, and generic padding)
          ============================================================ -->
@@ -97,13 +97,21 @@
     <!-- ============================================================
          SUPPORT (activity_donate.xml in each build, donate_hero.xml,
          donate_why.xml): the badge over the headline and the heart on
-         it, the dot in front of each reason, and the room between the
-         screen's parts.
+         it, the smaller badge beside a supporter's plan, the dot in front
+         of each reason, the room between the screen's parts and between
+         its cards, and on a TV between its two columns. Only the Google
+         Play build's screen uses the last four so far: the support
+         reminder (the badge and the heart) and the GitHub build's screen
+         (the gaps) are on their way, and each ignore goes with them.
          ============================================================ -->
     <dimen name="donate_hero_badge_size">@dimen/size_72</dimen>
     <dimen name="donate_hero_heart_size">@dimen/size_40</dimen>
+    <dimen name="donate_badge_size" tools:ignore="UnusedResources">@dimen/size_40</dimen>
+    <dimen name="donate_heart_size" tools:ignore="UnusedResources">@dimen/size_24</dimen>
     <dimen name="donate_why_dot_size">@dimen/size_8</dimen>
     <dimen name="donate_section_gap">@dimen/size_24</dimen>
+    <dimen name="donate_card_gap" tools:ignore="UnusedResources">@dimen/size_12</dimen>
+    <dimen name="donate_column_gap" tools:ignore="UnusedResources">@dimen/size_24</dimen>
 
     <!-- ============================================================
          DIALOG CONTENT: a dialog's own view (the server dialog's address

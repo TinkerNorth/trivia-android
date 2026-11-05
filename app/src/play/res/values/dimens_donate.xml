@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    The Google Play build's own sizes, beside the semantic tokens in src/main: the room between the
+    price buttons of a row of tips or monthly plans, across and, when a row wraps, down.
+-->
+<resources>
+    <dimen name="donate_tier_gap">@dimen/size_12</dimen>
+</resources>

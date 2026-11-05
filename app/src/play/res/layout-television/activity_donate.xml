@@ -1,0 +1,177 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Support (Google Play) on a TV: two columns under the title, so nothing sits out of the
+    remote's reach. The left column is the ways to leave a tip: the status line, the one-time tips,
+    the supporter's card while a monthly plan is active, and the monthly plans; DonateActivity adds
+    the tips once Google Play's prices arrive and focuses the first. The right column is why support
+    matters (donate_hero, donate_why and the thanks) in a card that takes the focus, and scrolls
+    with the remote, only while its text runs past the screen (scrollsTextWithDpad).
+-->
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <com.google.android.material.appbar.MaterialToolbar
+        android:id="@+id/toolbar"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
+        app:title="@string/donate_title" />
+
+    <androidx.core.widget.NestedScrollView
+        android:id="@+id/donateWays"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toStartOf="@id/donateStoryPanel"
+        app:layout_constraintHorizontal_weight="1"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/toolbar">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:clipChildren="false"
+            android:clipToPadding="false"
+            android:orientation="vertical"
+            android:paddingVertical="@dimen/spacing_md">
+
+            <TextView
+                android:id="@+id/donateStatus"
+                style="@style/TextAppearance.Trivia.Body"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="@dimen/spacing_md"
+                android:visibility="gone"
+                tools:text="Contacting Google Play…"
+                tools:visibility="visible" />
+
+            <com.google.android.material.card.MaterialCardView
+                style="@style/Widget.Trivia.Card.Padded"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical">
+
+                    <TextView
+                        style="@style/TextAppearance.Trivia.Title.Support"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="@string/donate_tip_title" />
+
+                    <TextView
+                        style="@style/TextAppearance.Trivia.Body"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/spacing_xs"
+                        android:text="@string/donate_tip_body" />
+
+                    <com.google.android.material.chip.ChipGroup
+                        android:id="@+id/tipTiers"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/spacing_3xl"
+                        app:chipSpacingHorizontal="@dimen/donate_tier_gap"
+                        app:chipSpacingVertical="@dimen/donate_tier_gap" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <include
+                android:id="@+id/supporterCard"
+                layout="@layout/donate_supporter_card"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/donate_card_gap"
+                android:visibility="gone" />
+
+            <com.google.android.material.card.MaterialCardView
+                style="@style/Widget.Trivia.Card.Padded"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/donate_card_gap">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical">
+
+                    <TextView
+                        style="@style/TextAppearance.Trivia.Title.Support"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="@string/donate_monthly_title" />
+
+                    <TextView
+                        android:id="@+id/monthlyBody"
+                        style="@style/TextAppearance.Trivia.Body"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/spacing_xs"
+                        android:text="@string/donate_monthly_body" />
+
+                    <com.google.android.material.chip.ChipGroup
+                        android:id="@+id/planTiers"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/spacing_3xl"
+                        app:chipSpacingHorizontal="@dimen/donate_tier_gap"
+                        app:chipSpacingVertical="@dimen/donate_tier_gap" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+        </LinearLayout>
+    </androidx.core.widget.NestedScrollView>
+
+    <com.google.android.material.card.MaterialCardView
+        android:id="@+id/donateStoryPanel"
+        style="@style/Widget.Trivia.Card"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:layout_marginStart="@dimen/donate_column_gap"
+        android:layout_marginVertical="@dimen/spacing_md"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintHorizontal_weight="1"
+        app:layout_constraintStart_toEndOf="@id/donateWays"
+        app:layout_constraintTop_toBottomOf="@id/toolbar">
+
+        <androidx.core.widget.NestedScrollView
+            android:id="@+id/donateStory"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:paddingHorizontal="@dimen/card_padding_horizontal"
+                android:paddingVertical="@dimen/card_padding_vertical">
+
+                <include
+                    layout="@layout/donate_hero"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content" />
+
+                <include
+                    layout="@layout/donate_why"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/donate_section_gap" />
+
+                <TextView
+                    style="@style/TextAppearance.Trivia.Body"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/donate_section_gap"
+                    android:gravity="center"
+                    android:text="@string/donate_thanks" />
+            </LinearLayout>
+        </androidx.core.widget.NestedScrollView>
+    </com.google.android.material.card.MaterialCardView>
+</androidx.constraintlayout.widget.ConstraintLayout>

@@ -227,6 +227,33 @@ backup and device transfer.
   (`scripts/ci_local.sh`) fails while a committed list no longer matches
   the dependencies.
 
+### Support
+
+- Each build brings its own `ui/donate/DonateActivity`, under the one
+  class name the shared navigation graph opens, because how a tip is left
+  depends on where the app came from. Both start with why support matters
+  (`donate_hero.xml`, `donate_why.xml` and the thanks, shared from
+  `src/main`); on a TV that text sits beside the ways to leave a tip, in a
+  card `scrollsTextWithDpad` lets the remote scroll.
+- The Google Play build (`src/play`) is Dish's tip jar. `TipJarSource`
+  talks to Play only once the Support screen opens: it lists the six
+  tips and the monthly plans from `TipCatalog` through
+  `PlayBillingGateway` (one product details query per product type, since
+  Play refuses a query that mixes them), consumes every tip so it can be
+  given again, acknowledges the monthly plan within Play's three days,
+  and settles what an interrupted purchase left behind on every visit.
+  `SupporterPlanStore` remembers which base plan a purchase token bought,
+  since Play reports only the product, and publishes whether a plan is
+  active. `DonateViewModel` keeps what Play last said about a purchase,
+  and `donateStatusOf` says it on the screen's status line.
+- Google Play's Payments policy forbids a Play-distributed app to point
+  anywhere else to pay, so every external way to leave a tip lives in
+  `src/github`; `PaymentRailGuardTest` fails the build if one reaches
+  `src/main` or `src/play`. `play/products.json` is the catalog
+  `scripts/play_products.py` creates in Play Console, and `TipCatalogTest`
+  pins the app's product ids to it; `play/BILLING.md` is the operator's
+  side.
+
 ## Where Trivia departs from Dish
 
 - Dish keeps everything in `SharedPreferences`. Trivia keeps whole files
@@ -264,6 +291,14 @@ backup and device transfer.
   because a connection check outlives the click that starts it: it waits
   for the server, and its answer has to go when the host picks another
   server.
+- Dish's Support screen reports Google Play's answers in its notification
+  banners. Trivia has none, so `DonateViewModel` keeps Play's last word and
+  the screen shows it on a status line over the tips until something newer
+  replaces it; the tip jar still hands each notice over once.
+- Dish's Support screen is one scrolling column. On a TV Trivia's has two:
+  the ways to leave a tip, focused on the first, beside why support
+  matters in a card the remote scrolls, so no text sits where the remote
+  cannot reach it.
 - Dish opens a link in the browser and warns when there is none. On a TV,
   where there usually is none, Trivia shows the page's QR code first, and
   a phone falls back to it.

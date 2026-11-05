@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    What a monthly supporter sees above the plans: the thanks, the plan's price when this device
+    bought it, and the way to manage or cancel it in Google Play (DonateActivity opens Google Play's
+    page, as a QR code first on a TV).
+-->
+<com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/supporterCard"
+    style="@style/Widget.Trivia.Card.Padded"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical">
+
+        <TextView
+            style="@style/TextAppearance.Trivia.Title.Support"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/donate_supporter_title" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/spacing_3xl"
+            android:baselineAligned="false"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <FrameLayout
+                android:layout_width="@dimen/donate_badge_size"
+                android:layout_height="@dimen/donate_badge_size"
+                android:layout_marginEnd="@dimen/spacing_3xl"
+                android:background="@drawable/bg_support_badge">
+
+                <ImageView
+                    android:layout_width="@dimen/donate_heart_size"
+                    android:layout_height="@dimen/donate_heart_size"
+                    android:layout_gravity="center"
+                    android:importantForAccessibility="no"
+                    android:src="@drawable/ic_heart" />
+            </FrameLayout>
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    style="@style/TextAppearance.Trivia.Title"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/donate_monthly_active" />
+
+                <TextView
+                    android:id="@+id/supporterPlan"
+                    style="@style/TextAppearance.Trivia.Body.Support"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/spacing_xs"
+                    tools:text="Current plan: CA$5.00 / month" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/manageSubscription"
+            style="@style/TextAppearance.Trivia.Body.Support"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/spacing_md"
+            android:background="?attr/selectableItemBackground"
+            android:clickable="true"
+            android:focusable="true"
+            android:paddingVertical="@dimen/spacing_md"
+            android:text="@string/donate_manage" />
+    </LinearLayout>
+</com.google.android.material.card.MaterialCardView>
