@@ -55,6 +55,13 @@ jobs:
       - name: API contract fixtures (check_trivia_server.py)
         run: python scripts/check_trivia_server.py --fixtures
 
+      # Every language carries every string of each strings file, placeholders
+      # included, and no string or Play listing text has an em dash or a
+      # spaced en dash. The pre-commit hook runs the same script, but a commit
+      # made without the hook skips it.
+      - name: Translations and dashes (check-translations.py)
+        run: python scripts/check-translations.py
+
       - name: Grant execute permission for gradlew
         run: chmod +x gradlew
 

@@ -222,7 +222,7 @@ thing it is meant to achieve. They apply to app and test code alike.
   `DesignTokenRulesTest` holds the 14sp type floor, the closed
   `TextAppearance` set and the two colour tiers; and lint fails the build
   on a string missing from any shipped locale (`MissingTranslation` is an
-  error; the pre-commit hook runs the same check through
+  error; the pre-commit hook and CI run the same check through
   `scripts/check-translations.py`).
 - Strings follow the writing rules in
   [`docs/design-system.md`](docs/design-system.md#writing-rules-tinkernorth):
@@ -353,12 +353,15 @@ the device tests, which otherwise run when a device or an emulator is
 attached.
 
 1. `python3 scripts/check_trivia_server.py --fixtures`
-2. `./gradlew :app:ktlintCheck :app:detekt`
-3. `./gradlew :app:checkLicenseManifests`
-4. `./gradlew :app:lintGithubDebug :app:lintPlayDebug`
-5. `./gradlew :app:testGithubDebugUnitTest :app:testPlayDebugUnitTest`
-6. `./gradlew :app:assembleGithubDebug :app:assemblePlayDebug`
-7. `./gradlew :app:assembleGithubRelease :app:assemblePlayRelease`:
+2. `python3 scripts/check-translations.py`: the pre-commit hook's
+   translation and dash check, run on every change, since a commit made
+   without the hook skips it
+3. `./gradlew :app:ktlintCheck :app:detekt`
+4. `./gradlew :app:checkLicenseManifests`
+5. `./gradlew :app:lintGithubDebug :app:lintPlayDebug`
+6. `./gradlew :app:testGithubDebugUnitTest :app:testPlayDebugUnitTest`
+7. `./gradlew :app:assembleGithubDebug :app:assemblePlayDebug`
+8. `./gradlew :app:assembleGithubRelease :app:assemblePlayRelease`:
    both release builds, minified exactly as shipped but unsigned, because
    R8 breaks code that is reached by name only when it runs
 

@@ -682,4 +682,6 @@ pack list or stacks a second menu.
   `locales_config.xml` and compares every English strings file of
   `src/main` and both flavors with the same file in each language,
   plurals and placeholders included, and holds the Play listing's texts
-  to the dash rule the strings follow.
+  to the dash rule the strings follow. Dish runs it only in the
+  pre-commit hook; Trivia's CI and `scripts/ci_local.sh` run it as well,
+  so a commit made without the hook cannot land a broken translation.

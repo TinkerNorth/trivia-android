@@ -43,6 +43,16 @@ else
   echo "python3 not found: skipped here; CI runs it."
 fi
 
+# Every language carries every string of each strings file, placeholders included, and no string or
+# Play listing text has an em dash or a spaced en dash. The pre-commit hook runs the same script, but a
+# commit made without the hook skips it.
+step "Translations and dashes (scripts/check-translations.py)"
+if command -v python3 >/dev/null 2>&1; then
+  python3 scripts/check-translations.py
+else
+  echo "python3 not found: skipped here; CI runs it."
+fi
+
 step "ktlint + detekt"
 $GRADLE :app:ktlintCheck :app:detekt $GRADLE_ARGS
 
