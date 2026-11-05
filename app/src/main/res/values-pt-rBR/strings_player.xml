@@ -1,0 +1,150 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Slides (view_slide_chrome.xml e os layouts view_slide_*). Os rótulos de chips, cartões e selos
+         são escritos em maiúsculas no próprio texto, para que cada idioma decida as suas maiúsculas. -->
+    <!-- O chip de rodada no alto de um slide: o tipo de pergunta, como um apresentador anunciaria. -->
+    <string name="slide_round_standard">QUIZ DE CINEMA</string>
+    <string name="slide_round_odd_one_out">QUAL É O INTRUSO?</string>
+    <string name="slide_round_where_in_the_world">EM QUE LUGAR DO MUNDO?</string>
+    <string name="slide_round_who_said_it">QUEM DISSE ISSO?</string>
+    <string name="slide_round_true_false">VERDADEIRO OU FALSO</string>
+    <string name="slide_round_finish_the_line">COMPLETE A FALA</string>
+    <string name="slide_round_mixed_up_title">TÍTULO EMBARALHADO</string>
+    <string name="slide_round_emoji">FILME EM EMOJIS</string>
+    <string name="slide_round_mystery_star">ESTRELA MISTERIOSA</string>
+    <!-- O chip ao lado do chip de rodada em todo slide de resposta. -->
+    <string name="slide_answer">RESPOSTA</string>
+    <!-- Os dois cartões de uma pergunta de verdadeiro ou falso, e o veredito no slide de resposta. -->
+    <string name="slide_true">VERDADEIRO</string>
+    <string name="slide_false">FALSO</string>
+    <!-- O selo do cartão do veredito: um “sim” divertido quando a afirmação era verdadeira, um “não”
+         quando era falsa. -->
+    <string name="slide_verdict_true">ISSO AÍ</string>
+    <string name="slide_verdict_false">NADA DISSO</string>
+    <string name="slide_fun_fact">CURIOSIDADE</string>
+    <!-- Uma pergunta de quem disse isso mostra a citação (%1$s) entre as aspas que este idioma usa. -->
+    <string name="slide_quote">“%1$s”</string>
+    <!-- Embaixo da citação de uma pergunta de complete a fala: quem diz (%1$s) e em qual filme (%2$s),
+         “Anna, Frozen”. -->
+    <string name="slide_attribution">%1$s, %2$s</string>
+    <!-- Embaixo das peças de um título embaralhado: a dica do pacote, %1$s. -->
+    <string name="slide_hint">Dica: %1$s</string>
+    <!-- Uma pergunta de estrela misteriosa: o título dela e a linha embaixo, que diz quantas pistas vêm
+         (uma pergunta tem uma, duas ou três). -->
+    <string name="slide_star_title">Quem é essa estrela de cinema?</string>
+    <string name="slide_star_lead_one">Uma pista. Gritem o nome.</string>
+    <string name="slide_star_lead_two">Duas pistas. Gritem o nome.</string>
+    <string name="slide_star_lead_three">Três pistas. Gritem o nome.</string>
+    <!-- Acima do nome da estrela misteriosa no slide de resposta. -->
+    <string name="slide_star_its">É…</string>
+
+    <!-- Player: preparar um pacote para jogar (overlay_prepare.xml). -->
+    <string name="player_preparing_title">Preparando o show…</string>
+    <string name="player_preparing_reading">Lendo o pacote…</string>
+    <string name="player_preparing_downloading">Baixando imagens e música…</string>
+    <string name="player_preparing_cutting_out">Recortando as estrelas misteriosas…</string>
+    <string name="player_preparing_finishing">Quase pronto…</string>
+    <!-- Quanto a etapa já avançou, em arquivos: “12 de 40”. -->
+    <string name="player_preparing_count">%1$d de %2$d</string>
+
+    <!-- Player: quando o pacote não pode ser preparado (overlay_failure.xml). -->
+    <string name="player_failed_title">Não foi possível preparar o show</string>
+    <string name="player_failed_access_refused">O servidor recusou o acesso.</string>
+    <string name="player_failed_unreachable">Não foi possível acessar o servidor. Verifique a conexão e tente de novo.</string>
+    <string name="player_failed_insecure">Não foi possível estabelecer uma conexão segura com o servidor.</string>
+    <string name="player_failed_needs_newer_app">Este pacote precisa de uma versão mais recente do Trivia.</string>
+    <string name="player_failed_too_large">Este pacote é grande demais para ser lido.</string>
+    <string name="player_failed_no_questions">Este pacote não tem perguntas que esta versão do Trivia consiga exibir.</string>
+    <string name="player_failed_unreadable">Não foi possível ler este pacote.</string>
+    <string name="player_failed_local_network">O Trivia precisa de permissão para acessar dispositivos na sua rede local. Permita nas configurações do sistema e tente de novo.</string>
+    <!-- %1$s: o espaço livre de que o pacote pode precisar, escrito como o dispositivo escreve tamanhos de
+         arquivo (“260 MB”). -->
+    <string name="player_failed_no_space">Este pacote precisa de até %1$s de espaço livre. Libere espaço e tente de novo.</string>
+    <string name="player_failed_unexpected">O servidor enviou algo que o Trivia não esperava.</string>
+    <string name="player_failed_storage">Não foi possível salvar o pacote neste dispositivo.</string>
+
+    <!-- Player: o cartão de pronto (overlay_ready.xml). A primeira linha dele diz “<pacote> · 60
+         perguntas · Cerca de 60 minutos”. -->
+    <plurals name="player_ready_questions">
+        <item quantity="one">%1$d pergunta</item>
+        <item quantity="many">%1$d perguntas</item>
+        <item quantity="other">%1$d perguntas</item>
+    </plurals>
+    <plurals name="player_ready_minutes">
+        <item quantity="one">Cerca de %1$d minuto</item>
+        <item quantity="many">Cerca de %1$d minutos</item>
+        <item quantity="other">Cerca de %1$d minutos</item>
+    </plurals>
+    <!-- A linha de pronto quando nada foi pulado nem faltou. -->
+    <string name="player_ready">Pronto.</string>
+    <!-- A linha de pronto quando algo foi: %1$s é a lista do que houve, montada com as partes abaixo (“1
+         pergunta precisa de uma versão mais recente do Trivia e 2 imagens não puderam ser baixadas”),
+         com a primeira letra maiúscula. -->
+    <string name="player_ready_with_notes">Pronto. %1$s.</string>
+    <plurals name="player_ready_needs_newer_app">
+        <item quantity="one">%1$d pergunta precisa de uma versão mais recente do Trivia</item>
+        <item quantity="many">%1$d perguntas precisam de uma versão mais recente do Trivia</item>
+        <item quantity="other">%1$d perguntas precisam de uma versão mais recente do Trivia</item>
+    </plurals>
+    <plurals name="player_ready_unreadable">
+        <item quantity="one">%1$d pergunta não pôde ser lida</item>
+        <item quantity="many">%1$d perguntas não puderam ser lidas</item>
+        <item quantity="other">%1$d perguntas não puderam ser lidas</item>
+    </plurals>
+    <plurals name="player_ready_pictures_missing">
+        <item quantity="one">%1$d imagem não pôde ser baixada</item>
+        <item quantity="many">%1$d imagens não puderam ser baixadas</item>
+        <item quantity="other">%1$d imagens não puderam ser baixadas</item>
+    </plurals>
+    <string name="player_ready_music_missing">a música não pôde ser baixada</string>
+    <string name="player_ready_fonts_missing">as fontes do tema não puderam ser carregadas</string>
+    <!-- Como a linha de pronto junta as partes. Duas partes: “A e B”. Mais: as duas primeiras juntadas com
+         player_list_more (“A, B”), cada parte seguinte acrescentada do mesmo jeito, e a última com
+         player_list_last (“A, B e C”). -->
+    <string name="player_list_pair">%1$s e %2$s</string>
+    <string name="player_list_more">%1$s, %2$s</string>
+    <string name="player_list_last">%1$s e %2$s</string>
+
+    <!-- Player: a camada de pausa (overlay_pause.xml). -->
+    <string name="player_paused">PAUSADO</string>
+    <!-- Onde o show está: pergunta %1$d de %2$d. -->
+    <string name="player_position">Pergunta %1$d de %2$d</string>
+    <!-- Vem depois do número da pergunta enquanto o slide de resposta dessa pergunta aparece. -->
+    <string name="player_position_answer">Resposta</string>
+    <plurals name="player_minutes_left">
+        <item quantity="one">Falta cerca de %1$d minuto</item>
+        <item quantity="many">Faltam cerca de %1$d minutos</item>
+        <item quantity="other">Faltam cerca de %1$d minutos</item>
+    </plurals>
+    <string name="player_about_pack">SOBRE ESTE PACOTE</string>
+    <!-- %1$s: os créditos da música que está tocando. -->
+    <string name="player_music_credit">Música: %1$s</string>
+
+    <!-- Player: a pergunta antes de recomeçar (uma caixa de diálogo da camada de pausa). -->
+    <string name="player_start_over_title">Recomeçar?</string>
+    <string name="player_start_over_message">O quiz volta para a primeira pergunta.</string>
+
+    <!-- Player: a caixa de diálogo de saída (Voltar ou Parar no controle remoto, ou Sair na camada de
+         pausa). -->
+    <string name="player_leave_title">Sair do quiz?</string>
+    <string name="player_leave_message">Pause para continuar depois pelo menu principal.</string>
+
+    <!-- A tela final (activity_end.xml), depois do último slide. %1$s: o título do pacote. Os botões são
+         Jogar de novo e Menu principal (action_play_again, action_main_menu), e ela mostra os créditos
+         do pacote e da música embaixo de player_about_pack. -->
+    <string name="player_end_title">Chegamos ao fim de %1$s</string>
+
+    <!-- Botões do player. -->
+    <string name="action_start">Começar</string>
+    <string name="action_resume">Continuar</string>
+    <string name="action_previous">Anterior</string>
+    <string name="action_next">Próximo</string>
+    <string name="action_start_over">Recomeçar</string>
+    <string name="action_leave">Sair</string>
+    <string name="action_pause_for_later">Pausar para depois</string>
+    <string name="action_stay">Ficar</string>
+    <string name="action_stop">Encerrar</string>
+    <string name="action_retry">Tentar de novo</string>
+    <string name="action_play_again">Jogar de novo</string>
+    <string name="action_main_menu">Menu principal</string>
+</resources>

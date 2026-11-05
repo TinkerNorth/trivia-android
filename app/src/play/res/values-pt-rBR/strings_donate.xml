@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Textos de apoio da versão do Google Play, em que as gorjetas passam pelo sistema de faturamento
+         do Google Play: a abertura da tela, as gorjetas únicas, o plano mensal e o que o Google Play
+         responde. Os textos que as duas versões compartilham ficam em src/main. Política de pagamentos
+         do Google Play: nenhuma outra forma de pagar é citada aqui. -->
+    <!-- A linha do lembrete embaixo do título dele (“O Trivia é gratuito e de código aberto.”). -->
+    <string name="donate_bar_ask">Deixe uma gorjeta pelo Google Play para que continue assim →</string>
+    <!-- Embaixo de Apoiar o Trivia, na seção SOBRE das Configurações. -->
+    <string name="settings_support_body">Deixe uma gorjeta para o desenvolvedor pelo Google Play, uma vez ou todo mês.</string>
+    <string name="donate_lead">O Trivia é gratuito, de código aberto, sem anúncios e sem analytics. Nada de recursos pagos, nada de upsell e nenhum plano para isso. As gorjetas são o que o mantêm assim.</string>
+
+    <!-- As gorjetas únicas: um cartão com o título donate_tip_title sobre uma fileira de preços do Google
+         Play. -->
+    <string name="donate_tip_title">Gorjeta única</string>
+    <string name="donate_tip_body">Escolha um valor. O Google Play cuida do pagamento e do recibo. Uma gorjeta não desbloqueia nada; o Trivia continua igual para todo mundo.</string>
+
+    <!-- O plano mensal: um cartão sobre uma fileira de preços mensais. Enquanto um plano está ativo, o
+         texto diz como mudá-lo, e o preço escolhido aparece marcado. -->
+    <string name="donate_monthly_title">Apoio mensal</string>
+    <string name="donate_monthly_body">Renova todo mês pelo preço exibido até você cancelar. Cancele quando quiser no Google Play, em Pagamentos e assinaturas.</string>
+    <string name="donate_monthly_switch">Escolha outro valor para mudar seu plano. O Google Play cobra o novo valor a partir da sua próxima renovação.</string>
+    <!-- Um preço mensal: “CA$ 5,00 / mês”. -->
+    <string name="donate_per_month">%1$s / mês</string>
+    <!-- O preço do plano já escolhido, marcado: “✓ CA$ 5,00 / mês”. -->
+    <string name="donate_plan_current">✓ %1$s</string>
+
+    <!-- O cartão que quem apoia todo mês vê, com o preço do plano quando este dispositivo o comprou. -->
+    <string name="donate_supporter_title">Seu apoio mensal</string>
+    <string name="donate_monthly_active">Você apoia o Trivia todo mês. Obrigado.</string>
+    <string name="donate_supporter_plan">Plano atual: %1$s</string>
+    <string name="donate_supporter_plan_unknown">Seu plano é renovado todo mês pelo Google Play.</string>
+    <string name="donate_manage">Gerenciar ou cancelar no Google Play →</string>
+    <!-- Embaixo do QR code da página de assinaturas do Google Play, que uma TV talvez não consiga abrir
+         sozinha. -->
+    <string name="donate_manage_hint">No Google Play, abra seu perfil e depois Pagamentos e assinaturas. Ou escaneie o código com o celular.</string>
+
+    <!-- A linha de status acima das gorjetas: enquanto o Google Play é consultado, quando não é possível
+         acessá-lo e o que ele respondeu sobre uma compra. -->
+    <string name="donate_loading">Conectando ao Google Play…</string>
+    <string name="donate_unavailable">O faturamento do Google Play não está disponível neste dispositivo agora.</string>
+    <string name="donate_pending">Seu pagamento está pendente. O Google Play vai concluí-lo, e o Trivia agradece depois.</string>
+    <!-- Os dois únicos textos do app com ponto de exclamação. -->
+    <string name="donate_thanks_tip">Obrigado pela gorjeta!</string>
+    <string name="donate_thanks_monthly">Obrigado por apoiar o Trivia todo mês!</string>
+    <string name="donate_error">O Google Play não conseguiu concluir a operação. Nada foi cobrado.</string>
+    <!-- Depois de uma compra que o Google Play recusou: donate_error e depois isto; %1$d é o código de
+         resposta do Google Play. -->
+    <string name="donate_error_code">O Google Play não conseguiu concluir a operação. Nada foi cobrado. (Código de resposta do Google Play: %1$d)</string>
+</resources>

@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Menu principal (activity_main.xml). Continuar, Recomeçar e Encerrar o quiz só aparecem enquanto
+         há um quiz guardado para depois. -->
+    <string name="menu_resume">Continuar</string>
+    <string name="menu_start_over">Recomeçar</string>
+    <string name="menu_start_new">Começar um novo quiz</string>
+    <string name="menu_stop">Encerrar o quiz</string>
+    <string name="menu_settings">Configurações</string>
+    <string name="menu_support">Apoiar</string>
+
+    <!-- A linha embaixo de Continuar, que diz onde está o quiz guardado: “Noite de cinema · Pergunta 12
+         de 60 · Pausado”, com “Resposta” depois da pergunta enquanto o slide de resposta dela aparece.
+         Um quiz que ainda não começou mostra “Noite de cinema · Pronto para começar”, e um que chegou ao
+         fim, “Noite de cinema · Concluído”. As palavras da posição e de “Pronto para começar” são
+         unidas por espaços não separáveis (\u00A0), para que uma quebra de linha nunca separe essas
+         expressões. -->
+    <string name="menu_resume_position">Pergunta\u00A0%1$d\u00A0de\u00A0%2$d</string>
+    <string name="menu_resume_answer">Resposta</string>
+    <string name="menu_resume_paused">Pausado</string>
+    <string name="menu_resume_ready">Pronto\u00A0para\u00A0começar</string>
+    <string name="menu_resume_finished">Concluído</string>
+
+    <!-- Perguntado antes de Recomeçar; %1$s é o pacote do quiz guardado. Os botões são Recomeçar e
+         Cancelar, que fica com o foco. -->
+    <string name="menu_start_over_title">Recomeçar?</string>
+    <string name="menu_start_over_message">%1$s volta para a primeira pergunta.</string>
+
+    <!-- Perguntado antes de Encerrar o quiz. Os botões são Encerrar e Cancelar, que fica com o foco. -->
+    <string name="menu_stop_title">Encerrar o quiz?</string>
+    <string name="menu_stop_message">Você vai perder seu progresso.</string>
+</resources>
