@@ -172,9 +172,9 @@ Release builds are minified with R8 and come out unsigned unless the
 comes from the nearest `X.Y.Z` git tag (version code
 `X * 10000 + Y * 100 + Z`), and `TRIVIA_VERSION_CODE` and
 `TRIVIA_VERSION_NAME` override it;
-a tree without a release tag builds as `0.0.0`. Without
-`app/google-services.json` a build has no Firebase, and so no crash
-reporting.
+a tree without a release tag builds as `0.0.0`. Builds include the Firebase
+SDK. Without `app/google-services.json`, it stays unconfigured and sends
+no crash reports or session diagnostics.
 
 To play the sample packs in a debug build, serve them from your computer
 and forward the port (more in [`api/README.md`](api/README.md)):

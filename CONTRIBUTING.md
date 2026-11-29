@@ -35,9 +35,9 @@ slips locally fails the pull request.
 
 `scripts/check_trivia_server.py`, `scripts/serve_sample_api.py` and
 `scripts/check-translations.py` need Python 3.10 or newer and nothing
-else. A build without `app/google-services.json` has no Firebase at all,
-which is what you want for local work;
-`app/google-services.json.template` says how to add one.
+else. For local work, you can leave out `app/google-services.json`. The
+Firebase SDK then stays unconfigured and sends no crash reports or session
+diagnostics. See `app/google-services.json.template` to configure it.
 
 To try the app against a server on your computer, serve the sample with
 `scripts/serve_sample_api.py` and follow [`api/README.md`](api/README.md):

@@ -288,9 +288,9 @@ backup and device transfer.
   the card's line, in the pack list's words for a failure.
 - `CrashReportingStore` and `composer/CrashReportingController` are
   Dish's: the host's choice, on until turned off, and the controller that
-  hands it to Crashlytics for the life of the process. A build without
-  `google-services.json` has no Firebase, so the controller only records
-  the choice.
+  hands it to Crashlytics for the life of the process. Without
+  `google-services.json` the Firebase SDK stays unconfigured, so the
+  controller keeps the choice locally.
 - `UpdateNotices` is what the screens see of update notices, registered
   on the process lifecycle so checks run only while the app is on screen.
   The GitHub build binds Dish's `UpdateCoordinator`, which runs the pure
