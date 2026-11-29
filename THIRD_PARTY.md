@@ -14,6 +14,13 @@ the Google Play services libraries it brings (`play-services-base`,
 Material that is not a build dependency is attributed here, together with
 the libraries that bring material of their own into the app.
 
+## Nord palette
+
+Trivia uses the 16 colours of [Nord](https://www.nordtheme.com/) by
+Sven Greb under the MIT License. The [upstream notice](https://github.com/nordtheme/nord/blob/005e87ea78245c9a2e48066d3c81f1d49919e2ac/license)
+ships verbatim in [Nord-MIT.txt](app/src/main/assets/licenses/nord/Nord-MIT.txt)
+and opens from the Nord row in Settings → Open source licences.
+
 ## Fonts: Inter and Roboto Mono
 
 The app's own text is set in Inter and Roboto Mono, both under the SIL

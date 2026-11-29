@@ -49,6 +49,7 @@ object LicenseAssets {
     const val TRIVIA_LGPL = "licenses/trivia/LGPL-3.0.txt"
     const val TRIVIA_GPL = "licenses/trivia/GPL-3.0.txt"
     const val MANIFEST = "licenses/licenses.json"
+    const val NORD_LICENSE = "licenses/nord/Nord-MIT.txt"
     const val INTER_LICENSE = "licenses/fonts/Inter-OFL.txt"
     const val ROBOTO_MONO_LICENSE = "licenses/fonts/RobotoMono-OFL.txt"
     const val LITERT_NOTICES = "licenses/litert/THIRD_PARTY_NOTICE.txt"
@@ -81,6 +82,14 @@ private fun bundledCreditsOf(
     listOfNotNull(
         fontCredit("font:inter", R.string.licenses_inter, LicenseAssets.INTER_LICENSE),
         fontCredit("font:roboto-mono", R.string.licenses_roboto_mono, LicenseAssets.ROBOTO_MONO_LICENSE),
+        LicenseRow.Credit(
+            key = "palette:nord",
+            title = UiText.Res(R.string.licenses_nord),
+            about = null,
+            license = UiText.Res(R.string.licenses_mit),
+            url = null,
+            opens = LicenseLink.Text(LicenseAssets.NORD_LICENSE),
+        ),
         LicenseRow.Credit(
             key = "music:sneaky-snitch",
             title = UiText.Res(R.string.licenses_music),

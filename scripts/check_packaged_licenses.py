@@ -8,6 +8,7 @@ ROOT = Path(__file__).resolve().parents[1]
 NOTICES = {
     "assets/licenses/trivia/LGPL-3.0.txt": ROOT / "LICENSE",
     "assets/licenses/trivia/GPL-3.0.txt": ROOT / "COPYING.GPL3",
+    "assets/licenses/nord/Nord-MIT.txt": ROOT / "app/src/main/assets/licenses/nord/Nord-MIT.txt",
 }
 
 

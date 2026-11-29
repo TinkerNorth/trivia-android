@@ -35,6 +35,7 @@ class LicenseRowsTest {
             listOf(
                 "Inter",
                 "Roboto Mono",
+                "Nord",
                 "Default music",
                 "Selfie segmentation model",
                 "GNU Lesser General Public License v3.0",

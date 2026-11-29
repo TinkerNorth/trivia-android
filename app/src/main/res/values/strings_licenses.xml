@@ -21,6 +21,8 @@
     <string name="licenses_litert_notices_about">The notices of the open source code inside LiteRT, the on-device runtime that runs the model.</string>
 
     <!-- Licences by the names they give themselves. -->
+    <string name="licenses_nord" translatable="false">Nord</string>
+    <string name="licenses_mit" translatable="false">MIT License</string>
     <string name="licenses_lgpl_3" translatable="false">GNU Lesser General Public License v3.0</string>
     <string name="licenses_gpl_3" translatable="false">GNU General Public License v3.0</string>
     <string name="licenses_ofl" translatable="false">SIL Open Font License 1.1</string>
