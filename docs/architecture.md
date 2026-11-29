@@ -198,9 +198,10 @@ backup and device transfer.
 - `TypefaceLoader` loads the fonts a slide theme brings from the
   session's folder, off the main thread, and keeps them; a font that does
   not load leaves the app's own in its place.
-- `CoverLoader` downloads a pack's cover for the pack list once, into the
-  cache folder, checks that it is a picture within the limits, and
-  decodes it through `BitmapLoader` at the size its card shows it.
+- `CoverLoader` reads its memory cache when a pack card binds. Its worker
+  checks the disk cache and refreshes artwork older than an hour.
+  A replacement must fit the picture limits and decode at the card's
+  size before it replaces the last usable file and bitmap.
 - `MusicGateway` is the boundary to the music: the session coordinator
   says what the music should be doing and the gateway remembers it, so
   `ExoMusicGateway`'s one player, which exists only while a player

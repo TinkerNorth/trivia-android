@@ -10,6 +10,7 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runTest
+import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -33,19 +34,38 @@ class CoverLoaderTest {
     private val bitmap = mockk<Bitmap>()
     private var served: (String) -> ByteArray? = { pngHeader(1280, 720) }
     private var reachable = true
+    private var readsOfCacheDirectory = 0
+    private var now = System.currentTimeMillis()
+    private val remembered = mutableMapOf<File, Bitmap>()
+    private val replacement = mockk<Bitmap>()
+    private var canDecode = true
 
     private fun TestScope.loader(): CoverLoader =
         CoverLoader(
-            folder = { folder },
+            folder = {
+                readsOfCacheDirectory++
+                folder
+            },
             fetch = { url, target ->
                 fetched += url
                 served(url)?.let(target::writeBytes) != null
             },
             decode = { file, width, height ->
                 decoded += Triple(file, width, height)
-                bitmap
+                remembered.getOrPut(file) { bitmap }
             },
-            peekDecoded = { file -> bitmap.takeIf { file == File(folder, mediaBaseName(NIGHT)) } },
+            peekDecoded = remembered::get,
+            replace = { candidate, file, width, height ->
+                if (canDecode && candidate.renameTo(file)) {
+                    decoded += Triple(file, width, height)
+                    val current = if (file.readBytes().contentEquals(newArtwork)) replacement else bitmap
+                    remembered[file] = current
+                    current
+                } else {
+                    null
+                }
+            },
+            nowMs = { now },
             mayReach = { reachable },
             io = StandardTestDispatcher(testScheduler),
         )
@@ -69,8 +89,58 @@ class CoverLoaderTest {
         runTest {
             val covers = loader()
 
+            assertNull(covers.peek(NIGHT))
+            assertEquals(0, readsOfCacheDirectory)
+            covers.load(NIGHT, 384, 216)
+            val reads = readsOfCacheDirectory
             assertSame(bitmap, covers.peek(NIGHT))
             assertNull(covers.peek(SPACE))
+            assertEquals(reads, readsOfCacheDirectory)
+        }
+
+    @Test
+    fun `a changed cover at the same URL replaces both the disk image and the visible bitmap after expiry`() =
+        runTest {
+            val covers = loader()
+            assertSame(bitmap, covers.load(NIGHT, 384, 216))
+            val destination = File(folder, mediaBaseName(NIGHT))
+            now = destination.lastModified() + TWO_HOURS_MS
+            served = { newArtwork }
+
+            assertSame(bitmap, covers.peek(NIGHT))
+            assertSame(replacement, covers.load(NIGHT, 384, 216))
+            assertSame(replacement, covers.peek(NIGHT))
+            assertSame(replacement, covers.load(NIGHT, 384, 216))
+            assertArrayEquals(newArtwork, destination.readBytes())
+            assertEquals(listOf(NIGHT, NIGHT), fetched)
+        }
+
+    @Test
+    fun `after a process restart failure to revalidate including undecodable bytes leaves the good image usable`() =
+        runTest {
+            val original = checkNotNull(served(NIGHT))
+            loader().load(NIGHT, 384, 216)
+            remembered.clear()
+            val covers = loader()
+            val destination = File(folder, mediaBaseName(NIGHT))
+            now = destination.lastModified() + TWO_HOURS_MS
+            served = { null }
+
+            assertSame(bitmap, covers.load(NIGHT, 384, 216))
+            assertArrayEquals(original, destination.readBytes())
+            assertSame(bitmap, covers.load(NIGHT, 384, 216))
+            assertEquals(2, fetched.size)
+            covers.retain(listOf(NIGHT))
+            served = { newArtwork }
+            canDecode = false
+            assertSame(bitmap, covers.load(NIGHT, 384, 216))
+            assertArrayEquals(original, destination.readBytes())
+            assertEquals(listOf(destination), folder.listFiles().orEmpty().toList())
+
+            now += TWO_HOURS_MS
+            canDecode = true
+            assertSame(replacement, covers.load(NIGHT, 384, 216))
+            assertEquals(4, fetched.size)
         }
 
     @Test
@@ -181,5 +251,7 @@ private fun pngHeader(
 
 private fun int32(value: Int): ByteArray = ByteArray(4) { index -> (value shr (8 * (3 - index))).toByte() }
 
+private val newArtwork = pngHeader(640, 480)
+private const val TWO_HOURS_MS = 2L * 60 * 60 * 1000
 private const val IHDR_LENGTH = 13
 private const val CRC_LENGTH = 4

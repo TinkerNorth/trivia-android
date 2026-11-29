@@ -77,6 +77,20 @@ class BitmapLoader
                 decode(BitmapRequest(file, widthPx, heightPx))?.also { cache.put(key, it) }?.bitmap
             }
 
+        /** Installs a fully decoded cover and its bitmap together. A failure preserves the previous file. Call on IO. */
+        internal fun replace(
+            candidate: File,
+            destination: File,
+            widthPx: Int,
+            heightPx: Int,
+        ): Bitmap? =
+            synchronized(decodeLock) {
+                val decoded = decode(BitmapRequest(candidate, widthPx, heightPx)) ?: return@synchronized null
+                if (!candidate.renameTo(destination)) return@synchronized null
+                cache.put(coverKey(destination), decoded)
+                decoded.bitmap
+            }
+
         fun peek(file: File): Bitmap? = cache.get(coverKey(file))?.bitmap
 
         fun request(

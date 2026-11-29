@@ -239,6 +239,23 @@ class SessionMediaIntegrationTest {
         assertFalse(glyphs.canDraw("͸"))
     }
 
+    @Test
+    fun replacing_a_cached_cover_updates_its_file_and_bitmap_only_after_the_candidate_decodes() {
+        val cover = pngOf("current-cover.png", 32, 32, Color.RED)
+        val original = checkNotNull(loader.load(cover, 32, 32))
+        val broken = File(folder, "broken-cover.png").apply { writeText("invalid") }
+
+        assertNull(loader.replace(broken, cover, 32, 32))
+        assertSame(original, loader.peek(cover))
+        assertEquals(Color.RED, BitmapFactory.decodeFile(cover.path).getPixel(0, 0))
+
+        val changed = pngOf("new-cover.png", 32, 32, Color.BLUE)
+        val current = checkNotNull(loader.replace(changed, cover, 32, 32))
+        assertSame(current, loader.load(cover, 32, 32))
+        assertEquals(Color.BLUE, current.getPixel(0, 0))
+        assertEquals(Color.BLUE, BitmapFactory.decodeFile(cover.path).getPixel(0, 0))
+    }
+
     private fun pngOf(
         name: String,
         width: Int,

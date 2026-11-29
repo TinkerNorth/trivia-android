@@ -81,7 +81,8 @@ class PackAdapter(
         val url = card.cover
         val decoded = url?.let(covers::peek)
         view.setImageBitmap(decoded)
-        if (url == null || decoded != null) return
+        // The cached bitmap shows at once while the loader checks freshness and card size off the main thread.
+        if (url == null) return
         val widthPx = view.resources.getDimensionPixelSize(R.dimen.pack_cover_width)
         val heightPx = view.resources.getDimensionPixelSize(R.dimen.pack_cover_height)
         holder.cover = scope.launch { covers.load(url, widthPx, heightPx)?.let(view::setImageBitmap) }
