@@ -94,7 +94,7 @@ class PortraitMaker
             val silhouette = folder.pictureAt(plan.silhouette) ?: return null
             val cutout = folder.pictureAt(plan.cutout) ?: return null
             val size = masks.sizeOf(silhouette)
-            if (size == null || size != masks.sizeOf(cutout)) return null
+            if (size == null || size != masks.sizeOf(cutout) || !masks.hasShape(cutout)) return null
             val mask = folder.fileNamed("$id$MASK_SUFFIX")
             if (!masks.writeMask(silhouette, mask)) return null
             return StoredPortrait(PortraitMode.Prepared, mask = mask.name, reveal = folder.nameOf(plan.cutout))

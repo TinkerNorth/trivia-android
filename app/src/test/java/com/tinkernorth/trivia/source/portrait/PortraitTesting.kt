@@ -44,6 +44,8 @@ internal class FakeMasks(
 
     override fun sizeOf(picture: File): PictureSize? = sizes[picture.name]
 
+    override fun hasShape(picture: File): Boolean = picture.name in shapes
+
     override fun writeMask(
         picture: File,
         mask: File,
@@ -61,6 +63,8 @@ internal class FakeMasks(
  * written is a copy of the picture.
  */
 internal class HeaderMasks : MaskGateway {
+    override fun hasShape(picture: File): Boolean = headerOf(picture)?.hasAlpha == true
+
     override fun sizeOf(picture: File): PictureSize? = headerOf(picture)?.let { PictureSize(it.widthPx, it.heightPx) }
 
     override fun writeMask(

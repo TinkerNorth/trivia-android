@@ -80,6 +80,17 @@ class PortraitMakerTest {
             assertEquals(StoredPortrait(PortraitMode.Derived, mask = MASK, reveal = CUTOUT_FILE), portrait)
         }
 
+    @Test
+    fun `a good silhouette with an empty reveal falls back to the original photo`() =
+        runTest {
+            val masks = FakeMasks(sizes = SAME_SIZE, shapes = setOf(SILHOUETTE_FILE))
+            val portrait = maker(masks).portraitOf(STAR, ALL_ARRIVED, folder)
+
+            assertEquals(StoredPortrait(PortraitMode.Placeholder, reveal = ORIGINAL_FILE), portrait)
+            assertEquals(listOf(File(temporary.root, ORIGINAL_FILE) to FOCUS), segmentation.asked)
+            assertTrue(masks.written.isEmpty())
+        }
+
     // ── Derived ─────────────────────────────────────────────────────────────
 
     @Test

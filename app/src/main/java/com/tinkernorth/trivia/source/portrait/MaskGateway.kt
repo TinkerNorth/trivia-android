@@ -20,6 +20,8 @@ interface MaskGateway {
     /** [picture]'s size as its decoder reads it, or null when it is not a picture that decodes. */
     fun sizeOf(picture: File): PictureSize?
 
+    fun hasShape(picture: File): Boolean
+
     /**
      * Writes the shape [picture]'s transparency outlines to [mask], whole or not at all: a PNG of the
      * picture's alpha on black, at most 1024 pixels a side. False, with nothing written, when the

@@ -23,6 +23,15 @@ class BitmapMaskGateway
     constructor() : MaskGateway {
         override fun sizeOf(picture: File): PictureSize? = portraitPictureSizeOf(picture)
 
+        override fun hasShape(picture: File): Boolean {
+            val bitmap = decodePortraitPicture(picture, mutable = false, tag = TAG) ?: return false
+            return try {
+                bitmap.hasAlpha() && inspectAlpha(bitmap, makeMask = false)
+            } finally {
+                bitmap.recycle()
+            }
+        }
+
         override fun writeMask(
             picture: File,
             mask: File,
@@ -34,7 +43,7 @@ class BitmapMaskGateway
                     Log.w(TAG, "${picture.name} has no transparency to make a mask from")
                     return false
                 }
-                if (!turnIntoMask(bitmap)) {
+                if (!inspectAlpha(bitmap, makeMask = true)) {
                     Log.w(TAG, "${picture.name}'s transparency outlines no shape")
                     return false
                 }
@@ -45,15 +54,20 @@ class BitmapMaskGateway
         }
 
         // Keeps each pixel's alpha and drops its colour, a row at a time; true when the alpha outlines a shape.
-        private fun turnIntoMask(bitmap: Bitmap): Boolean {
+        private fun inspectAlpha(
+            bitmap: Bitmap,
+            makeMask: Boolean,
+        ): Boolean {
             val width = bitmap.width
             val row = IntArray(width)
             var solid = 0L
             for (y in 0 until bitmap.height) {
                 bitmap.getPixels(row, 0, width, 0, y, width, 1)
                 solid += solidPixelsIn(row)
-                keepOnlyAlpha(row)
-                bitmap.setPixels(row, 0, width, 0, y, width, 1)
+                if (makeMask) {
+                    keepOnlyAlpha(row)
+                    bitmap.setPixels(row, 0, width, 0, y, width, 1)
+                }
             }
             return outlinesAShape(solid, width.toLong() * bitmap.height)
         }
