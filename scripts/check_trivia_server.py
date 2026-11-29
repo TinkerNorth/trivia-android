@@ -1125,8 +1125,8 @@ def _judge(kind, head):
     if image is None:
         return "not a PNG, JPEG or WebP image the app can read", False
     name, width, height, _alpha = image
-    if max(width, height) > IMAGE_MAX_SIDE or width * height > IMAGE_MAX_PIXELS:
-        return f"{name} {width}x{height}, over 4096 pixels a side or 16 million pixels", False
+    if min(width, height) <= 0 or max(width, height) > IMAGE_MAX_SIDE or width * height > IMAGE_MAX_PIXELS:
+        return f"{name} {width}x{height}, outside the supported image dimensions", False
     return f"{name} {width}x{height}", True
 
 

@@ -15,7 +15,10 @@ import androidx.media3.common.Player
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import com.tinkernorth.trivia.R
+import com.tinkernorth.trivia.core.session.MediaKind
 import com.tinkernorth.trivia.source.media.BitmapLoader
+import com.tinkernorth.trivia.source.media.canPlayMedia
 import com.tinkernorth.trivia.source.music.ExoMusicGateway
 import com.tinkernorth.trivia.source.music.bundledTrackUri
 import com.tinkernorth.trivia.source.portrait.BitmapMaskGateway
@@ -46,6 +49,25 @@ class SessionMediaIntegrationTest {
     private val context = instrumentation.targetContext
     private val folder = File(context.cacheDir, "session-media").apply { mkdirs() }
     private val loader = BitmapLoader(context, CoroutineScope(SupervisorJob() + Dispatchers.Default), Dispatchers.IO)
+
+    @Test
+    fun media_probes_check_platform_decoding_as_well_as_the_file_header() {
+        val png = pngOf("probe.png", 321, 127, Color.BLUE)
+        val font = File(folder, "probe.ttf")
+        val audio = File(folder, "probe.ogg")
+        context.resources.openRawResource(R.font.inter_regular).use { font.writeBytes(it.readBytes()) }
+        context.resources.openRawResource(R.raw.sneaky_snitch_loop).use { audio.writeBytes(it.readBytes()) }
+        assertTrue(canPlayMedia(png, MediaKind.Image))
+        assertTrue(canPlayMedia(font, MediaKind.Font))
+        assertTrue(canPlayMedia(audio, MediaKind.Audio))
+
+        png.writeBytes(png.readBytes().copyOf(26))
+        font.writeBytes(font.readBytes().copyOf(12))
+        audio.writeBytes(audio.readBytes().copyOf(4))
+        assertFalse(canPlayMedia(png, MediaKind.Image))
+        assertFalse(canPlayMedia(font, MediaKind.Font))
+        assertFalse(canPlayMedia(audio, MediaKind.Audio))
+    }
 
     @Test
     fun the_bundled_track_opens_from_its_raw_resource_and_is_the_whole_loop() {

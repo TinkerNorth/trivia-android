@@ -67,6 +67,7 @@ class PreparationCoordinatorTest {
     private val glyphs = FakeGlyphs(missing = setOf("🐻🍯🎈"))
     private var localNetworkAllowed = true
     private var sessions = 0
+    private var mediaPlayable = true
 
     private val coordinator: PreparationCoordinator by lazy {
         PreparationCoordinator(
@@ -82,6 +83,7 @@ class PreparationCoordinatorTest {
                     allowCleartext = true,
                     localNetworkAllowed = { localNetworkAllowed },
                     builtInTheme = ::builtInTheme,
+                    canPlay = { _, _ -> mediaPlayable },
                     newSessionId = { "session-${++sessions}" },
                     wallClockMs = { WALL_CLOCK_MS },
                 ),
@@ -364,6 +366,18 @@ class PreparationCoordinatorTest {
             assertEquals(0, session.assets.report.failedPictures)
             assertTrue(session.assets.report.musicFailed)
             assertTrue(session.fileFor(shared)?.isFile == true)
+            assertNull(session.music)
+        }
+
+    @Test
+    fun `files the device cannot decode are counted as missing before Ready`() =
+        runTest {
+            mediaPlayable = false
+            val session = prepared(request(SPACE))
+            assertTrue(session.assets.report.failedPictures > 0)
+            assertTrue(session.assets.report.fontsFailed)
+            assertTrue(session.assets.report.musicFailed)
+            assertTrue(session.assets.files.isEmpty())
             assertNull(session.music)
         }
 

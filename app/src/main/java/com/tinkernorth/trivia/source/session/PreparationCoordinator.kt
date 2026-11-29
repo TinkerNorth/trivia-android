@@ -52,6 +52,7 @@ import com.tinkernorth.trivia.core.slideshow.questionDurationsOf
 import com.tinkernorth.trivia.core.slideshow.timelineFor
 import com.tinkernorth.trivia.di.AllowCleartext
 import com.tinkernorth.trivia.di.IoDispatcher
+import com.tinkernorth.trivia.source.media.canPlayMedia
 import com.tinkernorth.trivia.source.portrait.PortraitFolder
 import com.tinkernorth.trivia.source.portrait.PortraitMaker
 import com.tinkernorth.trivia.source.system.hasLocalNetworkPermission
@@ -88,6 +89,7 @@ internal class PreparationEnvironment(
     val allowCleartext: Boolean,
     val localNetworkAllowed: () -> Boolean,
     val builtInTheme: (String) -> SlideTheme?,
+    val canPlay: (File, MediaKind) -> Boolean,
     val newSessionId: () -> String = { UUID.randomUUID().toString() },
     val wallClockMs: () -> Long = System::currentTimeMillis,
 )
@@ -134,6 +136,7 @@ class PreparationCoordinator internal constructor(
         io = io,
         environment =
             PreparationEnvironment(
+                canPlay = ::canPlayMedia,
                 allowCleartext = allowCleartext,
                 localNetworkAllowed = { hasLocalNetworkPermission(context) },
                 builtInTheme = { id -> readBundledTheme(id, json, context.resources::openRawResource) },
@@ -327,14 +330,10 @@ class PreparationCoordinator internal constructor(
         val length = target.length()
         val head = readHead(target, SNIFF_BYTES)
         val recognised =
-            head?.let {
+            head?.let { header ->
                 uses.firstNotNullOfOrNull { use ->
-                    if (length <=
-                        use.kind.maxBytes
-                    ) {
-                        recognise(use.kind, it)
-                    } else {
-                        null
+                    recognise(use.kind, header)?.takeIf {
+                        length <= use.kind.maxBytes && environment.canPlay(target, use.kind)
                     }
                 }
             }

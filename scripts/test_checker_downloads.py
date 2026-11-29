@@ -50,5 +50,16 @@ class DownloadTests(unittest.TestCase):
                     self.assertEqual(checker.PROBE_BYTES, len(result.body))
 
 
+class ImageDimensionTests(unittest.TestCase):
+    def test_both_image_dimensions_must_be_positive_and_within_pixel_limits(self):
+        header = bytearray(26)
+        header[:8] = bytes.fromhex("89504e470d0a1a0a")
+        for width, height, valid in ((0, 1, False), (1, 0, False), (1, 1, True), (4097, 1, False)):
+            with self.subTest(width=width, height=height):
+                header[16:20] = width.to_bytes(4, "big")
+                header[20:24] = height.to_bytes(4, "big")
+                self.assertEqual(valid, checker._judge("image", header)[1])
+
+
 if __name__ == "__main__":
     unittest.main()

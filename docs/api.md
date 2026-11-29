@@ -200,6 +200,11 @@ device's IP address. The app downloads a pack's media during preparation.
 | A TLS failure | Shows "Couldn't make a secure connection". |
 | Any other status | Shows an error. |
 
+The server checker verifies media signatures, image dimensions and byte
+limits. Android also decodes a small picture, loads the font, or checks
+for a supported audio stream and decoder before marking the file ready.
+A checker pass cannot establish playback support on every device.
+
 For media, any response other than `200`, or a file that breaks a limit or
 does not decode, counts as a missing file.
 
