@@ -177,6 +177,14 @@ class UrlsTest {
     }
 
     @Test
+    fun `an entry URL must form a request the app can send`() {
+        listOf("https://:443/p.json", "https://example.org:abc/p.json", "https://example.org:65536/p.json", "https://[abc]/x")
+            .forEach { assertNull(it, resolved(it)) }
+        assertNull(resolved("x".repeat(MAX_URL_LENGTH)))
+        assertEquals("https://[::1]:65535/p", resolved("https://[::1]:65535/p"))
+    }
+
+    @Test
     fun `plain http is usable only where cleartext is allowed`() {
         assertNull(resolved("http://example.com/x.png"))
         assertEquals("http://example.com/x.png", resolved("http://example.com/x.png", allowCleartext = true))
@@ -195,8 +203,10 @@ class UrlsTest {
 
     @Test
     fun `a url must be 1 to 2048 characters of encoded ascii`() {
-        val longest = "x".repeat(MAX_URL_LENGTH - ".png".length) + ".png"
-        assertEquals("https://example.com/a/b/$longest", resolved(longest))
+        val base = "https://example.com/a/b/"
+        val longest = "x".repeat(MAX_URL_LENGTH - base.length - ".png".length) + ".png"
+        assertEquals(base + longest, resolved(longest))
+        assertEquals(base + longest, resolved(base + longest))
         assertNull(resolved("x$longest"))
         assertNull(resolved(""))
         assertNull(resolved("a castle.png"))

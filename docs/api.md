@@ -160,11 +160,14 @@ the field as missing (see [Validation](#validation)):
   it starts with `https://` (in any case) and a host. A host never comes
   with a user name or password: `https://me@example.com/x.png` is not
   usable.
+- The resolved absolute URL also fits within 2048 characters. A bracketed
+  host is an IPv6 literal. A port is empty or a number from 0 through 65535.
 - Resolved, it is an `https` URL. Debug builds also allow `http`.
 
 So `file:`, `ftp:`, `data:`, `content:` and `javascript:` URLs never work,
 and neither do `http` URLs in the release app. The `url` definition in
-`api/schema/common.schema.json` is the same rule as a regular expression.
+`api/schema/common.schema.json` checks the written form. The app and
+checker also validate the resulting absolute URL before using it.
 
 ### Redirects
 
@@ -912,7 +915,8 @@ language; `check_trivia_server.py` prints it in English.
 because it repairs and skips. One rule ties the two together, and the
 app's tests check it against every file in `api/fixtures/` and
 `api/sample/`: the app never rejects a document that is valid against the
-schemas and within the [size limits](#sizes), and skips none of its
+schemas, within the [size limits](#sizes) and with [usable resolved
+URLs](#usable-urls), and skips none of its
 questions or entries, except questions of a type it does not know and
 later copies of a repeated `id` (JSON Schema cannot require unique ids).
 A document that the app has to repair, such as one with an invalid colour

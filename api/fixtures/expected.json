@@ -117,6 +117,60 @@
             "client": { "outcome": "Ok", "packs": 4, "themes": 0, "audio": 0, "disabled": ["newer", "much-newer"] }
         },
         {
+            "file": "invalid/catalog-empty-url-host.json",
+            "kind": "catalog",
+            "schemaValid": false,
+            "client": {
+                "outcome": "Ok",
+                "packs": 0,
+                "themes": 0,
+                "audio": 0,
+                "skipped": [
+                    {
+                        "at": "/packs/0",
+                        "id": "no-host",
+                        "reason": "MissingField"
+                    }
+                ]
+            }
+        },
+        {
+            "file": "invalid/catalog-invalid-url-port.json",
+            "kind": "catalog",
+            "schemaValid": false,
+            "client": {
+                "outcome": "Ok",
+                "packs": 0,
+                "themes": 0,
+                "audio": 0,
+                "skipped": [
+                    {
+                        "at": "/packs/0",
+                        "id": "bad-port",
+                        "reason": "MissingField"
+                    }
+                ]
+            }
+        },
+        {
+            "file": "valid/catalog-unusable-resolved-length.json",
+            "kind": "catalog",
+            "schemaValid": true,
+            "client": {
+                "outcome": "Ok",
+                "packs": 0,
+                "themes": 0,
+                "audio": 0,
+                "skipped": [
+                    {
+                        "at": "/packs/0",
+                        "id": "long-path",
+                        "reason": "MissingField"
+                    }
+                ]
+            }
+        },
+        {
             "file": "valid/catalog-relative-urls.json",
             "kind": "catalog",
             "baseUrl": "https://example.com/a/b/catalog.json",

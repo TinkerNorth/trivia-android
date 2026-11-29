@@ -1,0 +1,10 @@
+{
+    "schemaVersion": 1,
+    "packs": [
+        {
+            "id": "no-host",
+            "title": "Quiz",
+            "url": "https://:443/p.json"
+        }
+    ]
+}

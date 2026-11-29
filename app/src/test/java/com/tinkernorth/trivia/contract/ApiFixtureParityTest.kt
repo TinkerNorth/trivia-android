@@ -17,6 +17,7 @@ import com.tinkernorth.trivia.core.model.PortraitSources
 import com.tinkernorth.trivia.core.model.Question
 import com.tinkernorth.trivia.core.model.RoundKey
 import com.tinkernorth.trivia.core.model.SkipReason
+import com.tinkernorth.trivia.core.model.SkippedItem
 import com.tinkernorth.trivia.core.model.SlideTheme
 import com.tinkernorth.trivia.core.model.TINKERNORTH_SLIDE_THEME
 import com.tinkernorth.trivia.core.model.parseAppVersion
@@ -281,7 +282,13 @@ class ApiFixtureParityTest {
                         else -> emptySet()
                     }
                 val repairs = (report.defaulted - allowedDefaults) + report.clamped + report.truncated
-                val lost = report.skipped.filterNot { it.reason in tolerated }
+                val expectedLoss =
+                    if (case.name == "fixtures/valid/catalog-unusable-resolved-length.json") {
+                        SkippedItem("/packs/0", "long-path", SkipReason.MissingField)
+                    } else {
+                        null
+                    }
+                val lost = report.skipped.filterNot { it.reason in tolerated || it == expectedLoss }
                 val isWhole = actual.outcome == "Ok" && lost.isEmpty() && repairs.isEmpty()
                 if (isWhole) null else "${case.name}: ${actual.outcome} ${actual.reason.orEmpty()} lost $lost repaired $repairs"
             }

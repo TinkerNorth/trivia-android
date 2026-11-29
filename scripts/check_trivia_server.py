@@ -29,6 +29,7 @@ Needs Python 3.10 or newer, standard library only.
 import argparse
 import datetime
 import http.client
+import ipaddress
 import json
 import re
 import socket
@@ -86,7 +87,7 @@ LANGUAGE = re.compile(r"[A-Za-z]{2,3}(?:-[A-Za-z0-9]{1,8})*")
 # The same rule as the url definition in api/schema/common.schema.json, without the
 # anchors (fullmatch anchors it) and with http allowed when the caller allows it.
 _URL_CHARS = r"[A-Za-z0-9\-._~:/?#\[\]@!$&'()*+,;=%]"
-_AUTHORITY = r"[A-Za-z0-9\-._~!$&'()*+,;=:%\[\]]+"
+_AUTHORITY = r"(?:[A-Za-z0-9\-._~!$&'()*+,;=%]+|\[[A-Za-z0-9\-._~!$&'()*+,;=:%]+\])(?::[0-9]*)?"
 _URL_TAIL = (
     r"(?!.*%(?![0-9A-Fa-f]{2}))"
     rf"(?:(?:SCHEME:)?//{_AUTHORITY}(?:[/?#]{_URL_CHARS}*)?"
@@ -111,10 +112,23 @@ class UrlPolicy:
     def __init__(self, http_hosts=()):
         self.http_hosts = frozenset(host.lower() for host in http_hosts)
 
+    def parts(self, url):
+        """Return the parsed, requestable absolute URL, regardless of platform transport policy."""
+        syntax = URL_HTTP_TOO if self.http_hosts else URL_HTTPS
+        if len(url) > MAX_URL_LENGTH or not syntax.fullmatch(url):
+            return None
+        try:
+            parts = urllib.parse.urlsplit(url)
+            parts.port  # validates a port, including its range
+            if parts.netloc.startswith("["):
+                ipaddress.IPv6Address(parts.hostname)
+        except ValueError:
+            return None
+        return parts if parts.hostname and parts.scheme.lower() in ("http", "https") else None
+
     def allows(self, url):
-        parts = urllib.parse.urlsplit(url)
-        scheme = parts.scheme.lower()
-        return scheme == "https" or (scheme == "http" and (parts.hostname or "").lower() in self.http_hosts)
+        parts = self.parts(url)
+        return parts is not None and (parts.scheme.lower() == "https" or parts.hostname.lower() in self.http_hosts)
 
 
 RELEASE = UrlPolicy()
@@ -127,13 +141,7 @@ def resolve_url(value, base, policy):
     if not (URL_HTTP_TOO if policy.http_hosts else URL_HTTPS).fullmatch(value):
         return None
     resolved = rfc3986_join(base, value)
-    try:
-        parts = urllib.parse.urlsplit(resolved)
-    except ValueError:
-        return None
-    if not parts.hostname or "@" in parts.netloc or not policy.allows(resolved):
-        return None
-    return resolved
+    return resolved if policy.allows(resolved) else None
 
 
 # RFC 3986 section 5, which docs/api.md names. urllib.parse.urljoin differs from it: it drops empty
@@ -893,10 +901,13 @@ def catalog_url(address):
         raise ValueError("the address holds a query or a fragment")
     if not URL_HTTP_TOO.fullmatch(text):
         raise ValueError("the address holds characters a URL cannot (encode them as %XX)")
-    if parts.path.lower().endswith(".json"):
-        return text
-    path = parts.path if parts.path.endswith("/") else parts.path + "/"
-    return rfc3986_join(urllib.parse.urlunsplit((parts.scheme, parts.netloc, path, "", "")), "v1/catalog.json")
+    result = text
+    if not parts.path.lower().endswith(".json"):
+        path = parts.path if parts.path.endswith("/") else parts.path + "/"
+        result = rfc3986_join(urllib.parse.urlunsplit((parts.scheme, parts.netloc, path, "", "")), "v1/catalog.json")
+    if not UrlPolicy(LOOPBACK_HOSTS).parts(result):
+        raise ValueError("the resolved catalog address exceeds the URL limit or has an invalid authority")
+    return result
 
 
 class _NoRedirects(urllib.request.HTTPRedirectHandler):

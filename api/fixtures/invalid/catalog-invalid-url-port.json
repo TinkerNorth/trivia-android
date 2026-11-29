@@ -1,0 +1,10 @@
+{
+    "schemaVersion": 1,
+    "packs": [
+        {
+            "id": "bad-port",
+            "title": "Quiz",
+            "url": "https://example.org:abc/p.json"
+        }
+    ]
+}

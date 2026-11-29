@@ -19,11 +19,11 @@
             "pattern": "^[A-Za-z0-9_-]{1,64}$"
         },
         "url": {
-            "description": "A usable URL: plain ASCII as RFC 3986 allows (percent-encode everything else), at most 2048 characters, and either relative, or // and a host, or https:// and a host, never with a user name or password. Relative URLs resolve against the final URL of the document that holds them. Debug builds of the app also accept http, which this schema does not.",
+            "description": "A usable URL: plain ASCII as RFC 3986 allows (percent-encode everything else), at most 2048 characters, and either relative, or // and a host, or https:// and a host, never with a user name or password. Relative URLs resolve against the final URL of the document that holds them. The resolved URL must also fit within 2048 characters and use a valid host and port (0 to 65535). Debug builds of the app also accept http, which this schema does not.",
             "type": "string",
             "minLength": 1,
             "maxLength": 2048,
-            "pattern": "^(?!.*%(?![0-9A-Fa-f]{2}))(?:(?:[Hh][Tt][Tt][Pp][Ss]:)?//[A-Za-z0-9\\-._~!$&'()*+,;=:%\\[\\]]+(?:[/?#][A-Za-z0-9\\-._~:/?#\\[\\]@!$&'()*+,;=%]*)?|(?![A-Za-z][A-Za-z0-9+.\\-]*:)(?!//)[A-Za-z0-9\\-._~:/?#\\[\\]@!$&'()*+,;=%]+)$"
+            "pattern": "^(?!.*%(?![0-9A-Fa-f]{2}))(?:(?:[Hh][Tt][Tt][Pp][Ss]:)?//(?:[A-Za-z0-9\\-._~!$&'()*+,;=%]+|\\[[A-Za-z0-9\\-._~!$&'()*+,;=:%]+\\])(?::[0-9]*)?(?:[/?#][A-Za-z0-9\\-._~:/?#\\[\\]@!$&'()*+,;=%]*)?|(?![A-Za-z][A-Za-z0-9+.\\-]*:)(?!//)[A-Za-z0-9\\-._~:/?#\\[\\]@!$&'()*+,;=%]+)$"
         },
         "color": {
             "description": "A colour as #RRGGBB, in any case. No #RGB, no alpha, no names.",

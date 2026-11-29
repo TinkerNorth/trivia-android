@@ -55,7 +55,12 @@ fun normaliseServerAddress(
     if (problem != null) return ServerAddress.Invalid(problem)
     val parts = splitUriReference(text)
     val normalised = parts.copy(scheme = parts.scheme?.lowercase(), authority = parts.authority?.lowercase())
-    return ServerAddress.Valid(address = normalised.toUriString(), catalogUrl = catalogUrlOf(normalised))
+    val catalogUrl = catalogUrlOf(normalised)
+    return if (requestUrlOf(catalogUrl, allowCleartext) is RequestUrl.Usable) {
+        ServerAddress.Valid(address = normalised.toUriString(), catalogUrl = catalogUrl)
+    } else {
+        ServerAddress.Invalid(AddressProblem.NotAWebAddress)
+    }
 }
 
 /**
@@ -73,10 +78,8 @@ fun resolveUrl(
     if (!isWellFormed) return null
     val resolved = resolveReference(splitUriReference(base), splitUriReference(value))
     val scheme = resolved.scheme?.lowercase()
-    val authority = resolved.authority.orEmpty()
-    val hasUsableHost = hostOf(authority) != null && '@' !in authority
-    val isUsable = hasUsableHost && isAllowedScheme(scheme, allowCleartext)
-    return if (isUsable) resolved.copy(scheme = scheme).toUriString() else null
+    val absolute = resolved.copy(scheme = scheme).toUriString()
+    return absolute.takeIf { requestUrlOf(it, allowCleartext) is RequestUrl.Usable }
 }
 
 private fun addressProblem(
@@ -126,11 +129,11 @@ private const val CATALOG_SUFFIX = ".json"
 // The contract's URL rule: the `url` pattern of api/schema/common.schema.json (which describes release
 // builds), with http allowed when cleartext is. check_trivia_server.py holds the same expression.
 private const val URL_CHARACTER = """[A-Za-z0-9\-._~:/?#\[\]@!$&'()*+,;=%]"""
-private const val AUTHORITY_CHARACTER = """[A-Za-z0-9\-._~!$&'()*+,;=:%\[\]]"""
+private const val AUTHORITY = """(?:[A-Za-z0-9\-._~!$&'()*+,;=%]+|\[[A-Za-z0-9\-._~!$&'()*+,;=:%]+\])(?::[0-9]*)?"""
 
 private fun urlPattern(scheme: String): Regex =
     Regex(
-        """(?!.*%(?![0-9A-Fa-f]{2}))(?:(?:$scheme:)?//$AUTHORITY_CHARACTER+(?:[/?#]$URL_CHARACTER*)?""" +
+        """(?!.*%(?![0-9A-Fa-f]{2}))(?:(?:$scheme:)?//$AUTHORITY(?:[/?#]$URL_CHARACTER*)?""" +
             """|(?![A-Za-z][A-Za-z0-9+.\-]*:)(?!//)$URL_CHARACTER+)""",
         RegexOption.DOT_MATCHES_ALL,
     )
