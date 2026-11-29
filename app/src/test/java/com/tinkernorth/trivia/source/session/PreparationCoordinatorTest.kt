@@ -30,6 +30,7 @@ import com.tinkernorth.trivia.core.slideshow.SlideThemeChoice
 import com.tinkernorth.trivia.source.portrait.FakeSegmentation
 import com.tinkernorth.trivia.source.portrait.HeaderMasks
 import com.tinkernorth.trivia.source.portrait.PortraitMaker
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.test.runTest
@@ -380,6 +381,30 @@ class PreparationCoordinatorTest {
             assertTrue(session.assets.report.musicFailed)
             assertTrue(session.assets.files.isEmpty())
             assertNull(session.music)
+        }
+
+    @Test
+    fun `a replacement waits until the old portrait resources have been released`() =
+        runTest {
+            val entered = CountDownLatch(1)
+            val release = CountDownLatch(1)
+            segmentation =
+                FakeSegmentation {
+                    entered.countDown()
+                    release.await(WAIT_SECONDS, TimeUnit.SECONDS)
+                }
+            val first = async(Dispatchers.IO) { coordinator.prepare(request(MOVIE_NIGHT)) }
+            try {
+                assertTrue(withContext(Dispatchers.IO) { entered.await(WAIT_SECONDS, TimeUnit.SECONDS) })
+                first.cancel()
+                val next = async(start = CoroutineStart.UNDISPATCHED) { coordinator.prepare(request(SPACE)) }
+                assertFalse(sample.requested.contains("/v1/packs/$SPACE.json"))
+                release.countDown()
+                assertTrue(next.await() is PreparationResult.Prepared)
+                assertEquals(PreparationStage.Done, coordinator.progress.value.stage)
+            } finally {
+                release.countDown()
+            }
         }
 
     // ── Hard errors ─────────────────────────────────────────────────────────

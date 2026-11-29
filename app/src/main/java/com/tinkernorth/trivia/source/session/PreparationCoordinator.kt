@@ -72,7 +72,9 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.runInterruptible
+import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.Semaphore
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.sync.withPermit
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json
@@ -146,11 +148,14 @@ class PreparationCoordinator internal constructor(
             ),
     )
 
+    private val lifetime = Mutex()
     private val progressState = MutableStateFlow(PreparationProgress())
     val progress: StateFlow<PreparationProgress> = progressState.asStateFlow()
 
     /** Prepares [request]'s pack into a new session folder, or says why the pack cannot be played. */
-    suspend fun prepare(request: PreparationRequest): PreparationResult =
+    suspend fun prepare(request: PreparationRequest): PreparationResult = lifetime.withLock { prepareExclusively(request) }
+
+    private suspend fun prepareExclusively(request: PreparationRequest): PreparationResult =
         handOverPreparedFolder(io, files::delete) {
             progressState.value = PreparationProgress(PreparationStage.FetchingPack)
             var prepared = false

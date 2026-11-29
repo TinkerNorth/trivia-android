@@ -10,6 +10,7 @@ import java.io.File
 /** Fails every portrait, as a device the segmentation runtime cannot run on does, or cuts each one out when told to. */
 internal class FakeSegmentation(
     private val succeeds: Boolean = false,
+    private val onRelease: () -> Unit = {},
 ) : SegmentationGateway {
     val asked = mutableListOf<Pair<File, Focus>>()
     var released = 0
@@ -28,6 +29,7 @@ internal class FakeSegmentation(
     }
 
     override fun release() {
+        onRelease()
         released += 1
     }
 }
