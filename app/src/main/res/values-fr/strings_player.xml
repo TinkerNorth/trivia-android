@@ -16,6 +16,7 @@
     <string name="slide_round_mystery_star">STAR MYSTÈRE</string>
     <!-- La puce à côté de la puce de manche sur chaque diapositive de réponse. -->
     <string name="slide_answer">RÉPONSE</string>
+    <string name="slide_correct_option">%1$s, bonne réponse</string>
     <!-- Les deux cartes d'une question vrai ou faux, et le verdict sur sa diapositive de réponse. -->
     <string name="slide_true">VRAI</string>
     <string name="slide_false">FAUX</string>

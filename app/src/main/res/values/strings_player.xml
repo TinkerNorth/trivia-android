@@ -14,6 +14,7 @@
     <string name="slide_round_mystery_star">MYSTERY STAR</string>
     <!-- The chip beside the round chip on every answer slide. -->
     <string name="slide_answer">ANSWER</string>
+    <string name="slide_correct_option">%1$s, correct answer</string>
     <!-- The two cards of a true or false question, and the verdict on its answer slide. -->
     <string name="slide_true">TRUE</string>
     <string name="slide_false">FALSE</string>

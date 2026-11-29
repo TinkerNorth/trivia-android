@@ -9,6 +9,7 @@ import android.view.ViewGroup
 import android.widget.ImageView
 import android.widget.TextView
 import androidx.core.view.isVisible
+import com.tinkernorth.trivia.R
 import com.tinkernorth.trivia.databinding.ViewSlideChoiceAnswerBinding
 import com.tinkernorth.trivia.databinding.ViewSlideChoiceQuestionBinding
 import com.tinkernorth.trivia.databinding.ViewSlideOptionBinding
@@ -95,6 +96,7 @@ class OptionPart(
         badge.view.text = model.letter
         option.paint(model.ink, style)
         option.view.text = model.text
+        option.view.contentDescription = if (model.correct) card.context.getString(R.string.slide_correct_option, model.text) else null
         // The check badge inverts the card: a disc in the card's ink with the check in its fill.
         check.isVisible = model.correct
         check.paintBadge(model.ink)

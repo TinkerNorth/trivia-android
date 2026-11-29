@@ -14,6 +14,7 @@
     <string name="slide_round_mystery_star">TAJANSTVENA ZVIJEZDA</string>
     <!-- Čip pored čipa runde na svakom slajdu s odgovorom. -->
     <string name="slide_answer">ODGOVOR</string>
+    <string name="slide_correct_option">%1$s, tačan odgovor</string>
     <!-- Dvije kartice pitanja tačno ili netačno i presuda na slajdu s njegovim odgovorom. -->
     <string name="slide_true">TAČNO</string>
     <string name="slide_false">NETAČNO</string>

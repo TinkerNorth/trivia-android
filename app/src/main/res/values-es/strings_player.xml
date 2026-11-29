@@ -16,6 +16,7 @@
     <string name="slide_round_mystery_star">ESTRELLA MISTERIOSA</string>
     <!-- El chip junto al chip de ronda en cada diapositiva de respuesta. -->
     <string name="slide_answer">RESPUESTA</string>
+    <string name="slide_correct_option">%1$s, respuesta correcta</string>
     <!-- Las dos tarjetas de una pregunta de verdadero o falso, y el veredicto en su diapositiva de
          respuesta. -->
     <string name="slide_true">VERDADERO</string>

@@ -14,6 +14,7 @@
     <string name="slide_round_mystery_star">STAR-RÄTSEL</string>
     <!-- Der Chip neben dem Runden-Chip auf jeder Antwortfolie. -->
     <string name="slide_answer">ANTWORT</string>
+    <string name="slide_correct_option">%1$s, richtige Antwort</string>
     <!-- Die beiden Karten einer Wahr-oder-falsch-Frage und das Urteil auf ihrer Antwortfolie. -->
     <string name="slide_true">WAHR</string>
     <string name="slide_false">FALSCH</string>
