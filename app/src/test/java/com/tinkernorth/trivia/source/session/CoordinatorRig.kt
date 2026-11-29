@@ -88,9 +88,12 @@ internal class CoordinatorRig(
     val storedId: String? get() = stored?.sessionId
 
     /** From now on the session store's writes reach memory but never the disk. */
-    fun failDiskWrites() {
+    fun failDiskWrites(beforeCommit: () -> Unit = {}) {
         val editor = prefsFile.getSharedPreferences(SessionStore.PREFS_NAME, Context.MODE_PRIVATE).edit()
-        every { editor.commit() } returns false
+        every { editor.commit() } answers {
+            beforeCommit()
+            false
+        }
     }
 }
 

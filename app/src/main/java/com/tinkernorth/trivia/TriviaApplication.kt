@@ -70,12 +70,7 @@ class TriviaApplication : Application() {
     // What sessions left behind (stopped, replaced, or cut short by a crash or a kill mid-preparation)
     // goes at every start: every folder but the kept session's, and every partial file.
     private fun sweepSessionFolders() {
-        processScope.launch(io) { sessionFiles.sweep(::keptSessionId) }
-    }
-
-    private fun keptSessionId(): String? {
-        val kept = sessionStore.get().state.value
-        return kept?.sessionId
+        processScope.launch(io) { sessionFiles.sweep { sessionStore.get().keptSessionIds() } }
     }
 
     private fun installProcessWideDefaults() {

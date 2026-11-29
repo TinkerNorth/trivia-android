@@ -171,7 +171,7 @@ class SessionFilesGatewayTest {
         keptSession(ACTIVE)
         keptSession(OTHER)
 
-        files.sweep { ACTIVE }
+        files.sweep { setOf(ACTIVE) }
 
         assertEquals(setOf(ACTIVE), namesIn(root))
         assertArrayEquals(PACK_BYTES, files.read(ACTIVE, PACK_FILE))
@@ -183,7 +183,7 @@ class SessionFilesGatewayTest {
         File(root, "$ACTIVE/$PARTIAL").writeBytes(PACK_BYTES)
         File(root, "$ACTIVE/$PACK_FILE$TMP").writeBytes(PACK_BYTES)
 
-        files.sweep { ACTIVE }
+        files.sweep { setOf(ACTIVE) }
 
         assertEquals(setOf(PACK_FILE), namesIn(File(root, ACTIVE)))
     }
@@ -193,7 +193,7 @@ class SessionFilesGatewayTest {
         keptSession(ACTIVE)
         keptSession(OTHER)
 
-        files.sweep { null }
+        files.sweep { emptySet() }
 
         assertEquals(emptySet<String>(), namesIn(root))
     }
@@ -203,7 +203,7 @@ class SessionFilesGatewayTest {
         preparingSession(PREPARING)
         File(root, "$PREPARING/$PARTIAL").writeBytes(PACK_BYTES)
 
-        files.sweep { ACTIVE }
+        files.sweep { setOf(ACTIVE) }
 
         assertEquals(setOf(PACK_FILE, PARTIAL), namesIn(File(root, PREPARING)))
     }
@@ -212,7 +212,7 @@ class SessionFilesGatewayTest {
     fun `a released folder is swept like any other`() {
         keptSession(PREPARING)
 
-        files.sweep { ACTIVE }
+        files.sweep { setOf(ACTIVE) }
 
         assertFalse(File(root, PREPARING).exists())
     }
@@ -223,7 +223,7 @@ class SessionFilesGatewayTest {
         files.delete(PREPARING)
         File(root, PREPARING).mkdirs()
 
-        files.sweep { ACTIVE }
+        files.sweep { setOf(ACTIVE) }
 
         assertFalse(File(root, PREPARING).exists())
     }
@@ -234,7 +234,7 @@ class SessionFilesGatewayTest {
         File(root, "stray$TMP").writeBytes(PACK_BYTES)
         File(root, "notes").writeBytes(PACK_BYTES)
 
-        files.sweep { ACTIVE }
+        files.sweep { setOf(ACTIVE) }
 
         assertEquals(setOf(ACTIVE), namesIn(root))
     }
@@ -246,7 +246,7 @@ class SessionFilesGatewayTest {
         files.sweep {
             // A new session is adopted at the very moment the sweep asks which one is active.
             keptSession(OTHER)
-            OTHER
+            setOf(OTHER)
         }
 
         assertEquals(setOf(OTHER), namesIn(root))
@@ -263,7 +263,7 @@ class SessionFilesGatewayTest {
                 released.countDown()
             }
             assertFalse(released.await(HELD_MS, TimeUnit.MILLISECONDS))
-            ACTIVE
+            setOf(ACTIVE)
         }
 
         assertTrue(released.await(WAIT_SECONDS, TimeUnit.SECONDS))
@@ -271,7 +271,7 @@ class SessionFilesGatewayTest {
 
     @Test
     fun `sweeping before any session exists does nothing`() {
-        files.sweep { ACTIVE }
+        files.sweep { setOf(ACTIVE) }
 
         assertFalse(root.exists())
     }

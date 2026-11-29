@@ -194,12 +194,17 @@ class SessionCoordinatorRestoreTest {
         runTest {
             val rig = rig()
             val coordinator = rig.ready()
-            rig.failDiskWrites()
+            rig.failDiskWrites {
+                rig.files.sweep(rig.store::keptSessionIds)
+                assertTrue(rig.folderOf("session-1").isDirectory)
+                assertTrue(rig.folderOf("session-2").isDirectory)
+            }
 
             coordinator.start(NIGHT_ENTRY, NIGHT_CATALOG)
             runCurrent()
 
             assertEquals("session-2", rig.storedId)
+            rig.files.sweep(rig.store::keptSessionIds)
             assertTrue(rig.folderOf("session-1").isDirectory)
         }
 
@@ -209,9 +214,9 @@ class SessionCoordinatorRestoreTest {
             val rig = rig()
             rig.ready()
 
-            rig.files.sweep { "session-1" }
+            rig.files.sweep { setOf("session-1") }
             assertTrue(rig.folderOf("session-1").isDirectory)
-            rig.files.sweep { null }
+            rig.files.sweep { emptySet() }
             assertFalse(rig.folderOf("session-1").exists())
         }
 

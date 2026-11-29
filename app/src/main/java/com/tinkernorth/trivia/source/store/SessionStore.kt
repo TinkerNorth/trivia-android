@@ -39,6 +39,9 @@ class SessionStore
         // A write and its publication happen together, so the state never shows an older snapshot than
         // the file holds.
         private val lock = Any()
+        private var durableId = state.value?.sessionId
+
+        fun keptSessionIds(): Set<String> = synchronized(lock) { setOfNotNull(durableId, state.value?.sessionId) }
 
         fun write(snapshot: SessionSnapshot) {
             synchronized(lock) {
@@ -59,7 +62,10 @@ class SessionStore
         // Marker: the KTX edit lint suggests returns nothing, and the caller needs commit()'s answer to
         // know whether the old session's files may go.
         @SuppressLint("UseKtx")
-        fun flush(): Boolean = prefs.edit().commit()
+        fun flush(): Boolean =
+            synchronized(lock) {
+                prefs.edit().commit().also { committed -> if (committed) durableId = state.value?.sessionId }
+            }
 
         companion object {
             // Its own file, so the backup rules can keep it on the device and every other preference
