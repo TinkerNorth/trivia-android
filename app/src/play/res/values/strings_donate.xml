@@ -5,7 +5,7 @@
          copy both builds share is in src/main. Google Play's Payments policy: no other way to pay
          is ever named here. -->
     <!-- The support reminder's line under its headline ("Trivia is free and open source."). -->
-    <string name="donate_bar_ask">Tip through Google Play to keep it that way →</string>
+    <string name="donate_bar_ask">Tip through Google Play to keep it that way →</string>
     <!-- Under Support in Settings' ABOUT. -->
     <string name="settings_support_body">Tip the developer through Google Play, once or monthly.</string>
     <string name="donate_lead">Trivia is free, open source, and ad-free. No paywalled features, no upsells, and no plans for any of that. Tips are what keep it true.</string>
@@ -29,7 +29,7 @@
     <string name="donate_monthly_active">You support Trivia every month. Thank you.</string>
     <string name="donate_supporter_plan">Current plan: %1$s</string>
     <string name="donate_supporter_plan_unknown">Your plan renews every month through Google Play.</string>
-    <string name="donate_manage">Manage or cancel in Google Play →</string>
+    <string name="donate_manage">Manage or cancel in Google Play →</string>
     <!-- Under the QR code of Google Play's subscriptions page, which a TV may not open itself. -->
     <string name="donate_manage_hint">In Google Play, open your profile, then Payments and subscriptions. Or scan the code with your phone.</string>
 

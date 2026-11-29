@@ -23,8 +23,8 @@
          which opens the release (as a QR code first on a TV). -->
     <string name="update_pill_headline">Trivia %1$s is available.</string>
     <string name="update_pill_headline_required">This version is no longer supported.</string>
-    <string name="update_pill_ask">Download it from GitHub →</string>
-    <string name="update_pill_ask_required">Update to Trivia %1$s →</string>
+    <string name="update_pill_ask">Download it from GitHub →</string>
+    <string name="update_pill_ask_required">Update to Trivia %1$s →</string>
     <string name="update_pill_dismiss">Skip this version</string>
     <string name="update_pill_download">Download</string>
 </resources>

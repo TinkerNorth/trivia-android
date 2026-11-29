@@ -3,7 +3,7 @@
     <!-- Support copy of the GitHub build, where tips and monthly sponsorships go through GitHub
          Sponsors, Ko-fi and Buy Me a Coffee. The copy both builds share is in src/main. -->
     <!-- The support reminder's line under its headline ("Trivia is free and open source."). -->
-    <string name="donate_bar_ask">Leave a tip to keep it that way →</string>
+    <string name="donate_bar_ask">Leave a tip to keep it that way →</string>
     <string name="donate_lead">Trivia is free, open source, and ad-free. No paywalled features, no upsells, and no plans for any of that. Tips and sponsorships are what keep it true.</string>
     <!-- Under Support in Settings' ABOUT. -->
     <string name="settings_support_body">Leave a tip through GitHub Sponsors, Ko-fi or Buy Me a Coffee.</string>
@@ -21,7 +21,7 @@
     <string name="donate_meta_cadence">CADENCE</string>
     <string name="donate_meta_pays_with">PAYS WITH</string>
     <!-- %1$s: the way's name, such as Ko-fi. -->
-    <string name="donate_visit">Open %1$s →</string>
+    <string name="donate_visit">Open %1$s →</string>
     <string name="donate_cadence_recurring">Recurring</string>
     <string name="donate_cadence_one_time">One-time</string>
     <string name="donate_cadence_either">Either</string>
