@@ -1,0 +1,6 @@
+{
+    "schemaVersion": 1,
+    "packs": [
+        { "id": "night", "title": "Movie night", "url": "night.json", "updated": "2026-02-30" }
+    ]
+}

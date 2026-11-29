@@ -911,9 +911,11 @@ schemas and within the [size limits](#sizes), and skips none of its
 questions or entries, except questions of a type it does not know and
 later copies of a repeated `id` (JSON Schema cannot require unique ids).
 A document that the app has to repair, such as one with an invalid colour
-or an over-long fun fact, is not valid against the schemas. The one
-exception is a date that does not exist, such as an `updated` of
-`2026-02-30`: the schemas check only its form, and the app ignores it.
+or an over-long fun fact, usually fails schema validation. Two semantic
+checks also apply to schema-valid data. The app ignores an `updated` date
+that does not exist, such as `2026-02-30`. It also replaces a supplied
+`scrambled` that fails the mixed-up title's letter and position rules.
+Run the server checker to catch both before publishing.
 
 ## Versioning
 

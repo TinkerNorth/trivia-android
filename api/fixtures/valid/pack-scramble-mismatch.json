@@ -1,0 +1,6 @@
+{
+    "schemaVersion": 1,
+    "questions": [
+        { "id": "q", "type": "mixed_up_title", "title": "Moon", "scrambled": "Noon" }
+    ]
+}

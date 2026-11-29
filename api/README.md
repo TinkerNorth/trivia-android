@@ -151,6 +151,8 @@ Three checks keep the fixtures, the schemas and the code in step:
   through the checker's own copy of the rules. `scripts/ci_local.sh` runs it.
 
 A document that is valid against the schemas is never rejected by the app.
+The checker also validates calendar dates and the letters and positions of
+a mixed-up title. Use its strict mode to catch repairs before publishing.
 To add a case, add a file to `valid/` or `invalid/` with one concern, give
 it an entry in `expected.json`, and run the three checks.
 

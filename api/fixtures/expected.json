@@ -10,6 +10,18 @@
     },
     "fixtures": [
         {
+            "file": "valid/catalog-impossible-date.json",
+            "kind": "catalog",
+            "schemaValid": true,
+            "client": { "outcome": "Ok", "packs": 1, "themes": 0, "audio": 0, "defaulted": ["/packs/0/updated"] }
+        },
+        {
+            "file": "valid/pack-scramble-mismatch.json",
+            "kind": "pack",
+            "schemaValid": true,
+            "client": { "outcome": "Ok", "questions": 1, "defaulted": ["/questions/0/scrambled"] }
+        },
+        {
             "file": "valid/catalog-minimal.json",
             "kind": "catalog",
             "schemaValid": true,

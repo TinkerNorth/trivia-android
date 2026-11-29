@@ -266,7 +266,7 @@ class ApiFixtureParityTest {
 
     // Parity: the schemas describe what a server should send, the app accepts more. A schema-valid
     // document is never refused, loses only questions of unknown types and later copies of an id (JSON
-    // Schema cannot require unique ids), and needs no repair, since anything repaired breaks a schema.
+    // Schema cannot require unique ids). Dates and scrambles have additional semantic checks.
     @Test
     fun `a document valid against the schemas is never rejected and loses nothing else`() {
         val tolerated = setOf(SkipReason.UnknownType, SkipReason.DuplicateId)
@@ -274,7 +274,13 @@ class ApiFixtureParityTest {
             cases.filter { it.schemaValid }.mapNotNull { case ->
                 val actual = evaluate(case)
                 val report = actual.report
-                val repairs = report.defaulted + report.clamped + report.truncated
+                val allowedDefaults =
+                    when (case.name) {
+                        "fixtures/valid/catalog-impossible-date.json" -> setOf("/packs/0/updated")
+                        "fixtures/valid/pack-scramble-mismatch.json" -> setOf("/questions/0/scrambled")
+                        else -> emptySet()
+                    }
+                val repairs = (report.defaulted - allowedDefaults) + report.clamped + report.truncated
                 val lost = report.skipped.filterNot { it.reason in tolerated }
                 val isWhole = actual.outcome == "Ok" && lost.isEmpty() && repairs.isEmpty()
                 if (isWhole) null else "${case.name}: ${actual.outcome} ${actual.reason.orEmpty()} lost $lost repaired $repairs"
