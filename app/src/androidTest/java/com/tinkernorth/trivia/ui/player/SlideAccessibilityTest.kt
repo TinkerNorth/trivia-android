@@ -27,6 +27,7 @@ import com.tinkernorth.trivia.databinding.ViewSlideChromeBinding
 import com.tinkernorth.trivia.source.media.BitmapLoader
 import com.tinkernorth.trivia.source.media.TypefaceLoader
 import com.tinkernorth.trivia.ui.common.ContextStringLookup
+import com.tinkernorth.trivia.ui.common.UiText
 import com.tinkernorth.trivia.ui.menu.MainActivity
 import kotlinx.coroutines.Dispatchers
 import org.junit.After
@@ -122,6 +123,21 @@ class SlideAccessibilityTest {
 
         show(SlideKind.Answer, RoundKey.Standard, choiceAnswerOf(question.copy(answer = 1), colors))
         awaitLabels("Vega", labels[1], absent = setOf(labels[0]))
+    }
+
+    @Test
+    fun pause_exposes_its_controls_and_resume_restores_the_covered_slide() {
+        val content = SlideContent.TrueFalseQuestion("The Moon orbits Earth.")
+        val resume = string(R.string.action_resume)
+        val next = string(R.string.action_next)
+        show(SlideKind.Question, RoundKey.TrueFalse, content)
+        awaitLabels(content.statement, absent = setOf(resume))
+
+        screen.onActivity { overlays.render(PlayerOverlay.Paused("Space", UiText.Verbatim("Question 1"))) }
+        awaitLabels(resume, next, absent = setOf(content.statement))
+
+        screen.onActivity { overlays.render(PlayerOverlay.None) }
+        awaitLabels(content.statement, absent = setOf(resume, next))
     }
 
     private fun show(

@@ -21,6 +21,7 @@ class PlayerOverlays(
     private val strings: StringLookup,
 ) {
     private var shown: Class<out PlayerOverlay>? = null
+    private val slideAccessibility = binding.slideCanvas.importantForAccessibility
 
     fun render(overlay: PlayerOverlay) {
         binding.overlayPrepare.root.showsWhen(overlay is PlayerOverlay.Preparing)
@@ -36,6 +37,8 @@ class PlayerOverlays(
         }
         if (overlay.javaClass != shown) {
             shown = overlay.javaClass
+            binding.slideCanvas.importantForAccessibility =
+                if (overlay == PlayerOverlay.None) slideAccessibility else View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS
             initialFocusOf(overlay)?.requestFocus()
         }
     }
