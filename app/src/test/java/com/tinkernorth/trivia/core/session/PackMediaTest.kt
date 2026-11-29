@@ -9,7 +9,11 @@ import com.tinkernorth.trivia.core.model.TINKERNORTH_SLIDE_THEME
 import com.tinkernorth.trivia.core.model.ThemeBackgrounds
 import com.tinkernorth.trivia.core.model.ThemeFonts
 import com.tinkernorth.trivia.core.net.BYTES_PER_MB
+import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.async
+import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Test
 
 class PackMediaTest {
@@ -103,32 +107,40 @@ class PackMediaTest {
     // ── The 250 MB budget ───────────────────────────────────────────────────
 
     @Test
-    fun `a download reserves up to its limit from what is left`() {
-        val budget = DownloadBudget(10)
-
-        assertEquals(8, budget.reserve(8))
-        assertEquals(2, budget.reserve(8))
-        assertEquals(0, budget.reserve(8))
-        assertEquals(0, budget.leftBytes)
-    }
-
-    @Test
-    fun `what a download did not use goes back`() {
-        val budget = DownloadBudget(10)
-        val reserved = budget.reserve(8)
-
-        budget.settle(reserved, writtenBytes = 3)
-
-        assertEquals(7, budget.leftBytes)
-        assertEquals(7, budget.reserve(25))
-    }
+    fun `three downloads wait for outstanding reservations before accepting a smaller grant`() =
+        runTest {
+            val budget = DownloadBudget(20)
+            val first = budget.reserve(8)
+            val second = budget.reserve(8)
+            val third = async(start = CoroutineStart.UNDISPATCHED) { budget.reserve(8) }
+            assertFalse(third.isCompleted)
+            budget.settle(first, writtenBytes = 2)
+            assertEquals(8, third.await())
+            budget.settle(second, writtenBytes = 3)
+            budget.settle(8, writtenBytes = 8)
+            assertEquals(7, budget.leftBytes)
+            assertEquals(7, budget.reserve(8))
+        }
 
     @Test
-    fun `a failed download gives everything back and a count past its reservation gives nothing`() {
-        val budget = DownloadBudget(10)
-        budget.settle(budget.reserve(4), writtenBytes = 0)
-        budget.settle(budget.reserve(4), writtenBytes = 9)
+    fun `what a download did not use goes back`() =
+        runTest {
+            val budget = DownloadBudget(10)
+            val reserved = budget.reserve(8)
 
-        assertEquals(6, budget.leftBytes)
-    }
+            budget.settle(reserved, writtenBytes = 3)
+
+            assertEquals(7, budget.leftBytes)
+            assertEquals(7, budget.reserve(25))
+        }
+
+    @Test
+    fun `a failed download gives everything back and a count past its reservation gives nothing`() =
+        runTest {
+            val budget = DownloadBudget(10)
+            budget.settle(budget.reserve(4), writtenBytes = 0)
+            budget.settle(budget.reserve(4), writtenBytes = 9)
+
+            assertEquals(6, budget.leftBytes)
+        }
 }

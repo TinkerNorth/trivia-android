@@ -14,6 +14,9 @@ import com.tinkernorth.trivia.core.net.MAX_AUDIO_BYTES
 import com.tinkernorth.trivia.core.net.MAX_FONT_BYTES
 import com.tinkernorth.trivia.core.net.MAX_IMAGE_BYTES
 import com.tinkernorth.trivia.core.net.MAX_PACK_DOWNLOAD_BYTES
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.update
 
 /** What a downloaded file must be, and the most it may weigh (docs/api.md, Sizes). */
 enum class MediaKind(
@@ -91,26 +94,35 @@ fun emojiWithoutPictures(
 class DownloadBudget(
     limitBytes: Long,
 ) {
-    private val lock = Any()
-    private var left = limitBytes.coerceAtLeast(0)
+    private data class Balance(
+        val available: Long,
+        val reserved: Long,
+    )
 
-    /** Reserves room for a file of at most [maxBytes] and returns the cap its download gets: 0 when nothing is left. */
-    fun reserve(maxBytes: Long): Long =
-        synchronized(lock) {
-            val granted = maxBytes.coerceIn(0, left)
-            left -= granted
-            granted
+    private val balance = MutableStateFlow(Balance(limitBytes.coerceAtLeast(0), 0))
+
+    // A short grant is final only after other downloads have returned their unused reservations.
+    suspend fun reserve(maxBytes: Long): Long {
+        require(maxBytes >= 0)
+        while (true) {
+            val current = balance.first { it.available >= maxBytes || it.reserved == 0L }
+            val grant = minOf(maxBytes, current.available)
+            val next = Balance(current.available - grant, current.reserved + grant)
+            if (balance.compareAndSet(current, next)) return grant
         }
+    }
 
-    /** Ends a download that reserved [reservedBytes] and wrote [writtenBytes], giving back the difference. */
     fun settle(
         reservedBytes: Long,
         writtenBytes: Long,
     ) {
-        synchronized(lock) { left += (reservedBytes - writtenBytes.coerceIn(0, reservedBytes)) }
+        balance.update {
+            val refund = reservedBytes - writtenBytes.coerceIn(0, reservedBytes)
+            Balance(it.available + refund, it.reserved - reservedBytes)
+        }
     }
 
-    val leftBytes: Long get() = synchronized(lock) { left }
+    val leftBytes: Long get() = balance.value.available
 }
 
 private fun mediaUsesOf(question: Question): List<MediaFile> {
