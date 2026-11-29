@@ -59,7 +59,7 @@ TV, which also runs on phones and tablets.
 - **Leave a tip if you like.** Through Google Play in the Google Play
   build, or through GitHub Sponsors, Ko-fi or Buy Me a Coffee in the
   GitHub build. A tip unlocks nothing: Trivia is the same for everyone.
-- **Free and open source (LGPL-3.0).** No ads and no analytics. Optional
-  crash reporting, and you can turn it off in Settings.
+- **Free and open source (LGPL-3.0).** No ads or gameplay tracking. You can
+  turn off crash reports and session-start diagnostics in Settings.
 
 [Unreleased]: https://github.com/TinkerNorth/trivia-android/commits/main

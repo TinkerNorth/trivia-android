@@ -57,7 +57,7 @@
          la carte est un interrupteur. %1$s est TinkerNorth (brand_tinkernorth). -->
     <string name="settings_section_diagnostics">DIAGNOSTICS</string>
     <string name="settings_crash_reports">Partager les rapports de plantage</string>
-    <string name="settings_crash_reports_body">Partagez avec %1$s des journaux de plantage anonymisés et des traces de pile pour aider à corriger les bugs. Aucune question, réponse ni photo n\'est incluse.</string>
+    <string name="settings_crash_reports_body">Aidez %1$s à diagnostiquer les plantages. Firebase reçoit les rapports de plantage et les débuts de session avec un identifiant d’installation, même quand l’application fonctionne normalement.</string>
 
     <!-- MISES À JOUR : la recherche de mises à jour de la version GitHub, affichée seulement dans les
          versions qui recherchent des mises à jour. -->

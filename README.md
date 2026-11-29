@@ -50,7 +50,7 @@ which can be nothing more than a folder of static files.
 - Two builds from one codebase: the GitHub build, an APK that tells you
   when a newer release is out, and the Google Play build, updated by
   Google Play; each takes tips its own way, and a tip unlocks nothing
-- No ads and no analytics; optional crash reports
+- No ads or gameplay tracking. Optional crash and session diagnostics
 
 ## How it works
 
@@ -225,11 +225,11 @@ a Grype scan in `release.yml`.
 
 ## Privacy and security
 
-Talks only to the trivia server you choose, apart from three things you
-can see and control: optional crash reports (Firebase Crashlytics, on until
-you turn them off in Settings), the GitHub build's check for a newer
-release (also in Settings), and, in the Google Play build, Google Play
-when you leave a tip. No ads, no analytics, no accounts. Full policy:
+Trivia fetches packs and media from your chosen server and the hosts it
+names. Firebase receives crash reports and session starts with an
+installation ID until you turn off *Share crash reports* in Settings.
+The GitHub build can check for updates. The Play build uses Google Play
+for tips. Trivia has no ads, accounts or gameplay tracking. See
 [`PRIVACY.md`](PRIVACY.md).
 
 Vulnerability disclosure: [`SECURITY.md`](SECURITY.md). Every release is

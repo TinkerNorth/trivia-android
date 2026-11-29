@@ -24,11 +24,12 @@ you have over it. "We" means TinkerNorth, which makes Trivia.
   progress and the files downloaded for it. When a mystery star has to be
   cut out of a photo, the app does it on the device, and the result never
   leaves it.
-- We do not sell, share, or rent your data. We do not show ads. We do not
-  use analytics, and we do not profile you for marketing.
+- We do not sell, share, or rent your data. We do not show ads, track which
+  packs you play or profile you for marketing.
 - We collect **crash reports** through Google Firebase Crashlytics so we
   can fix bugs, with a short record of each session of the app so that
-  Crashlytics can tell how often it crashes. They are on until you turn
+  Crashlytics can tell how often it crashes. A session start carries a
+  Firebase installation ID, even on a crash-free visit. They are on until you turn
   them off: on the main menu, open *Settings* and turn *Share crash
   reports* off. Firebase deletes reports after 90 days.
 - The **GitHub build** (the APK from our releases page) asks GitHub

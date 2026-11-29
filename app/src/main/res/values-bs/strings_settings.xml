@@ -53,7 +53,7 @@
          prekidač. %1$s je TinkerNorth (brand_tinkernorth). -->
     <string name="settings_section_diagnostics">DIJAGNOSTIKA</string>
     <string name="settings_crash_reports">Podijeli izvještaje o padovima</string>
-    <string name="settings_crash_reports_body">Podijelite anonimne dnevnike padova i stack trace s timom %1$s kako biste pomogli u ispravljanju grešaka. Pitanja, odgovori i fotografije nisu uključeni.</string>
+    <string name="settings_crash_reports_body">Pomozite timu %1$s da otkrije uzroke rušenja. Firebase prima izvještaje o rušenju i zapise o početku sesija s identifikatorom instalacije, čak i kad aplikacija radi normalno.</string>
 
     <!-- AŽURIRANJA: provjera ažuriranja u GitHub verziji, prikazuje se samo u verzijama koje provjeravaju
          ažuriranja. -->

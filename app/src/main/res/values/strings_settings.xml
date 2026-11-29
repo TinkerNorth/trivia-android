@@ -53,7 +53,7 @@
          switch. %1$s is TinkerNorth (brand_tinkernorth). -->
     <string name="settings_section_diagnostics">DIAGNOSTICS</string>
     <string name="settings_crash_reports">Share crash reports</string>
-    <string name="settings_crash_reports_body">Share anonymised crash logs and stack traces with %1$s to help fix bugs. No questions, answers or photos are included.</string>
+    <string name="settings_crash_reports_body">Help %1$s diagnose crashes. Firebase receives crash reports and session starts with an installation ID, even when the app runs normally.</string>
 
     <!-- UPDATES: the GitHub build's update check, shown only on builds that check for updates. -->
     <string name="settings_section_updates">UPDATES</string>

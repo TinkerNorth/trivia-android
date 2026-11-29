@@ -55,7 +55,7 @@
          ein Schalter. %1$s ist TinkerNorth (brand_tinkernorth). -->
     <string name="settings_section_diagnostics">DIAGNOSE</string>
     <string name="settings_crash_reports">Absturzberichte teilen</string>
-    <string name="settings_crash_reports_body">Teile anonymisierte Absturzprotokolle und Stack-Traces mit %1$s, um Bugs zu beheben. Fragen, Antworten und Fotos sind nicht enthalten.</string>
+    <string name="settings_crash_reports_body">Hilf %1$s bei der Fehlersuche. Firebase erhält Absturzberichte und Sitzungsstarts mit einer Installations-ID, auch wenn die App normal läuft.</string>
 
     <!-- UPDATES: die Update-Suche des GitHub-Builds, nur in Builds zu sehen, die nach Updates suchen. -->
     <string name="settings_section_updates">UPDATES</string>

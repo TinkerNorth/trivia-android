@@ -19,7 +19,7 @@ left out.
 
 ## Data types collected
 
-All three types below come from Firebase Crashlytics and the Firebase
+All four types below come from Firebase Crashlytics and the Firebase
 SDKs it brings (installations and sessions), and nothing else in the app
 sends user data anywhere. For each of them:
 
@@ -51,8 +51,13 @@ crash. And the session records: when a session began, the app's package
 name and version, the Android version, the device's maker and model, and
 the type of network connection.
 
-A session record only says that the app was opened. It records nothing
-of what the host does in the app, so *App activity* stays not collected.
+### App activity: App interactions
+
+Firebase records session starts on launch or return to the foreground,
+including crash-free sessions. The timestamp and installation ID help
+measure the proportion of sessions affected by crashes. The same optional
+collection and Analytics purpose apply. Trivia does not record which
+packs the host selects or plays.
 
 ### Device or other IDs
 
@@ -79,7 +84,7 @@ Every other category:
 - Files and docs.
 - Calendar.
 - Contacts.
-- App activity: app interactions, in-app search history, installed apps,
+- Other app activity: in-app search history, installed apps,
   other user-generated content and other actions.
 - Web browsing.
 - App info and performance: other app performance data. Everything the

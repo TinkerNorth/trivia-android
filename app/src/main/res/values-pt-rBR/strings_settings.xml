@@ -55,7 +55,7 @@
          cartão é um interruptor. %1$s é TinkerNorth (brand_tinkernorth). -->
     <string name="settings_section_diagnostics">DIAGNÓSTICO</string>
     <string name="settings_crash_reports">Compartilhar relatórios de falhas</string>
-    <string name="settings_crash_reports_body">Compartilhe logs de falhas anonimizados e stack traces com a %1$s para ajudar a corrigir bugs. Nenhuma pergunta, resposta ou foto é incluída.</string>
+    <string name="settings_crash_reports_body">Ajude a %1$s a diagnosticar falhas. O Firebase recebe relatórios de falhas e registros de início de sessão com um identificador de instalação, mesmo quando o app funciona normalmente.</string>
 
     <!-- ATUALIZAÇÕES: a verificação de atualizações da versão do GitHub, que só aparece nas versões que
          verificam atualizações. -->
