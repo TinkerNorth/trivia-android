@@ -8,6 +8,7 @@ import android.view.KeyEvent
 import android.view.View
 import android.view.ViewGroup
 import android.widget.TextView
+import androidx.core.view.children
 import androidx.core.widget.NestedScrollView
 import androidx.test.core.app.ActivityScenario
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -62,6 +63,21 @@ class DonateFocusTest {
             val back = scenario.focusWalk(listOf(UP, RIGHT), View::getId)
 
             assertEquals(List(walk.size + back.size) { R.id.donateStoryPanel }, walk + back)
+
+            scenario.onActivity { activity ->
+                val story = activity.findViewById<NestedScrollView>(R.id.donateStory)
+                val sections = story.getChildAt(0) as ViewGroup
+                story.scrollTo(0, 0)
+                // Keep the actual closing line. The full hero alone can still overflow a TV viewport.
+                val thanks = sections.children.filterIsInstance<TextView>().single { it.text == activity.getString(R.string.donate_thanks) }
+                sections.children.filter { it !== thanks }.forEach { it.visibility = View.GONE }
+            }
+            scenario.awaitScreen("the whole story fits") { activity ->
+                val story = activity.findViewById<NestedScrollView>(R.id.donateStory)
+                !story.canScrollVertically(1) && !story.canScrollVertically(-1)
+            }
+            val fitted = scenario.focusWalk(listOf(DOWN, LEFT, RIGHT), View::getId)
+            assertEquals(List(fitted.size) { R.id.donateStoryPanel }, fitted)
         }
     }
 

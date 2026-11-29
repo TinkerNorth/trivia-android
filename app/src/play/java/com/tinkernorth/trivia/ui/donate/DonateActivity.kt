@@ -5,6 +5,7 @@ package com.tinkernorth.trivia.ui.donate
 
 import android.os.Bundle
 import androidx.activity.viewModels
+import androidx.core.view.isEmpty
 import androidx.core.view.isVisible
 import com.google.android.material.chip.ChipGroup
 import com.tinkernorth.trivia.R
@@ -39,6 +40,7 @@ class DonateActivity : BaseScreenActivity() {
     private val viewModel: DonateViewModel by viewModels()
     private lateinit var binding: ActivityDonateBinding
     private var firstTipFocused = false
+    private var refreshStoryFocus: (() -> Unit)? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -50,7 +52,12 @@ class DonateActivity : BaseScreenActivity() {
         // the one stop left for the remote.
         binding.donateWays?.isFocusable = false
         val story = binding.donateStory
-        if (story != null) binding.donateStoryPanel?.scrollsTextWithDpad(story)
+        if (story != null) {
+            refreshStoryFocus =
+                binding.donateStoryPanel?.scrollsTextWithDpad(story) {
+                    binding.tipTiers.isEmpty() && binding.planTiers.isEmpty() && !binding.supporterCard.root.isVisible
+                }
+        }
         binding.supporterCard.manageSubscription.setOnClickListener { openManageSubscription() }
         observeWhileStarted(viewModel.ui, ::render)
     }
@@ -66,6 +73,7 @@ class DonateActivity : BaseScreenActivity() {
         binding.supporterCard.supporterPlan.text =
             ui.supporterPlan?.let { getString(R.string.donate_supporter_plan, monthly(it)) }
                 ?: getString(R.string.donate_supporter_plan_unknown)
+        refreshStoryFocus?.invoke()
         focusFirstTip()
     }
 

@@ -32,17 +32,24 @@ fun scrollDeltaFor(
  * Lets the remote read [scroll], a column of text that can run taller than its place on the screen. This
  * view (the card around the column) takes the focus only while the text overflows, and the keys then
  * scroll it as scrollDeltaFor says; at either end a key moves the focus on, as from any other row. When
- * the text fits, the card is no focus stop at all. Takes over the view's OnKeyListener.
+ * the text fits, only a screen that needs the card as its last control keeps it focusable.
+ * Call the returned function when the other controls change without a layout change.
  */
-fun View.scrollsTextWithDpad(scroll: NestedScrollView) {
+fun View.scrollsTextWithDpad(
+    scroll: NestedScrollView,
+    isLastControl: () -> Boolean = { false },
+): () -> Unit {
     val panel = this
     // A scroll view makes itself focusable, and would take the focus without showing it; the card is the
     // one stop, and once it becomes one on a screen where nothing has the focus, Android hands it the focus.
     scroll.isFocusable = false
-    val followOverflow = View.OnLayoutChangeListener { _, _, _, _, _, _, _, _, _ -> panel.isFocusable = scroll.overflows() }
+    val refresh = { panel.isFocusable = scroll.overflows() || isLastControl() }
+    val followOverflow = View.OnLayoutChangeListener { _, _, _, _, _, _, _, _, _ -> refresh() }
     scroll.addOnLayoutChangeListener(followOverflow)
     scroll.getChildAt(0)?.addOnLayoutChangeListener(followOverflow)
     setOnKeyListener { _, keyCode, event -> scroll.scrollByKey(keyCode, event) }
+    refresh()
+    return refresh
 }
 
 private fun NestedScrollView.overflows(): Boolean = canScrollVertically(DOWN) || canScrollVertically(UP)
