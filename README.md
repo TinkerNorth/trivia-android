@@ -99,9 +99,10 @@ pack, picture, font and track:
 python3 scripts/check_trivia_server.py https://your.host
 ```
 
-The contract, the schemas, the fixtures and the sample are dedicated to
-the public domain under CC0 1.0, so you can build a server, a tool or a
-pack from them without asking.
+The contract documents, schemas, fixtures and original sample material
+are dedicated to the public domain under CC0 1.0. Third-party pictures
+and fonts retain their own terms. See the [sample media credits](api/README.md#sample-media)
+when reusing files.
 
 ## Install
 
@@ -261,6 +262,7 @@ update check reads the newest release's `latest.json`.
 
 LGPL-3.0-or-later. See [`LICENSE`](LICENSE) and
 [`COPYING.GPL3`](COPYING.GPL3). The content API (`docs/api.md` and
-`api/`) is dedicated to the public domain under CC0 1.0, so anyone can
-build a compatible server; third-party material is credited in
-[`THIRD_PARTY.md`](THIRD_PARTY.md).
+the original documents and media in `api/`) is dedicated to the public
+domain under CC0 1.0. Third-party sample assets remain subject to the
+terms in the [sample media credits](api/README.md#sample-media).
+See [`THIRD_PARTY.md`](THIRD_PARTY.md) for the app's other notices.
