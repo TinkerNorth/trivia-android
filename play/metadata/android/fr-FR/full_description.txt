@@ -33,7 +33,7 @@ Trivia charge ses packs depuis trivia.tinkernorth.com ou depuis n'importe quel s
 
 CONFIDENTIALITÉ
 
-Trivia demande les packs au serveur de quiz et ne lui dit rien sur vous : pas de compte, pas d'identifiant d'appareil, pas de cookie. Les rapports de plantage facultatifs aident à corriger les bugs, et vous pouvez les désactiver dans les Paramètres.
+Trivia télécharge les packs depuis le serveur choisi et les hébergeurs qu’il indique. Firebase reçoit les rapports de plantage et les débuts de session avec un identifiant d’installation. Vous pouvez désactiver ces diagnostics dans les Paramètres. Trivia fonctionne sans compte et ne suit pas vos parties.
 
 POUR LES BIDOUILLEURS
 

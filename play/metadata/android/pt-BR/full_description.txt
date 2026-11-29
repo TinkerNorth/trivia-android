@@ -33,7 +33,7 @@ O Trivia carrega os pacotes de trivia.tinkernorth.com ou de qualquer servidor HT
 
 PRIVACIDADE
 
-O Trivia pede os pacotes ao servidor de quiz e não conta nada sobre você: sem contas, sem identificadores do aparelho, sem cookies. Relatórios de falhas opcionais ajudam a corrigir bugs, e você pode desativá-los nas Configurações.
+O Trivia baixa pacotes do servidor escolhido e dos servidores que ele indicar. O Firebase recebe relatórios de falhas e registros de início de sessão com um identificador de instalação. Você pode desativar esses diagnósticos nas Configurações. O Trivia não exige conta nem rastreia suas partidas.
 
 PARA QUEM GOSTA DE EXPLORAR
 

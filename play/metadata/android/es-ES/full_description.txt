@@ -33,7 +33,7 @@ Trivia carga sus paquetes desde trivia.tinkernorth.com o desde cualquier servido
 
 PRIVACIDAD
 
-Trivia pide los paquetes al servidor de trivia y no le cuenta nada sobre ti: sin cuentas, sin identificadores del dispositivo, sin cookies. Los informes de fallos opcionales ayudan a corregir errores, y puedes desactivarlos en Ajustes.
+Trivia descarga los paquetes del servidor que elijas y de los servidores que este indique. Firebase recibe informes de fallos e inicios de sesión con un identificador de instalación. Puedes desactivar estos diagnósticos en Ajustes. Trivia no requiere cuenta ni realiza un seguimiento de tus partidas.
 
 PARA EXPERIMENTADORES
 

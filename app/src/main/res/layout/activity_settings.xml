@@ -414,7 +414,7 @@
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="@dimen/spacing_xs"
-                            tools:text="Share anonymised crash logs and stack traces with TinkerNorth to help fix bugs. No questions, answers or photos are included." />
+                            tools:text="@string/settings_crash_reports_body" />
                     </LinearLayout>
 
                     <!-- Shows the choice only: the card takes the focus and the click, and speaks as

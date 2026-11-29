@@ -33,7 +33,7 @@ Trivia loads its packs from trivia.tinkernorth.com, or from any HTTPS server you
 
 PRIVACY
 
-Trivia asks the trivia server for packs and tells it nothing about you: no accounts, no device identifiers, no cookies. Optional crash reports help fix bugs, and you can turn them off in Settings.
+Trivia fetches packs from your chosen server and the hosts it names. Firebase receives crash reports and session starts with an installation ID. You can turn these diagnostics off in Settings. Trivia has no accounts or gameplay tracking.
 
 FOR TINKERERS
 

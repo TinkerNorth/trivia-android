@@ -33,7 +33,7 @@ Trivia lädt seine Pakete von trivia.tinkernorth.com oder von jedem HTTPS-Server
 
 DATENSCHUTZ
 
-Trivia fragt den Trivia-Server nach Paketen und verrät ihm nichts über dich: keine Konten, keine Gerätekennungen, keine Cookies. Optionale Absturzberichte helfen, Fehler zu beheben, und du kannst sie in den Einstellungen ausschalten.
+Trivia lädt Pakete vom gewählten Server und den dort angegebenen Anbietern. Firebase erhält Absturzberichte und Sitzungsstarts mit einer Installations-ID. Du kannst die Diagnose in den Einstellungen ausschalten. Trivia benötigt kein Konto und verfolgt dein Spielverhalten nicht.
 
 FÜR BASTLER
 

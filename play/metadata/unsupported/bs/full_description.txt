@@ -33,7 +33,7 @@ Trivia učitava pakete s trivia.tinkernorth.com ili s bilo kojeg HTTPS servera k
 
 PRIVATNOST
 
-Trivia traži pakete od trivia servera i ne govori mu ništa o vama: bez naloga, bez identifikatora uređaja, bez kolačića. Neobavezni izvještaji o padovima pomažu u ispravljanju grešaka, a možete ih isključiti u postavkama.
+Trivia preuzima pakete s odabranog servera i servera koje on navede. Firebase prima izvještaje o rušenju i zapise o početku sesija s identifikatorom instalacije. Ovu dijagnostiku možete isključiti u postavkama. Trivia ne zahtijeva nalog i ne prati kako igrate.
 
 ZA ENTUZIJASTE
 

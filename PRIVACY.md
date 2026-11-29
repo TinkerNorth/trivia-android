@@ -20,8 +20,8 @@ you have over it. "We" means TinkerNorth, which makes Trivia.
   asks for the list of packs, the pack you pick and its media. The list,
   each pack and redirects can point to other hosts. Each host receives
   your IP address and the requested URL, including any supplied query.
-- Everything else stays on your device: your settings, the trivia in
-  progress and the files downloaded for it. When a mystery star has to be
+- Trivia saves your settings, the show in progress and the files it needs
+  on your device. Android can back up your preferences. When a mystery star has to be
   cut out of a photo, the app does it on the device, and the result never
   leaves it.
 - We do not sell, share, or rent your data. We do not show ads, track which
@@ -43,10 +43,11 @@ you have over it. "We" means TinkerNorth, which makes Trivia.
 
 ## 2. What data is processed
 
-### 2.1 Stays on your device
+### 2.1 What Trivia stores on your device
 
-The following data never leaves your device, except in Android's own
-backup of the app's preferences where the table says so:
+The table lists the data Trivia saves locally and which preferences
+Android can back up. Google Play also receives purchase tokens to finish
+transactions, as described in section 2.4.
 
 | Data | Stored where | Used for |
 |---|---|---|
