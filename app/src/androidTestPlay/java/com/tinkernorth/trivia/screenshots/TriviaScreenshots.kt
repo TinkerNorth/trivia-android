@@ -8,6 +8,7 @@ import android.content.Context
 import android.content.Intent
 import android.content.res.Configuration
 import android.graphics.Bitmap
+import android.graphics.Rect
 import android.os.SystemClock
 import android.view.View
 import android.widget.ImageView
@@ -25,6 +26,7 @@ import com.tinkernorth.trivia.R
 import com.tinkernorth.trivia.TriviaApplication
 import com.tinkernorth.trivia.core.slideshow.SessionSnapshot
 import com.tinkernorth.trivia.core.slideshow.SessionStatus
+import com.tinkernorth.trivia.core.slideshow.SlideKind
 import com.tinkernorth.trivia.debug.DebugLaunchActivity
 import com.tinkernorth.trivia.ui.awaitScreen
 import com.tinkernorth.trivia.ui.menu.MainActivity
@@ -180,16 +182,42 @@ class TriviaScreenshots {
             }
             waitFor("slide $index and its pictures") {
                 val state = ViewModelProvider(player)[PlayerViewModel::class.java].uiState.value
-                if (state.slide?.index != index || !player.hasSlideArt(state)) return@waitFor false
-                val countdown = checkNotNull(state.countdown)
-                val fixedTime = checkNotNull(countdown.runningSinceMs) + countdown.slides[index].durationMs / 3
-                player.findViewById<CountdownBarView>(R.id.countdownBar).setCountdown(countdown) { fixedTime }
-                true
+                state.slide?.index == index && player.hasSlideArt(state)
             }
-            capture(name)
+            capture(name) { player.captureTimedSlide(index) }
         } finally {
             instrumentation.runOnMainSync { player.finish() }
         }
+    }
+
+    private fun PlayerActivity.captureTimedSlide(index: Int): Bitmap {
+        val bar = findViewById<CountdownBarView>(R.id.countdownBar)
+        val bounds = Rect()
+        var fill = 0
+        var track = 0
+        repeat(8) {
+            instrumentation.runOnMainSync {
+                val state = ViewModelProvider(this)[PlayerViewModel::class.java].uiState.value
+                val slide = checkNotNull(state.slide)
+                check(slide.index == index)
+                val colors = state.look.theme.colors
+                fill = if (slide.kind == SlideKind.Question) colors.timerQuestion else colors.timerAnswer
+                track = colors.timerTrack
+                val countdown = checkNotNull(state.countdown)
+                val fixedTime = checkNotNull(countdown.runningSinceMs) + countdown.slides[index].durationMs / 3
+                bar.setCountdown(countdown) { fixedTime }
+                check(bar.getGlobalVisibleRect(bounds))
+            }
+            instrumentation.waitForIdleSync()
+            SystemClock.sleep(80)
+            val frame = takeScreenshot()
+            // A late picture or font can repaint the bar with the live clock. Check the actual display.
+            val filled = frame.getPixel(bounds.left + bounds.width() * 64 / 100, bounds.centerY())
+            val empty = frame.getPixel(bounds.left + bounds.width() * 72 / 100, bounds.centerY())
+            if (filled == fill && empty == track) return frame
+            frame.recycle()
+        }
+        error("Countdown did not settle at two thirds on slide $index")
     }
 
     private fun PlayerActivity.hasSlideArt(state: PlayerUiState): Boolean {
@@ -240,7 +268,16 @@ class TriviaScreenshots {
         waitFor("display orientation") { app.resources.configuration.orientation == expected }
     }
 
-    private fun capture(name: String) {
+    private fun takeScreenshot(): Bitmap {
+        val frame = checkNotNull(instrumentation.uiAutomation.takeScreenshot())
+        if (frame.config != Bitmap.Config.HARDWARE) return frame
+        return frame.copy(Bitmap.Config.ARGB_8888, false).also { frame.recycle() }
+    }
+
+    private fun capture(
+        name: String,
+        screenshot: () -> Bitmap = ::takeScreenshot,
+    ) {
         val language = checkNotNull(locale)
         val requested = Locale.forLanguageTag(language)
         val active = app.resources.configuration.locales[0]
@@ -250,7 +287,7 @@ class TriviaScreenshots {
         // The view has its data. Give the window transition and the rendered frames time to reach the display.
         instrumentation.waitForIdleSync()
         SystemClock.sleep(350)
-        val picture = checkNotNull(instrumentation.uiAutomation.takeScreenshot())
+        val picture = screenshot()
         try {
             val directory = File(app.filesDir, "screengrab/$language").apply { mkdirs() }
             picture.setHasAlpha(false)
