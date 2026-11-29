@@ -118,7 +118,6 @@ class SessionCoordinator internal constructor(
         startPreparing(PreparationRequest(entry, catalog, settings.slideTheme, settings.secondsPerSlide))
     }
 
-    /** Prepares the last pack again, after a failure. */
     fun retry() {
         synchronized(lock) { lastRequest }?.let(::startPreparing)
     }
@@ -134,7 +133,6 @@ class SessionCoordinator internal constructor(
         }
     }
 
-    /** Plays from the ready card. */
     fun startPrepared() = dispatch(SlideshowEvent::Start)
 
     fun pause() = dispatch(SlideshowEvent::Pause)
@@ -444,7 +442,6 @@ class SessionCoordinator internal constructor(
         }
 }
 
-// What adopting a prepared session came to.
 private sealed interface Adoption
 
 // The preparation was cancelled or replaced as it finished.
