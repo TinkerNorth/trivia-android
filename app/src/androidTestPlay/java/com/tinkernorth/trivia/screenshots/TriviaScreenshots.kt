@@ -78,7 +78,6 @@ class TriviaScreenshots {
 
     @Test
     fun shot01_main_menu() {
-        orient(landscape = false)
         val store = app.sessionStore.get()
         val previous = store.state.value
         store.write(
@@ -99,6 +98,7 @@ class TriviaScreenshots {
         )
         try {
             ActivityScenario.launch(MainActivity::class.java).use { screen ->
+                orient(landscape = false)
                 screen.awaitScreen("the kept trivia") {
                     val resume = it.findViewById<View>(R.id.cardResume)
                     resume.isShown && (!television || resume.hasFocus()) && !it.findViewById<View>(R.id.donatePill).isShown
@@ -112,11 +112,11 @@ class TriviaScreenshots {
 
     @Test
     fun shot02_pack_list() {
-        orient(landscape = false)
         ActivityScenario.launch(SettingsActivity::class.java).use { settings ->
             settings.onActivity { ViewModelProvider(it)[SettingsViewModel::class.java].changeServer(SAMPLE_SERVER) }
         }
         ActivityScenario.launch(PackListActivity::class.java).use { screen ->
+            orient(landscape = false)
             screen.awaitScreen("both sample covers") {
                 val list = it.findViewById<RecyclerView>(R.id.packList)
                 list.childCount == 2 && list.children.all { card -> card.findViewById<ImageView>(R.id.ivCover).drawable != null }
@@ -166,13 +166,17 @@ class TriviaScreenshots {
         index: Int,
         name: String,
     ) {
-        orient(landscape = true)
         app.startActivity(
             Intent(app, DebugLaunchActivity::class.java)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                 .putExtra(DebugLaunchActivity.EXTRA_SERVER, SAMPLE_SERVER)
                 .putExtra(DebugLaunchActivity.EXTRA_PACK, pack),
         )
+        if (!television) {
+            waitForPlayer()
+            orient(landscape = true)
+        }
+        // Rotating can recreate the activity. Drive the ready card in the current window.
         val player = waitForPlayer()
         try {
             instrumentation.runOnMainSync {
@@ -265,7 +269,15 @@ class TriviaScreenshots {
         val rotation = if (landscape) UiAutomation.ROTATION_FREEZE_90 else UiAutomation.ROTATION_FREEZE_0
         check(instrumentation.uiAutomation.setRotation(rotation))
         val expected = if (landscape) Configuration.ORIENTATION_LANDSCAPE else Configuration.ORIENTATION_PORTRAIT
-        waitFor("display orientation") { app.resources.configuration.orientation == expected }
+        waitFor("the resumed window's orientation") {
+            ActivityLifecycleMonitorRegistry.getInstance().getActivitiesInStage(Stage.RESUMED).any {
+                val window = it.window.decorView
+                it.resources.configuration.orientation == expected &&
+                    window.width > 0 &&
+                    window.height > 0 &&
+                    (window.width > window.height) == landscape
+            }
+        }
     }
 
     private fun takeScreenshot(): Bitmap {
