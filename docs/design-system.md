@@ -760,8 +760,10 @@ signals a selected state), it must be revisited.
 
 ### What this audit does not cover
 
-- Slides: their colours come from the slide theme, whose own contrast
-  rules belong to the content contract.
+- Slide colours come from the selected theme. The player checks the ink on
+  round and answer chips, multiple-choice option letters and option text
+  against their actual fills. It keeps theme ink at or above 4.5:1 and
+  otherwise chooses black or white. See the theme section in `docs/api.md`.
 - The launcher icon: artwork, with no text to read.
 - Material's pressed and hovered state layers, sized by Material against
   the pinned colours.

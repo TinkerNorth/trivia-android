@@ -130,8 +130,7 @@ data class Clue(
  * One answer card of a multiple choice slide: its [letter] and [text]; the badge in the theme's colour
  * for that letter, with the ink that reads on it and a hairline in the card's ink when the badge would
  * all but vanish into the card; and the card's own paint. On the question every card looks alike. On
- * the answer the correct card takes the theme's correct colour and a check, and the others fade to
- * [alpha], their own colours dimmed rather than painted red: nobody picked them.
+ * the answer the correct card takes the theme's correct colour and a check, and the other badges and strokes look quieter.
  */
 data class OptionCard(
     val letter: String,
@@ -143,7 +142,6 @@ data class OptionCard(
     val stroke: Int?,
     val ink: Int,
     val correct: Boolean = false,
-    val alpha: Float = 1f,
 )
 
 /**

@@ -61,25 +61,49 @@ private fun optionCardOf(
 ): OptionCard {
     val correct = state == OptionState.Correct
     val fill = if (correct) colors.correct else colors.surface
-    val ink = if (correct) colors.onCorrect else colors.onSurface
-    val badge = colors.options[index]
+    val subdued = state == OptionState.Wrong
+    val preferredInk =
+        when (state) {
+            OptionState.Asked -> colors.onSurface
+            OptionState.Correct -> colors.onCorrect
+            OptionState.Wrong -> colors.muted
+        }
+    val ink = readableInk(fill, preferredInk)
+    val badge = if (subdued) subduedBadge(colors.options[index], fill) else colors.options[index]
+    val badgeInk = inkOn(badge, colors)
     return OptionCard(
         letter = letterOf(index),
         text = text,
         badge = badge,
-        badgeInk = inkOn(badge, colors),
+        badgeInk = readableInk(badge, badgeInk),
         // A badge that would all but vanish into its card (yellow on a light theme's white card is
         // 1.5:1) gets a hairline in the card's ink.
         badgeStroke = withAlpha(ink, HAIRLINE_ALPHA).takeUnless { standsOutOn(badge, fill) },
         fill = fill,
-        stroke = if (correct) null else colors.surfaceStroke,
+        stroke =
+            when {
+                correct -> null
+                subdued -> withAlpha(colors.surfaceStroke, DIMMED_ALPHA)
+                else -> colors.surfaceStroke
+            },
         ink = ink,
         correct = correct,
-        alpha = if (state == OptionState.Wrong) DIMMED_ALPHA else 1f,
     )
 }
 
-// Wrong options on the answer: their own colours at 40%.
+// Mix just the badge decoration with the card. The letter and the option keep opaque ink.
+private fun subduedBadge(
+    color: Int,
+    surface: Int,
+): Int {
+    fun channel(shift: Int): Int {
+        val front = (color ushr shift) and 255
+        val back = (surface ushr shift) and 255
+        return (back + (front - back) * DIMMED_ALPHA).roundToInt() shl shift
+    }
+    return -0x1000000 or channel(16) or channel(8) or channel(0)
+}
+
 private const val DIMMED_ALPHA = 0.4f
 
 private const val HAIRLINE_ALPHA = 0.4f

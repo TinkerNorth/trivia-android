@@ -90,7 +90,6 @@ class OptionPart(
         card.isVisible = model != null
         if (model == null) return
         card.paintCard(model.fill, model.stroke)
-        card.alpha = model.alpha
         badge.view.paintBadge(model.badge, model.badgeStroke)
         badge.paint(model.badgeInk, style)
         badge.view.text = model.letter

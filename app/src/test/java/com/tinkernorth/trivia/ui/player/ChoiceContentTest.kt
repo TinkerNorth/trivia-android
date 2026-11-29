@@ -40,15 +40,14 @@ class ChoiceContentTest {
             assertEquals(colors.surfaceStroke, card.stroke)
             assertEquals(colors.onSurface, card.ink)
             assertFalse(card.correct)
-            assertEquals(1f, card.alpha)
         }
     }
 
     @Test
-    fun `each badge wears the theme's colour for its letter, with the ink the brand lists`() {
+    fun `each badge keeps its letter colour and readable ink`() {
         val cards = choiceQuestionOf(fish, colors, pictogram = null).options
         assertEquals(colors.options, cards.map { it.badge })
-        assertEquals(listOf(NORD0, NORD6, NORD0, NORD0), cards.map { it.badgeInk })
+        assertEquals(listOf(BLACK, BLACK, NORD0, NORD0), cards.map { it.badgeInk })
         assertEquals(listOf<Int?>(null, null, null, null), cards.map { it.badgeStroke })
     }
 
@@ -60,14 +59,25 @@ class ChoiceContentTest {
         assertEquals(colors.correct, correct.fill)
         assertEquals(colors.onCorrect, correct.ink)
         assertNull(correct.stroke)
-        assertEquals(1f, correct.alpha)
         for (wrong in answer.options - correct) {
             assertFalse(wrong.correct)
             assertEquals(colors.surface, wrong.fill)
             assertNotEquals(colors.incorrect, wrong.fill)
-            assertEquals(0.4f, wrong.alpha)
+            assertTrue(contrastRatio(wrong.fill, wrong.ink) >= 4.5)
+            assertTrue(contrastRatio(wrong.badge, wrong.badgeInk) >= 4.5)
         }
         assertEquals(fish.common.funFact, answer.funFact)
+    }
+
+    @Test
+    fun `similar theme colours keep the option text and the correct check legible`() {
+        val lowContrast = colors.copy(onSurface = colors.surface, onCorrect = colors.correct, muted = colors.surface)
+        val question = choiceQuestionOf(fish, lowContrast, pictogram = null)
+        val answer = choiceAnswerOf(fish, lowContrast)
+        for (card in question.options + answer.options) {
+            assertTrue(contrastRatio(card.fill, card.ink) >= 4.5)
+            assertTrue(contrastRatio(card.badge, card.badgeInk) >= 4.5)
+        }
     }
 
     @Test
@@ -122,6 +132,7 @@ class ChoiceContentTest {
         const val NORD0 = 0xFF2E3440.toInt()
         const val NORD5 = 0xFFE5E9F0.toInt()
         const val NORD6 = 0xFFECEFF4.toInt()
+        const val BLACK = -0x1000000
         const val WHITE = 0xFFFFFFFF.toInt()
     }
 }

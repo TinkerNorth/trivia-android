@@ -747,9 +747,14 @@ the `round` of a multiple choice question, or the `type` of any other.
 
 The app merges a theme over `tinkernorth` key by key: inside `colors`,
 inside `rounds`, inside `fonts` and inside `backgrounds`. `options` is the
-exception: it replaces the default list only as a whole. The app chooses
-the ink for text on coloured fills such as badges and chips itself: the
-theme's darkest or lightest neutral, whichever contrasts more.
+exception: it replaces the default list only as a whole. Round chips and option letters start with whichever of the
+theme's darkest and lightest neutrals has higher contrast against the fill.
+If that ink falls below 4.5:1, the app uses black or white, whichever is
+easier to read. The answer chip and multiple-choice card text use the same
+threshold with their theme ink. On an answer slide the other options keep
+opaque text while their badges and borders fade. When making a theme,
+check ordinary slide text such as recaps and fun facts against the supplied
+backgrounds and pictures at normal TV viewing distance.
 
 **Backgrounds.** The keys of `backgrounds` are `default`, `question`,
 `answer` and any round key. For each slide the app uses the round key's
