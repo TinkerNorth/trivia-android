@@ -41,6 +41,12 @@
         android:theme="@style/Theme.Trivia"
         tools:targetApi="33">
 
+        <!-- A restored opt-out must take effect before the SDK starts automatic collection.
+             CrashReportingController enables collection when the host preference permits it. -->
+        <meta-data
+            android:name="firebase_crashlytics_collection_enabled"
+            android:value="false" />
+
         <activity
             android:name=".ui.menu.MainActivity"
             android:exported="true"

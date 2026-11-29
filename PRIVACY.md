@@ -157,7 +157,9 @@ Turning it off tells Crashlytics to stop collecting, and the app repeats
 your choice at every start. Crashlytics applies a switch-off from the next
 time the app starts; from then on it sends no reports and no session
 records. It keeps any crash on the device instead, and only if you turn
-the switch back on may those reports be sent. Reports already sent are
+the switch back on may those reports be sent. Android backup and device
+transfer include only host preferences. Queued reports and Firebase
+installation files stay on that device. Reports already sent are
 deleted after 90 days, as above.
 
 ---

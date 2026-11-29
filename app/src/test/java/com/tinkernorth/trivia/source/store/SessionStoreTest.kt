@@ -108,16 +108,17 @@ class SessionStoreTest {
     }
 
     @Test
-    fun `the session store's file never leaves the device`() {
+    fun `both backup formats select only the host preferences`() {
         val xml = File(appModuleDir(), "src/main/res/xml")
-        val exclusion = """<exclude domain="sharedpref" path="$SESSION_STORE_FILE.xml" />"""
+        val inclusion = """<include domain="sharedpref" path="user_preferences.xml" />"""
         val extraction = File(xml, "data_extraction_rules.xml").readText()
 
         for (section in listOf("cloud-backup", "device-transfer")) {
             val body = extraction.substringAfter("<$section>").substringBefore("</$section>")
-            assertTrue(section, body.contains(exclusion))
+            assertEquals(section, inclusion, body.trim())
         }
-        assertTrue("legacy backup", File(xml, "backup_rules.xml").readText().contains(exclusion))
+        val legacy = File(xml, "backup_rules.xml").readText()
+        assertEquals(inclusion, legacy.substringAfter("<full-backup-content>").substringBefore("</full-backup-content>").trim())
     }
 
     private companion object {
