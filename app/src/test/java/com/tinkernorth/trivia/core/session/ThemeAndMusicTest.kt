@@ -102,7 +102,10 @@ class ThemeAndMusicTest {
     fun `a catalog track with the built-in id takes its place`() {
         val ownSnitch = track("sneaky-snitch")
 
-        assertEquals(ownSnitch, packMusicFor(pack(audio = "sneaky-snitch"), entry(), catalog(audio = mapOf("sneaky-snitch" to ownSnitch))))
+        val catalog = catalog(audio = mapOf("sneaky-snitch" to ownSnitch))
+        assertEquals(ownSnitch, packMusicFor(pack(audio = "sneaky-snitch"), entry(), catalog))
+        assertEquals(ownSnitch, packMusicFor(pack(), entry(), catalog))
+        assertEquals(ownSnitch, packMusicFor(pack(audio = "unknown"), entry(), catalog))
     }
 
     private fun builtIn(id: String): SlideTheme? =

@@ -1184,7 +1184,8 @@ def choose(candidates, defined, built_in):
     for value in candidates:
         if isinstance(value, str) and SLUG.fullmatch(value) and (value in defined or value in built_in):
             return value, "from the catalog" if value in defined else "built in"
-    return built_in[0], "built in"
+    fallback = built_in[0]
+    return fallback, "from the catalog" if fallback in defined else "built in"
 
 
 def check_pack(entry, catalog, catalog_report, policy, args, cache):

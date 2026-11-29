@@ -52,7 +52,7 @@ fun packMusicFor(
     catalog: Catalog,
 ): AudioTrack? {
     val id = firstKnown(listOf(pack.audio, entry.audio, catalog.defaultAudio), catalog.audio.keys, setOf(SNEAKY_SNITCH_AUDIO_ID))
-    return id?.let(catalog.audio::get)
+    return catalog.audio[id ?: SNEAKY_SNITCH_AUDIO_ID]
 }
 
 /**
