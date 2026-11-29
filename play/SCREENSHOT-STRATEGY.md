@@ -34,15 +34,14 @@ languages.
   domain, art dedicated to the public domain, and Twemoji under CC BY 4.0
   as credited in `THIRD_PARTY.md`. No film stills, posters or anything
   else the project has no rights to.
-- **No local addresses.** The harness serves the sample tree from an
-  in-process server on `127.0.0.1`, as the integration tests do (debug
-  builds allow plain HTTP to the loopback address only), so captures need
-  no network. No screenshot shows that address: the Settings shot is
-  taken with the default server set.
-- **The same picture every time.** Animations are off, and the harness
-  replaces the clock the session reads (`MonotonicClock`) with a fixed
-  one, so a slide and its countdown bar stand at the same point in every
-  capture and every locale.
+- **Local sample server.** The capture script serves `api/sample` on
+  `127.0.0.1:18787` and forwards the emulator's loopback port with
+  `adb reverse`. It removes its reverse rule and stops its server when
+  it exits. Settings shows the default server.
+- **Repeatable slides.** The harness prepares each pack through the app's
+  debug launcher, opens the requested slide, and waits for its pictures.
+  The countdown view reads a fixed time one third of the way through the
+  slide. Device animations are off.
 - **Dark.** `scripts/check_capture_clean.py` refuses a capture with more
   than 10 percent near-white pixels, which is how a system dialog over
   the app shows up. Keep the slides on the TinkerNorth dark theme, or
@@ -121,23 +120,26 @@ commit the set that is right.
 
 To capture locally, boot an Android TV emulator at 1080p (on Apple
 silicon, the arm64 Android TV image), build the two Play debug APKs, and
-run the same script with `CAPTURE_LOCALES=en-US`.
+run the same script with `CAPTURE_LOCALES=en-US`. Use a disposable
+emulator with 2 GB of RAM. For a phone, also set `CAPTURE_SIZE=1080x1920`
+and `CAPTURE_DENSITY=420`. Set `CAPTURE_DIR` to keep each form factor's
+results in a separate directory.
 
 ## The harness
 
 `com.tinkernorth.trivia.screenshots.TriviaScreenshots`, in
-`app/src/androidTest`, runs under the plain AndroidJUnit runner:
+`app/src/androidTestPlay`, runs under the plain AndroidJUnit runner:
 
 - one test per shot, named so that they run in catalogue order
   (`shot01_main_menu`, `shot02_pack_list` and so on);
-- reads the `testLocale` argument only to name its output folder; the
-  script sets the language;
+- checks the app language and form factor against `testLocale` and
+  `captureForm` before writing each set;
 - writes `files/screengrab/<locale>/NN_name.png` inside the app's files
   folder, from `UiAutomation.takeScreenshot()`;
-- seeds `user_preferences` (the reminder put off, the server for the
-  shot) and, for the main menu, a paused session;
-- replaces the clock and serves the sample tree as described under
-  "Rules".
+- puts off the reminder in `user_preferences`, sets the server for the
+  shot, and seeds a paused session for the main menu;
+- locks the phone orientation for each shot and freezes the countdown
+  view as described under "Rules".
 
 Anything that waits for the app to go idle, as Espresso does, hangs
 while the support reminder's heart beats with animations on. Putting the

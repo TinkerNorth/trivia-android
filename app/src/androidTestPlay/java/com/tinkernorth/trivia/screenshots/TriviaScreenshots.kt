@@ -1,0 +1,268 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
+// Copyright (C) 2026 Trivia contributors.
+
+package com.tinkernorth.trivia.screenshots
+
+import android.app.UiAutomation
+import android.content.Context
+import android.content.Intent
+import android.content.res.Configuration
+import android.graphics.Bitmap
+import android.os.SystemClock
+import android.view.View
+import android.widget.ImageView
+import android.widget.TextView
+import androidx.core.content.edit
+import androidx.core.view.children
+import androidx.lifecycle.ViewModelProvider
+import androidx.recyclerview.widget.RecyclerView
+import androidx.test.core.app.ActivityScenario
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.platform.app.InstrumentationRegistry
+import androidx.test.runner.lifecycle.ActivityLifecycleMonitorRegistry
+import androidx.test.runner.lifecycle.Stage
+import com.tinkernorth.trivia.R
+import com.tinkernorth.trivia.TriviaApplication
+import com.tinkernorth.trivia.core.slideshow.SessionSnapshot
+import com.tinkernorth.trivia.core.slideshow.SessionStatus
+import com.tinkernorth.trivia.debug.DebugLaunchActivity
+import com.tinkernorth.trivia.ui.awaitScreen
+import com.tinkernorth.trivia.ui.menu.MainActivity
+import com.tinkernorth.trivia.ui.packs.PackListActivity
+import com.tinkernorth.trivia.ui.player.CountdownBarView
+import com.tinkernorth.trivia.ui.player.PlayerActivity
+import com.tinkernorth.trivia.ui.player.PlayerUiState
+import com.tinkernorth.trivia.ui.player.PlayerViewModel
+import com.tinkernorth.trivia.ui.player.SlideContent
+import com.tinkernorth.trivia.ui.player.StarPicture
+import com.tinkernorth.trivia.ui.settings.SettingsActivity
+import com.tinkernorth.trivia.ui.settings.SettingsViewModel
+import org.junit.After
+import org.junit.Assume.assumeTrue
+import org.junit.Before
+import org.junit.FixMethodOrder
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.junit.runners.MethodSorters
+import java.io.File
+import java.util.Locale
+
+/** The Play listing shows the app's own menus and slides from the public sample packs. */
+@RunWith(AndroidJUnit4::class)
+@FixMethodOrder(MethodSorters.NAME_ASCENDING)
+class TriviaScreenshots {
+    private val instrumentation = InstrumentationRegistry.getInstrumentation()
+    private val app = instrumentation.targetContext.applicationContext as TriviaApplication
+    private val locale = InstrumentationRegistry.getArguments().getString("testLocale")
+    private val television =
+        app.resources.configuration.uiMode and Configuration.UI_MODE_TYPE_MASK == Configuration.UI_MODE_TYPE_TELEVISION
+
+    @Before
+    fun prepare() {
+        assumeTrue("Listing captures run with a testLocale", locale != null)
+        require(Regex("[A-Za-z]{2,3}(-[A-Za-z0-9]{2,8})*").matches(checkNotNull(locale)))
+        val form = InstrumentationRegistry.getArguments().getString("captureForm")
+        check(form == if (television) "tv" else "phone") { "Display mode does not match the requested form factor" }
+        app.getSharedPreferences("user_preferences", Context.MODE_PRIVATE).edit(commit = true) {
+            putLong("donate_pill_dismissed_at", System.currentTimeMillis())
+        }
+        instrumentation.setInTouchMode(!television)
+    }
+
+    @After
+    fun releaseRotation() {
+        if (locale != null && !television) instrumentation.uiAutomation.setRotation(UiAutomation.ROTATION_UNFREEZE)
+    }
+
+    @Test
+    fun shot01_main_menu() {
+        orient(landscape = false)
+        val store = app.sessionStore.get()
+        val previous = store.state.value
+        store.write(
+            SessionSnapshot(
+                sessionId = "listing-movie-night",
+                packId = MOVIE,
+                packTitle = "Sample: movie night",
+                packVersionHash = "0".repeat(64),
+                questionCount = 11,
+                slideIndex = 8,
+                slideElapsedMs = 0,
+                status = SessionStatus.Paused,
+                questionSeconds = 30,
+                answerSeconds = 30,
+                createdAtMs = 0,
+                themeChoice = "pack",
+            ),
+        )
+        try {
+            ActivityScenario.launch(MainActivity::class.java).use { screen ->
+                screen.awaitScreen("the kept trivia") {
+                    val resume = it.findViewById<View>(R.id.cardResume)
+                    resume.isShown && (!television || resume.hasFocus()) && !it.findViewById<View>(R.id.donatePill).isShown
+                }
+                capture("01_main_menu")
+            }
+        } finally {
+            if (previous == null) store.clear() else store.write(previous)
+        }
+    }
+
+    @Test
+    fun shot02_pack_list() {
+        orient(landscape = false)
+        ActivityScenario.launch(SettingsActivity::class.java).use { settings ->
+            settings.onActivity { ViewModelProvider(it)[SettingsViewModel::class.java].changeServer(SAMPLE_SERVER) }
+        }
+        ActivityScenario.launch(PackListActivity::class.java).use { screen ->
+            screen.awaitScreen("both sample covers") {
+                val list = it.findViewById<RecyclerView>(R.id.packList)
+                list.childCount == 2 && list.children.all { card -> card.findViewById<ImageView>(R.id.ivCover).drawable != null }
+            }
+            capture("02_pack_list")
+        }
+    }
+
+    @Test
+    fun shot03_question() = captureSlide(MOVIE, 0, "03_question")
+
+    @Test
+    fun shot04_answer() {
+        assumeTrue(television)
+        captureSlide(MOVIE, 1, "04_answer")
+    }
+
+    @Test
+    fun shot05_mystery_star() {
+        assumeTrue(television)
+        captureSlide(SPACE, 0, "05_mystery_star")
+    }
+
+    @Test
+    fun shot06_mystery_star_reveal() = captureSlide(SPACE, 1, if (television) "06_mystery_star_reveal" else "04_mystery_star_reveal")
+
+    @Test
+    fun shot07_mixed_up_title() {
+        assumeTrue(television)
+        captureSlide(MOVIE, 14, "07_mixed_up_title")
+    }
+
+    @Test
+    fun shot08_settings() {
+        assumeTrue(television)
+        ActivityScenario.launch(SettingsActivity::class.java).use { screen ->
+            screen.onActivity { ViewModelProvider(it)[SettingsViewModel::class.java].useDefaultServer() }
+            screen.awaitScreen("the default server") {
+                "https://trivia.tinkernorth.com" in it.findViewById<TextView>(R.id.tvServerAddress).text
+            }
+            capture("08_settings")
+        }
+    }
+
+    private fun captureSlide(
+        pack: String,
+        index: Int,
+        name: String,
+    ) {
+        orient(landscape = true)
+        app.startActivity(
+            Intent(app, DebugLaunchActivity::class.java)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                .putExtra(DebugLaunchActivity.EXTRA_SERVER, SAMPLE_SERVER)
+                .putExtra(DebugLaunchActivity.EXTRA_PACK, pack),
+        )
+        val player = waitForPlayer()
+        try {
+            instrumentation.runOnMainSync {
+                val model = ViewModelProvider(player)[PlayerViewModel::class.java]
+                model.start()
+                repeat(index) { model.next() }
+            }
+            waitFor("slide $index and its pictures") {
+                val state = ViewModelProvider(player)[PlayerViewModel::class.java].uiState.value
+                if (state.slide?.index != index || !player.hasSlideArt(state)) return@waitFor false
+                val countdown = checkNotNull(state.countdown)
+                val fixedTime = checkNotNull(countdown.runningSinceMs) + countdown.slides[index].durationMs / 3
+                player.findViewById<CountdownBarView>(R.id.countdownBar).setCountdown(countdown) { fixedTime }
+                true
+            }
+            capture(name)
+        } finally {
+            instrumentation.runOnMainSync { player.finish() }
+        }
+    }
+
+    private fun PlayerActivity.hasSlideArt(state: PlayerUiState): Boolean {
+        if (findViewById<View>(R.id.overlayReady).isShown) return false
+        return when (val content = state.slide?.content) {
+            is SlideContent.ChoiceQuestion -> findViewById<ImageView>(R.id.pictogram)?.drawable != null
+            is SlideContent.ChoiceAnswer -> findViewById<View>(R.id.recap)?.isShown == true
+            is SlideContent.TitleQuestion -> findViewById<View>(R.id.tiles)?.isShown == true
+            is SlideContent.StarQuestion -> (content.picture as? StarPicture.Silhouette)?.mask?.let(bitmaps::peek) != null
+            is SlideContent.StarAnswer -> (content.picture as? StarPicture.Cutout)?.file?.let(bitmaps::peek) != null
+            else -> false
+        }
+    }
+
+    private fun waitForPlayer(): PlayerActivity {
+        var ready: PlayerActivity? = null
+        waitFor("the ready card") {
+            ready =
+                ActivityLifecycleMonitorRegistry
+                    .getInstance()
+                    .getActivitiesInStage(Stage.RESUMED)
+                    .filterIsInstance<PlayerActivity>()
+                    .firstOrNull { it.findViewById<View>(R.id.btnStart).isShown }
+            ready != null
+        }
+        return checkNotNull(ready)
+    }
+
+    private fun waitFor(
+        label: String,
+        condition: () -> Boolean,
+    ) {
+        val deadline = SystemClock.uptimeMillis() + 30_000
+        while (SystemClock.uptimeMillis() < deadline) {
+            var satisfied = false
+            instrumentation.runOnMainSync { satisfied = condition() }
+            if (satisfied) return
+            SystemClock.sleep(50)
+        }
+        error("Timed out waiting for $label")
+    }
+
+    private fun orient(landscape: Boolean) {
+        if (television) return
+        val rotation = if (landscape) UiAutomation.ROTATION_FREEZE_90 else UiAutomation.ROTATION_FREEZE_0
+        check(instrumentation.uiAutomation.setRotation(rotation))
+        val expected = if (landscape) Configuration.ORIENTATION_LANDSCAPE else Configuration.ORIENTATION_PORTRAIT
+        waitFor("display orientation") { app.resources.configuration.orientation == expected }
+    }
+
+    private fun capture(name: String) {
+        val language = checkNotNull(locale)
+        val requested = Locale.forLanguageTag(language)
+        val active = app.resources.configuration.locales[0]
+        check(active.language == requested.language && (requested.country.isEmpty() || active.country == requested.country)) {
+            "App locale $active differs from $language"
+        }
+        // The view has its data. Give the window transition and the rendered frames time to reach the display.
+        instrumentation.waitForIdleSync()
+        SystemClock.sleep(350)
+        val picture = checkNotNull(instrumentation.uiAutomation.takeScreenshot())
+        try {
+            val directory = File(app.filesDir, "screengrab/$language").apply { mkdirs() }
+            picture.setHasAlpha(false)
+            File(directory, "$name.png").outputStream().use { check(picture.compress(Bitmap.CompressFormat.PNG, 100, it)) }
+        } finally {
+            picture.recycle()
+        }
+    }
+
+    private companion object {
+        const val MOVIE = "sample-movie-night"
+        const val SPACE = "sample-space-explorers"
+        const val SAMPLE_SERVER = "http://127.0.0.1:18787"
+    }
+}

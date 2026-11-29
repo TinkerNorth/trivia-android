@@ -142,7 +142,7 @@ jobs:
           arch: x86_64
           profile: ${{ matrix.profile }}
           disable-animations: true
-          emulator-options: -no-snapshot-save -no-window -noaudio -no-boot-anim -gpu swiftshader_indirect
+          emulator-options: -memory 2048 -no-snapshot-save -no-window -noaudio -no-boot-anim -gpu swiftshader_indirect
           # The runner executes each script line as its own shell; keep this a single command.
           script: bash scripts/ci_capture_screenshots.sh
 
