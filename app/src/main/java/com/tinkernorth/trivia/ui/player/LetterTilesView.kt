@@ -53,7 +53,10 @@ class LetterTilesView
             look: TileLook,
             typeface: Typeface?,
         ) {
-            if (words != this.words) laidOut = null
+            if (words != this.words) {
+                laidOut = null
+                contentDescription = words.joinToString(" ") { word -> word.joinToString("") { it.text } }
+            }
             this.words = words
             this.look = look
             letterPaint.typeface = typeface ?: appTypeface
