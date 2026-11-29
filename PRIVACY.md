@@ -107,7 +107,8 @@ HTTPS only.
 
 The builds TinkerNorth releases, on Google Play and on GitHub, include
 Firebase Crashlytics. A build made from the source code without a Firebase
-configuration has no Firebase at all and sends nothing to Google.
+configuration includes the SDK, but leaves Firebase unconfigured.
+It sends no crash or session diagnostics to Google.
 
 When the app crashes while *Share crash reports* is on, Crashlytics sends
 a crash report to Google over HTTPS. Following Firebase's own

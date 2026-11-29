@@ -17,8 +17,8 @@ import javax.inject.Inject
 import javax.inject.Singleton
 
 /**
- * Hands the host's crash reporting choice to Crashlytics. A build without google-services.json has no
- * Firebase at all, so then the choice is only recorded: Crashlytics is never called.
+ * Hands the host's crash reporting choice to Crashlytics. Without google-services.json the Firebase SDK
+ * is present but unconfigured, so the choice is kept locally until Firebase is available.
  */
 @Singleton
 class CrashReportingController
