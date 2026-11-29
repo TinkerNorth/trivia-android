@@ -7,6 +7,7 @@ import android.content.Context
 import android.util.AttributeSet
 import android.view.View
 import android.view.ViewGroup
+import com.tinkernorth.trivia.R
 import kotlin.math.roundToInt
 
 /**
@@ -24,8 +25,8 @@ class SlideCanvasLayout
         context: Context,
         attrs: AttributeSet? = null,
     ) : ViewGroup(context, attrs) {
-        private val artboardWidthPx: Int get() = (ARTBOARD_WIDTH_DP * resources.displayMetrics.density).roundToInt()
-        private val artboardHeightPx: Int get() = (ARTBOARD_HEIGHT_DP * resources.displayMetrics.density).roundToInt()
+        private val artboardWidthPx: Int get() = resources.getDimensionPixelSize(R.dimen.slide_board_width)
+        private val artboardHeightPx: Int get() = resources.getDimensionPixelSize(R.dimen.slide_board_height)
 
         override fun onMeasure(
             widthMeasureSpec: Int,

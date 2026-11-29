@@ -22,22 +22,54 @@ fun backgroundFor(
     return backgrounds.rounds[round] ?: forKind ?: backgrounds.default
 }
 
-/**
- * The pictures a slide of [question] draws, by their names in the session folder, for decoding ahead:
- * its background and the theme's decorations, the pictogram on the question, the emoji pictures, and
- * the portrait's shape on the question or its reveal on the answer. Pictures that did not arrive are
- * left out.
- */
+/** The same role identifies a picture during prefetch and when its slide is bound. */
+sealed interface PictureSlot {
+    data object Background : PictureSlot
+
+    data object Decoration : PictureSlot
+
+    data object Pictogram : PictureSlot
+
+    data object Portrait : PictureSlot
+
+    data class Emoji(
+        val kind: SlideKind,
+        val count: Int,
+    ) : PictureSlot
+}
+
+data class SlidePicture(
+    val name: String,
+    val slot: PictureSlot,
+)
+
+/** Only the pictures this slide can display, including the row length that determines an emoji's size. */
 fun pictureFilesOf(
     question: Question,
     kind: SlideKind,
     theme: SlideTheme,
     assets: SessionAssets,
-): List<String> {
-    val pictogram = question.common.image.takeIf { kind == SlideKind.Question }
-    val emoji = (question as? Question.Emoji)?.images.orEmpty()
-    val urls = listOfNotNull(backgroundFor(theme, question.roundKey, kind)) + theme.decorations + listOfNotNull(pictogram) + emoji
-    val portrait = (question as? Question.MysteryStar)?.let { assets.portraits[it.id] }
-    val portraitFile = if (kind == SlideKind.Question) portrait?.mask else portrait?.reveal
-    return (urls.mapNotNull(assets.files::get).filter(MediaKind.Image::accepts) + listOfNotNull(portraitFile)).distinct()
-}
+): List<SlidePicture> =
+    buildList {
+        fun imageName(url: String?): String? = assets.files[url]?.takeIf(MediaKind.Image::accepts)
+
+        fun addUrl(
+            url: String?,
+            slot: PictureSlot,
+        ) {
+            imageName(url)?.let { add(SlidePicture(it, slot)) }
+        }
+        addUrl(backgroundFor(theme, question.roundKey, kind), PictureSlot.Background)
+        theme.decorations.forEach { addUrl(it, PictureSlot.Decoration) }
+        val drawsPictogram = question is Question.MultipleChoice || question is Question.TrueFalse || question is Question.FinishTheLine
+        if (kind == SlideKind.Question && drawsPictogram) addUrl(question.common.image, PictureSlot.Pictogram)
+        if (question is Question.Emoji && question.images.all { imageName(it) != null }) {
+            val slot = PictureSlot.Emoji(kind, question.images.size)
+            question.images.forEach { addUrl(it, slot) }
+        }
+        if (question is Question.MysteryStar) {
+            val portrait = assets.portraits[question.id]
+            val name = if (kind == SlideKind.Question) portrait?.mask else portrait?.reveal
+            name?.let { add(SlidePicture(it, PictureSlot.Portrait)) }
+        }
+    }

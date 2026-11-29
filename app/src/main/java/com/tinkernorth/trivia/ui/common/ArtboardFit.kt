@@ -5,12 +5,6 @@ package com.tinkernorth.trivia.ui.common
 
 import kotlin.math.min
 
-/** The slide artboard's width: a 1080p TV's whole screen, so a slide is drawn there at its own size. */
-const val ARTBOARD_WIDTH_DP = 960
-
-/** The slide artboard's height. */
-const val ARTBOARD_HEIGHT_DP = 540
-
 /**
  * Where the artboard is drawn in its container: [scale] times its own size, with its top-left corner at
  * ([left], [top]) in the container's pixels.

@@ -26,6 +26,7 @@ import androidx.test.runner.lifecycle.ActivityLifecycleMonitorRegistry
 import androidx.test.runner.lifecycle.Stage
 import com.tinkernorth.trivia.R
 import com.tinkernorth.trivia.TriviaApplication
+import com.tinkernorth.trivia.core.session.PictureSlot
 import com.tinkernorth.trivia.core.slideshow.SessionSnapshot
 import com.tinkernorth.trivia.core.slideshow.SessionStatus
 import com.tinkernorth.trivia.core.slideshow.SlideKind
@@ -243,8 +244,12 @@ class TriviaScreenshots {
             is SlideContent.ChoiceQuestion -> findViewById<ImageView>(R.id.pictogram)?.drawable != null
             is SlideContent.ChoiceAnswer -> findViewById<View>(R.id.recap)?.isShown == true
             is SlideContent.TitleQuestion -> findViewById<View>(R.id.tiles)?.isShown == true
-            is SlideContent.StarQuestion -> (content.picture as? StarPicture.Silhouette)?.mask?.let(bitmaps::peek) != null
-            is SlideContent.StarAnswer -> (content.picture as? StarPicture.Cutout)?.file?.let(bitmaps::peek) != null
+            is SlideContent.StarQuestion ->
+                (content.picture as? StarPicture.Silhouette)?.mask?.let { bitmaps.peek(bitmaps.request(it, PictureSlot.Portrait)) } !=
+                    null
+            is SlideContent.StarAnswer ->
+                (content.picture as? StarPicture.Cutout)?.file?.let { bitmaps.peek(bitmaps.request(it, PictureSlot.Portrait)) } !=
+                    null
             else -> false
         }
     }

@@ -13,6 +13,13 @@ class ImageSizingTest {
     // ── Pixel limits ────────────────────────────────────────────────────────
 
     @Test
+    fun `a wide image fitted inside an emoji square samples by its long axis`() {
+        assertEquals(16, sampleSizeFor(4096, 32, 192, 192, fitInside = true))
+        assertEquals(16, sampleSizeFor(32, 4096, 192, 192, fitInside = true))
+        assertEquals(1, sampleSizeFor(4096, 32, 192, 192))
+    }
+
+    @Test
     fun `a picture up to 4096 pixels a side and 16 million pixels may be decoded`() {
         assertTrue(isWithinPixelLimits(1, 1))
         assertTrue(isWithinPixelLimits(4096, 3906))

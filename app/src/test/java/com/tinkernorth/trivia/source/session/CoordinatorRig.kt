@@ -57,7 +57,10 @@ internal class CoordinatorRig(
                 allowCleartext = true,
                 builtInTheme = ::builtInTheme,
             )
-        return SessionCoordinator(store, files, preparations::prepare, music, { prefetched += it }, preferences, scope, environment)
+        return SessionCoordinator(store, files, preparations::prepare, music, { folder, pictures ->
+            prefetched +=
+                pictures.map { File(folder, it.name) }.distinct()
+        }, preferences, scope, environment)
     }
 
     /** The process died and came back: everything it ran is gone, and the store is read from its file again. */

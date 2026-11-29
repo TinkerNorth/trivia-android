@@ -6,6 +6,8 @@ package com.tinkernorth.trivia.ui.player
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import com.tinkernorth.trivia.core.session.PictureSlot
+import com.tinkernorth.trivia.core.slideshow.SlideKind
 import com.tinkernorth.trivia.databinding.ViewSlideEmojiAnswerBinding
 import com.tinkernorth.trivia.databinding.ViewSlideEmojiQuestionBinding
 
@@ -29,7 +31,7 @@ class EmojiQuestionBinder(
         val round = colors.rounds.getValue(slide.round)
         binding.emojiRow.paintCard(colors.surface, visibleOn(round, colors.surface, colors.muted))
         text.paint(colors.onSurface, style)
-        pictures.show(content.row, binding.emojiRow, style.media)
+        pictures.show(content.row, binding.emojiRow, style.media, slide.kind)
     }
 }
 
@@ -53,7 +55,7 @@ class EmojiAnswerBinder(
         val content = slide.content as? SlideContent.EmojiAnswer ?: return
         val colors = style.colors
         text.paint(colors.onBackground, style)
-        pictures.show(content.row, binding.emojiRow, style.media)
+        pictures.show(content.row, binding.emojiRow, style.media, slide.kind)
         binding.title.paintCard(colors.correct)
         title.paint(colors.onCorrect, style)
         title.view.text = content.title
@@ -73,14 +75,16 @@ private class EmojiPictures {
         row: EmojiRow,
         view: EmojiRowView,
         media: SlideMedia,
+        kind: SlideKind,
     ) {
         val files = (row as? EmojiRow.Pictures)?.files.orEmpty()
         when (row) {
             is EmojiRow.Text -> view.showText(row.text)
             is EmojiRow.Pictures -> view.showPictures(files.size)
         }
+        val slot = PictureSlot.Emoji(kind, files.size)
         places.forEachIndexed { index, place ->
-            media.picture(place, files.getOrNull(index)) { picture -> view.showPicture(index, picture) }
+            media.picture(place, files.getOrNull(index), slot) { picture -> view.showPicture(index, picture) }
         }
     }
 

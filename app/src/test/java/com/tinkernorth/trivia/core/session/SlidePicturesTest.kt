@@ -38,31 +38,68 @@ class SlidePicturesTest {
     fun `a question slide draws its background, the decorations and the pictogram, and the answer leaves the pictogram out`() {
         val question = trueFalse("q1", image = media("fish.png"))
 
-        assertEquals(listOf("q-file.png", "bat-file.png", "fish-file.png"), pictureFilesOf(question, SlideKind.Question, theme, assets))
-        assertEquals(listOf("a-file.png", "bat-file.png"), pictureFilesOf(question, SlideKind.Answer, theme, assets))
+        assertEquals(
+            listOf("q-file.png", "bat-file.png", "fish-file.png"),
+            pictureFilesOf(question, SlideKind.Question, theme, assets).map(SlidePicture::name),
+        )
+        assertEquals(
+            listOf("a-file.png", "bat-file.png"),
+            pictureFilesOf(question, SlideKind.Answer, theme, assets).map(SlidePicture::name),
+        )
     }
 
     @Test
     fun `emoji pictures show on both slides`() {
         val question = emoji("e1", media("a.png"), media("b.png"))
 
-        val expected = listOf("q-file.png", "bat-file.png", "a-file.png", "b-file.png")
-        assertEquals(expected, pictureFilesOf(question, SlideKind.Question, theme, assets))
+        assertEquals(
+            listOf("q-file.png", "bat-file.png", "a-file.png", "b-file.png"),
+            pictureFilesOf(question, SlideKind.Question, theme, assets).map(SlidePicture::name),
+        )
+    }
+
+    @Test
+    fun `the emoji row exposes its length and kind for sizing, and falls back to text when incomplete`() {
+        val question = emoji("e1", media("a.png"), media("b.png"))
+        val slots = pictureFilesOf(question, SlideKind.Answer, theme, assets).filter { it.slot is PictureSlot.Emoji }
+        val size = PictureSlot.Emoji(SlideKind.Answer, 2)
+        assertEquals(listOf(SlidePicture("a-file.png", size), SlidePicture("b-file.png", size)), slots)
+        val partial = assets.copy(files = assets.files - media("b.png"))
+        assertEquals(
+            emptyList<SlidePicture>(),
+            pictureFilesOf(question, SlideKind.Question, theme, partial).filter {
+                it.slot is PictureSlot.Emoji
+            },
+        )
+    }
+
+    @Test
+    fun `an emoji file that arrived as audio makes the entire row fall back to text`() {
+        val question = emoji("e1", media("a.png"), media("b.png"))
+        val mixed = assets.copy(files = assets.files + (media("b.png") to "actually-audio.ogg"))
+        val slots = pictureFilesOf(question, SlideKind.Question, theme, mixed)
+        assertEquals(emptyList<SlidePicture>(), slots.filter { it.slot is PictureSlot.Emoji })
     }
 
     @Test
     fun `a portrait shows its shape on the question and its reveal on the answer`() {
         val question = star("star-ride", PortraitSources(original = media("o.jpg")))
 
-        assertEquals(listOf("moon-file.png", "bat-file.png", "mask-file.png"), pictureFilesOf(question, SlideKind.Question, theme, assets))
-        assertEquals(listOf("moon-file.png", "bat-file.png", "reveal-file.png"), pictureFilesOf(question, SlideKind.Answer, theme, assets))
+        assertEquals(
+            listOf("moon-file.png", "bat-file.png", "mask-file.png"),
+            pictureFilesOf(question, SlideKind.Question, theme, assets).map(SlidePicture::name),
+        )
+        assertEquals(
+            listOf("moon-file.png", "bat-file.png", "reveal-file.png"),
+            pictureFilesOf(question, SlideKind.Answer, theme, assets).map(SlidePicture::name),
+        )
     }
 
     @Test
     fun `pictures that did not arrive are left out`() {
         val question = trueFalse("q1", image = media("lost.png"))
 
-        assertEquals(emptyList<String>(), pictureFilesOf(question, SlideKind.Question, TINKERNORTH_SLIDE_THEME, assets))
+        assertEquals(emptyList<SlidePicture>(), pictureFilesOf(question, SlideKind.Question, TINKERNORTH_SLIDE_THEME, assets))
     }
 
     private companion object {

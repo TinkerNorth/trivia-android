@@ -11,6 +11,7 @@ import android.widget.FrameLayout
 import androidx.core.view.isVisible
 import androidx.core.widget.TextViewCompat
 import com.tinkernorth.trivia.core.model.SlideColors
+import com.tinkernorth.trivia.core.session.PictureSlot
 import com.tinkernorth.trivia.core.slideshow.SlideKind
 import com.tinkernorth.trivia.core.slideshow.SlideshowState
 import com.tinkernorth.trivia.databinding.ViewSlideBackgroundBinding
@@ -53,13 +54,13 @@ class SlideRenderer(
         this.state = state
         val look = state.look
         collecting = true
-        media.picture(background.backgroundPaint, state.slide?.background ?: look.idleBackground, ::showPicture)
+        media.picture(background.backgroundPaint, state.slide?.background ?: look.idleBackground, PictureSlot.Background, ::showPicture)
         media.typeface(DISPLAY_FONT, look.displayFont, ::showDisplayFont)
         media.typeface(BODY_FONT, look.bodyFont, ::showBodyFont)
         decorations.forEachIndexed { index, view ->
             val file = look.decorations.getOrNull(index)
             view.isVisible = file != null
-            media.picture(view, file, view::setImageBitmap)
+            media.picture(view, file, PictureSlot.Decoration, view::setImageBitmap)
         }
         collecting = false
         draw()
@@ -126,6 +127,7 @@ class SlideRenderer(
 
     private fun show(binder: SlideBinder?) {
         if (binder === shown) return
+        media.releaseContentPictures()
         content.removeAllViews()
         binder?.let { content.addView(it.root) }
         shown = binder

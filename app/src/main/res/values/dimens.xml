@@ -152,6 +152,8 @@
          chip row (27 + 40 + 29) and stops above the countdown bar (27 + 8
          + 25).
          ============================================================ -->
+    <dimen name="slide_board_width">960dp</dimen>
+    <dimen name="slide_board_height">540dp</dimen>
     <dimen name="slide_margin_horizontal">@dimen/size_48</dimen>
     <dimen name="slide_margin_vertical">@dimen/size_27</dimen>
     <dimen name="slide_content_top">@dimen/size_96</dimen>

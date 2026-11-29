@@ -7,6 +7,7 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.core.view.isVisible
+import com.tinkernorth.trivia.core.session.PictureSlot
 import com.tinkernorth.trivia.databinding.ViewSlideClueBinding
 import com.tinkernorth.trivia.databinding.ViewSlideStarAnswerBinding
 import com.tinkernorth.trivia.databinding.ViewSlideStarQuestionBinding
@@ -118,7 +119,7 @@ private fun showMedallion(
 ) {
     val colors = style.colors
     medallion.show(picture, MedallionLook(ring, colors.silhouetteBackdrop, colors.silhouette, boldOf(style.displayFont)))
-    style.media.picture(medallion, picture.file, medallion::setPicture)
+    style.media.picture(medallion, picture.file, PictureSlot.Portrait, medallion::setPicture)
 }
 
 private const val HAIRLINE_ALPHA = 0.4f

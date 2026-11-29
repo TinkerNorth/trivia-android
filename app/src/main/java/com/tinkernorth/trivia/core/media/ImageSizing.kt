@@ -26,18 +26,26 @@ fun isWithinPixelLimits(
 /**
  * The step to decode a [widthPx] by [heightPx] picture at, as the platform's inSampleSize: the largest
  * power of two that still leaves both sides at least [requestedWidthPx] by [requestedHeightPx], so the
- * picture is never drawn larger than it was decoded. 1 when the picture is not bigger than asked.
+ * picture is never drawn larger than it was decoded. A fitted picture only needs one axis to fill
+ * its box. The returned step is 1 when the picture is not bigger than asked.
  */
 fun sampleSizeFor(
     widthPx: Int,
     heightPx: Int,
     requestedWidthPx: Int,
     requestedHeightPx: Int,
+    fitInside: Boolean = false,
 ): Int {
     val wantedWidth = requestedWidthPx.coerceAtLeast(1)
     val wantedHeight = requestedHeightPx.coerceAtLeast(1)
     var sample = 1
-    while (widthPx / (sample * 2) >= wantedWidth && heightPx / (sample * 2) >= wantedHeight) sample *= 2
+    while (true) {
+        val wide = widthPx / (sample * 2) >= wantedWidth
+        val tall = heightPx / (sample * 2) >= wantedHeight
+        // A fitted picture fills only one axis of its box. A cropped picture must cover both.
+        if (!(if (fitInside) wide || tall else wide && tall)) break
+        sample *= 2
+    }
     return sample
 }
 

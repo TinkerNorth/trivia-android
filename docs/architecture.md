@@ -191,8 +191,10 @@ backup and device transfer.
 - `BitmapLoader` decodes every picture a slide draws, within what a TV
   with little memory can afford: it reads the size first, refuses a
   picture over the pixel limits before decoding any of it, decodes the
-  rest no larger than needed into a cache sized in bytes, and decodes
-  only the current slide and the next ahead of time.
+  rest into a cache sized in bytes, and prefetches only the current
+  slide and the next. The renderer and prefetcher use the same slot
+  dimensions for backgrounds, portraits, pictograms and individual emoji.
+  Those dimensions form part of the cache key.
 - `TypefaceLoader` loads the fonts a slide theme brings from the
   session's folder, off the main thread, and keeps them; a font that does
   not load leaves the app's own in its place.

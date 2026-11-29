@@ -17,6 +17,9 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.tinkernorth.trivia.R
 import com.tinkernorth.trivia.core.session.MediaKind
+import com.tinkernorth.trivia.core.session.PictureSlot
+import com.tinkernorth.trivia.core.session.SlidePicture
+import com.tinkernorth.trivia.core.slideshow.SlideKind
 import com.tinkernorth.trivia.source.media.BitmapLoader
 import com.tinkernorth.trivia.source.media.canPlayMedia
 import com.tinkernorth.trivia.source.music.ExoMusicGateway
@@ -139,6 +142,24 @@ class SessionMediaIntegrationTest {
 
         assertSame(first, loader.load(file, 200, 100))
         assertSame(first, loader.peek(file))
+    }
+
+    @Test
+    fun an_eight_picture_emoji_row_prefetches_and_binds_only_thumbnails() {
+        val template = pngOf("row-source.png", 1920, 1920, Color.CYAN)
+        val files = List(8) { index -> template.copyTo(File(folder, "emoji-$index.png"), overwrite = true) }
+        val slot = PictureSlot.Emoji(SlideKind.Question, files.size)
+        val requests = files.map { loader.request(it, slot) }
+        val screen = loader.request(template, PictureSlot.Background)
+        assertTrue(requests.all { it.widthPx < screen.widthPx / files.size && it.heightPx == it.widthPx })
+        loader.prefetch(folder, files.map { SlidePicture(it.name, slot) })
+        val row = requests.map { checkNotNull(loader.load(it)) }
+        requests.zip(row).forEach { (request, bitmap) ->
+            assertSame(bitmap, loader.peek(request))
+            assertTrue("decoded ${bitmap.width}px for ${request.widthPx}px", bitmap.width < 2 * request.widthPx)
+        }
+        val full = checkNotNull(loader.load(loader.request(files.first(), PictureSlot.Background)))
+        assertTrue(full.width > row.first().width)
     }
 
     // Both pictures are whole and tiny, so only the limit can refuse the wider one.

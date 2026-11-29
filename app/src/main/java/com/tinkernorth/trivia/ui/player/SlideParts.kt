@@ -4,6 +4,7 @@
 package com.tinkernorth.trivia.ui.player
 
 import androidx.core.view.isVisible
+import com.tinkernorth.trivia.core.session.PictureSlot
 import com.tinkernorth.trivia.databinding.ViewSlideFunFactBinding
 import com.tinkernorth.trivia.databinding.ViewSlideMedallionBinding
 import java.io.File
@@ -24,7 +25,7 @@ class MedallionPart(
         val colors = style.colors
         binding.root.paintDisc(colors.surface, visibleOn(ring, colors.surface, colors.muted))
         binding.root.isVisible = pictogram != null
-        style.media.picture(binding.pictogram, pictogram, binding.pictogram::setImageBitmap)
+        style.media.picture(binding.pictogram, pictogram, PictureSlot.Pictogram, binding.pictogram::setImageBitmap)
     }
 }
 

@@ -12,6 +12,8 @@ import android.util.LruCache
 import com.tinkernorth.trivia.core.media.bitmapCacheBytes
 import com.tinkernorth.trivia.core.media.isWithinPixelLimits
 import com.tinkernorth.trivia.core.media.sampleSizeFor
+import com.tinkernorth.trivia.core.session.PictureSlot
+import com.tinkernorth.trivia.core.session.SlidePicture
 import com.tinkernorth.trivia.di.IoDispatcher
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.CoroutineDispatcher
@@ -20,13 +22,15 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.launch
 import java.io.File
+import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.FutureTask
 import javax.inject.Inject
 import javax.inject.Singleton
 
 /**
  * Every picture a slide draws is decoded here, within what a TV with 1 or 2 GB can afford: the size is
  * read first and a picture over 4096 pixels a side or 16 million pixels is refused before a pixel is
- * decoded, the rest is decoded no larger than needed (by default the screen), and decoded pictures stay
+ * decoded, slide pictures are sampled to their place on the artboard, and decoded pictures stay
  * in a cache sized in bytes. Only the current slide and the next are decoded ahead.
  */
 @Singleton
@@ -38,6 +42,9 @@ class BitmapLoader
         @param:IoDispatcher private val io: CoroutineDispatcher,
     ) {
         private val cache = DecodedCache(bitmapCacheBytes(memoryClassOf(context)))
+        private val sizes = SlidePictureSize(context.resources)
+        private val inFlight = ConcurrentHashMap<BitmapRequest, FutureTask<Bitmap?>>()
+        private val decodeLock = Any()
         private val screenWidthPx: Int
         private val screenHeightPx: Int
         private val lock = Any()
@@ -59,38 +66,66 @@ class BitmapLoader
             file: File,
             widthPx: Int = screenWidthPx,
             heightPx: Int = screenHeightPx,
-        ): Bitmap? {
-            val cached = cache.get(file.path)
-            if (cached != null && cached.sampleSize <= sampleSizeFor(cached.sourceWidth, cached.sourceHeight, widthPx, heightPx)) {
-                return cached.bitmap
+        ): Bitmap? =
+            synchronized(decodeLock) {
+                // A cover keeps its most detailed decode for cards that ask for it again.
+                val key = coverKey(file)
+                val cached = cache.get(key)
+                if (cached != null && cached.sampleSize <= sampleSizeFor(cached.sourceWidth, cached.sourceHeight, widthPx, heightPx)) {
+                    return@synchronized cached.bitmap
+                }
+                decode(BitmapRequest(file, widthPx, heightPx))?.also { cache.put(key, it) }?.bitmap
             }
-            val decoded = decode(file, widthPx, heightPx) ?: return null
-            cache.put(file.path, decoded)
-            return decoded.bitmap
+
+        fun peek(file: File): Bitmap? = cache.get(coverKey(file))?.bitmap
+
+        fun request(
+            file: File,
+            slot: PictureSlot,
+        ): BitmapRequest = sizes.request(file, slot)
+
+        fun peek(request: BitmapRequest): Bitmap? = cache.get(request)?.bitmap
+
+        /** The UI and prefetch share each in-flight decode, even when the result is larger than the cache. */
+        fun load(request: BitmapRequest): Bitmap? {
+            peek(request)?.let { return it }
+            val task =
+                FutureTask {
+                    // Decode one file at a time, so the eight images of a row never allocate together.
+                    synchronized(decodeLock) {
+                        peek(request) ?: decode(request)?.also { cache.put(request, it) }?.bitmap
+                    }
+                }
+            val existing = inFlight.putIfAbsent(request, task)
+            if (existing != null) return existing.get()
+            return try {
+                task.run()
+                task.get()
+            } finally {
+                inFlight.remove(request, task)
+            }
         }
 
-        /** The picture in [file] if it is decoded already, without touching the disk: safe on the main thread. */
-        fun peek(file: File): Bitmap? = cache.get(file.path)?.bitmap
-
-        /** Decodes [files] ahead, at the screen's size, dropping whatever an earlier prefetch has not reached. */
-        fun prefetch(files: List<File>) {
+        fun prefetch(
+            folder: File,
+            pictures: List<SlidePicture>,
+        ) {
             synchronized(lock) {
                 prefetching?.cancel()
                 prefetching =
                     scope.launch(io) {
-                        for (file in files) {
+                        for (picture in pictures) {
                             ensureActive()
-                            load(file)
+                            load(request(File(folder, picture.name), picture.slot))
                         }
                     }
             }
         }
 
-        private fun decode(
-            file: File,
-            widthPx: Int,
-            heightPx: Int,
-        ): Decoded? {
+        private fun coverKey(file: File): BitmapRequest = BitmapRequest(file, 0, 0)
+
+        private fun decode(request: BitmapRequest): Decoded? {
+            val file = request.file
             val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
             BitmapFactory.decodeFile(file.path, bounds)
             val sourceWidth = bounds.outWidth
@@ -99,7 +134,7 @@ class BitmapLoader
                 Log.w(TAG, "picture ${file.name} refused: ${sourceWidth}x$sourceHeight")
                 return null
             }
-            val sampleSize = sampleSizeFor(sourceWidth, sourceHeight, widthPx, heightPx)
+            val sampleSize = sampleSizeFor(sourceWidth, sourceHeight, request.widthPx, request.heightPx, request.fitInside)
             val options = BitmapFactory.Options().apply { inSampleSize = sampleSize }
             val bitmap =
                 try {
@@ -124,9 +159,9 @@ private class Decoded(
 
 private class DecodedCache(
     maxBytes: Int,
-) : LruCache<String, Decoded>(maxBytes.coerceAtLeast(1)) {
+) : LruCache<BitmapRequest, Decoded>(maxBytes.coerceAtLeast(1)) {
     override fun sizeOf(
-        key: String,
+        key: BitmapRequest,
         value: Decoded,
     ): Int = value.bitmap.allocationByteCount
 }

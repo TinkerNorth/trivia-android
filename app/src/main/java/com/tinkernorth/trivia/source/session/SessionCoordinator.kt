@@ -11,6 +11,7 @@ import com.tinkernorth.trivia.core.session.ASSETS_FILE
 import com.tinkernorth.trivia.core.session.BUILT_IN_THEME_IDS
 import com.tinkernorth.trivia.core.session.LoadedSession
 import com.tinkernorth.trivia.core.session.PACK_FILE
+import com.tinkernorth.trivia.core.session.SlidePicture
 import com.tinkernorth.trivia.core.session.effectiveTheme
 import com.tinkernorth.trivia.core.session.encodeSessionAssets
 import com.tinkernorth.trivia.core.session.keptSessionOf
@@ -65,7 +66,7 @@ class SessionCoordinator internal constructor(
     private val files: SessionFilesGateway,
     private val prepare: suspend (PreparationRequest) -> PreparationResult,
     private val music: MusicGateway,
-    private val prefetch: (List<File>) -> Unit,
+    private val prefetch: (File, List<SlidePicture>) -> Unit,
     private val preferences: StateFlow<SlideshowPreferences>,
     private val scope: CoroutineScope,
     private val environment: SessionEnvironment,
@@ -398,11 +399,11 @@ class SessionCoordinator internal constructor(
         val session = loaded ?: return
         val theme = themeOf(session)
         val slides = (fromIndex..fromIndex + 1).mapNotNull(machine.slides::getOrNull)
-        val names =
+        val pictures =
             slides.flatMap { slide ->
                 pictureFilesOf(session.pack.questions[slide.questionIndex], slide.kind, theme, session.assets)
             }
-        prefetch(names.distinct().map { File(session.folder, it) })
+        prefetch(session.folder, pictures.distinct())
     }
 
     private fun deleteSessionLocked() {
