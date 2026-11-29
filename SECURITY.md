@@ -133,7 +133,11 @@ reviewer.
 
 **On every pull request** (blocking):
 
-- Action-pin lint: every `uses:` line must reference a 40-character SHA.
+- Action-pin lint requires external actions to use a 40-character commit
+  SHA. The SLSA provenance generator requires a release tag for its
+  reusable builder workflow. Its reference records the reviewed commit
+  in a comment. When updating it, resolve the upstream tag to its commit
+  and compare it with that recorded SHA before accepting the change.
 - Allowlist expiry: `.security/allowlist.yaml` entries must be unexpired.
 - Dependency review: GitHub's advisory database (pull requests only).
 - OSV-Scanner: every library either build ships, by exact Maven
