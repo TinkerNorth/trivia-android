@@ -10,6 +10,8 @@ release.
 
 ## [Unreleased]
 
+## [1.0.0]
+
 The first release of Trivia: a movie-night trivia slideshow for Android
 TV, which also runs on phones and tablets.
 
@@ -62,4 +64,5 @@ TV, which also runs on phones and tablets.
 - **Free and open source (LGPL-3.0).** No ads or gameplay tracking. You can
   turn off crash reports and session-start diagnostics in Settings.
 
-[Unreleased]: https://github.com/TinkerNorth/trivia-android/commits/main
+[Unreleased]: https://github.com/TinkerNorth/trivia-android/compare/1.0.0...main
+[1.0.0]: https://github.com/TinkerNorth/trivia-android/releases/tag/1.0.0
