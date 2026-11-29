@@ -7,6 +7,7 @@ import android.app.Activity
 import io.mockk.mockk
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.TestScope
+import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
@@ -57,7 +58,7 @@ class TipJarSourceTest {
             runCurrent()
 
             assertEquals(BillingAvailability.UNAVAILABLE, source.state.value.availability)
-            assertEquals(0, gateway.ownedQueries)
+            assertEquals(1, gateway.ownedQueries)
         }
 
     @Test
@@ -108,6 +109,57 @@ class TipJarSourceTest {
                 source.state.value.supporter
                     ?.token,
             )
+        }
+
+    @Test
+    fun `a failed consumption retries without a product query`() =
+        runTest {
+            val purchase = ownedTip("tip-token")
+            gateway.owned = listOf(purchase)
+            gateway.settlementResult = false
+            val source = source()
+            gateway.events.emit(PurchaseEvent.Completed(purchase))
+            runCurrent()
+
+            assertEquals(TipJarNotice.PaymentPending, source.state.value.notice)
+            assertTrue(memory.settlementPending)
+            gateway.settlementResult = true
+            advanceTimeBy(5_001L)
+            runCurrent()
+
+            assertFalse(memory.settlementPending)
+            assertEquals(TipJarNotice.ThankedForTip, source.state.value.notice)
+            assertEquals(listOf(purchase.token, purchase.token), gateway.consumed)
+            assertEquals(0, gateway.catalogQueries)
+        }
+
+    @Test
+    fun `a failed acknowledgement remains pending until a restart reconciles it`() =
+        runTest {
+            val purchase = ownedPlan("monthly-token")
+            gateway.owned = listOf(purchase)
+            gateway.settlementResult = false
+            val first = source()
+            gateway.events.emit(PurchaseEvent.Completed(purchase))
+            runCurrent()
+            assertNull(first.state.value.supporter)
+            assertTrue(memory.settlementPending)
+            assertEquals(TipJarNotice.PaymentPending, first.state.value.notice)
+
+            gateway.settlementResult = true
+            val restarted = source()
+            restarted.verifySupporter()
+            runCurrent()
+
+            assertEquals(
+                true,
+                restarted.state.value.supporter
+                    ?.acknowledged,
+            )
+            assertTrue(memory.supporterActive)
+            assertFalse(memory.settlementPending)
+            assertEquals(listOf(purchase.token, purchase.token), gateway.acknowledged)
+            assertEquals(0, gateway.catalogQueries)
         }
 
     @Test

@@ -21,6 +21,7 @@ class FakeBillingGateway : BillingGateway {
     var catalogFailure: Throwable? = null
     var owned: List<OwnedPurchase>? = emptyList()
     var launchResult = true
+    var settlementResult = true
 
     var connectCalls = 0
     var catalogQueries = 0
@@ -58,12 +59,12 @@ class FakeBillingGateway : BillingGateway {
 
     override suspend fun consume(purchaseToken: String): Boolean {
         consumed += purchaseToken
-        return true
+        return settlementResult
     }
 
     override suspend fun acknowledge(purchaseToken: String): Boolean {
         acknowledged += purchaseToken
-        return true
+        return settlementResult
     }
 }
 

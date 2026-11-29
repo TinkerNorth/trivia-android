@@ -6,6 +6,7 @@ package com.tinkernorth.trivia.source.billing
 class FakeSupporterPlanMemory : SupporterPlanMemory {
     val plans = mutableMapOf<String, String>()
     var expectedPlan: ExpectedPlan? = null
+    override var settlementPending = false
     override var supporterActive = false
 
     override fun planFor(purchaseToken: String): String? = plans[purchaseToken]

@@ -16,6 +16,7 @@ import javax.inject.Inject
 import javax.inject.Singleton
 
 private const val PREFS_NAME = "user_preferences"
+private const val KEY_SETTLEMENT_PENDING = "settlement_pending"
 private const val KEY_TOKEN = "supporter_plan_token"
 private const val KEY_PLAN = "supporter_plan_id"
 private const val KEY_ACTIVE = "supporter_active"
@@ -37,9 +38,15 @@ class SupporterPlanStore
         private val prefs: SharedPreferences =
             context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
 
-        private val activeFlag = MutableStateFlow(readActive(prefs))
+        private val activeFlag = MutableStateFlow(readFlag(prefs, KEY_ACTIVE))
 
         val active: StateFlow<Boolean> = activeFlag.asStateFlow()
+
+        override var settlementPending: Boolean
+            get() = readFlag(prefs, KEY_SETTLEMENT_PENDING)
+            set(value) {
+                prefs.edit { putBoolean(KEY_SETTLEMENT_PENDING, value) }
+            }
 
         override var supporterActive: Boolean
             get() = activeFlag.value
@@ -84,9 +91,12 @@ class SupporterPlanStore
 
 // Read as the app starts, for the main menu: a value of another type under the key, which only a damaged
 // file can hold, makes getBoolean throw, and reads as no plan rather than as a crash.
-private fun readActive(prefs: SharedPreferences): Boolean =
+private fun readFlag(
+    prefs: SharedPreferences,
+    key: String,
+): Boolean =
     try {
-        prefs.getBoolean(KEY_ACTIVE, false)
+        prefs.getBoolean(key, false)
     } catch (_: ClassCastException) {
         false
     }
