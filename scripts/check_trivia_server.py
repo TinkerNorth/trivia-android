@@ -28,11 +28,13 @@ Needs Python 3.10 or newer, standard library only.
 
 import argparse
 import datetime
+import http.client
 import json
 import re
 import socket
 import ssl
 import sys
+import time
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -913,6 +915,7 @@ class Response:
         self.url = url
         self.status = None
         self.error = None
+        self.transient = False
         self.body = b""
         self.size = None
 
@@ -935,26 +938,36 @@ def status_message(status, document):
     return f"{status}: the app shows an error"
 
 
-def fetch(url, policy, max_bytes, probe_bytes=None, document=None):
-    """GET a URL the way the app does: at most 5 redirects, never from https to http, and at
-    most max_bytes. With probe_bytes, ask for the first bytes only and learn the full size
-    from the response headers when the server says it."""
+def fetch(url, policy, max_bytes, document=None):
+    """Check the whole download. Only a temporary document failure gets a second request."""
+    response = _fetch_once(url, policy, max_bytes, document)
+    if document and response.transient:
+        time.sleep(2)
+        return _fetch_once(url, policy, max_bytes, document)
+    return response
+
+
+def _fetch_once(url, policy, max_bytes, document):
     response = Response(url)
     for _hop in range(MAX_REDIRECTS + 1):
         if not policy.allows(response.url):
             response.error = "the app does not fetch this URL (https only, http only for localhost in debug builds)"
             return response
         headers = {"User-Agent": USER_AGENT, "Accept-Encoding": "identity"}
-        if probe_bytes:
-            headers["Range"] = f"bytes=0-{probe_bytes - 1}"
         try:
             with _OPENER.open(urllib.request.Request(response.url, headers=headers), timeout=TIMEOUT_SECONDS) as reply:
                 response.status = reply.status
-                return _read(reply, response, max_bytes, probe_bytes)
+                if reply.status != 200:
+                    response.error = status_message(reply.status, document)
+                    response.transient = reply.status in (408, 429) or 500 <= reply.status <= 599
+                    return response
+                return _read(reply, response, max_bytes, document)
         except urllib.error.HTTPError as error:
             response.status = error.code
             location = error.headers.get("Location")
+            error.close()
             if error.code not in REDIRECTS:
+                response.transient = error.code in (408, 429) or 500 <= error.code <= 599
                 response.error = status_message(error.code, document)
                 return response
             if not location:
@@ -965,8 +978,9 @@ def fetch(url, policy, max_bytes, probe_bytes=None, document=None):
                 response.error = f"redirects from https to http ({target}), which the app never follows"
                 return response
             response.url = target
-        except (urllib.error.URLError, OSError, ValueError) as error:
+        except (urllib.error.URLError, OSError, ValueError, http.client.HTTPException) as error:
             reason = getattr(error, "reason", error)
+            response.transient = not isinstance(reason, (ssl.SSLError, ValueError))
             if isinstance(reason, ssl.SSLError):
                 response.error = f"the app shows \"Couldn't make a secure connection\" ({reason})"
             elif isinstance(reason, (TimeoutError, socket.timeout)):
@@ -978,24 +992,34 @@ def fetch(url, policy, max_bytes, probe_bytes=None, document=None):
     return response
 
 
-def _read(reply, response, max_bytes, probe_bytes):
-    length = reply.headers.get("Content-Length")
-    content_range = reply.headers.get("Content-Range") or ""
-    if reply.status == 206 and "/" in content_range and content_range.rsplit("/", 1)[1].isdigit():
-        response.size = int(content_range.rsplit("/", 1)[1])
-    elif reply.status == 200 and length and length.isdigit():
-        response.size = int(length)
-    if response.size is not None and response.size > max_bytes:
-        response.error = f"{response.size:,} bytes, over the {max_bytes // MB} MB limit"
-        return response
-    if probe_bytes and response.size is not None:
-        response.body = reply.read(probe_bytes)
-        return response
-    response.body = reply.read(max_bytes + 1)
-    if len(response.body) > max_bytes:
+def _read(reply, response, max_bytes, document):
+    length = reply.headers.get("Content-Length", "").strip()
+    digits = length.lstrip("0") if length.isascii() and length.isdigit() else None
+    declared = None
+    if digits is not None:
+        # A length too large to parse is also larger than this download's cap.
+        declared = max_bytes + 1 if len(digits) > len(str(max_bytes)) else int(digits or "0")
+    if declared is not None and declared > max_bytes:
         response.error = f"over the {max_bytes // MB} MB limit"
-    elif response.size is None:
-        response.size = len(response.body)
+        return response
+    kept = bytearray()
+    keep_bytes = max_bytes if document else PROBE_BYTES
+    size = 0
+    while True:
+        chunk = reply.read(min(65536, max_bytes + 1 - size))
+        if not chunk:
+            break
+        size += len(chunk)
+        if size > max_bytes:
+            response.error = f"over the {max_bytes // MB} MB limit"
+            return response
+        if len(kept) < keep_bytes:
+            kept.extend(chunk[:keep_bytes - len(kept)])
+    if declared is not None and size != declared:
+        response.error = f"incomplete response: received {size:,} of {declared:,} bytes"
+        response.transient = True
+        return response
+    response.body, response.size = bytes(kept), size
     return response
 
 
@@ -1063,13 +1087,13 @@ def sniff_audio(head):
 
 
 def check_media(item, policy, cache):
-    """Download the start of one file and judge it like the app's preparation would.
+    """Download one complete file and judge it like the app's preparation would.
     Returns a dict with ok (bool), detail (str) and size (bytes or None). Cached per URL."""
     key = (item["url"], item["kind"])
     if key in cache:
         return cache[key]
     limit = {"image": IMAGE_MAX_BYTES, "font": FONT_MAX_BYTES, "audio": AUDIO_MAX_BYTES}[item["kind"]]
-    response = fetch(item["url"], policy, limit, probe_bytes=PROBE_BYTES)
+    response = fetch(item["url"], policy, limit)
     result = {"ok": False, "detail": response.error, "size": response.size, "alpha": False, "dimensions": None}
     if response.ok:
         result["detail"], result["ok"] = _judge(item["kind"], response.body)

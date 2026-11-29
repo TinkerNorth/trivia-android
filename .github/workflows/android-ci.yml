@@ -53,7 +53,9 @@ jobs:
       # The server checker carries its own copy of the content rules; replaying
       # the contract fixtures through it keeps it in step with the app's parser.
       - name: API contract fixtures (check_trivia_server.py)
-        run: python scripts/check_trivia_server.py --fixtures
+        run: |
+          python scripts/check_trivia_server.py --fixtures
+          python -B -m unittest discover -s scripts
 
       # Every language carries every string of each strings file, placeholders
       # included, and no string or Play listing text has an em dash or a

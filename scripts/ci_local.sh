@@ -39,6 +39,7 @@ step() { echo ""; echo "=== $1 ==="; }
 step "API contract fixtures (scripts/check_trivia_server.py)"
 if command -v python3 >/dev/null 2>&1; then
   python3 scripts/check_trivia_server.py --fixtures
+  python3 -B -m unittest discover -s scripts
 else
   echo "python3 not found: skipped here; CI runs it."
 fi
