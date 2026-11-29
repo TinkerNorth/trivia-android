@@ -56,9 +56,6 @@ internal fun isDowngrade(
     splitUriReference(from).scheme.equals(SECURE_SCHEME, ignoreCase = true) &&
         splitUriReference(to).scheme.equals(CLEARTEXT_SCHEME, ignoreCase = true)
 
-/** [url] without its query and fragment, for the log: a query can carry something private. */
-internal fun loggableUrl(url: String): String = splitUriReference(url).copy(query = null, fragment = null).toUriString()
-
 // java.net.URI takes "[" and "]" only around an IPv6 host, while the contract's URL rule allows them
 // anywhere, so the path carries them percent-encoded, which is how RFC 3986 writes them outside a
 // host. (The URL(String) constructor takes them as they are, but it is deprecated.) The fragment stays

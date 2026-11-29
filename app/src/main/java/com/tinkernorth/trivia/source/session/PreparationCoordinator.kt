@@ -26,7 +26,6 @@ import com.tinkernorth.trivia.core.net.DocumentGateway
 import com.tinkernorth.trivia.core.net.FREE_SPACE_MARGIN_BYTES
 import com.tinkernorth.trivia.core.net.MAX_PACK_DOWNLOAD_BYTES
 import com.tinkernorth.trivia.core.net.TriviaHttpClient
-import com.tinkernorth.trivia.core.net.loggableUrl
 import com.tinkernorth.trivia.core.portrait.PictureFacts
 import com.tinkernorth.trivia.core.portrait.PortraitAvailability
 import com.tinkernorth.trivia.core.portrait.PortraitPlan
@@ -301,7 +300,7 @@ class PreparationCoordinator internal constructor(
     ): MediaOutcome {
         val cap = budget.reserve(file.kind.maxBytes)
         if (cap == 0L) {
-            Log.w(TAG, "${loggableUrl(file.url)} left out: the pack's 250 MB are used up")
+            Log.w(TAG, "${file.kind} left out: the pack's 250 MB are used up")
             return MediaOutcome.Missing
         }
         var written = 0L
@@ -324,14 +323,14 @@ class PreparationCoordinator internal constructor(
     ): MediaOutcome {
         val recognised = readHead(target, SNIFF_BYTES)?.let { recognise(file.kind, it) }
         if (recognised == null) {
-            Log.w(TAG, "${loggableUrl(file.url)} is not a ${file.kind.name.lowercase()} the app can use")
+            Log.w(TAG, "Unrecognised ${file.kind} file")
             files.discardDownload(sessionId, file.url)
             return MediaOutcome.Missing
         }
         return try {
             MediaOutcome.Kept(files.keepDownload(sessionId, file.url, recognised.extension), recognised.image)
-        } catch (e: IOException) {
-            Log.w(TAG, "${loggableUrl(file.url)} could not be kept", e)
+        } catch (_: IOException) {
+            Log.w(TAG, "${file.kind} could not be kept")
             files.discardDownload(sessionId, file.url)
             MediaOutcome.Missing
         }

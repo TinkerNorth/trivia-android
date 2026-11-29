@@ -136,7 +136,8 @@ class RequestUrlTest {
     }
 
     @Test
-    fun `the log never sees a query or a fragment`() {
-        assertEquals("https://example.com/v1/x.json", loggableUrl("https://example.com/v1/x.json?token=abc#top"))
+    fun `the diagnostic for a refused address carries only its failure category and status`() {
+        val refusal = requestUrlOf("https://reader@example.com/private?pass=one", false) as RequestUrl.Refused
+        assertEquals("Document failed: InvalidUrl (HTTP 0)", failureSummary("Document", refusal.failure, 0))
     }
 }

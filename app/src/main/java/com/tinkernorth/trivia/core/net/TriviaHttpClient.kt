@@ -110,7 +110,7 @@ class TriviaHttpClient internal constructor(
                     is Landing.Arrived -> readDocument(landing, maxBytes, trail)
                 }
             }
-        finish(reply.failure, trail)
+        finish("Document", reply.failure, trail)
         return reply
     }
 
@@ -135,7 +135,7 @@ class TriviaHttpClient internal constructor(
                 }
             }
         if (reply.failure != null) partial.delete()
-        finish(reply.failure, trail)
+        finish("Download", reply.failure, trail)
         return reply
     }
 
@@ -325,18 +325,18 @@ class TriviaHttpClient internal constructor(
             block()
         } catch (e: Exception) {
             trail.release()
-            trail.error = e
             onFailure(failureOf(e))
         }
 
     // A failed call leaves no connection open, whichever step it stopped at, and says why in the log.
     private fun finish(
+        operation: String,
         failure: FetchFailure?,
         trail: Trail,
     ) {
         if (failure == null) return
         trail.release()
-        Log.w(TAG, "GET ${loggableUrl(trail.url)} failed: $failure", trail.error)
+        Log.w(TAG, failureSummary(operation, failure, trail.status))
     }
 
     // Where a call has got to: the URL of its latest hop, that hop's status and its connection while
@@ -346,7 +346,6 @@ class TriviaHttpClient internal constructor(
     ) {
         var status: Int = NO_STATUS
         var connection: HttpURLConnection? = null
-        var error: Exception? = null
 
         fun release() {
             connection?.disconnect()
@@ -372,6 +371,12 @@ class TriviaHttpClient internal constructor(
         ) : Landing
     }
 }
+
+internal fun failureSummary(
+    operation: String,
+    failure: FetchFailure,
+    status: Int,
+): String = "$operation failed: $failure (HTTP $status)"
 
 // Asked before every plain HTTP request, because Android's own stack reports the config's refusal as
 // a plain IOException, which would read as a dropped connection worth a retry.
