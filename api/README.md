@@ -85,7 +85,7 @@ python3 scripts/check_trivia_server.py http://127.0.0.1:8787
 For the sample server, the report reads:
 
 ```text
-Catalog OK: 2 packs, 1 theme, 1 audio track (3,188 bytes)
+Catalog OK: 2 packs, 1 theme, 1 audio track (3,175 bytes)
 
 Pack sample-movie-night: Sample: movie night
   Ready. 1 question needs a newer version of Trivia and 1 picture could not be downloaded.
@@ -180,11 +180,16 @@ without a `v1/` folder around it.
 | Files | Source | Licence |
 |---|---|---|
 | Pictograms, covers, the starfield, the star and `sample-chime.ogg` | Drawn and synthesised for the sample by `scripts/render_sample_media.py` | CC0 1.0 |
+| `media/space/orbit-silhouette.png` and `orbit-cutout.webp` | Orbit, the original fictional projector in the space pack. [Vector source](artwork/orbit.svg) | CC0 1.0 |
 | `media/space/neil-armstrong-*.png` | NASA portrait of Neil Armstrong, [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Neil_Armstrong_pose.jpg), cut out | Public domain (NASA) |
 | `media/space/mae-jemison-cutout.webp` | NASA portrait of Mae Jemison, [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Mae_Carol_Jemison.jpg), cut out | Public domain (NASA) |
 | `media/space/sally-ride-original.jpg` | NASA portrait of Sally Ride, [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Sally_Ride_(1984).jpg), cropped | Public domain (NASA) |
 | `media/movie-night/emoji/*.png` | [Twemoji](https://github.com/jdecked/twemoji) 15.1 by Twitter, Inc and other contributors, rendered as 512 pixel PNG images | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 | `media/fonts/space-display.ttf` | [Roboto Mono](https://github.com/googlefonts/RobotoMono) Bold 3.001 by The Roboto Mono Project Authors, subset to Latin | SIL Open Font License 1.1, in `media/fonts/OFL.txt` |
+
+To rebuild Orbit's matching 512-pixel silhouette and cutout, run
+`python3 scripts/render_orbit.py` from the repository root with Pillow and
+`rsvg-convert` installed. The art fits the circular frame of both slides.
 
 NASA material is not protected by copyright in the United States; NASA asks
 that its insignia not be used to imply endorsement. Each pack's `credits`

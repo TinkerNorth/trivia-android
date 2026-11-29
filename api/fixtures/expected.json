@@ -782,15 +782,18 @@
             "baseUrl": "https://example.com/v1/packs/sample-space-explorers.json",
             "schemaValid": true,
             "client": {
-                "outcome": "Ok", "questions": 6,
+                "outcome": "Ok", "questions": 7,
                 "portraits": {
                     "star-armstrong": "Prepared",
                     "star-jemison": "Derived",
                     "star-ride": "OnDevice",
-                    "star-glenn": "Placeholder"
+                    "star-glenn": "Placeholder",
+                    "star-orbit": "Prepared"
                 },
                 "resolvedUrls": {
-                    "/questions/2/portrait/original": "https://example.com/v1/media/space/sally-ride-original.jpg"
+                    "/questions/2/portrait/original": "https://example.com/v1/media/space/sally-ride-original.jpg",
+                    "/questions/6/portrait/silhouette": "https://example.com/v1/media/space/orbit-silhouette.png",
+                    "/questions/6/portrait/cutout": "https://example.com/v1/media/space/orbit-cutout.webp"
                 }
             }
         }

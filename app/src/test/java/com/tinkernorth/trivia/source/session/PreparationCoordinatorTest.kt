@@ -278,7 +278,7 @@ class PreparationCoordinatorTest {
             val chosen = preparedWithSlides(request(SPACE, secondsPerSlide = 15))
 
             assertEquals(listOf(40_000L, 25_000L, 30_000L, 25_000L), own.slides.take(4).map { it.durationMs })
-            assertEquals(List(12) { 15_000L }, chosen.slides.map { it.durationMs })
+            assertEquals(List(14) { 15_000L }, chosen.slides.map { it.durationMs })
         }
 
     @Test

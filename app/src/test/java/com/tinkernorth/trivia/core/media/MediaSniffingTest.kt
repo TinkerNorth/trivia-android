@@ -168,6 +168,8 @@ class MediaSniffingTest {
                 "space/mae-jemison-cutout.webp" to ImageHeader(ImageFormat.WebP, 480, 600, true),
                 "space/neil-armstrong-cutout.png" to ImageHeader(ImageFormat.Png, 480, 600, true),
                 "space/neil-armstrong-silhouette.png" to ImageHeader(ImageFormat.Png, 480, 600, true),
+                "space/orbit-silhouette.png" to ImageHeader(ImageFormat.Png, 512, 512, true),
+                "space/orbit-cutout.webp" to ImageHeader(ImageFormat.WebP, 512, 512, true),
                 "space/sally-ride-original.jpg" to ImageHeader(ImageFormat.Jpeg, 768, 960, false),
                 "themes/sample-space/starfield.png" to ImageHeader(ImageFormat.Png, 1920, 1080, false),
                 "themes/sample-space/star.png" to ImageHeader(ImageFormat.Png, 128, 128, true),

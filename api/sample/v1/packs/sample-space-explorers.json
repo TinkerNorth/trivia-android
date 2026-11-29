@@ -7,7 +7,8 @@
     "theme": "sample-space",
     "audio": "sample-chime",
     "credits": [
-        "Portraits: NASA, public domain, via Wikimedia Commons.",
+        "Astronaut photographs: NASA, public domain, via Wikimedia Commons.",
+        "Orbit illustration: Trivia sample, CC0 1.0.",
         "Questions, theme art and music: the Trivia sample, public domain (CC0 1.0).",
         "Display font: Roboto Mono by The Roboto Mono Project Authors, SIL Open Font License 1.1."
     ],
@@ -88,6 +89,22 @@
             "answer": true,
             "funFact": "Lilo finds Stitch at an animal shelter and thinks he is a dog.",
             "movie": "Lilo & Stitch"
+        },
+        {
+            "id": "star-orbit",
+            "type": "mystery_star",
+            "name": "Orbit",
+            "clues": [
+                "I show movies aboard a spaceship.",
+                "Two film reels spin above my head.",
+                "My name is the path a planet takes around a star."
+            ],
+            "reveal": "Orbit is the movie projector on the space pack's imaginary spaceship.",
+            "portrait": {
+                "silhouette": "../media/space/orbit-silhouette.png",
+                "cutout": "../media/space/orbit-cutout.webp",
+                "credit": "Illustration: Trivia sample, CC0 1.0"
+            }
         }
     ]
 }

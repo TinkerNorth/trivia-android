@@ -16,15 +16,15 @@
         {
             "id": "sample-space-explorers",
             "title": "Sample: space explorers",
-            "description": "Mystery stars of the space age and two films set among the stars, in a theme of their own.",
+            "description": "Meet Orbit the projector, guess the space pioneers and play two movie rounds.",
             "url": "packs/sample-space-explorers.json",
-            "questionCount": 6,
+            "questionCount": 7,
             "language": "en",
             "audience": "Ages 8 and up",
             "cover": "media/space/cover.png",
             "theme": "sample-space",
             "audio": "sample-chime",
-            "updated": "2026-10-17"
+            "updated": "2026-11-29"
         }
     ],
     "themes": [

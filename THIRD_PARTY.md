@@ -176,6 +176,9 @@ pack's `credits` carry the attributions below, and the app shows them.
 - **Drawn and synthesised for the sample** by
   `scripts/render_sample_media.py`: the pictograms, the covers, the
   starfield, the star and `media/audio/sample-chime.ogg`. CC0 1.0.
+- **Orbit** is an original fictional projector drawn for the space pack.
+  The [source drawing](api/artwork/orbit.svg) and its two rendered portraits
+  are dedicated to the public domain under CC0 1.0.
 - **NASA portraits**, public domain, via Wikimedia Commons:
   - `media/space/sally-ride-original.jpg`, cropped to 768 by 960 pixels,
     from https://commons.wikimedia.org/wiki/File:Sally_Ride_(1984).jpg;
