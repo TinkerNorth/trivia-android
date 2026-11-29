@@ -80,7 +80,7 @@ class TipJarSource
                     }
                     setState {
                         it.copy(
-                            availability = BillingAvailability.READY,
+                            availability = if (tiers.isEmpty()) BillingAvailability.UNAVAILABLE else BillingAvailability.READY,
                             tips = tiers.filter { tier -> tier.kind == TierKind.TIP }.sortedBy(Tier::priceMicros),
                             plans = tiers.filter { tier -> tier.kind == TierKind.MONTHLY }.sortedBy(Tier::priceMicros),
                         )

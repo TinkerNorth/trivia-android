@@ -574,7 +574,8 @@ the left column, the first focused once Google Play's prices arrive, and
 the hero, the reasons and the thanks fill a card on the right that takes
 the focus, and scrolls, only while its text overflows; with no tip to
 pick (Google Play not answered yet, or not on the device), that card has
-the first focus. The status line is muted while Google Play is asked,
+the first focus. Each set of purchase options appears when Google Play
+supplies its prices. The status line is muted while Google Play is asked,
 green for thanks and in `colorErrorText` when billing is unavailable or a
 purchase failed.
 

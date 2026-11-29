@@ -57,6 +57,8 @@ class DonateActivity : BaseScreenActivity() {
 
     private fun render(ui: DonateUiState) {
         renderStatus(donateStatusOf(ui.availability, ui.notice))
+        binding.tipOptions.isVisible = ui.tips.isNotEmpty()
+        binding.monthlyOptions.isVisible = ui.plans.isNotEmpty()
         renderTiers(binding.tipTiers, ui.tips, null, Tier::formattedPrice)
         renderTiers(binding.planTiers, ui.plans, ui.supporterPlan?.basePlanId, ::monthly)
         binding.monthlyBody.setText(if (ui.supporterActive) R.string.donate_monthly_switch else R.string.donate_monthly_body)

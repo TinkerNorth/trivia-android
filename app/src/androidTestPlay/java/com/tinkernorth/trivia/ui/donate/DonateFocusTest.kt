@@ -17,6 +17,7 @@ import com.tinkernorth.trivia.ui.awaitScreen
 import com.tinkernorth.trivia.ui.focusWalk
 import com.tinkernorth.trivia.ui.leaveTouchMode
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assume.assumeTrue
 import org.junit.Before
 import org.junit.Test
@@ -43,9 +44,18 @@ class DonateFocusTest {
 
         ActivityScenario.launch(DonateActivity::class.java).use { scenario ->
             scenario.awaitScreen("Google Play's answer") { !it.asksGooglePlay() }
-            var tips = 0
-            scenario.onActivity { tips = it.findViewById<ViewGroup>(R.id.tipTiers).childCount }
-            assumeTrue("Google Play offers tips on this device", tips == 0)
+            var hasBillingControls = false
+            scenario.onActivity {
+                hasBillingControls =
+                    it.findViewById<ViewGroup>(R.id.tipTiers).childCount > 0 ||
+                    it.findViewById<ViewGroup>(R.id.planTiers).childCount > 0 ||
+                    it.findViewById<View>(R.id.manageSubscription).isShown
+            }
+            assumeTrue("This device has a purchase or subscription to manage", !hasBillingControls)
+            scenario.onActivity {
+                assertFalse(it.findViewById<View>(R.id.tipOptions).isShown)
+                assertFalse(it.findViewById<View>(R.id.monthlyOptions).isShown)
+            }
 
             val walk = scenario.focusWalk(listOf(LEFT, DOWN, DOWN), View::getId)
             scenario.awaitScreen("the story scrolled") { it.findViewById<NestedScrollView>(R.id.donateStory).scrollY > 0 }

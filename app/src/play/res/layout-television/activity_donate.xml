@@ -53,9 +53,12 @@
                 tools:visibility="visible" />
 
             <com.google.android.material.card.MaterialCardView
+                android:id="@+id/tipOptions"
                 style="@style/Widget.Trivia.Card.Padded"
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content">
+                android:layout_height="wrap_content"
+                android:visibility="gone"
+                tools:visibility="visible">
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -94,10 +97,13 @@
                 android:visibility="gone" />
 
             <com.google.android.material.card.MaterialCardView
+                android:id="@+id/monthlyOptions"
                 style="@style/Widget.Trivia.Card.Padded"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/donate_card_gap">
+                android:layout_marginTop="@dimen/donate_card_gap"
+                android:visibility="gone"
+                tools:visibility="visible">
 
                 <LinearLayout
                     android:layout_width="match_parent"

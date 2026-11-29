@@ -61,6 +61,18 @@ class TipJarSourceTest {
         }
 
     @Test
+    fun `a store with no prices still checks existing purchases`() =
+        runTest {
+            gateway.catalogResult = emptyList()
+            val source = source()
+            source.open()
+            runCurrent()
+
+            assertEquals(BillingAvailability.UNAVAILABLE, source.state.value.availability)
+            assertEquals(1, gateway.ownedQueries)
+        }
+
+    @Test
     fun `tiers split by kind and sort by price regardless of catalog order`() =
         runTest {
             gateway.catalogResult =
