@@ -15,7 +15,11 @@ which can be nothing more than a folder of static files.
 
 ## Screenshots
 
-Screenshots from a TV will appear here before the first release.
+![The two sample trivia packs on Android TV](play/metadata/android/en-US/images/tvScreenshots/02_pack_list.png)
+
+![A movie trivia question with four possible answers](play/metadata/android/en-US/images/tvScreenshots/03_question.png)
+
+![Neil Armstrong revealed in the mystery star round](play/metadata/android/en-US/images/tvScreenshots/06_mystery_star_reveal.png)
 
 ## Features
 

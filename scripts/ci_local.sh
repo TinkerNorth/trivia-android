@@ -53,6 +53,13 @@ else
   echo "python3 not found: skipped here; CI runs it."
 fi
 
+step "Play listing metadata (scripts/check_play_metadata.py)"
+if command -v python3 >/dev/null 2>&1; then
+  python3 scripts/check_play_metadata.py
+else
+  echo "python3 not found: skipped here; CI runs it."
+fi
+
 step "ktlint + detekt"
 $GRADLE :app:ktlintCheck :app:detekt $GRADLE_ARGS
 

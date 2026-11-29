@@ -5,13 +5,10 @@ made, what they show and how to make them again, so the set stays
 reproducible across app changes, emulator images and new listing
 languages.
 
-> Status: no screenshots are committed yet. `scripts/check_play_metadata.py`
-> fails until every listing locale holds 1 to 8 TV screenshots and 2 to 8
-> phone screenshots, so no listing can ship without them. The capture
-> harness, `TriviaScreenshots`, is still to be written; this file is its
-> specification. Once the set exists, every tagged release uploads the
-> committed PNGs with its bundle (`release.yml`, job `publish-play`), so
-> refresh them whenever the screens they show change.
+Each of the five listing languages has eight TV and four phone captures.
+The `publish-play` job in `release.yml` uploads the committed PNGs with
+the bundle on a version tag. Refresh the captures whenever the screens
+they show change.
 
 ## Rules
 
@@ -41,7 +38,9 @@ languages.
 - **Repeatable slides.** The harness prepares each pack through the app's
   debug launcher, opens the requested slide, and waits for its pictures.
   The countdown view reads a fixed time one third of the way through the
-  slide. Device animations are off.
+  slide. The test checks the fill and track in the captured frame. Device
+  animations are off. The capture script suppresses heads-up notifications
+  during the run and restores their previous setting on exit.
 - **Dark.** `scripts/check_capture_clean.py` refuses a capture with more
   than 10 percent near-white pixels, which is how a system dialog over
   the app shows up. Keep the slides on the TinkerNorth dark theme, or

@@ -41,8 +41,8 @@ play/
           icon/                 512x512 store icon
           featureGraphic/       1024x500
           tvBanner/             1280x720, required for Android TV
-          tvScreenshots/        1920x1080, 1 to 8 (not captured yet)
-          phoneScreenshots/     2 to 8 (not captured yet)
+          tvScreenshots/        8 per locale, 1920x1080
+          phoneScreenshots/     4 per locale, portrait menus and landscape slides
       de-DE/                    German, the same files as en-US
       es-ES/                    Spanish
       fr-FR/                    French
@@ -76,8 +76,8 @@ them can write to an app that has no build in Play Console yet (see
 lengths of the texts and release notes, the size of every image and the
 absence of an alpha channel, the TV banner and the TV and phone
 screenshots of every locale and, when `EXPECTED_VERSION_CODE` is set, the
-release notes of that version in every locale. Every upload runs it
-first; run it after any listing change:
+release notes of that version in every locale. Android CI, the local build checks
+and every listing upload run it. You can also run it directly.
 
 ```sh
 python3 scripts/check_play_metadata.py
@@ -120,8 +120,8 @@ itself is still a draft.
 | Store icon | 512x512, 32-bit PNG with alpha, at most 1 MB | Present |
 | Feature graphic | 1024x500, JPEG or 24-bit PNG, no alpha | Present |
 | TV banner | 1280x720, JPEG or 24-bit PNG, no alpha; required for Android TV | Present |
-| TV screenshots | At least 1, up to 8; 16:9; 1920x1080 here | Not captured yet: required |
-| Phone screenshots | 2 to 8; 16:9 or 9:16; 320 to 3840 px a side | Not captured yet: required |
+| TV screenshots | At least 1, up to 8; 16:9; 1920x1080 here | 8 per locale |
+| Phone screenshots | 2 to 8; 16:9 or 9:16; 320 to 3840 px a side | 4 per locale |
 | Tablet screenshots | Optional | Not planned |
 | Promo video | A YouTube address, optional | None (`video.txt` is empty) |
 
@@ -233,8 +233,9 @@ opting in. The criteria that concern Trivia most:
   manifest declares `android:appCategory="game"`; check the row on a TV.
 - **TV-ME:** memory on low-RAM devices stays within Google's limits. Try
   a TV emulator with 1 GB of RAM.
-- **TV-G4:** at least one unaltered screenshot of the current TV app
-  ([`SCREENSHOT-STRATEGY.md`](SCREENSHOT-STRATEGY.md)).
+- **TV-G4:** each listing language has eight unaltered 1920x1080 captures
+  from the Android TV build. The [screen catalogue](SCREENSHOT-STRATEGY.md#screen-catalogue)
+  lists their names and states.
 
 ### Play App Signing: decide before the first release
 

@@ -16,7 +16,15 @@ CAPTURE_DIR="${CAPTURE_DIR:-captures}"
 scratch=$(mktemp -d)
 sample_pid=""
 reverse_installed=0
+previous_heads_up=""
 cleanup() {
+  if [ -n "$previous_heads_up" ]; then
+    if [ "$previous_heads_up" = null ]; then
+      adb shell settings delete global heads_up_notifications_enabled >/dev/null || true
+    else
+      adb shell settings put global heads_up_notifications_enabled "$previous_heads_up" || true
+    fi
+  fi
   if [ "$reverse_installed" = 1 ]; then adb reverse --remove tcp:18787 || true; fi
   if [ -n "$sample_pid" ]; then
     kill "$sample_pid" 2>/dev/null || true
@@ -45,6 +53,9 @@ adb shell settings put global animator_duration_scale 0
 adb shell settings put global window_animation_scale 0
 adb shell settings put global transition_animation_scale 0
 adb shell settings put secure immersive_mode_confirmations confirmed
+# System apps can announce themselves over a fresh TV's first captures.
+previous_heads_up=$(adb shell settings get global heads_up_notifications_enabled | tr -d '\r')
+adb shell settings put global heads_up_notifications_enabled 0
 # A CI emulator's launcher can stop responding while the harness runs, and
 # Android draws its "isn't responding" dialog over whatever is in front.
 # Hide ANR and crash dialogs system-wide; the crash-log check below still

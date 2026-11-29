@@ -118,7 +118,9 @@ def check_screenshot_dir(locale, images, dirname, limits, required):
             continue
         w, h, has_alpha = info
         ratio_ok = (w * 9 == h * 16) or (w * 16 == h * 9)
-        if not ratio_ok:
+        if dirname == "tvScreenshots" and (w, h) != (1920, 1080):
+            errors.append(f"{locale}/images/{dirname}/{shot.name}: expected 1920x1080, got {w}x{h}")
+        elif not ratio_ok:
             errors.append(f"{locale}/images/{dirname}/{shot.name}: {w}x{h} is not 16:9 or 9:16")
         if not (side_min <= w <= side_max and side_min <= h <= side_max):
             errors.append(f"{locale}/images/{dirname}/{shot.name}: {w}x{h} outside {side_min}..{side_max} per side")

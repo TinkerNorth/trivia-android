@@ -62,6 +62,9 @@ jobs:
       - name: Translations and dashes (check-translations.py)
         run: python scripts/check-translations.py
 
+      - name: Play listing metadata
+        run: python scripts/check_play_metadata.py
+
       - name: Grant execute permission for gradlew
         run: chmod +x gradlew
 

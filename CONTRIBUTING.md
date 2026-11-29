@@ -361,12 +361,14 @@ report and still exit successfully.
 2. `python3 scripts/check-translations.py`: the pre-commit hook's
    translation and dash check, run on every change, since a commit made
    without the hook skips it
-3. `./gradlew :app:ktlintCheck :app:detekt`
-4. `./gradlew :app:checkLicenseManifests`
-5. `./gradlew :app:lintGithubDebug :app:lintPlayDebug`
-6. `./gradlew :app:testGithubDebugUnitTest :app:testPlayDebugUnitTest`
-7. `./gradlew :app:assembleGithubDebug :app:assemblePlayDebug`
-8. `./gradlew :app:assembleGithubRelease :app:assemblePlayRelease`:
+3. `python3 scripts/check_play_metadata.py` checks the text, graphics and
+   screenshots in every Play listing language
+4. `./gradlew :app:ktlintCheck :app:detekt`
+5. `./gradlew :app:checkLicenseManifests`
+6. `./gradlew :app:lintGithubDebug :app:lintPlayDebug`
+7. `./gradlew :app:testGithubDebugUnitTest :app:testPlayDebugUnitTest`
+8. `./gradlew :app:assembleGithubDebug :app:assemblePlayDebug`
+9. `./gradlew :app:assembleGithubRelease :app:assemblePlayRelease`:
    both release builds, minified exactly as shipped but unsigned, because
    R8 breaks code that is reached by name only when it runs
 
