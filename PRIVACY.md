@@ -173,10 +173,12 @@ by Google Play under
 [Google's Privacy Policy](https://policies.google.com/privacy) and the
 Google Play Terms of Service. Trivia never sees them.
 
-**When the app talks to Google Play.** Only while the *Support* screen is
-open, and once per launch on a device that last saw a monthly plan, to
-check that the plan is still there. A tip unlocks nothing, so the app
-needs nothing else from Google Play.
+**When the app talks to Google Play.** Opening *Support* loads prices and
+checks purchases. The app can also check a previously active plan or an
+unfinished transaction after a restart. Google Play can report a payment
+finishing after you have left *Support*. Trivia sends the purchase token
+back to Google Play to consume a one-time tip or acknowledge a monthly
+plan and can retry an unfinished transaction.
 
 **What the app receives.** From Google Play, on your device: the tips and
 plans on offer with their prices, and the purchases you own, with a

@@ -112,7 +112,9 @@ Every other category:
   plans on offer and the purchases the user owns, with a purchase token
   for each, on the device. It keeps only whether a monthly plan is
   active, its token, its amount and a plan change under way, in its own
-  preferences (`PRIVACY.md` section 2.4), and sends none of it anywhere.
+  preferences (`PRIVACY.md` section 2.4). It sends the token back to Google
+  Play to settle the transaction, including after Support closes or when
+  retrying. TinkerNorth receives no record of the purchase.
   So *Financial info* and *Purchase history* stay not collected. See
   [`BILLING.md`](BILLING.md).
 - **Android's backup.** The app's preferences file (`user_preferences`)
