@@ -105,5 +105,5 @@ fun isUsable(
     outcome: MediaOutcome?,
 ): Boolean {
     val kept = outcome as? MediaOutcome.Kept ?: return false
-    return !file.needsAlpha || kept.image?.hasAlpha == true
+    return file.kind.accepts(kept.fileName) && (!file.needsAlpha || kept.image?.hasAlpha == true)
 }

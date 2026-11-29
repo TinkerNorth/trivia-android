@@ -38,23 +38,24 @@ class SlidePicturesTest {
     fun `a question slide draws its background, the decorations and the pictogram, and the answer leaves the pictogram out`() {
         val question = trueFalse("q1", image = media("fish.png"))
 
-        assertEquals(listOf("q-file", "bat-file", "fish-file"), pictureFilesOf(question, SlideKind.Question, theme, assets))
-        assertEquals(listOf("a-file", "bat-file"), pictureFilesOf(question, SlideKind.Answer, theme, assets))
+        assertEquals(listOf("q-file.png", "bat-file.png", "fish-file.png"), pictureFilesOf(question, SlideKind.Question, theme, assets))
+        assertEquals(listOf("a-file.png", "bat-file.png"), pictureFilesOf(question, SlideKind.Answer, theme, assets))
     }
 
     @Test
     fun `emoji pictures show on both slides`() {
         val question = emoji("e1", media("a.png"), media("b.png"))
 
-        assertEquals(listOf("q-file", "bat-file", "a-file", "b-file"), pictureFilesOf(question, SlideKind.Question, theme, assets))
+        val expected = listOf("q-file.png", "bat-file.png", "a-file.png", "b-file.png")
+        assertEquals(expected, pictureFilesOf(question, SlideKind.Question, theme, assets))
     }
 
     @Test
     fun `a portrait shows its shape on the question and its reveal on the answer`() {
         val question = star("star-ride", PortraitSources(original = media("o.jpg")))
 
-        assertEquals(listOf("moon-file", "bat-file", "mask-file"), pictureFilesOf(question, SlideKind.Question, theme, assets))
-        assertEquals(listOf("moon-file", "bat-file", "reveal-file"), pictureFilesOf(question, SlideKind.Answer, theme, assets))
+        assertEquals(listOf("moon-file.png", "bat-file.png", "mask-file.png"), pictureFilesOf(question, SlideKind.Question, theme, assets))
+        assertEquals(listOf("moon-file.png", "bat-file.png", "reveal-file.png"), pictureFilesOf(question, SlideKind.Answer, theme, assets))
     }
 
     @Test
@@ -71,15 +72,15 @@ class SlidePicturesTest {
                 theme = themeDocumentOf(TINKERNORTH_SLIDE_THEME),
                 files =
                     mapOf(
-                        media("q.png") to "q-file",
-                        media("a.png") to "a-file",
-                        media("bg.png") to "bg-file",
-                        media("moon.png") to "moon-file",
-                        media("bat.png") to "bat-file",
-                        media("fish.png") to "fish-file",
-                        media("b.png") to "b-file",
+                        media("q.png") to "q-file.png",
+                        media("a.png") to "a-file.png",
+                        media("bg.png") to "bg-file.png",
+                        media("moon.png") to "moon-file.png",
+                        media("bat.png") to "bat-file.png",
+                        media("fish.png") to "fish-file.png",
+                        media("b.png") to "b-file.png",
                     ),
-                portraits = mapOf("star-ride" to StoredPortrait(PortraitMode.OnDevice, mask = "mask-file", reveal = "reveal-file")),
+                portraits = mapOf("star-ride" to StoredPortrait(PortraitMode.OnDevice, mask = "mask-file.png", reveal = "reveal-file.png")),
             )
     }
 }

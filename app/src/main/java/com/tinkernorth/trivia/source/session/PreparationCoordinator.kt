@@ -221,11 +221,11 @@ class PreparationCoordinator internal constructor(
         val kept = outcomes.mapNotNull { (url, outcome) -> (outcome as? MediaOutcome.Kept)?.let { url to it.fileName } }.toMap()
         val made = portraitsOf(sessionId, fetched.pack, outcomes, kept)
         progressState.value = PreparationProgress(PreparationStage.Finishing)
-        val textEmoji = emojiWithoutPictures(fetched.pack, kept.keys)
+        val textEmoji = emojiWithoutPictures(fetched.pack, kept.filterValues(MediaKind.Image::accepts).keys)
         val glyphless = textEmoji.filterNot { glyphs.canDraw(it.emoji) }.map(Question::id)
         val report = degradeReportOf(fetched.report, choices.media, outcomes, glyphless.size, made.notCutOut)
         // A track that did not arrive is not the session's: the bundled one plays, with its own credit.
-        val music = choices.music?.takeIf { it.url in kept }
+        val music = choices.music?.takeUnless { report.musicFailed }
         val assets =
             SessionAssets(
                 packUrl = fetched.finalUrl,
@@ -270,19 +270,20 @@ class PreparationCoordinator internal constructor(
         media: List<MediaFile>,
         budget: DownloadBudget,
     ): Map<String, MediaOutcome> {
-        progressState.value = PreparationProgress(PreparationStage.Downloading, done = 0, total = media.size)
+        val byUrl = media.groupBy(MediaFile::url)
+        progressState.value = PreparationProgress(PreparationStage.Downloading, done = 0, total = byUrl.size)
         val permits = Semaphore(PARALLEL_DOWNLOADS)
         val finished = AtomicInteger()
         return coroutineScope {
-            media
-                .map { file ->
+            byUrl
+                .map { (url, uses) ->
                     async {
                         permits.withPermit {
                             ensureActive()
-                            val outcome = fetchMedia(sessionId, file, budget)
+                            val outcome = fetchMedia(sessionId, uses, budget)
                             val count = finished.incrementAndGet()
                             progressState.update { it.copy(done = maxOf(it.done, count)) }
-                            file.url to outcome
+                            url to outcome
                         }
                     }
                 }.awaitAll()
@@ -295,20 +296,21 @@ class PreparationCoordinator internal constructor(
     // partial file.
     private suspend fun fetchMedia(
         sessionId: String,
-        file: MediaFile,
+        uses: List<MediaFile>,
         budget: DownloadBudget,
     ): MediaOutcome {
-        val cap = budget.reserve(file.kind.maxBytes)
+        val url = uses.first().url
+        val cap = budget.reserve(uses.maxOf { it.kind.maxBytes })
         if (cap == 0L) {
-            Log.w(TAG, "${file.kind} left out: the pack's 250 MB are used up")
+            Log.w(TAG, "Media left out: the pack's 250 MB are used up")
             return MediaOutcome.Missing
         }
         var written = 0L
         try {
-            val target = files.downloadTarget(sessionId, file.url)
-            val reply = runInterruptible { client.download(file.url, target, cap) }
+            val target = files.downloadTarget(sessionId, url)
+            val reply = runInterruptible { client.download(url, target, cap) }
             if (reply.failure != null) return MediaOutcome.Missing
-            val outcome = keep(sessionId, file, target)
+            val outcome = keep(sessionId, uses, target)
             if (outcome is MediaOutcome.Kept) written = reply.bytesWritten
             return outcome
         } finally {
@@ -318,20 +320,34 @@ class PreparationCoordinator internal constructor(
 
     private fun keep(
         sessionId: String,
-        file: MediaFile,
+        uses: List<MediaFile>,
         target: File,
     ): MediaOutcome {
-        val recognised = readHead(target, SNIFF_BYTES)?.let { recognise(file.kind, it) }
+        val url = uses.first().url
+        val length = target.length()
+        val head = readHead(target, SNIFF_BYTES)
+        val recognised =
+            head?.let {
+                uses.firstNotNullOfOrNull { use ->
+                    if (length <=
+                        use.kind.maxBytes
+                    ) {
+                        recognise(use.kind, it)
+                    } else {
+                        null
+                    }
+                }
+            }
         if (recognised == null) {
-            Log.w(TAG, "Unrecognised ${file.kind} file")
-            files.discardDownload(sessionId, file.url)
+            Log.w(TAG, "Unrecognised media file")
+            files.discardDownload(sessionId, url)
             return MediaOutcome.Missing
         }
         return try {
-            MediaOutcome.Kept(files.keepDownload(sessionId, file.url, recognised.extension), recognised.image)
+            MediaOutcome.Kept(files.keepDownload(sessionId, url, recognised.extension), recognised.image)
         } catch (_: IOException) {
-            Log.w(TAG, "${file.kind} could not be kept")
-            files.discardDownload(sessionId, file.url)
+            Log.w(TAG, "Media could not be kept")
+            files.discardDownload(sessionId, url)
             MediaOutcome.Missing
         }
     }

@@ -9,6 +9,7 @@ import com.tinkernorth.trivia.core.model.RoundKey
 import com.tinkernorth.trivia.core.model.SlideColors
 import com.tinkernorth.trivia.core.model.SlideTheme
 import com.tinkernorth.trivia.core.session.LoadedSession
+import com.tinkernorth.trivia.core.session.MediaKind
 import com.tinkernorth.trivia.core.session.backgroundFor
 import com.tinkernorth.trivia.core.slideshow.Slide
 import com.tinkernorth.trivia.core.slideshow.SlideKind
@@ -234,8 +235,8 @@ fun slideLookOf(
 ): SlideLook =
     SlideLook(
         theme = theme,
-        displayFont = session?.fileFor(theme.fonts.display),
-        bodyFont = session?.fileFor(theme.fonts.body),
+        displayFont = session?.fileFor(theme.fonts.display, MediaKind.Font),
+        bodyFont = session?.fileFor(theme.fonts.body, MediaKind.Font),
         decorations = theme.decorations.mapNotNull { session?.fileFor(it) },
         idleBackground = session?.fileFor(theme.backgrounds.default),
     )

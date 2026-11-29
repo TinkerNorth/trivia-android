@@ -39,5 +39,5 @@ fun pictureFilesOf(
     val urls = listOfNotNull(backgroundFor(theme, question.roundKey, kind)) + theme.decorations + listOfNotNull(pictogram) + emoji
     val portrait = (question as? Question.MysteryStar)?.let { assets.portraits[it.id] }
     val portraitFile = if (kind == SlideKind.Question) portrait?.mask else portrait?.reveal
-    return (urls.mapNotNull(assets.files::get) + listOfNotNull(portraitFile)).distinct()
+    return (urls.mapNotNull(assets.files::get).filter(MediaKind.Image::accepts) + listOfNotNull(portraitFile)).distinct()
 }

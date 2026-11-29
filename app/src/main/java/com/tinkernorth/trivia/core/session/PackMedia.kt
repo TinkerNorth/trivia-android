@@ -3,6 +3,9 @@
 
 package com.tinkernorth.trivia.core.session
 
+import com.tinkernorth.trivia.core.media.AudioFormat
+import com.tinkernorth.trivia.core.media.FontFormat
+import com.tinkernorth.trivia.core.media.ImageFormat
 import com.tinkernorth.trivia.core.model.AudioTrack
 import com.tinkernorth.trivia.core.model.Pack
 import com.tinkernorth.trivia.core.model.Question
@@ -15,15 +18,19 @@ import com.tinkernorth.trivia.core.net.MAX_PACK_DOWNLOAD_BYTES
 /** What a downloaded file must be, and the most it may weigh (docs/api.md, Sizes). */
 enum class MediaKind(
     val maxBytes: Long,
+    private val extensions: List<String>,
 ) {
-    Image(MAX_IMAGE_BYTES.toLong()),
-    Font(MAX_FONT_BYTES.toLong()),
-    Audio(MAX_AUDIO_BYTES.toLong()),
+    Image(MAX_IMAGE_BYTES.toLong(), ImageFormat.entries.map(ImageFormat::extension)),
+    Font(MAX_FONT_BYTES.toLong(), FontFormat.entries.map(FontFormat::extension)),
+    Audio(MAX_AUDIO_BYTES.toLong(), AudioFormat.entries.map(AudioFormat::extension)),
+    ;
+
+    fun accepts(fileName: String): Boolean = fileName.substringAfterLast('.') in extensions
 }
 
 /**
- * One file a session downloads. A URL names one file however many times the pack uses it; its first
- * use decides its kind. [needsAlpha] says some use is a portrait's silhouette or cutout, which count as
+ * One use of a downloaded URL. Its bytes must match the requested kind.
+ * [needsAlpha] says some use is a portrait's silhouette or cutout, which count as
  * missing without transparency.
  */
 data class MediaFile(
@@ -47,7 +54,7 @@ fun mediaOf(
     val track = listOfNotNull(music?.let { MediaFile(it.url, MediaKind.Audio) })
     val uses = pack.questions.flatMap(::mediaUsesOf) + themeMediaOf(theme) + track
     return uses
-        .groupBy(MediaFile::url)
+        .groupBy { it.url to it.kind }
         .map { (_, sameUrl) -> sameUrl.first().copy(needsAlpha = sameUrl.any(MediaFile::needsAlpha)) }
 }
 
@@ -58,7 +65,13 @@ fun mediaOf(
 fun preparationEstimateBytes(
     packBytes: Long,
     media: List<MediaFile>,
-): Long = (packBytes + media.sumOf { it.kind.maxBytes }).coerceAtMost(MAX_PACK_DOWNLOAD_BYTES)
+): Long =
+    (
+        packBytes +
+            media.groupBy(MediaFile::url).values.sumOf { uses ->
+                uses.maxOf { it.kind.maxBytes }
+            }
+    ).coerceAtMost(MAX_PACK_DOWNLOAD_BYTES)
 
 /** The emoji questions that show their emoji as text: those without `images`, or with a picture that failed. */
 fun emojiWithoutPictures(

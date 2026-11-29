@@ -71,7 +71,7 @@ class LoadedSessionTest {
     fun `a session finds its files by url, and its track only when it was kept`() {
         val session = checkNotNull(read())
 
-        assertEquals(File(folder, "chime-file.ogg"), session.fileFor(media("chime.ogg")))
+        assertEquals(File(folder, "chime-file.ogg"), session.fileFor(media("chime.ogg"), MediaKind.Audio))
         assertNull(session.fileFor(media("lost.png")))
         assertNull(session.fileFor(null))
         assertEquals(File(folder, "chime-file.ogg"), session.musicFile)

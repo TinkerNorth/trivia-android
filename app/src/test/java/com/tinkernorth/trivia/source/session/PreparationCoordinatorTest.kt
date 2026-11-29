@@ -348,6 +348,25 @@ class PreparationCoordinatorTest {
             assertFalse(File(session.folder, mediaFileName(url("not-a-picture.png"), "png")).exists())
         }
 
+    @Test
+    fun `a shared picture is downloaded once and cannot become a soundtrack`() =
+        runTest {
+            val shared = url(FISH)
+            val json =
+                """{"schemaVersion":1,"audio":"sample-chime","questions":[""" +
+                    """{"id":"q1","type":"true_false","statement":"Fish?","answer":true,"image":"$shared"},""" +
+                    """{"id":"q2","type":"true_false","statement":"Again?","answer":true,"image":"$shared"}]}"""
+            sample.extra["/v1/packs/odd.json"] = okJson(json)
+            val track = catalog.audio.getValue("sample-chime").copy(url = shared)
+            val session = prepared(PreparationRequest(oddEntry(), catalog.copy(audio = mapOf(track.id to track))))
+
+            assertEquals(1, sample.requested.count { it == "/v1/$FISH" })
+            assertEquals(0, session.assets.report.failedPictures)
+            assertTrue(session.assets.report.musicFailed)
+            assertTrue(session.fileFor(shared)?.isFile == true)
+            assertNull(session.music)
+        }
+
     // ── Hard errors ─────────────────────────────────────────────────────────
 
     @Test

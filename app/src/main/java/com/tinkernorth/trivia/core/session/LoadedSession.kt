@@ -30,13 +30,16 @@ data class LoadedSession(
     val folder: File,
 ) {
     /** The file the media at [url] was kept as, or null when it did not arrive. */
-    fun fileFor(url: String?): File? = url?.let(assets.files::get)?.let { File(folder, it) }
+    fun fileFor(
+        url: String?,
+        kind: MediaKind = MediaKind.Image,
+    ): File? = url?.let(assets.files::get)?.takeIf(kind::accepts)?.let { File(folder, it) }
 
     /** The session file named [name], as assets.json names portrait files. */
     fun fileNamed(name: String?): File? = name?.let { File(folder, it) }
 
     /** The session's own track, or null for the bundled one. */
-    val musicFile: File? get() = music?.let { fileFor(it.url) }
+    val musicFile: File? get() = music?.let { fileFor(it.url, MediaKind.Audio) }
 }
 
 /**
@@ -74,5 +77,5 @@ private fun keptContentOf(
     val theme = readStoredTheme(assets.theme, assets.packUrl, json, allowCleartext) ?: return null
     val stored = assets.music ?: return KeptContent(pack, theme, music = null)
     val music = readStoredAudioTrack(stored, assets.packUrl, json, allowCleartext) ?: return null
-    return KeptContent(pack, theme, music)
+    return KeptContent(pack, theme, music.takeIf { assets.files[it.url]?.let(MediaKind.Audio::accepts) == true })
 }
