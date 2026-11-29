@@ -8,7 +8,7 @@
     <string name="donate_bar_ask">Gib über Google Play ein Trinkgeld, damit es so bleibt\u00A0→</string>
     <!-- Unter Unterstützen im Abschnitt INFO der Einstellungen. -->
     <string name="settings_support_body">Gib dem Entwickler über Google Play ein Trinkgeld, einmalig oder monatlich.</string>
-    <string name="donate_lead">Trivia ist kostenlos, Open Source, werbefrei und analysefrei. Keine Paywall-Features, keine Upsells und keine Pläne in diese Richtung. Trinkgelder sorgen dafür, dass es so bleibt.</string>
+    <string name="donate_lead">Trivia ist kostenlos, Open Source und werbefrei. Keine Paywall-Features, keine Upsells und keine Pläne in diese Richtung. Trinkgelder sorgen dafür, dass es so bleibt.</string>
 
     <!-- Die einmaligen Trinkgelder: eine Karte mit donate_tip_title als Titel über einer Reihe von Preisen
          aus Google Play. -->

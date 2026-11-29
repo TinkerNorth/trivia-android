@@ -8,7 +8,7 @@
     <string name="donate_bar_ask">Ostavite bakšiš preko Google Playa da tako i ostane\u00A0→</string>
     <!-- Ispod Podržite aplikaciju Trivia u odjeljku O APLIKACIJI u postavkama. -->
     <string name="settings_support_body">Ostavite bakšiš programeru preko Google Playa, jednom ili mjesečno.</string>
-    <string name="donate_lead">Trivia je besplatna, otvorenog koda, bez reklama i bez analitike. Bez funkcija iza paywalla, bez upsellova i bez planova za bilo šta od toga. Bakšiši su ono što je drži takvom.</string>
+    <string name="donate_lead">Trivia je besplatna, otvorenog koda i bez reklama. Bez funkcija iza paywalla, bez upsellova i bez planova za bilo šta od toga. Bakšiši su ono što je drži takvom.</string>
 
     <!-- Jednokratni bakšiši: kartica s naslovom donate_tip_title iznad reda cijena iz Google Playa. -->
     <string name="donate_tip_title">Jednokratni bakšiš</string>

@@ -8,7 +8,7 @@
     <string name="donate_bar_ask">Deja una propina en Google Play para que siga así\u00A0→</string>
     <!-- Bajo Apoyar Trivia en la sección ACERCA DE de Ajustes. -->
     <string name="settings_support_body">Deja una propina al desarrollador en Google Play, una vez o cada mes.</string>
-    <string name="donate_lead">Trivia es gratis, de código abierto, sin anuncios y sin analíticas. Sin funciones de pago, sin upselling y sin planes de nada de eso. Las propinas son lo que la mantiene así.</string>
+    <string name="donate_lead">Trivia es gratis, de código abierto y sin anuncios. Sin funciones de pago, sin upselling y sin planes de nada de eso. Las propinas son lo que la mantiene así.</string>
 
     <!-- Las propinas únicas: una tarjeta titulada donate_tip_title sobre una fila de precios de Google
          Play. -->

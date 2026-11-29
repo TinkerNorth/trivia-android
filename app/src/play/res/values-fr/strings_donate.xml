@@ -8,7 +8,7 @@
     <string name="donate_bar_ask">Laissez un pourboire via Google Play pour que ça dure\u00A0→</string>
     <!-- Sous Soutenir Trivia, dans la section À PROPOS des Paramètres. -->
     <string name="settings_support_body">Laissez un pourboire au développeur via Google Play, une fois ou chaque mois.</string>
-    <string name="donate_lead">Trivia est gratuit, open source, sans publicité et sans analyse. Pas de fonctionnalités payantes, pas d\'upsell et aucun projet en ce sens. Les pourboires sont ce qui le garde ainsi.</string>
+    <string name="donate_lead">Trivia est gratuit, open source et sans publicité. Pas de fonctionnalités payantes, pas d\'upsell et aucun projet en ce sens. Les pourboires sont ce qui le garde ainsi.</string>
 
     <!-- Les pourboires uniques : une carte titrée donate_tip_title au-dessus d'une rangée de prix de
          Google Play. -->
