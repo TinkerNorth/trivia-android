@@ -6,7 +6,7 @@ COMMENT ÇA MARCHE SUR UNE TV
 • Avant le début du quiz, Trivia télécharge chaque image, police et musique du pack, pour que rien ne se charge en plein milieu.
 • Questions et réponses s'enchaînent toutes seules, 30 secondes chacune, sauf si le pack ou vos paramètres en décident autrement.
 • Mettez en pause, passez, revenez en arrière ou recommencez avec la croix directionnelle ou les touches multimédias de la télécommande.
-• Arrêtez-vous en cours de route et le quiz vous attend dans le menu principal, en pause là où vous l'avez laissé, même après la fermeture de l'appli.
+• Choisissez « Reprendre plus tard » pour garder votre place. Reprenez depuis le menu principal, même après avoir fermé l’appli.
 • Gros caractères, marges à l'écart des bords de l'écran, et chaque écran s'utilise avec la seule croix directionnelle.
 • Les liens s'affichent sous forme de codes QR à scanner avec votre téléphone, car la plupart des téléviseurs n'ont pas de navigateur.
 

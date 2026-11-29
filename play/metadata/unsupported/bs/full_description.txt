@@ -6,7 +6,7 @@ KAKO RADI NA TELEVIZORU
 • Prije nego što kviz počne, Trivia preuzme svaku sliku, font i muzičku numeru koju paket koristi, tako da se usred kviza ništa ne učitava.
 • Pitanja i odgovori se smjenjuju sami, po 30 sekundi, osim ako paket ili vaše postavke ne kažu drugačije.
 • Pauzirajte, preskočite, vratite se ili počnite ispočetka strelicama ili medijskim tipkama daljinskog.
-• Ako stanete na pola, kviz čeka u glavnom meniju, pauziran tamo gdje ste stali, čak i nakon što se aplikacija zatvori.
+• Odaberite „Pauziraj za kasnije“ da sačuvate svoje mjesto. Nastavite iz glavnog menija čak i nakon zatvaranja aplikacije.
 • Krupna slova, margine podalje od ivica ekrana, a svaki ekran radi samo sa strelicama daljinskog.
 • Linkovi se prikazuju kao QR kodovi koje skenirate telefonom, jer većina televizora nema preglednik.
 

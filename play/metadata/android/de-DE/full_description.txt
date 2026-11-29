@@ -6,7 +6,7 @@ SO FUNKTIONIERT ES AUF DEM FERNSEHER
 • Bevor die Show beginnt, lädt Trivia jedes Bild, jede Schrift und jeden Musiktitel des Pakets herunter, damit mitten in der Show nichts nachlädt.
 • Fragen und Antworten wechseln sich von selbst ab, je 30 Sekunden, sofern das Paket oder deine Einstellungen nichts anderes vorgeben.
 • Pausieren, überspringen, zurückgehen oder neu starten mit dem Steuerkreuz oder den Medientasten der Fernbedienung.
-• Hörst du mittendrin auf, wartet das Quiz im Hauptmenü, pausiert an der Stelle, an der du aufgehört hast, auch wenn die App inzwischen geschlossen wurde.
+• Mit „Für später pausieren“ bleibt dein Platz gespeichert. Im Hauptmenü kannst du weiterspielen, auch nachdem du die App geschlossen hast.
 • Große Schrift, Ränder mit Abstand zum Bildschirmrand, und jeder Bildschirm lässt sich allein mit dem Steuerkreuz bedienen.
 • Links erscheinen als QR-Codes, die du mit deinem Handy scannst, denn die meisten Fernseher haben keinen Browser.
 

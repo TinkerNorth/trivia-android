@@ -6,7 +6,7 @@ HOW IT WORKS ON A TV
 • Before the show starts, Trivia downloads every picture, font and music track the pack uses, so nothing loads in the middle of the show.
 • Questions and answers take turns on their own, 30 seconds each unless the pack or your settings say otherwise.
 • Pause, skip, go back or start over with the D-pad or the remote's media keys.
-• Stop halfway and the trivia waits on the main menu, paused where you left it, even after the app closes.
+• Choose Pause for later to keep your place. Resume from the main menu, even after the app closes.
 • Large type, margins clear of the TV's edges, and every screen works with the D-pad alone.
 • Links show as QR codes to scan with your phone, because most TVs have no browser.
 

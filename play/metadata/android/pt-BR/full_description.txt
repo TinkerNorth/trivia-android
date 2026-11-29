@@ -6,7 +6,7 @@ COMO FUNCIONA NA TV
 • Antes de o show começar, o Trivia baixa todas as imagens, fontes e músicas que o pacote usa, para que nada carregue no meio do show.
 • Perguntas e respostas se alternam sozinhas, 30 segundos cada, a menos que o pacote ou suas configurações digam outra coisa.
 • Pause, pule, volte ou recomece com o direcional ou com as teclas de mídia do controle remoto.
-• Parou no meio? O quiz espera no menu principal, pausado onde você parou, mesmo depois que o app é fechado.
+• Escolha “Pausar para depois” para guardar seu progresso. Retome pelo menu principal, mesmo depois de fechar o app.
 • Letras grandes, margens longe das bordas da tela, e todas as telas funcionam só com o direcional.
 • Os links aparecem como QR codes para escanear com o celular, porque a maioria das TVs não tem navegador.
 
