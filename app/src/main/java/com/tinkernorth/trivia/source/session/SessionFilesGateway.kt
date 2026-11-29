@@ -143,7 +143,7 @@ class SessionFilesGateway internal constructor(
     fun delete(sessionId: String) {
         val folder = folderOf(sessionId)
         synchronized(lock) {
-            folder.deleteRecursively()
+            if (root.isRealDirectory()) folder.deleteTree()
             inUse -= sessionId
         }
     }
@@ -156,12 +156,13 @@ class SessionFilesGateway internal constructor(
      */
     fun sweep(keptIds: () -> Set<String>) {
         synchronized(lock) {
+            if (!root.isRealDirectory()) return
             val active = keptIds()
             root.listFiles().orEmpty().forEach { entry ->
                 when {
-                    entry.isDirectory && entry.name in active -> deletePartialFiles(entry)
-                    entry.isDirectory && entry.name in inUse -> Unit
-                    else -> entry.deleteRecursively()
+                    entry.isRealDirectory() && entry.name in active -> deletePartialFiles(entry)
+                    entry.isRealDirectory() && entry.name in inUse -> Unit
+                    else -> entry.deleteTree()
                 }
             }
         }
@@ -177,8 +178,22 @@ class SessionFilesGateway internal constructor(
     fun hasRoomFor(estimateBytes: Long): Boolean = usableBytes() > estimateBytes + FREE_SPACE_MARGIN_BYTES
 
     private fun deletePartialFiles(folder: File) {
-        folder.listFiles { file -> file.name.endsWith(PARTIAL_FILE_SUFFIX) }.orEmpty().forEach(File::deleteRecursively)
+        folder.listFiles { file -> file.name.endsWith(PARTIAL_FILE_SUFFIX) }.orEmpty().forEach(File::deleteTree)
     }
+}
+
+// Resolve the parent separately so a normal platform alias above noBackupFilesDir does not turn
+// every child into a link. An unresolvable entry is always treated as a leaf.
+private fun File.isRealDirectory(): Boolean =
+    try {
+        isDirectory && canonicalFile == File(parentFile?.canonicalFile, name)
+    } catch (_: IOException) {
+        false
+    }
+
+private fun File.deleteTree() {
+    if (isRealDirectory()) listFiles()?.forEach(File::deleteTree)
+    delete()
 }
 
 /** The first [maxBytes] of [file], or fewer when it is shorter; null when it cannot be read. */

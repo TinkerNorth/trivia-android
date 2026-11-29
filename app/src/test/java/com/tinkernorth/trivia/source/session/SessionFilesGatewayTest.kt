@@ -17,6 +17,7 @@ import org.junit.Test
 import org.junit.rules.TemporaryFolder
 import java.io.File
 import java.io.IOException
+import java.nio.file.Files
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
 import kotlin.concurrent.thread
@@ -267,6 +268,29 @@ class SessionFilesGatewayTest {
         }
 
         assertTrue(released.await(WAIT_SECONDS, TimeUnit.SECONDS))
+    }
+
+    @Test
+    fun `cleanup unlinks directory entries without visiting their targets`() {
+        val outside = File(folder.root, "outside").apply { mkdir() }
+        val sentinel = File(outside, "keep.tmp").apply { writeText("keep") }
+        keptSession(ACTIVE)
+        val nested = File(files.folderOf(ACTIVE), "linked.tmp")
+        Files.createSymbolicLink(nested.toPath(), outside.toPath())
+        files.sweep { setOf(ACTIVE) }
+        assertTrue(sentinel.isFile)
+        assertFalse(Files.isSymbolicLink(nested.toPath()))
+
+        keptSession(OTHER)
+        Files.createSymbolicLink(File(files.folderOf(OTHER), "linked").toPath(), outside.toPath())
+        files.delete(OTHER)
+        assertTrue(sentinel.isFile)
+
+        val activeLink = File(root, OTHER)
+        Files.createSymbolicLink(activeLink.toPath(), outside.toPath())
+        files.sweep { setOf(OTHER) }
+        assertTrue(sentinel.isFile)
+        assertFalse(Files.isSymbolicLink(activeLink.toPath()))
     }
 
     @Test
