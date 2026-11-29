@@ -772,7 +772,8 @@ The app loads fonts while it prepares a pack, and falls back to its own
 |---|---|---|---|
 | `id` | string matching `[a-z0-9-]{1,64}` | yes | Unique among the catalog's tracks. |
 | `url` | URL | yes | Ogg Vorbis, Ogg Opus, MP3 or AAC in M4A. |
-| `title`, `artist`, `license` | text, up to 60 | no | Shown with the attribution. |
+| `title` | text, up to 60 | no | Used as the display credit when `attribution` is absent. |
+| `artist`, `license` | text, up to 60 | no | Descriptive catalog metadata. Include any required artist and licence wording in `attribution`. |
 | `attribution` | text, up to 240 | no | Shown on the pause screen and the end screen. Put the credit the licence asks for here. |
 | `gainDb` | number, -20 to 0 | no | Lowers the track's volume, in decibels. Default 0; values outside -20 to 0 are clamped. |
 
