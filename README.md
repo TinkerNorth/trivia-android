@@ -241,10 +241,10 @@ provenance; the verification recipe is in `SECURITY.md`.
 
 - On-device portrait cut-outs run on the 32-bit (`armeabi-v7a`) build of
   LiteRT, but that path is untested until a real 32-bit device runs it.
-  Cut-outs have been checked on `arm64-v8a` (an Android TV emulator and a
-  phone emulator with 16 KB pages); the `x86_64` build ships but has not
-  run them. Any failure of the native runtime, like a cut-out that misses
-  the quality gate, leaves that mystery star on the placeholder portrait.
+  Cut-outs have been checked on `arm64-v8a` on an Android TV emulator and
+  a phone emulator with 16 KB pages. The Android CI phone emulator also
+  runs them on `x86_64`. When the native runtime fails or the cut-out
+  misses the quality gate, the mystery star uses the placeholder portrait.
 - Slide text does not follow the system font size. A slide is a fixed
   960 by 540 dp artboard scaled to the screen as a whole, like a video, so
   a larger setting would only push the longest texts out of their boxes;
