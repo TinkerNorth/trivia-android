@@ -36,9 +36,21 @@ class JsonValuesTest {
     fun `numbers too long or too large for exact reading still compare sensibly`() {
         assertTrue(checkNotNull(literal("1" + "0".repeat(100_000)).numberOrNull()) > BigDecimal(Int.MAX_VALUE))
         assertTrue(checkNotNull(literal("1e9999999999").numberOrNull()) > BigDecimal(Int.MAX_VALUE))
-        assertEquals(0, literal("1e-9999999999").numberOrNull()?.signum())
+        assertEquals(1, literal("1e-9999999999").numberOrNull()?.signum())
         assertEquals(Int.MAX_VALUE, BigDecimal("1e400").toSaturatedInt())
         assertEquals(Double.MAX_VALUE, BigDecimal("1e400").toFiniteDouble(), 0.0)
+    }
+
+    @Test
+    fun `distant nonzero digits preserve range and whole number decisions`() {
+        val zeros = "0".repeat(10_000)
+        assertTrue(checkNotNull(literal("1.${zeros}1").numberOrNull()) > BigDecimal.ONE)
+        assertNull(literal("1.${zeros}1").wholeNumberOrNull())
+        assertNull(literal("1$zeros.01").wholeNumberOrNull())
+        assertNull(literal("1e-9999999999").wholeNumberOrNull())
+        assertEquals(0, checkNotNull(literal("1${zeros}e-10000").wholeNumberOrNull()).compareTo(BigDecimal.ONE))
+        assertEquals(0, checkNotNull(literal("0e9999999999").wholeNumberOrNull()).signum())
+        assertEquals(Int.MAX_VALUE, checkNotNull(literal("9".repeat(10_000)).wholeNumberOrNull()).toSaturatedInt())
     }
 
     @Test

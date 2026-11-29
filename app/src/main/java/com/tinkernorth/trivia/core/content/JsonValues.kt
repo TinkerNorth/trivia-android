@@ -26,19 +26,18 @@ internal fun JsonElement?.literalBooleanOrNull(): Boolean? =
         else -> null
     }
 
-/** The exact value of a JSON number, or null for anything else. */
-internal fun JsonElement?.numberOrNull(): BigDecimal? {
-    val primitive = this as? JsonPrimitive ?: return null
-    val isNumber = !primitive.isString && primitive !is JsonNull && primitive.content.firstOrNull() in NUMBER_STARTS
-    return if (isNumber) numberValue(primitive.content) else null
-}
+/** A bounded decimal that preserves comparisons with the contract's limits. */
+internal fun JsonElement?.numberOrNull(): BigDecimal? = decimalOrNull()?.value
 
-/** The value of a JSON number with no fractional part (`1.0` and `1e2` included), or null. */
-internal fun JsonElement?.wholeNumberOrNull(): BigDecimal? =
-    numberOrNull()?.takeIf {
-        it.signum() == 0 ||
-            it.stripTrailingZeros().scale() <= 0
-    }
+/** Whole numbers are identified from the original digits, before rounding for storage. */
+internal fun JsonElement?.wholeNumberOrNull(): BigDecimal? = decimalOrNull()?.takeIf { it.whole }?.value
+
+private fun JsonElement?.decimalOrNull(): ContractDecimal? {
+    val primitive = this as? JsonPrimitive ?: return null
+    val literal = primitive.content
+    if (primitive.isString || literal.firstOrNull() !in NUMBER_STARTS) return null
+    return contractDecimal(literal)
+}
 
 /** The value as an Int, saturating at the ends of its range: every limit in the contract is far inside it. */
 internal fun BigDecimal.toSaturatedInt(): Int =
@@ -58,15 +57,7 @@ internal fun String.codePointLength(): Int = codePointCount(0, length)
 internal fun String.shortenedTo(limit: Int): String =
     if (codePointLength() <= limit) this else substring(0, offsetByCodePoints(0, limit - 1)) + ELLIPSIS
 
-// Long literals are read as doubles: BigDecimal parses a long run of digits in quadratic time, and no
-// limit needs more precision than a double has. An exponent BigDecimal cannot hold saturates the same way.
-private fun numberValue(literal: String): BigDecimal? {
-    val exact = if (literal.length <= MAX_EXACT_LITERAL_LENGTH) literal.toBigDecimalOrNull() else null
-    return exact ?: literal.toDoubleOrNull()?.let { BigDecimal(it.coerceIn(-Double.MAX_VALUE, Double.MAX_VALUE)) }
-}
-
 private const val ELLIPSIS = "…"
-private const val MAX_EXACT_LITERAL_LENGTH = 64
 private val NUMBER_STARTS = ('0'..'9').toSet() + '-'
 private val INT_MAX = BigDecimal(Int.MAX_VALUE)
 private val INT_MIN = BigDecimal(Int.MIN_VALUE)

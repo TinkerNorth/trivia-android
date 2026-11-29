@@ -306,6 +306,19 @@
             }
         },
         {
+            "file": "invalid/pack-exact-answer-numbers.json",
+            "kind": "pack",
+            "schemaValid": false,
+            "client": {
+                "outcome": "Ok", "questions": 1,
+                "skipped": [
+                    { "at": "/questions/1", "id": "q2", "reason": "WrongFieldType" },
+                    { "at": "/questions/2", "id": "q3", "reason": "WrongFieldType" },
+                    { "at": "/questions/3", "id": "q4", "reason": "AnswerOutOfRange" }
+                ]
+            }
+        },
+        {
             "file": "invalid/pack-answer-out-of-range.json",
             "kind": "pack",
             "schemaValid": false,

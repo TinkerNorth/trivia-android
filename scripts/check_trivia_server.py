@@ -36,6 +36,7 @@ import sys
 import urllib.error
 import urllib.parse
 import urllib.request
+from decimal import Decimal
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
@@ -253,12 +254,26 @@ class Report:
         return value
 
 
+def decimal_number(literal):
+    """Read JSON digits exactly and bound exponents outside every representable app value."""
+    mantissa, separator, exponent = literal.lower().partition("e")
+    if not separator:
+        return Decimal(mantissa)
+    bound = len(mantissa) + 400
+    digits = exponent.lstrip("+-").lstrip("0")
+    magnitude = bound if len(digits) > len(str(bound)) else min(int(digits or "0"), bound)
+    power = -magnitude if exponent.startswith("-") else magnitude
+    return Decimal(f"{mantissa}e{power}")
+
+
 def is_number(value):
-    return isinstance(value, (int, float)) and not isinstance(value, bool)
+    return isinstance(value, (int, float, Decimal)) and not isinstance(value, bool)
 
 
 def is_integer(value):
-    return is_number(value) and float(value).is_integer()
+    if isinstance(value, Decimal):
+        return value == value.to_integral_value()
+    return isinstance(value, int) and not isinstance(value, bool) or isinstance(value, float) and value.is_integer()
 
 
 def required_text(obj, key):
@@ -339,7 +354,7 @@ def read_document(data):
         text = data.decode("utf-8")
         if _nests_deeper_than(text, MAX_JSON_DEPTH):
             raise ValueError("nested too deep")
-        doc = json.loads(text, parse_constant=_no_constants)
+        doc = json.loads(text, parse_constant=_no_constants, parse_int=decimal_number, parse_float=decimal_number)
     except (UnicodeDecodeError, ValueError, RecursionError):
         raise Rejected("NotJson") from None
     if not isinstance(doc, dict):
@@ -777,7 +792,7 @@ def evaluate(kind, data, base, policy, app_version):
             doc = read_document(data)
             result = parse_catalog(doc, report, app_version) if kind == "catalog" else parse_pack(doc, report)
         else:
-            result = parse_standalone(kind, json.loads(data.decode("utf-8")), report)
+            result = parse_standalone(kind, json.loads(data.decode("utf-8"), parse_int=decimal_number, parse_float=decimal_number), report)
     except Rejected as rejected:
         return {"outcome": "Rejected", "reason": rejected.reason}, report, None
     client = {"outcome": "Ok"}
