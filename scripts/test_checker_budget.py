@@ -36,7 +36,7 @@ class BudgetTests(unittest.TestCase):
 
         for strict in (False, True):
             output = io.StringIO()
-            args = SimpleNamespace(strict=strict, no_media=False, app_version='1.0.0')
+            args = SimpleNamespace(strict=strict, no_media=False, debug=False, app_version='1.0.0')
             with self.subTest(strict=strict), patch.object(checker, 'fetch', side_effect=fetch):
                 with patch.object(checker, 'PACK_MAX_BYTES', budget), contextlib.redirect_stdout(output):
                     self.assertEqual(int(strict), checker.check_server('https://example.org', args))

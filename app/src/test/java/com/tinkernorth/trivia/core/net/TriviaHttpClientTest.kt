@@ -317,6 +317,14 @@ class TriviaHttpClientTest {
     }
 
     @Test
+    fun `a permissive platform cannot broaden the two debug loopback hosts`() {
+        val client = testClient(cleartextPermitted = { true })
+        listOf("http://[::1]/pack.json", "http://example.org/pack.json").forEach { url ->
+            assertEquals(FetchFailure.SchemeNotAllowed, client.fetchDocument(url, MAX_DOCUMENT_BYTES).failure)
+        }
+    }
+
+    @Test
     fun `https never asks about cleartext`() {
         val askedAbout = mutableListOf<String>()
         val guarded =

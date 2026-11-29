@@ -176,7 +176,7 @@ class TriviaHttpClient internal constructor(
                 is RequestUrl.Refused -> return Landing.Stopped(checked.failure)
                 is RequestUrl.Usable -> checked.url
             }
-        if (target.protocol == CLEARTEXT_PROTOCOL && !cleartextPermitted(target.host.removeSurrounding("[", "]"))) {
+        if (target.protocol == CLEARTEXT_PROTOCOL && !canFetchCleartext(target.host)) {
             return Landing.Stopped(FetchFailure.SchemeNotAllowed)
         }
         val connection = target.openConnection() as HttpURLConnection
@@ -223,6 +223,10 @@ class TriviaHttpClient internal constructor(
             DocumentReply(status, null, null, trail.url, FetchFailure.Http(status))
         }
     }
+
+    // Keep the two debug hosts consistent on Android versions with different localhost defaults.
+    private fun canFetchCleartext(host: String): Boolean =
+        (host.equals("localhost", ignoreCase = true) || host == "127.0.0.1") && cleartextPermitted(host)
 
     // The body when it fits in [maxBytes], null when it does not: a longer Content-Length is refused
     // before a byte is read, and a body that runs past the limit is cut off there.

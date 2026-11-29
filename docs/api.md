@@ -162,7 +162,12 @@ the field as missing (see [Validation](#validation)):
   usable.
 - The resolved absolute URL also fits within 2048 characters. A bracketed
   host is an IPv6 literal. A port is empty or a number from 0 through 65535.
-- Resolved, it is an `https` URL. Debug builds also allow `http`.
+- Resolved, it is an `https` URL. Debug builds recognise `http` URLs
+  in documents, but can fetch them only on `localhost` and `127.0.0.1`.
+  A pack at another HTTP host can appear on the list and fail to load.
+  This debug limit applies at each redirect, including on Android versions
+  that grant broader loopback access. Use `--debug` with the checker to
+  model a debug build reading an HTTPS catalog.
 
 So `file:`, `ftp:`, `data:`, `content:` and `javascript:` URLs never work,
 and neither do `http` URLs in the release app. The `url` definition in

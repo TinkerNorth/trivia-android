@@ -95,7 +95,7 @@ _URL_TAIL = (
 )
 URL_HTTPS = re.compile(_URL_TAIL.replace("SCHEME", "[Hh][Tt][Tt][Pp][Ss]"), re.S)
 URL_HTTP_TOO = re.compile(_URL_TAIL.replace("SCHEME", "[Hh][Tt][Tt][Pp][Ss]?"), re.S)
-LOOPBACK_HOSTS = ("localhost", "127.0.0.1", "::1")
+LOOPBACK_HOSTS = ("localhost", "127.0.0.1")
 
 # Required text: over the limit skips the item (TooLong). Optional text: shortened.
 REQUIRED_TEXT_LIMITS = {"prompt": 200, "statement": 200, "line": 200, "option": 60, "answer": 60, "name": 60,
@@ -141,7 +141,7 @@ def resolve_url(value, base, policy):
     if not (URL_HTTP_TOO if policy.http_hosts else URL_HTTPS).fullmatch(value):
         return None
     resolved = rfc3986_join(base, value)
-    return resolved if policy.allows(resolved) else None
+    return resolved if policy.parts(resolved) is not None else None
 
 
 # RFC 3986 section 5, which docs/api.md names. urllib.parse.urljoin differs from it: it drops empty
@@ -891,8 +891,6 @@ def catalog_url(address):
     scheme, host = parts.scheme.lower(), (parts.hostname or "").lower()
     if scheme not in ("https", "http"):
         raise ValueError(f"{scheme}: addresses do not work; use https")
-    if scheme == "http" and host not in LOOPBACK_HOSTS:
-        raise ValueError("http works only for localhost and 127.0.0.1, in debug builds; use https")
     if not host:
         raise ValueError("the address has no host")
     if "@" in parts.netloc:
@@ -1271,11 +1269,11 @@ def check_server(address, args):
     except ValueError as error:
         print(f"The app would not accept {address!r} as a server address: {error}.")
         return 1
-    policy = UrlPolicy(LOOPBACK_HOSTS) if url.lower().startswith("http:") else RELEASE
+    policy = UrlPolicy(LOOPBACK_HOSTS) if args.debug or url.lower().startswith("http:") else RELEASE
     print(f"Server     {address.strip()}")
     print(f"Catalog    {url}")
     if policy is not RELEASE:
-        print("           (plain http: only debug builds of the app can read this server)")
+        print("           (debug build: only localhost and 127.0.0.1 can be fetched over plain HTTP)")
     response = fetch(url, policy, DOCUMENT_MAX_BYTES, document="catalog")
     if not response.ok:
         print(f"\nCatalog FAILED: {response.error}")
@@ -1317,6 +1315,7 @@ def main():
         epilog="See docs/api.md for the rules and api/README.md for the sample server.",
     )
     parser.add_argument("server", nargs="?", help="the server address, as typed into the app")
+    parser.add_argument("--debug", action="store_true", help="check debug-build URL rules (automatic for an HTTP server)")
     parser.add_argument("--strict", action="store_true", help="also fail when anything is skipped, repaired or missing")
     parser.add_argument("--no-media", action="store_true", help="check the documents only, not the files they point to")
     parser.add_argument("--app-version", default="1.0.0", metavar="X.Y.Z", help="the app version minAppVersion is compared with")
