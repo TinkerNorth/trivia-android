@@ -99,7 +99,7 @@ class DocumentGatewayTest {
             server.enqueue(statusResponse(503))
             server.enqueue(statusResponse(304))
 
-            val reply = gateway.fetch(server.urlOf(PATH), etag = ETAG)
+            val reply = gateway.fetch(server.urlOf(PATH), DocumentValidator(server.urlOf(PATH), ETAG))
 
             assertEquals(ETAG, server.takeRequest().headers["If-None-Match"])
             assertEquals(ETAG, server.takeRequest().headers["If-None-Match"])

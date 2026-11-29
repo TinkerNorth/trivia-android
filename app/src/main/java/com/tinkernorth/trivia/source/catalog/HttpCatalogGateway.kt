@@ -13,6 +13,7 @@ import com.tinkernorth.trivia.core.model.Parsed
 import com.tinkernorth.trivia.core.model.appVersionOf
 import com.tinkernorth.trivia.core.net.DocumentGateway
 import com.tinkernorth.trivia.core.net.DocumentReply
+import com.tinkernorth.trivia.core.net.DocumentValidator
 import com.tinkernorth.trivia.core.net.isEchoableEtag
 import com.tinkernorth.trivia.di.AllowCleartext
 import com.tinkernorth.trivia.di.IoDispatcher
@@ -68,7 +69,8 @@ class HttpCatalogGateway internal constructor(
                 if (needsLocalNetworkPermission(catalogUrl) && !localNetworkAllowed()) {
                     fallBack(cached, CatalogProblem.LocalNetworkPermissionNeeded)
                 } else {
-                    outcomeOf(catalogUrl, documents.fetch(catalogUrl, cached?.etag), cached)
+                    val validator = cached?.etag?.let { DocumentValidator(cached.finalUrl, it) }
+                    outcomeOf(catalogUrl, documents.fetch(catalogUrl, validator), cached)
                 }
             Log.i(TAG, "catalog: ${fetch.summary()}")
             fetch

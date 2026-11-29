@@ -49,6 +49,13 @@ data class DownloadReply(
     val failure: FetchFailure?,
 )
 
+data class DocumentValidator(
+    val url: String,
+    val etag: String,
+) {
+    fun headerFor(target: String): String? = etag.takeIf { target == url && isEchoableEtag(it) }
+}
+
 /** The User-Agent every request carries (docs/api.md, "Requests"). */
 internal fun userAgentFor(versionName: String): String = "Trivia/$versionName (Android; +https://github.com/TinkerNorth/trivia-android)"
 
@@ -86,22 +93,21 @@ class TriviaHttpClient internal constructor(
     ) : this(allowCleartext, userAgentFor(BuildConfig.VERSION_NAME), ::isCleartextPermittedByPlatform)
 
     /**
-     * The document at [url], read into memory when it is at most [maxBytes] long. With an [etag], the one
+     * The document at [url], read into memory when it is at most [maxBytes] long. With a [validator], the one
      * saved with the caller's copy, the request carries If-None-Match, so an unchanged document comes
      * back as a 304 without a body.
      */
     fun fetchDocument(
         url: String,
         maxBytes: Int,
-        etag: String? = null,
+        validator: DocumentValidator? = null,
     ): DocumentReply {
         val trail = Trail(url)
-        val sentEtag = etag?.takeIf(::isEchoableEtag)
         val reply =
             guarded(trail, onFailure = { failure -> DocumentReply(trail.status, null, null, trail.url, failure) }) {
-                when (val landing = follow(url, sentEtag, trail)) {
+                when (val landing = follow(url, validator, trail)) {
                     is Landing.Stopped -> DocumentReply(trail.status, null, null, trail.url, landing.failure)
-                    is Landing.Arrived -> readDocument(landing, maxBytes, conditional = sentEtag != null, trail)
+                    is Landing.Arrived -> readDocument(landing, maxBytes, trail)
                 }
             }
         finish(reply.failure, trail)
@@ -137,12 +143,12 @@ class TriviaHttpClient internal constructor(
     // up to 5 of them, then the next answer must not be another.
     private fun follow(
         url: String,
-        etag: String?,
+        validator: DocumentValidator?,
         trail: Trail,
     ): Landing {
         var target = url
         repeat(MAX_REDIRECTS) {
-            when (val hop = request(target, etag, trail)) {
+            when (val hop = request(target, validator?.headerFor(target), trail)) {
                 is Landing -> return hop
                 is Hop.Redirected -> {
                     val next = redirectTarget(trail.url, hop.location)
@@ -151,7 +157,7 @@ class TriviaHttpClient internal constructor(
                 }
             }
         }
-        return when (val hop = request(target, etag, trail)) {
+        return when (val hop = request(target, validator?.headerFor(target), trail)) {
             is Landing -> hop
             is Hop.Redirected -> Landing.Stopped(FetchFailure.TooManyRedirects)
         }
@@ -180,7 +186,7 @@ class TriviaHttpClient internal constructor(
         // The platform answers -1 when the reply was not HTTP at all, which is a broken exchange.
         if (status < 0) return Landing.Stopped(FetchFailure.Io)
         trail.status = status
-        if (status !in REDIRECT_STATUSES) return Landing.Arrived(connection, status)
+        if (status !in REDIRECT_STATUSES) return Landing.Arrived(connection, status, conditional = etag != null)
         val location = connection.getHeaderField(HEADER_LOCATION)
         trail.release()
         return if (location == null) Landing.Stopped(FetchFailure.Http(status)) else Hop.Redirected(location)
@@ -200,7 +206,6 @@ class TriviaHttpClient internal constructor(
     private fun readDocument(
         arrival: Landing.Arrived,
         maxBytes: Int,
-        conditional: Boolean,
         trail: Trail,
     ): DocumentReply {
         val status = arrival.status
@@ -211,7 +216,7 @@ class TriviaHttpClient internal constructor(
             return DocumentReply(status, bytes, etag.takeIf { bytes != null }, trail.url, failure)
         }
         trail.release()
-        val isUnchanged = status == HttpURLConnection.HTTP_NOT_MODIFIED && conditional
+        val isUnchanged = status == HttpURLConnection.HTTP_NOT_MODIFIED && arrival.conditional
         return if (isUnchanged) {
             DocumentReply(status, null, etag, trail.url, null)
         } else {
@@ -359,6 +364,7 @@ class TriviaHttpClient internal constructor(
         class Arrived(
             val connection: HttpURLConnection,
             val status: Int,
+            val conditional: Boolean,
         ) : Landing
 
         class Stopped(

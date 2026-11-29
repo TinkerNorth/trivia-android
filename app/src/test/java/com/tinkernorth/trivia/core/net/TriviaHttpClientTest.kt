@@ -36,7 +36,7 @@ class TriviaHttpClientTest {
         path: String = CATALOG_PATH,
         maxBytes: Int = MAX_DOCUMENT_BYTES,
         etag: String? = null,
-    ): DocumentReply = client.fetchDocument(server.urlOf(path), maxBytes, etag)
+    ): DocumentReply = client.fetchDocument(server.urlOf(path), maxBytes, etag?.let { DocumentValidator(server.urlOf(path), it) })
 
     // ── 200 ─────────────────────────────────────────────────────────────────
 

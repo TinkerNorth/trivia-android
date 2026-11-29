@@ -32,19 +32,19 @@ class DocumentGateway internal constructor(
         @IoDispatcher io: CoroutineDispatcher,
     ) : this(client, io, ::delay)
 
-    /** The document at [url]. With an [etag], a 304 reply means the copy saved with it is still current. */
+    /** The document at [url]. With a [validator], a 304 reply means the copy saved with it is still current. */
     suspend fun fetch(
         url: String,
-        etag: String? = null,
+        validator: DocumentValidator? = null,
     ): DocumentReply {
-        val first = fetchOnce(url, etag)
+        val first = fetchOnce(url, validator)
         if (first.failure?.isTransient != true) return first
         pause(DOCUMENT_RETRY_DELAY_MS)
-        return fetchOnce(url, etag)
+        return fetchOnce(url, validator)
     }
 
     private suspend fun fetchOnce(
         url: String,
-        etag: String?,
-    ): DocumentReply = withContext(io) { client.fetchDocument(url, MAX_DOCUMENT_BYTES, etag) }
+        validator: DocumentValidator?,
+    ): DocumentReply = withContext(io) { client.fetchDocument(url, MAX_DOCUMENT_BYTES, validator) }
 }

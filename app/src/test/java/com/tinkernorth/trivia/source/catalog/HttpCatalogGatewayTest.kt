@@ -119,20 +119,20 @@ class HttpCatalogGatewayTest {
             assertEquals(server.urlOf("/moved/packs/night.json"), pack.url)
         }
 
-    // A 304 means the saved copy is what a 200 from that URL would have held (RFC 9111), so the URL
-    // the confirmation came from is the copy's base from then on.
     @Test
-    fun `a 304 from a new address makes that address the saved copy's base`() =
+    fun `a changed redirect destination cannot revalidate a previous representation`() =
         runTest {
+            server.enqueue(redirectResponse("/old/catalog.json"))
             server.enqueue(okResponse(catalogJson("night"), etag = ETAG))
             server.enqueue(redirectResponse("/moved/catalog.json"))
             server.enqueue(statusResponse(304))
             gateway.fetchCatalog(catalogUrl)
 
-            val pack = (gateway.fetchCatalog(catalogUrl) as CatalogFetch.Fresh).catalog.packs.single()
+            val pack = (gateway.fetchCatalog(catalogUrl) as CatalogFetch.Stale).catalog.packs.single()
 
-            assertEquals(server.urlOf("/moved/packs/night.json"), pack.url)
-            assertEquals(server.urlOf("/moved/catalog.json"), cache.read(catalogUrl)?.finalUrl)
+            repeat(4) { assertNull(server.takeRequest().headers["If-None-Match"]) }
+            assertEquals(server.urlOf("/old/packs/night.json"), pack.url)
+            assertEquals(server.urlOf("/old/catalog.json"), cache.read(catalogUrl)?.finalUrl)
         }
 
     @Test
