@@ -178,6 +178,8 @@ class PlayerActivity : BaseImmersiveActivity() {
         binding.slideCanvas.isFocusable = false
         binding.overlayPause.root.setOnClickListener { viewModel.resume() }
         binding.overlayPause.root.isFocusable = false
+        binding.overlayPause.pauseContent.setOnClickListener { viewModel.resume() }
+        binding.overlayPause.pauseContent.isFocusable = false
     }
 
     private fun confirmStartOver() {
