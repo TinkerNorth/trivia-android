@@ -29,5 +29,9 @@ fun emojiRowOf(
 ): EmojiRow {
     val pictures = question.images.map(fileFor)
     val arrived = pictures.filterNotNull()
-    return if (pictures.isNotEmpty() && arrived.size == pictures.size) EmojiRow.Pictures(arrived) else EmojiRow.Text(question.emoji)
+    return if (pictures.isNotEmpty() && arrived.size == pictures.size) {
+        EmojiRow.Pictures(arrived, question.emoji)
+    } else {
+        EmojiRow.Text(question.emoji)
+    }
 }

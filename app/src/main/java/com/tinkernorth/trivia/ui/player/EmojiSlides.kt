@@ -80,7 +80,7 @@ private class EmojiPictures {
         val files = (row as? EmojiRow.Pictures)?.files.orEmpty()
         when (row) {
             is EmojiRow.Text -> view.showText(row.text)
-            is EmojiRow.Pictures -> view.showPictures(files.size)
+            is EmojiRow.Pictures -> view.showPictures(files.size, row.emoji)
         }
         val slot = PictureSlot.Emoji(kind, files.size)
         places.forEachIndexed { index, place ->

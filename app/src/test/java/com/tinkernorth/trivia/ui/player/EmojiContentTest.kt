@@ -21,7 +21,8 @@ class EmojiContentTest {
 
     @Test
     fun `the pack's pictures show, in order, when every one of them arrived`() {
-        assertEquals(EmojiRow.Pictures(listOf(File(FOLDER, "car-file.png"), File(FOLDER, "bolt-file.png"))), emojiRowOf(cars, arrived::get))
+        val files = listOf(File(FOLDER, "car-file.png"), File(FOLDER, "bolt-file.png"))
+        assertEquals(EmojiRow.Pictures(files, cars.emoji), emojiRowOf(cars, arrived::get))
     }
 
     @Test
@@ -36,9 +37,9 @@ class EmojiContentTest {
 
     @Test
     fun `the answer shows the row again, the film's title and the fun fact`() {
-        assertEquals(EmojiRow.Pictures(arrived.values.toList()), emojiQuestionOf(cars, arrived::get).row)
+        assertEquals(EmojiRow.Pictures(arrived.values.toList(), cars.emoji), emojiQuestionOf(cars, arrived::get).row)
         assertEquals(
-            SlideContent.EmojiAnswer(EmojiRow.Pictures(arrived.values.toList()), "Cars", cars.common.funFact),
+            SlideContent.EmojiAnswer(EmojiRow.Pictures(arrived.values.toList(), cars.emoji), "Cars", cars.common.funFact),
             emojiAnswerOf(cars, arrived::get),
         )
     }

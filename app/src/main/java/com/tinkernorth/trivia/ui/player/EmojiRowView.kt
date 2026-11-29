@@ -44,6 +44,7 @@ class EmojiRowView
 
         /** Shows [emoji] as text. */
         fun showText(emoji: String) {
+            contentDescription = null
             pictures = emptyArray()
             text?.isVisible = true
             text?.text = emoji
@@ -51,7 +52,11 @@ class EmojiRowView
         }
 
         /** Makes room for [count] pictures, each drawn when it arrives through [showPicture]. */
-        fun showPictures(count: Int) {
+        fun showPictures(
+            count: Int,
+            emoji: String,
+        ) {
+            contentDescription = emoji
             if (pictures.size != count) pictures = arrayOfNulls(count)
             text?.isVisible = false
             invalidate()

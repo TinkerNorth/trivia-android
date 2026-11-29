@@ -160,6 +160,7 @@ sealed interface EmojiRow {
     // The pack's pictures, in order: every one of them arrived.
     data class Pictures(
         val files: List<File>,
+        val emoji: String,
     ) : EmojiRow
 
     // The emoji as text, drawn with the device's fonts.
