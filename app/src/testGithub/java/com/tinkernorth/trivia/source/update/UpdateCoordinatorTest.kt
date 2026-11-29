@@ -18,6 +18,7 @@ import com.tinkernorth.trivia.core.update.UpdateManifest
 import com.tinkernorth.trivia.core.update.UpdatePhase
 import com.tinkernorth.trivia.core.update.jitteredDelayMs
 import com.tinkernorth.trivia.source.store.mapBackedPrefs
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.test.TestScope
@@ -38,10 +39,17 @@ class UpdateCoordinatorTest {
     private class FakeGateway : UpdateManifestGateway {
         val replies = ArrayDeque<ManifestFetch>()
         var fetches = 0
+        var gate: CompletableDeferred<Unit>? = null
+        var finished = 0
 
         override suspend fun fetchLatest(): ManifestFetch {
             fetches++
-            return replies.removeFirstOrNull() ?: ManifestFetch.Failed(UpdateError.Http)
+            try {
+                gate?.await()
+                return replies.removeFirstOrNull() ?: ManifestFetch.Failed(UpdateError.Http)
+            } finally {
+                finished++
+            }
         }
     }
 
@@ -263,6 +271,30 @@ class UpdateCoordinatorTest {
             advanceTimeBy(STARTUP_DELAY_MS + 1)
             runCurrent()
             assertEquals(1, rig.gateway.fetches)
+        }
+
+    @Test
+    fun `an active request is cancelled when the host leaves or disables checks`() =
+        runTest {
+            for (disable in listOf(false, true)) {
+                val rig = rig()
+                rig.gateway.gate = CompletableDeferred()
+                rig.coordinator.onStart(owner)
+                rig.coordinator.checkNow()
+                runCurrent()
+                assertEquals(1, rig.gateway.fetches)
+                if (disable) rig.coordinator.setChecksEnabled(false) else rig.coordinator.onStop(owner)
+                runCurrent()
+                assertEquals(1, rig.gateway.finished)
+                assertEquals(if (disable) UpdatePhase.Disabled else UpdatePhase.Idle, rig.coordinator.machineStatus.value.phase)
+                assertEquals(0L, rig.store.lastCheckMs())
+                rig.gateway.gate = null
+                if (disable) rig.coordinator.setChecksEnabled(true) else rig.coordinator.onStart(owner)
+                advanceTimeBy(STARTUP_DELAY_MS + 1)
+                runCurrent()
+                assertEquals(2, rig.gateway.fetches)
+                rig.coordinator.onStop(owner)
+            }
         }
 
     @Test

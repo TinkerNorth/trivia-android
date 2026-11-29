@@ -29,6 +29,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -106,12 +107,24 @@ class UpdateCoordinator internal constructor(
         prefsWatch?.cancel()
         onlineWatch?.cancel()
         synchronized(lock) {
-            checkTimer?.cancel()
-            checkTimer = null
+            cancelRequests()
+            dispatch(UpdateEvent.CheckCancelled)
         }
     }
 
-    override fun setChecksEnabled(enabled: Boolean) = store.setChecksEnabled(enabled)
+    override fun setChecksEnabled(enabled: Boolean) {
+        synchronized(lock) {
+            store.setChecksEnabled(enabled)
+            dispatch(UpdateEvent.PrefsChanged(enabled, store.state.value.skippedVersion))
+        }
+    }
+
+    private fun cancelRequests() {
+        checkTimer?.cancel()
+        checkTimer = null
+        fetch?.cancel()
+        fetch = null
+    }
 
     override fun checkNow() {
         val now = nowMs()
@@ -145,6 +158,8 @@ class UpdateCoordinator internal constructor(
 
     private fun dispatch(event: UpdateEvent) =
         synchronized(lock) {
+            if (event is UpdateEvent.CheckRequested && !onScreen) return@synchronized
+            if (event is UpdateEvent.PrefsChanged && !event.checksEnabled) cancelRequests()
             val reduction = reduce(machine.value, event)
             machine.value = reduction.next
             reduction.effects.forEach { apply(it, reduction.next) }
@@ -194,7 +209,7 @@ class UpdateCoordinator internal constructor(
                         is ManifestFetch.Ok -> UpdateEvent.ManifestArrived(result.manifest)
                         is ManifestFetch.Failed -> UpdateEvent.CheckFailed(result.error)
                     }
-                dispatch(event)
+                synchronized(lock) { if (isActive && onScreen && store.state.value.checksEnabled) dispatch(event) }
             }
     }
 }

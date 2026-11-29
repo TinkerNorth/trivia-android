@@ -13,6 +13,7 @@ import com.tinkernorth.trivia.core.update.UpdateManifest
 import com.tinkernorth.trivia.core.update.parseUpdateManifest
 import com.tinkernorth.trivia.di.IoDispatcher
 import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withContext
 import java.io.ByteArrayOutputStream
 import java.io.IOException
@@ -22,6 +23,7 @@ import java.net.URI
 import javax.inject.Inject
 import javax.inject.Singleton
 import javax.net.ssl.HttpsURLConnection
+import kotlin.coroutines.resume
 
 sealed interface ManifestFetch {
     data class Ok(
@@ -49,17 +51,22 @@ class GitHubManifestGateway
     constructor(
         @IoDispatcher private val io: CoroutineDispatcher,
     ) : UpdateManifestGateway {
-        override suspend fun fetchLatest(): ManifestFetch = withContext(io) { fetchBlocking() }
-
-        private fun fetchBlocking(): ManifestFetch {
-            val connection =
-                try {
-                    URI(LATEST_MANIFEST_URL).toURL().openConnection() as HttpsURLConnection
-                } catch (e: IOException) {
-                    Log.w(TAG, "update manifest: cannot open a connection", e)
-                    return ManifestFetch.Failed(UpdateError.Http)
+        override suspend fun fetchLatest(): ManifestFetch =
+            withContext(io) {
+                val connection =
+                    try {
+                        URI(LATEST_MANIFEST_URL).toURL().openConnection() as HttpsURLConnection
+                    } catch (_: IOException) {
+                        return@withContext ManifestFetch.Failed(UpdateError.Http)
+                    }
+                suspendCancellableCoroutine<ManifestFetch> { continuation ->
+                    continuation.invokeOnCancellation { connection.disconnect() }
+                    if (continuation.isActive) continuation.resume(fetchBlocking(connection))
                 }
-            return try {
+            }
+
+        private fun fetchBlocking(connection: HttpsURLConnection): ManifestFetch =
+            try {
                 connection.connectTimeout = TIMEOUT_MS
                 connection.readTimeout = TIMEOUT_MS
                 connection.useCaches = false
@@ -73,13 +80,12 @@ class GitHubManifestGateway
                 } else {
                     parsed(connection.inputStream.use { readCapped(it) })
                 }
-            } catch (e: IOException) {
-                Log.w(TAG, "update manifest: fetch failed", e)
+            } catch (_: IOException) {
+                Log.w(TAG, "update manifest: fetch failed")
                 ManifestFetch.Failed(UpdateError.Http)
             } finally {
                 connection.disconnect()
             }
-        }
 
         private fun parsed(body: ByteArray): ManifestFetch =
             when (val result = parseUpdateManifest(body)) {

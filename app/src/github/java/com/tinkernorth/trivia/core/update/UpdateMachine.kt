@@ -65,6 +65,8 @@ sealed interface UpdateEvent {
         val skippedVersion: String,
     ) : UpdateEvent
 
+    data object CheckCancelled : UpdateEvent
+
     data class CheckRequested(
         val trigger: UpdateTrigger,
     ) : UpdateEvent
@@ -155,6 +157,7 @@ internal fun reduce(
 ): UpdateReduction =
     when (event) {
         is UpdateEvent.PrefsChanged -> prefsChanged(s, event)
+        UpdateEvent.CheckCancelled -> if (s.phase == UpdatePhase.Checking) stay(s.copy(phase = UpdatePhase.Idle)) else stay(s)
         is UpdateEvent.CheckRequested -> checkRequested(s, event.trigger)
         is UpdateEvent.ManifestArrived -> manifestArrived(s, event.manifest)
         is UpdateEvent.CheckFailed -> if (s.phase == UpdatePhase.Checking) settleFailure(s, event.error) else stay(s)
