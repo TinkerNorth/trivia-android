@@ -734,7 +734,7 @@ number fields such as `glowAlpha`.
 | `options` | `["#D08770", "#5E81AC", "#8FBCBB", "#EBCB8B"]` | The A to D badges. Used only when it holds exactly 4 valid colours. |
 | `timerQuestion` | `#EBCB8B` | The countdown bar on question slides. |
 | `timerAnswer` | `#A3BE8C` | The countdown bar on answer slides. |
-| `timerTrack` | `#3B4252` | The groove behind the countdown bar. |
+| `timerTrack` | `#3B4252` | The groove behind the countdown bar. The player outlines the whole interval when this colour has less than 3:1 contrast against either gradient endpoint. |
 | `silhouette` | `#2E3440` | The mystery star's silhouette. |
 | `silhouetteBackdrop` | `#EBCB8B` | The disc behind the silhouette. |
 | `rounds` | see below | Each round's chip and glow. |

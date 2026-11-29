@@ -24,6 +24,13 @@ class SlideInkTest {
     }
 
     @Test
+    fun `the dark timer track has a visible boundary for its full interval`() {
+        val outline = requireNotNull(countdownOutline(colors))
+        assertTrue(contrastRatio(outline, colors.backgroundGradientEnd) >= 3.0)
+        assertEquals(null, countdownOutline(colors.copy(timerTrack = WHITE)))
+    }
+
+    @Test
     fun `luminance runs from black to white`() {
         assertEquals(0.0, relativeLuminance(BLACK), DELTA)
         assertEquals(1.0, relativeLuminance(WHITE), DELTA)

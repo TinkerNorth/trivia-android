@@ -9,6 +9,7 @@ import android.graphics.Paint
 import android.graphics.RectF
 import android.util.AttributeSet
 import android.view.View
+import com.tinkernorth.trivia.R
 import com.tinkernorth.trivia.core.slideshow.SlideshowState
 import com.tinkernorth.trivia.ui.common.animationsDisabled
 
@@ -27,6 +28,12 @@ class CountdownBarView
     ) : View(context, attrs) {
         private val trackPaint = Paint(Paint.ANTI_ALIAS_FLAG)
         private val fillPaint = Paint(Paint.ANTI_ALIAS_FLAG)
+        private val borderPaint =
+            Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                style = Paint.Style.STROKE
+                strokeWidth = resources.getDimension(R.dimen.slide_card_stroke)
+            }
+        private var border: Int? = null
         private val bar = RectF()
         private var countdown: SlideshowState? = null
         private var clock: () -> Long = { 0L }
@@ -36,8 +43,11 @@ class CountdownBarView
         fun setColors(
             track: Int,
             fill: Int,
+            outline: Int?,
         ) {
-            if (trackPaint.color == track && fillPaint.color == fill) return
+            if (trackPaint.color == track && fillPaint.color == fill && border == outline) return
+            border = outline
+            if (outline != null) borderPaint.color = outline
             trackPaint.color = track
             fillPaint.color = fill
             invalidate()
@@ -66,6 +76,11 @@ class CountdownBarView
             if (left > 0f) {
                 if (layoutDirection == LAYOUT_DIRECTION_RTL) bar.left = width - left else bar.right = left
                 canvas.drawRoundRect(bar, radius, radius, fillPaint)
+            }
+            if (border != null) {
+                val inset = borderPaint.strokeWidth / 2f
+                bar.set(inset, inset, width - inset, height - inset)
+                canvas.drawRoundRect(bar, radius - inset, radius - inset, borderPaint)
             }
             when (val delay = countdownRedrawDelayMs(state, now, wholeSeconds)) {
                 null -> Unit

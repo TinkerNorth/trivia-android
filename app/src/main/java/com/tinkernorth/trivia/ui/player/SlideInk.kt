@@ -57,6 +57,13 @@ fun visibleOn(
     fallback: Int,
 ): Int = if (standsOutOn(color, background)) color else fallback
 
+/** A track that blends into the slide receives a narrow boundary around its whole interval. */
+fun countdownOutline(colors: SlideColors): Int? {
+    val track = colors.timerTrack
+    val visible = min(contrastRatio(track, colors.background), contrastRatio(track, colors.backgroundGradientEnd)) >= 3.0
+    return if (visible) null else readableInk(track, colors.muted)
+}
+
 /** WCAG 2 contrast between two opaque colours: from 1 (the same) to 21 (black on white). */
 fun contrastRatio(
     first: Int,

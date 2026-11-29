@@ -122,7 +122,8 @@ class SlideRenderer(
         answerChip.paint(answerInk, style)
         TextViewCompat.setCompoundDrawableTintList(chrome.answerChip, ColorStateList.valueOf(answerInk))
         val timer = if (slide.kind == SlideKind.Question) colors.timerQuestion else colors.timerAnswer
-        chrome.countdownBar.setColors(colors.timerTrack, timer)
+        val outline = countdownOutline(colors)
+        chrome.countdownBar.setColors(colors.timerTrack, timer, outline)
         chrome.countdownBar.setCountdown(countdown, clock)
     }
 
