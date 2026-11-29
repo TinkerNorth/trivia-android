@@ -4,7 +4,7 @@
          Sponsors, Ko-fi i Buy Me a Coffee. Tekstovi koje dijele obje verzije su u src/main. -->
     <!-- Red podsjetnika ispod njegovog naslova („Trivia je besplatna i otvorenog koda.“). -->
     <string name="donate_bar_ask">Ostavite bakšiš da tako i ostane\u00A0→</string>
-    <string name="donate_lead">Trivia je besplatna, otvorenog koda, bez reklama i bez analitike. Bez funkcija iza paywalla, bez upsellova i bez planova za bilo šta od toga. Bakšiši i sponzorstva su ono što je drži takvom.</string>
+    <string name="donate_lead">Trivia je besplatna, otvorenog koda i bez reklama. Bez funkcija iza paywalla, bez upsellova i bez planova za bilo šta od toga. Bakšiši i sponzorstva su ono što je drži takvom.</string>
     <!-- Ispod Podržite aplikaciju Trivia u odjeljku O APLIKACIJI u postavkama. -->
     <string name="settings_support_body">Ostavite bakšiš preko GitHub Sponsors, Ko-fi ili Buy Me a Coffee.</string>
 

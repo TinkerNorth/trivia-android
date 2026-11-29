@@ -4,7 +4,7 @@
          Sponsors, Ko-fi and Buy Me a Coffee. The copy both builds share is in src/main. -->
     <!-- The support reminder's line under its headline ("Trivia is free and open source."). -->
     <string name="donate_bar_ask">Leave a tip to keep it that way →</string>
-    <string name="donate_lead">Trivia is free, open source, ad-free, and analytics-free. No paywalled features, no upsells, and no plans for any of that. Tips and sponsorships are what keep it true.</string>
+    <string name="donate_lead">Trivia is free, open source, and ad-free. No paywalled features, no upsells, and no plans for any of that. Tips and sponsorships are what keep it true.</string>
     <!-- Under Support in Settings' ABOUT. -->
     <string name="settings_support_body">Leave a tip through GitHub Sponsors, Ko-fi or Buy Me a Coffee.</string>
 

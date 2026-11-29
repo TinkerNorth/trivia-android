@@ -4,7 +4,7 @@
          Sponsors, Ko-fi und Buy Me a Coffee laufen. Die Texte, die beide Builds teilen, stehen in src/main. -->
     <!-- Die Zeile der Erinnerung unter ihrer Überschrift („Trivia ist kostenlos und Open Source.“). -->
     <string name="donate_bar_ask">Gib ein Trinkgeld, damit es so bleibt\u00A0→</string>
-    <string name="donate_lead">Trivia ist kostenlos, Open Source, werbefrei und analysefrei. Keine Paywall-Features, keine Upsells und keine Pläne in diese Richtung. Trinkgelder und Sponsoring sorgen dafür, dass es so bleibt.</string>
+    <string name="donate_lead">Trivia ist kostenlos, Open Source und werbefrei. Keine Paywall-Features, keine Upsells und keine Pläne in diese Richtung. Trinkgelder und Sponsoring sorgen dafür, dass es so bleibt.</string>
     <!-- Unter Unterstützen im Abschnitt INFO der Einstellungen. -->
     <string name="settings_support_body">Gib ein Trinkgeld über GitHub Sponsors, Ko-fi oder Buy Me a Coffee.</string>
 

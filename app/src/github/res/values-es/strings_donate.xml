@@ -5,7 +5,7 @@
          en src/main. -->
     <!-- La línea del recordatorio bajo su titular («Trivia es gratis y de código abierto.»). -->
     <string name="donate_bar_ask">Deja una propina para que siga así\u00A0→</string>
-    <string name="donate_lead">Trivia es gratis, de código abierto, sin anuncios y sin analíticas. Sin funciones de pago, sin upselling y sin planes de nada de eso. Las propinas y los patrocinios son lo que la mantienen así.</string>
+    <string name="donate_lead">Trivia es gratis, de código abierto y sin anuncios. Sin funciones de pago, sin upselling y sin planes de nada de eso. Las propinas y los patrocinios son lo que la mantienen así.</string>
     <!-- Bajo Apoyar Trivia en la sección ACERCA DE de Ajustes. -->
     <string name="settings_support_body">Deja una propina a través de GitHub Sponsors, Ko-fi o Buy Me a Coffee.</string>
 

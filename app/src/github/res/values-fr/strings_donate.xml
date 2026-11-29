@@ -5,7 +5,7 @@
          src/main. -->
     <!-- La ligne du rappel sous son titre (« Trivia est gratuit et open source. »). -->
     <string name="donate_bar_ask">Laissez un pourboire pour que ça dure\u00A0→</string>
-    <string name="donate_lead">Trivia est gratuit, open source, sans publicité et sans analyse. Pas de fonctionnalités payantes, pas d\'upsell et aucun projet en ce sens. Les pourboires et le sponsoring sont ce qui le garde ainsi.</string>
+    <string name="donate_lead">Trivia est gratuit, open source et sans publicité. Pas de fonctionnalités payantes, pas d\'upsell et aucun projet en ce sens. Les pourboires et le sponsoring sont ce qui le garde ainsi.</string>
     <!-- Sous Soutenir Trivia, dans la section À PROPOS des Paramètres. -->
     <string name="settings_support_body">Laissez un pourboire via GitHub Sponsors, Ko-fi ou Buy Me a Coffee.</string>
 
