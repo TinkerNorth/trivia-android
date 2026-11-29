@@ -8,9 +8,12 @@ import com.tinkernorth.trivia.core.slideshow.SessionStatus
 import com.tinkernorth.trivia.core.slideshow.slideElapsedMs
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
@@ -187,6 +190,29 @@ class SessionCoordinatorRestoreTest {
             assertEquals(listOf("session-1" to true, "session-2" to true), seen)
             assertFalse(rig.folderOf("session-1").exists())
             assertTrue(rig.folderOf("session-2").isDirectory)
+        }
+
+    @Test
+    fun `cancellation after IO finishes discards the folder before the caller adopts it`() =
+        runTest {
+            val rig = rig()
+            val io = StandardTestDispatcher(testScheduler)
+            val caller = StandardTestDispatcher(testScheduler)
+            var adopted = false
+            val job =
+                backgroundScope.launch(caller) {
+                    handOverPreparedFolder(io, rig.files::delete) {
+                        val prepared = rig.preparations.prepareNight(PreparationRequest(NIGHT_ENTRY, NIGHT_CATALOG))
+                        // This dispatcher task runs before the return continuation queued by withContext.
+                        caller.dispatch(coroutineContext) { coroutineContext[Job]?.cancel() }
+                        prepared
+                    }
+                    adopted = true
+                }
+            runCurrent()
+            assertTrue(job.isCancelled)
+            assertFalse(adopted)
+            assertFalse(rig.folderOf("session-1").exists())
         }
 
     @Test

@@ -62,6 +62,7 @@ import com.tinkernorth.trivia.source.system.needsLocalNetworkPermission
 import com.tinkernorth.trivia.source.theme.readBundledTheme
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
@@ -150,7 +151,7 @@ class PreparationCoordinator internal constructor(
 
     /** Prepares [request]'s pack into a new session folder, or says why the pack cannot be played. */
     suspend fun prepare(request: PreparationRequest): PreparationResult =
-        withContext(io) {
+        handOverPreparedFolder(io, files::delete) {
             progressState.value = PreparationProgress(PreparationStage.FetchingPack)
             var prepared = false
             try {
@@ -477,3 +478,27 @@ private const val PARALLEL_DOWNLOADS = 3
 
 // Two 1024-pixel RGBA squares, including PNG scan lines, headers and deflate overhead.
 private const val MAX_PORTRAIT_OUTPUT_BYTES = 10L * BYTES_PER_MB
+
+// withContext can discard an IO result if its caller is cancelled before resuming. Keep the
+// folder owned here until the caller actually receives the result.
+internal suspend fun handOverPreparedFolder(
+    io: CoroutineDispatcher,
+    discard: (String) -> Unit,
+    prepare: suspend () -> PreparationResult,
+): PreparationResult {
+    var pending: String? = null
+    try {
+        return withContext(io) {
+            prepare().also {
+                pending =
+                    (it as? PreparationResult.Prepared)
+                        ?.session
+                        ?.session
+                        ?.metadata
+                        ?.sessionId
+            }
+        }.also { pending = null }
+    } finally {
+        pending?.let { id -> withContext(NonCancellable + io) { discard(id) } }
+    }
+}
