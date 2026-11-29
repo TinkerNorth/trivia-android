@@ -63,7 +63,6 @@ class UpdateCoordinatorTest {
             version = version,
             minimumSupportedVersion = minimum,
             publishedAt = "2026-09-21T00:00:00Z",
-            releaseNotesUrl = notes,
             apkAsset = UpdateAsset(ASSET_URL_PREFIX + "$version/trivia.apk", "a".repeat(64), 1L),
         ),
     )

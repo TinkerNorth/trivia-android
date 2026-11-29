@@ -9,7 +9,6 @@ import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class UpdateManifestTest {
@@ -57,7 +56,6 @@ class UpdateManifestTest {
         assertEquals("2.1.0", m.version)
         assertEquals("0.1.0", m.minimumSupportedVersion)
         assertEquals("2026-09-21T00:00:00Z", m.publishedAt)
-        assertEquals(notesUrl, m.releaseNotesUrl)
         assertEquals(UpdateAsset(apkUrl, sha, 12_345_678L), m.apkAsset)
         assertEquals(notesUrl, m.downloadUrl)
     }
@@ -118,6 +116,8 @@ class UpdateManifestTest {
             ManifestError.BadAssetUrl,
             rejection(body(asset(url = "https://github.com/Someone/else/releases/download/2.1.0/trivia.apk"))),
         )
+        assertEquals(ManifestError.BadAssetUrl, rejection(body(asset(url = ASSET_URL_PREFIX + "2.0.0/trivia.apk"))))
+        assertEquals(ManifestError.BadAssetUrl, rejection(body(asset(url = ASSET_URL_PREFIX + "2.1.0/other.apk"))))
         assertEquals(ManifestError.BadSha, rejection(body(asset(sha256 = "A".repeat(64)))))
         assertEquals(ManifestError.BadSha, rejection(body(asset(sha256 = "a".repeat(63)))))
         assertEquals(ManifestError.BadSize, rejection(body(asset(size = JsonPrimitive(0)))))
@@ -126,14 +126,12 @@ class UpdateManifestTest {
     }
 
     @Test
-    fun `a bad notes link is dropped, never fatal, and the apk stands in`() {
+    fun `the release page always comes from the validated version`() {
         for (bad in listOf("http://github.com/x", "https://github.com.evil.example/x", "https://example.com/x", "not a url at all")) {
             val m = parsed(body { it["releaseNotesUrl"] = JsonPrimitive(bad) })
-            assertEquals(bad, "", m.releaseNotesUrl)
-            assertEquals(bad, apkUrl, m.downloadUrl)
+            assertEquals(bad, notesUrl, m.downloadUrl)
         }
         val absent = parsed(body { it.remove("releaseNotesUrl") })
-        assertTrue(absent.releaseNotesUrl.isEmpty())
-        assertEquals(apkUrl, absent.downloadUrl)
+        assertEquals(notesUrl, absent.downloadUrl)
     }
 }

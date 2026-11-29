@@ -8,7 +8,6 @@ import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.doubleOrNull
-import java.net.URI
 
 // latest.json (schema 1) parsing and validation: the ONLY reader of update
 // metadata, with every rule enforced here once, so the reducer downstream may
@@ -54,12 +53,9 @@ data class UpdateManifest(
     val version: String,
     val minimumSupportedVersion: String,
     val publishedAt: String, // display only, NEVER ordering
-    val releaseNotesUrl: String, // "" when absent or dropped (non-https / non-github.com)
     val apkAsset: UpdateAsset, // the trivia.apk entry (required)
 ) {
-    // The page the notice opens: the release notes when the manifest carries a
-    // usable link, the APK itself otherwise. Both are on github.com.
-    val downloadUrl: String get() = releaseNotesUrl.ifEmpty { apkAsset.url }
+    val downloadUrl: String get() = "https://github.com/TinkerNorth/trivia-android/releases/tag/$version"
 }
 
 sealed interface ParsedManifest {
@@ -84,7 +80,7 @@ fun parseUpdateManifest(body: ByteArray): ParsedManifest {
             sha256 = stringOf(apk?.get("sha256")).orEmpty(),
             size = numberOf(apk?.get("size"))?.toLong() ?: 0L,
         )
-    val error = envelopeError(root, version, minimum) ?: assetError(apk, asset)
+    val error = envelopeError(root, version, minimum) ?: assetError(apk, asset, version)
     return if (error != null) {
         ParsedManifest.Rejected(error)
     } else {
@@ -93,7 +89,6 @@ fun parseUpdateManifest(body: ByteArray): ParsedManifest {
                 version = version,
                 minimumSupportedVersion = minimum,
                 publishedAt = stringOf(root["publishedAt"]).orEmpty(),
-                releaseNotesUrl = sanitizedNotesUrl(stringOf(root["releaseNotesUrl"])),
                 apkAsset = asset,
             ),
         )
@@ -130,23 +125,14 @@ private fun envelopeError(
 private fun assetError(
     apk: JsonObject?,
     asset: UpdateAsset,
+    version: String,
 ): ManifestError? =
     when {
         apk == null -> ManifestError.MissingApkAsset
-        // Prefix compare on the raw string: URL normalization could mask a
-        // lookalike ("github.com.evil.example") that plain startsWith rejects.
-        !asset.url.startsWith(ASSET_URL_PREFIX) -> ManifestError.BadAssetUrl
+        asset.url != "$ASSET_URL_PREFIX$version/$APK_ASSET_NAME" -> ManifestError.BadAssetUrl
         !isLowercaseHex64(asset.sha256) -> ManifestError.BadSha
         asset.size <= 0L || asset.size >= ASSET_MAX_BYTES -> ManifestError.BadSize
         else -> null
     }
 
 private fun isLowercaseHex64(s: String): Boolean = s.length == 64 && s.all { it in '0'..'9' || it in 'a'..'f' }
-
-// releaseNotesUrl is advisory: a bad value is DROPPED, not fatal, because the
-// notes link must never be able to take the whole update check down.
-private fun sanitizedNotesUrl(value: String?): String {
-    if (value == null) return ""
-    val uri = runCatching { URI(value) }.getOrNull() ?: return ""
-    return if (uri.scheme == "https" && uri.host == "github.com") value else ""
-}
