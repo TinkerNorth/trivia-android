@@ -916,6 +916,7 @@ class Response:
         self.status = None
         self.error = None
         self.transient = False
+        self.over_limit = False
         self.body = b""
         self.size = None
 
@@ -1000,7 +1001,8 @@ def _read(reply, response, max_bytes, document):
         # A length too large to parse is also larger than this download's cap.
         declared = max_bytes + 1 if len(digits) > len(str(max_bytes)) else int(digits or "0")
     if declared is not None and declared > max_bytes:
-        response.error = f"over the {max_bytes // MB} MB limit"
+        response.over_limit = True
+        response.error = f"over the {max_bytes:,}-byte limit"
         return response
     kept = bytearray()
     keep_bytes = max_bytes if document else PROBE_BYTES
@@ -1011,7 +1013,8 @@ def _read(reply, response, max_bytes, document):
             break
         size += len(chunk)
         if size > max_bytes:
-            response.error = f"over the {max_bytes // MB} MB limit"
+            response.over_limit = True
+            response.error = f"over the {max_bytes:,}-byte limit"
             return response
         if len(kept) < keep_bytes:
             kept.extend(chunk[:keep_bytes - len(kept)])
@@ -1086,14 +1089,21 @@ def sniff_audio(head):
     return "AAC in M4A" if head[4:8] == b"ftyp" else None
 
 
-def check_media(item, policy, cache):
+def check_media(item, policy, cache, remaining=None):
     """Download one complete file and judge it like the app's preparation would.
     Returns a dict with ok (bool), detail (str) and size (bytes or None). Cached per URL."""
     key = (item["url"], item["kind"])
-    if key in cache:
-        return cache[key]
     limit = {"image": IMAGE_MAX_BYTES, "font": FONT_MAX_BYTES, "audio": AUDIO_MAX_BYTES}[item["kind"]]
-    response = fetch(item["url"], policy, limit)
+    cap = limit if remaining is None else min(limit, remaining)
+    budget_error = {"ok": False, "detail": "does not fit in the remaining pack budget", "size": None, "alpha": False, "dimensions": None}
+    if cap <= 0:
+        return budget_error
+    if key in cache:
+        cached = cache[key]
+        return budget_error if cached["ok"] and cached["size"] > cap else cached
+    response = fetch(item["url"], policy, cap)
+    if cap < limit and response.over_limit:
+        return budget_error
     result = {"ok": False, "detail": response.error, "size": response.size, "alpha": False, "dimensions": None}
     if response.ok:
         result["detail"], result["ok"] = _judge(item["kind"], response.body)
@@ -1200,13 +1210,19 @@ def check_pack(entry, catalog, catalog_report, policy, args, cache):
             media += [m for m in catalog_report.media if m["at"].startswith(prefix)]
     failed_pictures, problems, music_failed, fonts_failed, sizes = set(), [], False, False, {}
     if not args.no_media:
-        results = {m["at"]: check_media(m, policy, cache) for m in media}
+        remaining = PACK_MAX_BYTES - len(response.body)
+        results = {}
         for m in media:
-            result = results[m["at"]]
+            allowance = None if m["url"] in sizes else remaining
+            result = check_media(m, policy, cache, allowance)
+            # The app keeps a recognised image even when an individual portrait role requires alpha.
+            retained = result["ok"]
             if result["ok"] and m["role"] in ("silhouette", "cutout") and not result["alpha"]:
-                result = results[m["at"]] = dict(result, ok=False, detail=result["detail"] + " without transparency")
-            if result["size"] is not None:
+                result = dict(result, ok=False, detail=result["detail"] + " without transparency")
+            results[m["at"]] = result
+            if retained and m["url"] not in sizes:
                 sizes[m["url"]] = result["size"]
+                remaining -= result["size"]
             if not result["ok"]:
                 problems.append(f"  {m['kind']:10s} {m['at']} {m['url']}: {result['detail']}")
                 failed_pictures |= {m["url"]} if m["kind"] == "image" else set()
@@ -1225,9 +1241,6 @@ def check_pack(entry, catalog, catalog_report, policy, args, cache):
     total = len(response.body) + sum(sizes.values())
     if not args.no_media:
         print(f"  download   {plural(len(sizes), 'file', 'files')}, {total / MB:.1f} MB with the pack")
-    if total > PACK_MAX_BYTES:
-        print(f"  FAILED     the pack needs {total / MB:.0f} MB, over the 250 MB a pack may download")
-        return True, notes
     return False, notes
 
 
