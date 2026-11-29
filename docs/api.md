@@ -242,7 +242,11 @@ Before it downloads anything, the app also makes sure the device has room
 for the pack plus 50 MB. A file's size is known only once it arrives, so
 the app counts every file the pack uses at its limit (8 MB for an image,
 2 MB for a font, 25 MB for the music), up to the 250 MB a pack may
-download.
+download. Questions with identical portrait sources and focus share their
+generated files. After downloading, the app checks the remaining room
+before making each new pair of portrait PNGs and before saving the asset
+index. If a write could consume the reserve, preparation stops and
+removes its temporary session.
 
 Images are PNG, JPEG or WebP; anything else counts as missing. Fonts are
 TrueType or OpenType. Audio is Ogg Vorbis, Ogg Opus, MP3 or AAC in M4A.

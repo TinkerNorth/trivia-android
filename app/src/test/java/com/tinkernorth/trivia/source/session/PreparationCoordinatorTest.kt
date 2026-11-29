@@ -62,7 +62,8 @@ class PreparationCoordinatorTest {
     private val sample = SampleDispatcher()
     private val root: File get() = File(folder.root, "sessions")
     private var usable = 10_000L * BYTES_PER_MB
-    private val files = SessionFilesGateway({ root }) { usable }
+    private var spaceCheck: () -> Long = { usable }
+    private val files = SessionFilesGateway({ root }) { spaceCheck() }
     private var segmentation = FakeSegmentation()
     private val glyphs = FakeGlyphs(missing = setOf("🐻🍯🎈"))
     private var localNetworkAllowed = true
@@ -448,6 +449,40 @@ class PreparationCoordinatorTest {
             assertEquals(PreparationResult.Failed(PreparationFailure.NotEnoughSpace(needed)), result)
             assertFalse(root.exists())
             assertEquals(listOf("/v1/packs/sample-movie-night.json"), sample.requested.toList())
+        }
+
+    @Test
+    fun `repeated portraits share one mask and a falling reserve prevents writing the next file`() =
+        runTest {
+            val pack =
+                """{"schemaVersion":1,"questions":[""" +
+                    listOf("first", "second").joinToString(",") {
+                        """{"id":"$it","type":"mystery_star","name":"Star","clues":["Clue"],"portrait":{"cutout":"${url(CUTOUT)}"}}"""
+                    } + "]}"
+            sample.extra["/v1/packs/odd.json"] = okJson(pack)
+            val request = PreparationRequest(oddEntry(), catalog)
+            val kept = prepared(request)
+            assertEquals(
+                kept.assets.portraits
+                    .getValue("first")
+                    .mask,
+                kept.assets.portraits
+                    .getValue("second")
+                    .mask,
+            )
+            assertEquals(
+                1,
+                kept.folder
+                    .listFiles()
+                    .orEmpty()
+                    .count { it.name.endsWith(".mask.png") },
+            )
+
+            var checks = 0
+            spaceCheck = { if (++checks == 1) Long.MAX_VALUE else 50L * BYTES_PER_MB }
+            val failed = coordinator.prepare(request) as PreparationResult.Failed
+            assertTrue(failed.failure is PreparationFailure.NotEnoughSpace)
+            assertFalse(files.folderOf("session-2").exists())
         }
 
     // ── Cancelling, and other sessions ──────────────────────────────────────

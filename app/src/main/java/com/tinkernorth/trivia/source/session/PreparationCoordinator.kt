@@ -20,8 +20,10 @@ import com.tinkernorth.trivia.core.model.PackEntry
 import com.tinkernorth.trivia.core.model.ParseReport
 import com.tinkernorth.trivia.core.model.Parsed
 import com.tinkernorth.trivia.core.model.PortraitMode
+import com.tinkernorth.trivia.core.model.PortraitSources
 import com.tinkernorth.trivia.core.model.Question
 import com.tinkernorth.trivia.core.model.SlideTheme
+import com.tinkernorth.trivia.core.net.BYTES_PER_MB
 import com.tinkernorth.trivia.core.net.DocumentGateway
 import com.tinkernorth.trivia.core.net.FREE_SPACE_MARGIN_BYTES
 import com.tinkernorth.trivia.core.net.MAX_PACK_DOWNLOAD_BYTES
@@ -204,6 +206,8 @@ class PreparationCoordinator internal constructor(
             val session = fill(sessionId, request, fetched, Choices(packTheme, music, media))
             handedOver = true
             return PreparationResult.Prepared(session)
+        } catch (e: SpaceNeeded) {
+            return PreparationResult.Failed(PreparationFailure.NotEnoughSpace(e.bytes + FREE_SPACE_MARGIN_BYTES))
         } catch (e: IOException) {
             Log.w(TAG, "session files could not be written", e)
             return PreparationResult.Failed(PreparationFailure.StorageFailed)
@@ -239,7 +243,9 @@ class PreparationCoordinator internal constructor(
                 emojiWithoutGlyphs = glyphless,
                 report = report,
             )
-        files.write(sessionId, ASSETS_FILE, encodeSessionAssets(assets, json))
+        val encoded = encodeSessionAssets(assets, json)
+        requireSpace(encoded.size.toLong())
+        files.write(sessionId, ASSETS_FILE, encoded)
         progressState.value = PreparationProgress(PreparationStage.Done, summary = report)
         val session =
             LoadedSession(
@@ -365,9 +371,15 @@ class PreparationCoordinator internal constructor(
         val folder = PortraitFolder(kept) { name -> files.fileOf(sessionId, name) }
         val counted = toMake.map { (star, _) -> star.id }.toSet()
         var done = 0
+        val bySource = mutableMapOf<PortraitSources, StoredPortrait>()
         val made =
             stars.associate { (star, arrived) ->
-                val portrait = portraits.portraitOf(star, arrived, folder)
+                val key = star.portrait.copy(credit = null)
+                val portrait =
+                    bySource.getOrPut(key) {
+                        if (star.id in counted) requireSpace(MAX_PORTRAIT_OUTPUT_BYTES)
+                        portraits.portraitOf(star, arrived, folder)
+                    }
                 if (star.id in counted) {
                     done += 1
                     progressState.update { it.copy(done = done) }
@@ -379,6 +391,14 @@ class PreparationCoordinator internal constructor(
         val notCutOut = stars.count { (star, arrived) -> arrived.original != null && made[star.id]?.mode == PortraitMode.Placeholder }
         return MadePortraits(made, notCutOut)
     }
+
+    private fun requireSpace(bytes: Long) {
+        if (!files.hasRoomFor(bytes)) throw SpaceNeeded(bytes)
+    }
+
+    private class SpaceNeeded(
+        val bytes: Long,
+    ) : IOException()
 
     // Each mystery star's portrait by question id, and how many of them the device could not cut out.
     private class MadePortraits(
@@ -454,3 +474,6 @@ private const val TAG = "PreparationCoordinator"
 
 // Downloads at a time: enough to hide each request's latency, few enough for a TV's network and disk.
 private const val PARALLEL_DOWNLOADS = 3
+
+// Two 1024-pixel RGBA squares, including PNG scan lines, headers and deflate overhead.
+private const val MAX_PORTRAIT_OUTPUT_BYTES = 10L * BYTES_PER_MB
