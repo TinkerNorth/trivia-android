@@ -283,7 +283,7 @@ class SessionCoordinator internal constructor(
         shownSlide = null
         load(prepared.session)
         machine = SlideshowState(endBehaviour = applied.endBehaviour)
-        dispatchLocked(SlideshowEvent.Prepared(prepared.slides, prepared.session.metadata))
+        dispatchLocked(SlideshowEvent.Prepared(slidesOf(prepared.session), prepared.session.metadata))
         publishLocked()
         Log.i(TAG, "session ready: ${prepared.session.pack.questions.size} questions")
         return Replaced(previous)

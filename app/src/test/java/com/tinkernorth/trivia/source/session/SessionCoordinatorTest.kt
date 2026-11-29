@@ -9,6 +9,7 @@ import com.tinkernorth.trivia.core.slideshow.SessionStatus
 import com.tinkernorth.trivia.core.slideshow.SlideThemeChoice
 import com.tinkernorth.trivia.core.slideshow.musicVolume
 import com.tinkernorth.trivia.core.slideshow.slideElapsedMs
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runCurrent
@@ -46,6 +47,32 @@ class SessionCoordinatorTest {
             assertEquals(NIGHT_SLIDE_MS, ui.slideshow.slides.map { it.durationMs })
             assertEquals(SessionStatus.Ready, rig.stored?.status)
             assertEquals(listOf(PreparationRequest(NIGHT_ENTRY, NIGHT_CATALOG)), rig.preparations.requests)
+        }
+
+    @Test
+    fun `ready and playback use the timing selected while preparation was suspended`() =
+        runTest {
+            val rig = rig()
+            val resume = CompletableDeferred<Unit>()
+            rig.preparations.behaviour = {
+                resume.await()
+                rig.preparations.prepareNight(it)
+            }
+            val coordinator = rig.coordinator()
+            coordinator.start(NIGHT_ENTRY, NIGHT_CATALOG)
+            runCurrent()
+            rig.preferences.value = rig.preferences.value.copy(secondsPerSlide = 15)
+            runCurrent()
+            resume.complete(Unit)
+            runCurrent()
+
+            val slides = coordinator.state.value.slideshow.slides
+            assertEquals(90_000L, slides.sumOf { it.durationMs })
+            assertEquals(15_000L, slides.first().durationMs)
+            assertEquals(15, rig.stored?.questionSeconds)
+            coordinator.startPrepared()
+            rig.advance(15_000)
+            assertEquals(1, coordinator.slide)
         }
 
     @Test
