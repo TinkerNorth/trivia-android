@@ -17,9 +17,9 @@ you have over it. "We" means TinkerNorth, which makes Trivia.
 
 - Trivia plays trivia packs that it downloads from a server: TinkerNorth's
   own, `trivia.tinkernorth.com`, unless you enter another in Settings. It
-  asks that server for the list of packs, the pack you pick and the
-  pictures, fonts and music the pack uses, and it tells the server nothing
-  about you: there are no accounts, no device identifiers and no cookies.
+  asks for the list of packs, the pack you pick and its media. The list,
+  each pack and redirects can point to other hosts. Each host receives
+  your IP address and the requested URL, including any supplied query.
 - Everything else stays on your device: your settings, the trivia in
   progress and the files downloaded for it. When a mystery star has to be
   cut out of a photo, the app does it on the device, and the result never
@@ -60,7 +60,7 @@ backup of the app's preferences where the table says so:
 | The last list of packs each server sent, for up to four servers, the ones heard from last | The app's no-backup files folder (`catalog_cache/`) | Showing the pack list when the server cannot be reached, and asking the server only whether its list changed. Never backed up. |
 | Pack covers | The app's cache folder (`covers/`) | Showing the pack list. Android may clear it at any time. Never backed up. |
 
-### 2.2 Sent to the trivia server
+### 2.2 Sent to trivia and media hosts
 
 The trivia server is the address in Settings:
 `https://trivia.tinkernorth.com`, which TinkerNorth runs, unless you enter
@@ -72,14 +72,15 @@ Settings; the covers of the packs on the list; and, once you pick a pack,
 the pack itself with every picture, font and music track it uses, all
 downloaded while the pack is prepared. Nothing is fetched while it plays.
 
-**What the requests carry.** Your IP address, as the server sees it,
-which is unavoidable for any connection. A `User-Agent` header of the form
+**What the requests carry.** Each host sees your IP address and the
+requested path and query. A catalog, pack or redirect can supply a URL
+on another host. The app preserves any query in that URL. It sends a
+`User-Agent` header of the form
 `Trivia/<version> (Android; +https://github.com/TinkerNorth/trivia-android)`,
 and `Accept-Encoding: identity`. On a catalog request only, the `ETag` that
-the same server sent with the copy of its catalog the app holds, so the
-server can answer that nothing changed. Nothing else: no account (there
-are none), no device identifier, no cookies, no query parameters, no
-language, no settings and no usage data.
+the app received at that exact catalog URL, so the server can confirm
+that the saved copy is current. The app adds no query parameters, device
+identifiers, cookies, language, settings or usage data.
 
 **Nothing is uploaded.** The app never sends a trivia server anything but
 these requests. A pack may bring only an ordinary photo of a mystery star;
@@ -92,10 +93,10 @@ Amazon CloudFront) with access logging turned off, so we keep no record of
 these requests. Amazon processes your IP address to deliver the files,
 under the [AWS Privacy Notice](https://aws.amazon.com/privacy/).
 
-**Another server.** If you enter another server in Settings, every one of
-these requests goes to that server instead, and TinkerNorth sees none of
-them. That server's operator decides what it logs, and its own privacy
-policy applies.
+**Another server.** The address in Settings determines where the app first
+asks for the list. The operator of each host named in the list, a pack or
+a redirect decides what that host logs. Its privacy policy applies.
+TinkerNorth receives a request if its servers host or redirect the content.
 
 **Encrypted in transit.** Release builds connect to trivia servers over
 HTTPS only.

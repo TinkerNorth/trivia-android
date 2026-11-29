@@ -91,8 +91,10 @@ Every other category:
   the packs and their pictures, fonts and music with plain `GET` requests
   (`PRIVACY.md` section 2.2). They carry the IP address that any
   connection carries, a `User-Agent` naming the app and its version and,
-  for the list of packs, the `ETag` of the copy the device holds. Nothing
-  about the user. TinkerNorth serves `trivia.tinkernorth.com` with access
+  for the list of packs, the saved `ETag` at its original catalog URL.
+  Catalogs, packs and redirects may point to other hosts. Each host sees
+  the IP address and the requested URL, including any supplied query.
+  The app adds no identifier or query parameter. TinkerNorth serves `trivia.tinkernorth.com` with access
   logging turned off, so it keeps nothing from these requests, and a
   server the user enters is one they chose. If the default server ever
   starts logging requests, revisit this answer and `PRIVACY.md` together:

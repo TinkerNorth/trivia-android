@@ -180,12 +180,13 @@ Every request is a plain `GET` with these headers:
 |---|---|
 | `User-Agent` | `Trivia/<version> (Android; +https://github.com/TinkerNorth/trivia-android)` |
 | `Accept-Encoding` | `identity` |
-| `If-None-Match` | the catalog's last `ETag`, on catalog requests only |
+| `If-None-Match` | the catalog's last `ETag`, only at the URL that issued it |
 
 For example `Trivia/1.0.0 (Android; +https://github.com/TinkerNorth/trivia-android)`.
-There are no cookies, no query parameters, no `Accept-Language` and no
-identifiers of any kind. A pack's media are downloaded once, while the
-pack is prepared, so nothing is fetched while it plays.
+The app adds no cookies, query parameters, `Accept-Language` or device
+identifiers. A document or redirect can name another host. Each host
+receives the requested URL, including its server-supplied query, and the
+device's IP address. The app downloads a pack's media during preparation.
 
 ### Responses
 
