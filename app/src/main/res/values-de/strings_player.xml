@@ -32,7 +32,7 @@
     <string name="slide_hint">Tipp: %1$s</string>
     <!-- Eine Star-Rätsel-Frage: ihr Titel und die Zeile darunter, die sagt, wie viele Hinweise folgen
          (eine Frage hat einen, zwei oder drei). -->
-    <string name="slide_star_title">Wer ist dieser Filmstar?</string>
+    <string name="slide_star_title">Wer ist das?</string>
     <string name="slide_star_lead_one">Ein Hinweis. Ruft den Namen in die Runde.</string>
     <string name="slide_star_lead_two">Zwei Hinweise. Ruft den Namen in die Runde.</string>
     <string name="slide_star_lead_three">Drei Hinweise. Ruft den Namen in die Runde.</string>

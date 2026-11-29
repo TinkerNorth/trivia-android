@@ -32,7 +32,7 @@
     <string name="slide_hint">Dica: %1$s</string>
     <!-- Uma pergunta de estrela misteriosa: o título dela e a linha embaixo, que diz quantas pistas vêm
          (uma pergunta tem uma, duas ou três). -->
-    <string name="slide_star_title">Quem é essa estrela de cinema?</string>
+    <string name="slide_star_title">Quem é?</string>
     <string name="slide_star_lead_one">Uma pista. Gritem o nome.</string>
     <string name="slide_star_lead_two">Duas pistas. Gritem o nome.</string>
     <string name="slide_star_lead_three">Três pistas. Gritem o nome.</string>

@@ -15,7 +15,7 @@ import com.tinkernorth.trivia.ui.common.ContextStringLookup
 import com.tinkernorth.trivia.ui.common.resolve
 
 /**
- * A mystery star question: "Who's that movie star?" in the accent, the line that says how many clues
+ * A mystery star question: "Who is it?" in the accent, the line that says how many clues
  * follow, the numbered clue cards, and the medallion with the star's silhouette, ringed in the round's
  * colour (or the muted one where it would vanish into the background).
  */

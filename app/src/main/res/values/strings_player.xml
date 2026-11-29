@@ -31,7 +31,7 @@
     <string name="slide_hint">Hint: %1$s</string>
     <!-- A mystery star question: its title, and the line under it, which says how many clues
          follow (a question has one, two or three). -->
-    <string name="slide_star_title">Who\'s that movie star?</string>
+    <string name="slide_star_title">Who is it?</string>
     <string name="slide_star_lead_one">One clue. Shout out the name.</string>
     <string name="slide_star_lead_two">Two clues. Shout out the name.</string>
     <string name="slide_star_lead_three">Three clues. Shout out the name.</string>

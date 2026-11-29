@@ -331,7 +331,7 @@ draws on a mystery star's medallion, sized to the disc.
 | Style | Size (min) | Face | Use |
 |---|---|---|---|
 | `Slide.Chip` | 18sp | Roboto Mono SemiBold, 0.08 | round and ANSWER chips |
-| `Slide.Question` | 40sp (24) | Inter Bold, line 1.2 | the question, statement or line to finish (a full line on its answer down to 18sp); "Who's that movie star?" |
+| `Slide.Question` | 40sp (24) | Inter Bold, line 1.2 | the question, statement or line to finish (a full line on its answer down to 18sp); "Who is it?" |
 | `Slide.Choice` | 36sp (24) | Inter Bold, 0.02 | TRUE and FALSE on the question's cards |
 | `Slide.Option` | 28sp (16); answer slide 22sp (14) | Inter SemiBold, line 1.15 | a multiple choice answer card, a mystery star's clue |
 | `Slide.Letter` | 32sp | Roboto Mono Bold | the A to D letter in a card's badge (`Slide.Badge` on the answer slide's smaller cards), a clue's number |

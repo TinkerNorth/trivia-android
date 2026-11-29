@@ -31,7 +31,7 @@
     <string name="slide_hint">Pomoć: %1$s</string>
     <!-- Pitanje tajanstvena zvijezda: njegov naslov i red ispod njega, koji kaže koliko tragova slijedi
          (pitanje ih ima jedan, dva ili tri). -->
-    <string name="slide_star_title">Ko je ova filmska zvijezda?</string>
+    <string name="slide_star_title">Ko je to?</string>
     <string name="slide_star_lead_one">Jedan trag. Viknite ime.</string>
     <string name="slide_star_lead_two">Dva traga. Viknite ime.</string>
     <string name="slide_star_lead_three">Tri traga. Viknite ime.</string>

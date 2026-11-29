@@ -34,7 +34,7 @@
     <string name="slide_hint">Indice\u00A0: %1$s</string>
     <!-- Une question star mystère : son titre et la ligne en dessous, qui dit combien d'indices suivent
          (une question en a un, deux ou trois). -->
-    <string name="slide_star_title">Qui est cette star de cinéma\u00A0?</string>
+    <string name="slide_star_title">Qui est-ce\u00A0?</string>
     <string name="slide_star_lead_one">Un indice. Criez le nom.</string>
     <string name="slide_star_lead_two">Deux indices. Criez le nom.</string>
     <string name="slide_star_lead_three">Trois indices. Criez le nom.</string>

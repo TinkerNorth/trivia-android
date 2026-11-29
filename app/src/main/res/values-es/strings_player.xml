@@ -35,7 +35,7 @@
     <string name="slide_hint">Pista: %1$s</string>
     <!-- Una pregunta de estrella misteriosa: su título y la línea de debajo, que dice cuántas pistas
          siguen (una pregunta tiene una, dos o tres). -->
-    <string name="slide_star_title">¿Quién es esta estrella de cine?</string>
+    <string name="slide_star_title">¿Quién es?</string>
     <string name="slide_star_lead_one">Una pista. Griten el nombre.</string>
     <string name="slide_star_lead_two">Dos pistas. Griten el nombre.</string>
     <string name="slide_star_lead_three">Tres pistas. Griten el nombre.</string>
