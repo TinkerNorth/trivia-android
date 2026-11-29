@@ -1,17 +1,27 @@
-# Target audience: the default and what would change it
+# Assess the target audience before submission
 
 Play Console asks which age groups an app targets (*App content*, *Target
 audience and content*): 5 and under, 6 to 8, 9 to 12, 13 to 15, 16 to 17,
 and 18 and over. Choosing any group under 13 puts the app under Google
 Play's Families policy. The choice is TinkerNorth's as the publisher;
-this file records the default and what follows from each answer.
+record the launch decision before completing the form.
 
-## The default: 13 and over, not designed for children
+## Decide which age groups the launch targets
 
-Select 13 to 15, 16 to 17, and 18 and over. Trivia is not designed for
-children, so the Families policy does not apply.
+The proposed groups are 13 to 15, 16 to 17, and 18 and over. Before
+selecting them, the publisher must review the actual packs, listing text,
+graphics and screenshots together. The sample advertises ages six and
+up and eight and up. Consider the people playing as well as the person
+holding the remote.
 
-Why:
+For each intended country, document whether any targeted person under 21
+is considered a child there. Record the release version, countries,
+selected groups, reasons and any Families obligations. Complete the
+applicable Families review before submitting the declaration. Revisit
+the record when the content, marketing or launch countries change.
+[Google Play target audience guidance](https://support.google.com/googleplay/android-developer/answer/9867159?hl=en).
+
+Consider these aspects of Trivia:
 
 - **The user is the host.** The person who uses Trivia is the one who
   runs the movie night: they pick a pack, start the show, pause it and
@@ -30,23 +40,23 @@ The packs carry their own audience line, such as "Ages 6 and up". That
 is the pack author's advice to the host about the questions, shown on the
 pack list, and not the age of the app's user.
 
-## Keeping the default honest
+## Review the listing
 
 - **The store listing speaks to the host.** Google may reject a 13 and
   over declaration when the listing looks aimed at children, for example
   with youthful animation or young characters in its graphics. The text
   talks to whoever runs the movie night, the graphics are the TinkerNorth
   brand, and the screenshots show the app's own screens with the sample
-  packs' licence-clean content (`SCREENSHOT-STRATEGY.md`). Keep it that
-  way: no cartoon characters and no calls to children.
+  packs' licence-clean content (`SCREENSHOT-STRATEGY.md`). Review the actual
+  characters and wording for their appeal to children before publication.
 - **Young teenagers.** Play notes that the 13 to 15 and 16 to 17 groups
-  may be considered to include children in some locales. If Google
-  raises that for a locale, the points below apply there.
+  may include children in some countries. Apply the country review above
+  before selecting either group.
 - **Review.** Google reviews the declared audience to make sure it is
   accurate; the review can take up to seven days, longer in exceptional
   cases.
 
-## If the publisher picks a group under 13
+## If the audience includes children
 
 Selecting 5 and under, 6 to 8 or 9 to 12, whether the app is then for
 children only or for everyone including children, makes the Families
