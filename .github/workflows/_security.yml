@@ -219,6 +219,7 @@ jobs:
       - name: Run OSV-Scanner
         shell: bash
         env:
+          SHIPPED_LOCKFILE_SCRIPT: ${{ inputs.shipped_lockfile_script }}
           OSV_SCAN_PATHS: ${{ inputs.osv_scan_paths }}
           OSV_CONFIG: ${{ inputs.osv_config }}
         run: |
@@ -230,7 +231,11 @@ jobs:
             args+=("--config=${OSV_CONFIG}")
           fi
           shipped="${RUNNER_TEMP}/osv/gradle.lockfile"
-          if [ -f "$shipped" ]; then
+          if [ -n "${SHIPPED_LOCKFILE_SCRIPT}" ]; then
+            if [ ! -s "$shipped" ]; then
+              echo "::error::The specified lockfile generator produced no lockfile."
+              exit 1
+            fi
             args+=("--lockfile=${shipped}")
           fi
           while IFS= read -r p; do
@@ -256,7 +261,11 @@ jobs:
           #         scanner can be wired in incrementally per repo.
           #   129 - the OSV API failed, 130 - a bad config, 127 - anything else
           if [ "$rc" -eq 128 ] || \
-             { [ "$rc" -ne 0 ] && printf '%s' "$out" | grep -q 'No package sources found'; }; then
+             grep -q 'No package sources found' <<< "$out"; then
+            if [ -n "${SHIPPED_LOCKFILE_SCRIPT}" ]; then
+              echo "::error::OSV-Scanner found no packages in the supplied release lockfile."
+              exit 1
+            fi
             echo "::warning::OSV-Scanner found no package sources in the requested paths, treating as non-fatal."
             exit 0
           fi

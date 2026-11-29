@@ -20,7 +20,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-LISTS_GLOB = "app/src/*/assets/licenses/licenses.json"
+FLAVORS = ("github", "play")
 USAGE = "usage: shipped_libraries_lockfile.py <output-file>"
 # Comment lines carry no colon and no equals sign, so even a scanner that
 # reads them as entries finds no coordinate in them.
@@ -47,6 +47,8 @@ def shipped_libraries(paths):
     libraries = {}
     for path in paths:
         document = json.loads(path.read_text(encoding="utf-8"))
+        if document["flavor"] != path.parents[2].name or not document["libraries"]:
+            raise ValueError(f"{path}: expected a nonempty list for {path.parents[2].name}")
         classpath = release_classpath_of(document)
         for library in document["libraries"]:
             libraries.setdefault(coordinate_of(library, path), set()).add(classpath)
@@ -61,13 +63,10 @@ def main(argv):
     if len(argv) != 2:
         print(USAGE, file=sys.stderr)
         return 2
-    paths = sorted(ROOT.glob(LISTS_GLOB))
-    if not paths:
-        print(f"::error::No licences lists match {LISTS_GLOB}.", file=sys.stderr)
-        return 1
+    paths = [ROOT / "app/src" / flavor / "assets/licenses/licenses.json" for flavor in FLAVORS]
     try:
         libraries = shipped_libraries(paths)
-    except (KeyError, ValueError) as problem:
+    except (OSError, KeyError, ValueError) as problem:
         print(f"::error::Cannot read the licences lists: {problem}", file=sys.stderr)
         return 1
     entries = [lockfile_line(coordinate, libraries[coordinate]) for coordinate in sorted(libraries)]
