@@ -56,8 +56,6 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/spacing_xs"
-                android:ellipsize="end"
-                android:maxLines="2"
                 tools:text="One question of every kind about well-known family films, to try the app with." />
 
             <TextView
@@ -66,8 +64,6 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/spacing_md"
-                android:ellipsize="end"
-                android:maxLines="1"
                 tools:text="Ages 6 and up · 12 questions" />
 
             <TextView
