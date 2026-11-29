@@ -22,7 +22,7 @@ import org.junit.Test
 class MainMenuUiStateTest {
     private val english = EnglishStrings()
 
-    private fun lineOf(kept: KeptTrivia): String = resumeLineOf(kept).resolve(english)
+    private fun cardOf(kept: KeptTrivia): ResumeCard = checkNotNull(mainMenuUiStateOf(MainMenuState(kept), NOW_MS).resume)
 
     @Test
     fun `without a kept trivia there is no Resume card`() {
@@ -31,33 +31,36 @@ class MainMenuUiStateTest {
 
     @Test
     fun `the Resume card names the kept trivia's pack`() {
-        val card = mainMenuUiStateOf(MainMenuState(kept(progress = KeptProgress.Paused)), NOW_MS).resume
+        val card = cardOf(kept(progress = KeptProgress.Paused))
 
-        assertEquals("Movie night", card?.packTitle)
-        assertEquals("Movie night · $POSITION · Paused", card?.line?.resolve(english))
+        assertEquals("Movie night", card.packTitle)
+        assertEquals("Paused", card.status.resolve(english))
+        assertEquals(POSITION, card.position?.resolve(english))
     }
 
     @Test
-    fun `a paused trivia says where it stands, and that the answer shows when it does`() {
-        assertEquals("Movie night · $POSITION · Paused", lineOf(kept(progress = KeptProgress.Paused)))
-        assertEquals("Movie night · $POSITION · Answer · Paused", lineOf(kept(progress = KeptProgress.Paused, onAnswer = true)))
+    fun `a paused answer has a separate status and position with the slide kind`() {
+        val card = cardOf(kept(progress = KeptProgress.Paused, onAnswer = true))
+
+        assertEquals("Paused", card.status.resolve(english))
+        assertEquals("$POSITION · Answer", card.position?.resolve(english))
     }
 
     @Test
     fun `the position and ready to start are unbreakable phrases, so a wrapped line never splits them`() {
         assertEquals(POSITION, english.string(R.string.menu_resume_position, 12, 60))
-        assertTrue(lineOf(kept(progress = KeptProgress.Paused)).contains(POSITION))
         assertEquals("Ready${NBSP}to${NBSP}start", english.string(R.string.menu_resume_ready))
     }
 
     @Test
-    fun `a trivia not started yet is ready to start, wherever its snapshot points`() {
-        assertEquals("Movie night · Ready${NBSP}to${NBSP}start", lineOf(kept(progress = KeptProgress.NotStarted, onAnswer = true)))
-    }
+    fun `ready and finished cards show the state without an obsolete position`() {
+        val ready = cardOf(kept(progress = KeptProgress.NotStarted, onAnswer = true))
+        val finished = cardOf(kept(progress = KeptProgress.Finished, onAnswer = true))
 
-    @Test
-    fun `a trivia at its end has finished`() {
-        assertEquals("Movie night · Finished", lineOf(kept(progress = KeptProgress.Finished, onAnswer = true)))
+        assertEquals("Ready${NBSP}to${NBSP}start", ready.status.resolve(english))
+        assertEquals("Finished", finished.status.resolve(english))
+        assertNull(ready.position)
+        assertNull(finished.position)
     }
 
     @Test

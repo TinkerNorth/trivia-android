@@ -6,6 +6,7 @@ package com.tinkernorth.trivia.ui.menu
 import android.content.Context
 import android.view.KeyEvent
 import android.view.View
+import android.widget.TextView
 import androidx.test.core.app.ActivityScenario
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
@@ -64,6 +65,35 @@ class MainMenuFocusTest {
 
             val cards = listOf(R.id.cardResume, R.id.cardStartNew, R.id.cardStop, R.id.cardSettings, R.id.cardSupport)
             assertEquals(cards + List(DOWNS + 1 - cards.size) { R.id.cardSupport }, walk)
+        }
+    }
+
+    @Test
+    fun a_long_pack_title_leaves_the_answer_position_and_status_readable() {
+        putOffTheSupportReminder()
+        val title = "The longest title for movie night with friends and family".padEnd(60, '!')
+        app.sessionStore.get().write(KEPT.copy(packTitle = title))
+        ActivityScenario.launch(MainActivity::class.java).use { screen ->
+            screen.awaitScreen("the kept answer") {
+                val label = it.findViewById<TextView>(R.id.tvResumePosition)
+                label.isShown && label.layout != null && label.text.isNotEmpty()
+            }
+            screen.onActivity {
+                val pack = it.findViewById<TextView>(R.id.tvResumePack)
+                val status = it.findViewById<TextView>(R.id.tvResumeStatus)
+                val position = it.findViewById<TextView>(R.id.tvResumePosition)
+                assertEquals(title, pack.text.toString())
+                if (pack.paint.measureText(title) > pack.width) assertTrue(pack.layout.getEllipsisCount(0) > 0)
+                assertEquals(it.getString(R.string.menu_resume_paused), status.text.toString())
+                assertTrue(position.text.contains(it.getString(R.string.menu_resume_position, 3, 12)))
+                assertTrue(position.text.contains(it.getString(R.string.menu_resume_answer)))
+                for (text in listOf(status, position)) {
+                    val layout = text.layout
+                    assertTrue(text.isShown && layout.lineCount > 0)
+                    assertTrue((0 until layout.lineCount).all { line -> layout.getEllipsisCount(line) == 0 })
+                    assertTrue(layout.getLineEnd(layout.lineCount - 1) == text.text.length)
+                }
+            }
         }
     }
 

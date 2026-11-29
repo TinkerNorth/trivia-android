@@ -24,10 +24,11 @@ data class MainMenuUiState(
     val update: UpdatePillCopy? = null,
 )
 
-/** The Resume card: the kept trivia's pack, for the confirmations, and the [line] under "Resume". */
+/** The pack, playback state and current slide shown separately on the Resume card. */
 data class ResumeCard(
     val packTitle: String,
-    val line: UiText,
+    val status: UiText,
+    val position: UiText?,
 )
 
 /** The main menu for [state], with the support reminder decided at [nowMs] on the wall clock. */
@@ -36,26 +37,20 @@ fun mainMenuUiStateOf(
     nowMs: Long,
 ): MainMenuUiState =
     MainMenuUiState(
-        resume = state.kept?.let { ResumeCard(it.packTitle, resumeLineOf(it)) },
+        resume = state.kept?.let(::resumeCardOf),
         supportReminder = donatePillShown(state.reminderDismissedAtMs, state.supporter, nowMs),
         update = updatePillCopy(state.update),
     )
 
-/**
- * Where the kept trivia stands, under "Resume": "<pack> · Question 12 of 60 · Paused", with "Answer"
- * after the question while its answer slide shows. A trivia not started yet is "<pack> · Ready to
- * start", and one at its end "<pack> · Finished".
- */
-fun resumeLineOf(kept: KeptTrivia): UiText {
-    val paused = kept.progress == KeptProgress.Paused
-    return dotJoined(
-        listOfNotNull(
-            UiText.Verbatim(kept.packTitle),
-            UiText.Res(R.string.menu_resume_position, listOf(kept.questionNumber, kept.questionCount)).takeIf { paused },
-            UiText.Res(R.string.menu_resume_answer).takeIf { paused && kept.onAnswer },
-            UiText.Res(progressWordOf(kept.progress)),
-        ),
-    )
+private fun resumeCardOf(kept: KeptTrivia): ResumeCard {
+    val position = UiText.Res(R.string.menu_resume_position, listOf(kept.questionNumber, kept.questionCount))
+    val slide =
+        when {
+            kept.progress != KeptProgress.Paused -> null
+            kept.onAnswer -> dotJoined(listOf(position, UiText.Res(R.string.menu_resume_answer)))
+            else -> position
+        }
+    return ResumeCard(kept.packTitle, UiText.Res(progressWordOf(kept.progress)), slide)
 }
 
 private fun progressWordOf(progress: KeptProgress): Int =

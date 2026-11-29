@@ -59,11 +59,6 @@ class MainMenuViewModelTest {
         return again.uiState.value.supportReminder
     }
 
-    private val Menu.line: String? get() =
-        viewModel.uiState.value.resume
-            ?.line
-            ?.resolve(english)
-
     // The menu as the app opens it: with [setUp] having left a trivia kept for later, or not, and the
     // process then started again, so the kept session has to be read back from its folder.
     private fun TestScope.menu(setUp: CoordinatorRig.(SessionCoordinator) -> Unit = {}): Menu {
@@ -102,7 +97,10 @@ class MainMenuViewModelTest {
         runTest {
             val menu = menu { pausedAtSecondQuestion(it) }
 
-            assertEquals("Movie night · Question${NBSP}2${NBSP}of${NBSP}3 · Paused", menu.line)
+            val card = checkNotNull(menu.viewModel.uiState.value.resume)
+            assertEquals("Movie night", card.packTitle)
+            assertEquals("Question${NBSP}2${NBSP}of${NBSP}3", card.position?.resolve(english))
+            assertEquals("Paused", card.status.resolve(english))
             assertEquals(SessionPhase.None, menu.coordinator.phase)
         }
 
@@ -115,7 +113,10 @@ class MainMenuViewModelTest {
                     advance(0)
                 }
 
-            assertEquals("Movie night · Ready${NBSP}to${NBSP}start", menu.line)
+            val card = checkNotNull(menu.viewModel.uiState.value.resume)
+            assertEquals("Movie night", card.packTitle)
+            assertNull(card.position)
+            assertEquals("Ready${NBSP}to${NBSP}start", card.status.resolve(english))
         }
 
     @Test

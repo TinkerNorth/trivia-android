@@ -79,7 +79,11 @@ class MainActivity : BaseScreenActivity() {
         val focusOnKept = binding.rowResume.hasFocus() || binding.cardStop.hasFocus()
         binding.rowResume.isVisible = resume != null
         binding.cardStop.isVisible = resume != null
-        binding.tvResumeLine.text = resume?.line?.resolve(ContextStringLookup(this))
+        val strings = ContextStringLookup(this)
+        binding.resumeDetails.tvResumePack.text = resume?.packTitle
+        binding.resumeDetails.tvResumeStatus.text = resume?.status?.resolve(strings)
+        binding.resumeDetails.tvResumePosition.text = resume?.position?.resolve(strings)
+        binding.resumeDetails.tvResumePosition.isVisible = resume?.position != null
         donatePill.render(state.supportReminder)
         updatePill.render(state.update)
         val before = showedResume
