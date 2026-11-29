@@ -110,7 +110,7 @@ class SlideRenderer(
     ) {
         val colors = style.colors
         val roundColour = colors.rounds.getValue(slide.round)
-        val roundInk = inkOn(roundColour, colors)
+        val roundInk = readableInk(roundColour, inkOn(roundColour, colors))
         chrome.roundChip.setText(roundLabelOf(slide.round))
         chrome.roundChip.setCompoundDrawablesRelativeWithIntrinsicBounds(roundIconOf(slide.round), 0, 0, 0)
         chrome.roundChip.paintPill(roundColour)
@@ -118,8 +118,9 @@ class SlideRenderer(
         TextViewCompat.setCompoundDrawableTintList(chrome.roundChip, ColorStateList.valueOf(roundInk))
         chrome.answerChip.isVisible = slide.kind == SlideKind.Answer
         chrome.answerChip.paintPill(colors.correct)
-        answerChip.paint(colors.onCorrect, style)
-        TextViewCompat.setCompoundDrawableTintList(chrome.answerChip, ColorStateList.valueOf(colors.onCorrect))
+        val answerInk = readableInk(colors.correct, colors.onCorrect)
+        answerChip.paint(answerInk, style)
+        TextViewCompat.setCompoundDrawableTintList(chrome.answerChip, ColorStateList.valueOf(answerInk))
         val timer = if (slide.kind == SlideKind.Question) colors.timerQuestion else colors.timerAnswer
         chrome.countdownBar.setColors(colors.timerTrack, timer)
         chrome.countdownBar.setCountdown(countdown, clock)

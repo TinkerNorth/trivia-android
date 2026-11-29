@@ -24,6 +24,21 @@ fun inkOn(
     return if (contrastRatio(fill, darkest) >= contrastRatio(fill, lightest)) darkest else lightest
 }
 
+/** Keep the theme ink when small text is readable, otherwise use whichever extreme has more contrast. */
+fun readableInk(
+    fill: Int,
+    preferred: Int,
+): Int =
+    when {
+        contrastRatio(fill, preferred) >= BODY_TEXT_CONTRAST -> preferred
+        contrastRatio(fill, OPAQUE_BLACK) >= contrastRatio(fill, OPAQUE_WHITE) -> OPAQUE_BLACK
+        else -> OPAQUE_WHITE
+    }
+
+private const val BODY_TEXT_CONTRAST = 4.5
+private const val OPAQUE_BLACK = -0x1000000
+private const val OPAQUE_WHITE = -1
+
 /**
  * Whether [color] can be made out on [background] at all: a contrast of at least 2:1. Below that a
  * colour all but disappears into what it is drawn on, as the TinkerNorth light theme's paper and

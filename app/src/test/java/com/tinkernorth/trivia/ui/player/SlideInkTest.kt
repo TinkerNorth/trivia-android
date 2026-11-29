@@ -14,6 +14,16 @@ class SlideInkTest {
     private val colors = TINKERNORTH_SLIDE_THEME.colors
 
     @Test
+    fun `round labels keep the preferred ink when it meets the normal text threshold`() {
+        for (fill in colors.rounds.values + listOf(BLACK, WHITE)) {
+            val preferred = inkOn(fill, colors)
+            val chosen = readableInk(fill, preferred)
+            assertTrue(contrastRatio(fill, chosen) >= 4.5)
+            if (contrastRatio(fill, preferred) >= 4.5) assertEquals(preferred, chosen)
+        }
+    }
+
+    @Test
     fun `luminance runs from black to white`() {
         assertEquals(0.0, relativeLuminance(BLACK), DELTA)
         assertEquals(1.0, relativeLuminance(WHITE), DELTA)

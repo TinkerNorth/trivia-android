@@ -683,6 +683,9 @@ A new focusable card:
 
 ## Accessibility (WCAG AA contrast)
 
+Round labels keep the preferred theme ink when it reaches 4.5:1 against
+the chip. Otherwise they use black or white, whichever has higher contrast.
+
 Every foreground and background pair the chrome paints, against the
 WCAG 2.x relative-luminance formula. Targets: **4.5:1** for normal text,
 **3:1** for large text (at least 24sp regular or 18.66sp bold) and for UI
