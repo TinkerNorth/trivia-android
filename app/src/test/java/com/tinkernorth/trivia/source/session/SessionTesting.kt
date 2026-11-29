@@ -110,6 +110,7 @@ internal class FakeMusic : MusicGateway {
         private set
     var currentVolume = -1f
         private set
+    private var trackFailure: ((File) -> Unit)? = null
     private var focusLoss: (() -> Unit)? = null
 
     override fun setTrack(file: File?) {
@@ -138,6 +139,14 @@ internal class FakeMusic : MusicGateway {
 
     override fun setFocusLossListener(listener: (() -> Unit)?) {
         focusLoss = listener
+    }
+
+    override fun setTrackFailureListener(listener: (File) -> Unit) {
+        trackFailure = listener
+    }
+
+    fun failTrack(file: File) {
+        trackFailure?.invoke(file)
     }
 
     override fun attach(context: Context) = Unit

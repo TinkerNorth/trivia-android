@@ -88,6 +88,32 @@ class SessionCoordinatorTest {
         }
 
     @Test
+    fun `a failed pack track switches to bundled music and its credit`() =
+        runTest {
+            val rig = rig()
+            val coordinator = rig.ready()
+            val track = requireNotNull(rig.music.currentTrack)
+            coordinator.startPrepared()
+            rig.music.failTrack(track)
+            rig.music.failTrack(track)
+            runCurrent()
+
+            assertNull(rig.music.currentTrack)
+            assertNull(
+                coordinator.state.value.session
+                    ?.music,
+            )
+            assertEquals(
+                true,
+                coordinator.state.value.session
+                    ?.assets
+                    ?.report
+                    ?.musicFailed,
+            )
+            assertEquals(SessionPhase.Playing, coordinator.phase)
+        }
+
+    @Test
     fun `the host's choices go into the preparation`() =
         runTest {
             val rig = rig()

@@ -11,6 +11,7 @@ import android.os.Looper
 import androidx.media3.common.AudioAttributes
 import androidx.media3.common.C
 import androidx.media3.common.MediaItem
+import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
 import androidx.media3.exoplayer.ExoPlayer
 import com.tinkernorth.trivia.R
@@ -33,6 +34,7 @@ class ExoMusicGateway
         private val lock = Any()
         private val main = Handler(Looper.getMainLooper())
         private var wanted = MusicState()
+        private var trackFailureListener: ((File) -> Unit)? = null
         private var focusLossListener: (() -> Unit)? = null
 
         // Touched on the main thread only.
@@ -43,6 +45,11 @@ class ExoMusicGateway
 
         private val listener =
             object : Player.Listener {
+                override fun onPlayerError(error: PlaybackException) {
+                    val failed = applied?.track ?: return
+                    synchronized(lock) { trackFailureListener }?.invoke(failed)
+                }
+
                 override fun onPlayWhenReadyChanged(
                     playWhenReady: Boolean,
                     reason: Int,
@@ -69,6 +76,10 @@ class ExoMusicGateway
 
         override fun setFocusLossListener(listener: (() -> Unit)?) {
             synchronized(lock) { focusLossListener = listener }
+        }
+
+        override fun setTrackFailureListener(listener: (File) -> Unit) {
+            synchronized(lock) { trackFailureListener = listener }
         }
 
         override fun attach(context: Context) {

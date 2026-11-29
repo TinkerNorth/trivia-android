@@ -203,8 +203,9 @@ backup and device transfer.
   says what the music should be doing and the gateway remembers it, so
   `ExoMusicGateway`'s one player, which exists only while a player
   screen is started, picks up from there. It loops the session's own
-  track or the bundled one, and reports losing the audio to another app
-  so the trivia pauses with it. A new player screen can start before the
+  track or the bundled one. A pack track that fails during playback
+  switches the session to the bundled music and its attribution.
+  Losing audio focus to another app pauses the trivia. A new player screen can start before the
   old one stops, so the gateway counts started screens (`PlayerScreens`)
   rather than pairing a player with a screen.
 

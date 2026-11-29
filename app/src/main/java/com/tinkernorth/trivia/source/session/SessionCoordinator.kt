@@ -12,6 +12,7 @@ import com.tinkernorth.trivia.core.session.BUILT_IN_THEME_IDS
 import com.tinkernorth.trivia.core.session.LoadedSession
 import com.tinkernorth.trivia.core.session.PACK_FILE
 import com.tinkernorth.trivia.core.session.effectiveTheme
+import com.tinkernorth.trivia.core.session.encodeSessionAssets
 import com.tinkernorth.trivia.core.session.keptSessionOf
 import com.tinkernorth.trivia.core.session.pictureFilesOf
 import com.tinkernorth.trivia.core.slideshow.MusicLevel
@@ -43,6 +44,7 @@ import kotlinx.coroutines.job
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
+import java.io.IOException
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -101,6 +103,7 @@ class SessionCoordinator internal constructor(
 
     init {
         music.setFocusLossListener(::onFocusLost)
+        music.setTrackFailureListener(::onTrackFailed)
         scope.launch(environment.io) { readBuiltInThemes() }
         scope.launch { preferences.collect(::onPreferences) }
     }
@@ -365,6 +368,26 @@ class SessionCoordinator internal constructor(
         loaded = session
         music.setTrack(session.musicFile)
         music.setVolume(volumeFor(applied.musicLevel, session))
+    }
+
+    private fun onTrackFailed(file: File) {
+        val fallback =
+            synchronized(lock) {
+                val session = loaded ?: return
+                if (file != session.musicFile) return
+                val assets = session.assets.copy(music = null, report = session.assets.report.copy(musicFailed = true))
+                session.copy(music = null, assets = assets).also {
+                    load(it)
+                    publishLocked()
+                }
+            }
+        scope.launch(environment.io) {
+            try {
+                files.write(fallback.metadata.sessionId, ASSETS_FILE, encodeSessionAssets(fallback.assets, environment.json))
+            } catch (_: IOException) {
+                Log.w(TAG, "Bundled music choice could not be saved")
+            }
+        }
     }
 
     private fun slidesOf(session: LoadedSession): List<Slide> = timelineFor(questionDurationsOf(session.pack), applied.secondsPerSlide)

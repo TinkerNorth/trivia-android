@@ -32,6 +32,8 @@ interface MusicGateway {
     /** [listener] hears when another app or the assistant takes the audio away; null stops it hearing. */
     fun setFocusLossListener(listener: (() -> Unit)?)
 
+    fun setTrackFailureListener(listener: (File) -> Unit)
+
     /**
      * A player screen in [context] started: the first makes the one player, already doing what the music
      * should be. Two screens can overlap for a moment (a new one starts before the old one stops), so the
