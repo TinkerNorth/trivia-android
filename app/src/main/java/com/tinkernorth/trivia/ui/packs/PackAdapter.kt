@@ -55,11 +55,11 @@ class PackAdapter(
         val card = getItem(position)
         val binding = holder.binding
         binding.tvPackTitle.text = card.title
-        binding.tvPackDescription.isVisible = card.description != null
-        binding.tvPackDescription.text = card.description
-        binding.tvPackDetails.isVisible = card.details != null
-        binding.tvPackDetails.text = card.details?.resolve(strings)
-        binding.tvPackNotice.isVisible = !card.playable
+        binding.metadata.tvPackDescription.isVisible = card.description != null
+        binding.metadata.tvPackDescription.text = card.description
+        binding.metadata.tvPackDetails.isVisible = card.details != null
+        binding.metadata.tvPackDetails.text = card.details?.resolve(strings)
+        binding.metadata.tvPackNotice.isVisible = !card.playable
         binding.packContent.alpha = if (card.playable) 1f else UNPLAYABLE_ALPHA
         bindCover(holder, card)
         bindPick(binding, card)

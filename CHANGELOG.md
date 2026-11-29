@@ -23,8 +23,9 @@ TV, which also runs on phones and tablets.
   screen on Android TV and Google TV, and every screen works with the
   D-pad alone. On a phone or a tablet the slides fit the screen, and a tap
   pauses them.
-- **Readable on smaller screens.** Pack descriptions, audience and question
-  counts wrap on narrow screens. Turn a phone sideways and you can scroll
+- **Readable on smaller screens.** The pack picker title wraps on narrow screens.
+  In portrait, pack descriptions, audience and question counts have the full
+  width of each card. Turn a phone sideways and you can scroll
   the pause card to read its music credit.
 - **Nine kinds of round.** Movie trivia, odd one out, where in the world
   and who said it (all multiple choice), true or false, finish the line,

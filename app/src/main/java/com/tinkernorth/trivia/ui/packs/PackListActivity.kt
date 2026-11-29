@@ -5,9 +5,11 @@ package com.tinkernorth.trivia.ui.packs
 
 import android.os.Bundle
 import android.view.View
+import android.widget.TextView
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
 import androidx.appcompat.app.AlertDialog
+import androidx.core.view.children
 import androidx.core.view.doOnNextLayout
 import androidx.core.view.isVisible
 import androidx.lifecycle.lifecycleScope
@@ -58,6 +60,11 @@ class PackListActivity : BaseScreenActivity() {
         super.onCreate(savedInstanceState)
         binding = setScaffoldContent(ActivityPackListBinding::inflate)
         setupTriviaToolbar(binding.toolbar)
+        // AppCompat gives the title a single line. Let long translations use the toolbar's full height.
+        binding.toolbar.children
+            .filterIsInstance<TextView>()
+            .firstOrNull { it.text == binding.toolbar.title }
+            ?.setSingleLine(false)
         bindList()
         bindButtons()
         // Opened rather than made again: the list is fetched afresh (revalidated, so usually a 304).

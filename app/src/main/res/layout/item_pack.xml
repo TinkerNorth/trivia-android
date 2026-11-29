@@ -50,31 +50,9 @@
                 android:maxLines="2"
                 tools:text="Sample: movie night" />
 
-            <TextView
-                android:id="@+id/tvPackDescription"
-                style="@style/TextAppearance.Trivia.Body"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/spacing_xs"
-                tools:text="One question of every kind about well-known family films, to try the app with." />
-
-            <TextView
-                android:id="@+id/tvPackDetails"
-                style="@style/TextAppearance.Trivia.Label"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/spacing_md"
-                tools:text="Ages 6 and up · 12 questions" />
-
-            <TextView
-                android:id="@+id/tvPackNotice"
-                style="@style/TextAppearance.Trivia.Body"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/spacing_xs"
-                android:text="@string/packs_needs_newer_app"
-                android:visibility="gone"
-                tools:visibility="visible" />
+            <include
+                android:id="@+id/metadata"
+                layout="@layout/view_pack_metadata" />
         </LinearLayout>
     </LinearLayout>
 </com.google.android.material.card.MaterialCardView>

@@ -13,9 +13,11 @@ import android.os.SystemClock
 import android.view.View
 import android.widget.ImageView
 import android.widget.TextView
+import androidx.appcompat.widget.Toolbar
 import androidx.core.content.edit
 import androidx.core.view.children
 import androidx.lifecycle.ViewModelProvider
+import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import androidx.test.core.app.ActivityScenario
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -120,6 +122,17 @@ class TriviaScreenshots {
             screen.awaitScreen("both sample covers") {
                 val list = it.findViewById<RecyclerView>(R.id.packList)
                 list.childCount == 2 && list.children.all { card -> card.findViewById<ImageView>(R.id.ivCover).drawable != null }
+            }
+            screen.onActivity {
+                val toolbar = it.findViewById<Toolbar>(R.id.toolbar)
+                val title = toolbar.children.filterIsInstance<TextView>().single()
+                val layout = checkNotNull(title.layout)
+                val complete = (0 until layout.lineCount).all { line -> layout.getEllipsisCount(line) == 0 }
+                check(complete) { "The pack picker title is truncated" }
+                val list = it.findViewById<RecyclerView>(R.id.packList).layoutManager as LinearLayoutManager
+                check(list.findFirstCompletelyVisibleItemPosition() == 0 && list.findLastCompletelyVisibleItemPosition() == 1) {
+                    "Both sample cards must fit in the listing capture"
+                }
             }
             capture("02_pack_list")
         }
