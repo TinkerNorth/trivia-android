@@ -324,16 +324,12 @@ class PreparationCoordinatorTest {
             sample.mediaGate = gate
 
             val preparation = async(Dispatchers.IO) { coordinator.prepare(request(SPACE)) }
-            withContext(Dispatchers.IO) {
-                val deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(WAIT_SECONDS)
-                while (sample.mediaInFlight.get() < 3 && System.nanoTime() < deadline) Thread.sleep(POLL_MS)
-                Thread.sleep(SETTLE_MS)
-            }
-            val inFlight = sample.mediaInFlight.get()
+            val allArrived = withContext(Dispatchers.IO) { sample.firstThree.await(WAIT_SECONDS, TimeUnit.SECONDS) }
             gate.countDown()
 
-            assertEquals(3, inFlight)
+            assertTrue("three downloads reached the server", allArrived)
             assertTrue(preparation.await() is PreparationResult.Prepared)
+            assertEquals(3, sample.peakMedia.get())
         }
 
     // ── Files that are not what they claim ──────────────────────────────────
@@ -575,10 +571,6 @@ class PreparationCoordinatorTest {
         const val OTHER_SESSION = "older-session"
         const val WALL_CLOCK_MS = 1_760_000_000_000L
         const val WAIT_SECONDS = 10L
-        const val POLL_MS = 10L
-
-        // Long enough for a fourth download to start if the limit let it.
-        const val SETTLE_MS = 300L
         const val FISH = "media/movie-night/fish.png"
         const val FONT = "media/fonts/space-display.ttf"
         const val CHIME = "media/audio/sample-chime.ogg"

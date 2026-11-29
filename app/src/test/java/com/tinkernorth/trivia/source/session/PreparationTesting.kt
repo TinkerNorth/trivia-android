@@ -36,7 +36,9 @@ internal class SampleDispatcher : Dispatcher() {
 
     // While set, every media request waits for it, so a test can count downloads in flight.
     @Volatile var mediaGate: CountDownLatch? = null
-    val mediaInFlight = AtomicInteger()
+    private val mediaInFlight = AtomicInteger()
+    val peakMedia = AtomicInteger()
+    val firstThree = CountDownLatch(3)
 
     override fun dispatch(request: RecordedRequest): MockResponse {
         val path = request.url.encodedPath
@@ -44,8 +46,14 @@ internal class SampleDispatcher : Dispatcher() {
         arrived[path]?.countDown()
         held[path]?.await(HOLD_SECONDS, TimeUnit.SECONDS)
         mediaGate?.takeIf { path.startsWith(MEDIA_PATH) }?.let { gate ->
-            mediaInFlight.incrementAndGet()
-            gate.await(HOLD_SECONDS, TimeUnit.SECONDS)
+            val concurrent = mediaInFlight.incrementAndGet()
+            peakMedia.accumulateAndGet(concurrent, ::maxOf)
+            firstThree.countDown()
+            try {
+                gate.await(HOLD_SECONDS, TimeUnit.SECONDS)
+            } finally {
+                mediaInFlight.decrementAndGet()
+            }
         }
         extra[path]?.let { return it }
         val file = File(sampleDir(), path.removePrefix("/"))
