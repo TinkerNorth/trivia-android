@@ -356,8 +356,8 @@ def _nests_deeper_than(text, limit):
     return False
 
 
-def read_document(data):
-    """Bytes to a JSON object, checking size, JSON and schemaVersion, in that order."""
+def read_object(data):
+    """Bounded strict JSON object shared by versioned documents and standalone fixtures."""
     if len(data) > DOCUMENT_MAX_BYTES:
         raise Rejected("TooLarge")
     try:
@@ -369,6 +369,11 @@ def read_document(data):
         raise Rejected("NotJson") from None
     if not isinstance(doc, dict):
         raise Rejected("NotJson")
+    return doc
+
+
+def read_document(data):
+    doc = read_object(data)
     version = doc.get("schemaVersion")
     if not is_number(version):
         raise Rejected("MissingSchemaVersion")
@@ -779,15 +784,15 @@ def parse_catalog(doc, report, app_version):
     }
 
 
-def parse_standalone(kind, doc, report):
+def parse_standalone(kind, data, report):
     """A theme or audio track on its own, as the theme and audio fixtures hold them."""
-    if not isinstance(doc, dict):
-        raise Rejected("NotJson")
     try:
+        doc = read_object(data)
         required_id(doc, SLUG)
         url = check_audio(doc, report) if kind == "audio" else None
-    except Skip as skip:
-        raise ValueError(f"a standalone {kind} fixture needs a valid id and url ({skip.reason})") from None
+    except (Rejected, Skip):
+        # The standalone app reader returns null for every unusable theme or track.
+        raise Rejected("an unusable id or url") from None
     if kind == "audio":
         read_audio(doc, "", url, report)
     else:
@@ -802,7 +807,7 @@ def evaluate(kind, data, base, policy, app_version):
             doc = read_document(data)
             result = parse_catalog(doc, report, app_version) if kind == "catalog" else parse_pack(doc, report)
         else:
-            result = parse_standalone(kind, json.loads(data.decode("utf-8"), parse_int=decimal_number, parse_float=decimal_number), report)
+            result = parse_standalone(kind, data, report)
     except Rejected as rejected:
         return {"outcome": "Rejected", "reason": rejected.reason}, report, None
     client = {"outcome": "Ok"}

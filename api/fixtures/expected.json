@@ -10,6 +10,12 @@
     },
     "fixtures": [
         {
+            "file": "invalid/theme-missing-id.json",
+            "kind": "theme",
+            "schemaValid": false,
+            "client": { "outcome": "Rejected", "reason": "an unusable id or url" }
+        },
+        {
             "file": "valid/catalog-impossible-date.json",
             "kind": "catalog",
             "schemaValid": true,
