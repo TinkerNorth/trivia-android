@@ -19,7 +19,7 @@ which can be nothing more than a folder of static files.
 
 ![A movie trivia question with four possible answers](play/metadata/android/en-US/images/tvScreenshots/03_question.png)
 
-![Neil Armstrong revealed in the mystery star round](play/metadata/android/en-US/images/tvScreenshots/06_mystery_star_reveal.png)
+![Orbit, a waving film projector, revealed in the mystery star round](play/metadata/android/en-US/images/tvScreenshots/06_mystery_star_reveal.png)
 
 ## Features
 

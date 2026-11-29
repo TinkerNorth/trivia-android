@@ -27,10 +27,11 @@ they show change.
   listing shows no tip screen either.
 - **Sample content only.** Every pack shown comes from the sample server
   in `api/sample/v1/` (*Sample: movie night* and *Sample: space
-  explorers*), whose media are free to show: NASA photos in the public
-  domain, art dedicated to the public domain, and Twemoji under CC BY 4.0
-  as credited in `THIRD_PARTY.md`. No film stills, posters or anything
-  else the project has no rights to.
+  explorers*). Its store portraits show Orbit, the original fictional
+  projector drawn for the space pack. The other artwork shown comes from
+  the sample's own covers, pictograms and theme. The astronaut photos
+  appear in the space pack's educational rounds. Credits for each asset
+  are in `THIRD_PARTY.md`.
 - **Local sample server.** The capture script serves `api/sample` on
   `127.0.0.1:18787` and forwards the emulator's loopback port with
   `adb reverse`. It removes its reverse rule and stops its server when
@@ -72,8 +73,8 @@ TV, 1920x1080:
 | 2 | `02_pack_list.png` | Pack list | Both sample packs | Covers, audience lines and question counts, picked with the remote |
 | 3 | `03_question.png` | Player | `nemo-fish`, the question | A multiple-choice slide with the countdown bar part drained |
 | 4 | `04_answer.png` | Player | `nemo-fish`, the answer | The right option lit, the others dimmed, the fun fact |
-| 5 | `05_mystery_star.png` | Player | `star-armstrong`, the question | A silhouette and its clues, in the space pack's own theme |
-| 6 | `06_mystery_star_reveal.png` | Player | `star-armstrong`, the answer | The cut-out photo and the name |
+| 5 | `05_mystery_star.png` | Player | `star-orbit`, the question | A silhouette and its clues, in the space pack's own theme |
+| 6 | `06_mystery_star_reveal.png` | Player | `star-orbit`, the answer | The illustrated projector and its name |
 | 7 | `07_mixed_up_title.png` | Player | `moana-title`, the question | The letter tiles of a mixed-up title |
 | 8 | `08_settings.png` | Settings | Default server | Server, music, seconds per slide and slide theme |
 
@@ -86,10 +87,9 @@ Phone, from the same states:
 | 3 | `03_question.png` | Landscape, 1920x1080 |
 | 4 | `04_mystery_star_reveal.png` | Landscape, 1920x1080 |
 
-The mystery star shots use Neil Armstrong because his question brings
-its own silhouette and cut-out, so the reveal is the same on every
-emulator; a cut-out made on the device could differ from one run, or one
-processor, to the next.
+The store question and reveal use the matching silhouette and cutout
+rendered from Orbit's original vector. Both files load with the pack
+before playback, so the same character appears on each device.
 
 ## How a capture runs
 

@@ -151,11 +151,14 @@ class TriviaScreenshots {
     @Test
     fun shot05_mystery_star() {
         assumeTrue(television)
-        captureSlide(SPACE, 0, "05_mystery_star")
+        captureSlide(SPACE, ORBIT_QUESTION, "05_mystery_star")
     }
 
     @Test
-    fun shot06_mystery_star_reveal() = captureSlide(SPACE, 1, if (television) "06_mystery_star_reveal" else "04_mystery_star_reveal")
+    fun shot06_mystery_star_reveal() {
+        val name = if (television) "06_mystery_star_reveal" else "04_mystery_star_reveal"
+        captureSlide(SPACE, ORBIT_QUESTION + 1, name)
+    }
 
     @Test
     fun shot07_mixed_up_title() {
@@ -200,13 +203,24 @@ class TriviaScreenshots {
             }
             waitFor("slide $index and its pictures") {
                 val state = ViewModelProvider(player)[PlayerViewModel::class.java].uiState.value
-                state.slide?.index == index && player.hasSlideArt(state)
+                if (state.slide?.index != index) return@waitFor false
+                if (pack == SPACE) {
+                    check(isOrbit(state.slide.content)) { "The store mystery star must be Orbit" }
+                }
+                player.hasSlideArt(state)
             }
             capture(name) { player.captureTimedSlide(index) }
         } finally {
             instrumentation.runOnMainSync { player.finish() }
         }
     }
+
+    private fun isOrbit(content: SlideContent?): Boolean =
+        when (content) {
+            is SlideContent.StarQuestion -> (content.picture as? StarPicture.Silhouette)?.mask?.name == "star-orbit.mask.png"
+            is SlideContent.StarAnswer -> content.name == "Orbit"
+            else -> false
+        }
 
     private fun PlayerActivity.captureTimedSlide(index: Int): Bitmap {
         val bar = findViewById<CountdownBarView>(R.id.countdownBar)
@@ -330,6 +344,7 @@ class TriviaScreenshots {
     private companion object {
         const val MOVIE = "sample-movie-night"
         const val SPACE = "sample-space-explorers"
+        const val ORBIT_QUESTION = 12
         const val SAMPLE_SERVER = "http://127.0.0.1:18787"
     }
 }
