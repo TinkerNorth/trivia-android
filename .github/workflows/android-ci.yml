@@ -164,6 +164,9 @@ jobs:
             ./gradlew :app:connectedGithubDebugAndroidTest
             -Pandroid.testInstrumentationRunnerArguments.package=com.tinkernorth.trivia.integration
 
+      - name: Check the device reported test cases
+        run: python3 scripts/check_device_tests.py app/build/outputs/androidTest-results/connected/debug/flavors/github
+
       - name: Upload instrumented test results
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

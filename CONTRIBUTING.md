@@ -353,7 +353,9 @@ to the Kotlin file that implements it.
 `scripts/ci_local.sh` runs the gates of CI's build job against your tree,
 in the same order, so run it before you push. `--no-instrumented` skips
 the device tests, which otherwise run when a device or an emulator is
-attached.
+attached. Each device must report individual test cases. If Android
+stops the runner under memory pressure, Gradle can produce an empty
+report and still exit successfully.
 
 1. `python3 scripts/check_trivia_server.py --fixtures`
 2. `python3 scripts/check-translations.py`: the pre-commit hook's

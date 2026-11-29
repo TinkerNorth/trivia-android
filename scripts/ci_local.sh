@@ -102,11 +102,13 @@ DEVICES=$("$ADB" devices 2>/dev/null | grep -c -w device || true)
 if [ "${DEVICES:-0}" -ge 1 ]; then
   step "Instrumented tests (attached device)"
   $GRADLE :app:connectedGithubDebugAndroidTest $GRADLE_ARGS
+  python3 scripts/check_device_tests.py app/build/outputs/androidTest-results/connected/debug/flavors/github
   # The tests above are shared by both builds. The Google Play build's own (src/androidTestPlay) follow:
   # its Support screen with the remote.
   step "Instrumented tests of the Google Play build's own screens (attached device)"
   $GRADLE :app:connectedPlayDebugAndroidTest $GRADLE_ARGS \
     -Pandroid.testInstrumentationRunnerArguments.package=com.tinkernorth.trivia.ui.donate
+  python3 scripts/check_device_tests.py app/build/outputs/androidTest-results/connected/debug/flavors/play
 else
   echo ""; echo "=== instrumented tests skipped (no device) ==="
   echo "Attach a device or emulator to run app/src/androidTest."
