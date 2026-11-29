@@ -371,6 +371,8 @@ report and still exit successfully.
 9. `./gradlew :app:assembleGithubRelease :app:assemblePlayRelease`:
    both release builds, minified exactly as shipped but unsigned, because
    R8 breaks code that is reached by name only when it runs
+10. `python3 scripts/check_packaged_licenses.py` compares each release APK's
+    offline notices with their canonical texts
 
 On GitHub:
 

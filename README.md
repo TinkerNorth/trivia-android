@@ -261,7 +261,8 @@ update check reads the newest release's `latest.json`.
 ## Licence
 
 LGPL-3.0-or-later. See [`LICENSE`](LICENSE) and
-[`COPYING.GPL3`](COPYING.GPL3). The content API (`docs/api.md` and
+[`COPYING.GPL3`](COPYING.GPL3). You can read both texts offline in
+Settings → Open source licences → Trivia. The content API (`docs/api.md` and
 the original documents and media in `api/`) is dedicated to the public
 domain under CC0 1.0. Third-party sample assets remain subject to the
 terms in the [sample media credits](api/README.md#sample-media).

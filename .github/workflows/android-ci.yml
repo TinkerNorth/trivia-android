@@ -99,6 +99,9 @@ jobs:
       - name: Assemble minified release APKs, unsigned (github + play flavors)
         run: ./gradlew :app:assembleGithubRelease :app:assemblePlayRelease
 
+      - name: Release APK licence texts
+        run: python scripts/check_packaged_licenses.py
+
       - name: Upload debug APKs
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:

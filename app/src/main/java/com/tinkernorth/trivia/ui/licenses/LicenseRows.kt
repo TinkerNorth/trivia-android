@@ -46,6 +46,8 @@ sealed interface LicenseLink {
 
 /** Where the bundled texts live in the app's assets. */
 object LicenseAssets {
+    const val TRIVIA_LGPL = "licenses/trivia/LGPL-3.0.txt"
+    const val TRIVIA_GPL = "licenses/trivia/GPL-3.0.txt"
     const val MANIFEST = "licenses/licenses.json"
     const val INTER_LICENSE = "licenses/fonts/Inter-OFL.txt"
     const val ROBOTO_MONO_LICENSE = "licenses/fonts/RobotoMono-OFL.txt"
@@ -65,6 +67,9 @@ fun licenseRowsOf(
 ): List<LicenseRow> =
     listOf(LicenseRow.Section(R.string.licenses_section_media)) +
         bundledCreditsOf(hasLiteRtNotices, ccBy4Url, apache2Url) +
+        LicenseRow.Section(R.string.app_name) +
+        textCredit("trivia:lgpl", R.string.licenses_lgpl_3, LicenseAssets.TRIVIA_LGPL) +
+        textCredit("trivia:gpl", R.string.licenses_gpl_3, LicenseAssets.TRIVIA_GPL) +
         LicenseRow.Section(R.string.licenses_section_libraries) +
         manifest.libraries.map(::libraryCreditOf)
 
@@ -101,6 +106,20 @@ private fun bundledCreditsOf(
                 url = null,
                 opens = LicenseLink.Text(LicenseAssets.LITERT_NOTICES),
             ).takeIf { hasLiteRtNotices },
+    )
+
+private fun textCredit(
+    key: String,
+    @StringRes name: Int,
+    asset: String,
+): LicenseRow.Credit =
+    LicenseRow.Credit(
+        key = key,
+        title = UiText.Res(name),
+        about = null,
+        license = null,
+        url = null,
+        opens = LicenseLink.Text(asset),
     )
 
 private fun fontCredit(

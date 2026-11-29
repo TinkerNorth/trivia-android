@@ -32,7 +32,16 @@ class LicenseRowsTest {
 
         assertEquals(LicenseRow.Section(R.string.licenses_section_media), rows.first())
         assertEquals(
-            listOf("Inter", "Roboto Mono", "Default music", "Selfie segmentation model", "Library b", "Library a"),
+            listOf(
+                "Inter",
+                "Roboto Mono",
+                "Default music",
+                "Selfie segmentation model",
+                "GNU Lesser General Public License v3.0",
+                "GNU General Public License v3.0",
+                "Library b",
+                "Library a",
+            ),
             rows.credits().map { it.title.text() },
         )
         assertEquals(
@@ -124,8 +133,18 @@ class LicenseRowsTest {
     @Test
     fun `every bundled text a row opens is in the app's assets`() {
         val assets = File(appModuleDir(), "src/main/assets")
-        rows().credits().mapNotNull { (it.opens as? LicenseLink.Text)?.assetPath }.forEach { path ->
-            assertTrue(path, File(assets, path).isFile)
+        val project = appModuleDir().parentFile
+        val generatedFrom =
+            mapOf(
+                LicenseAssets.TRIVIA_LGPL to File(project, "LICENSE"),
+                LicenseAssets.TRIVIA_GPL to File(project, "COPYING.GPL3"),
+            )
+        val list = rows()
+        val section = list.indexOf(LicenseRow.Section(R.string.app_name))
+        assertTrue(section >= 0)
+        assertEquals(listOf("trivia:lgpl", "trivia:gpl"), list.drop(section + 1).take(2).map { it.key })
+        list.credits().mapNotNull { (it.opens as? LicenseLink.Text)?.assetPath }.forEach { path ->
+            assertTrue(path, (generatedFrom[path] ?: File(assets, path)).isFile)
             assertTrue(path, isLicenseAsset(path))
         }
         assertTrue(isLicenseAsset(LicenseAssets.LITERT_NOTICES))

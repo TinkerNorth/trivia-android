@@ -87,6 +87,9 @@ step "Assemble minified release APKs, unsigned (github + play flavors)"
 env -u TRIVIA_KEYSTORE_FILE -u TRIVIA_KEYSTORE_PASSWORD -u TRIVIA_KEY_ALIAS -u TRIVIA_KEY_PASSWORD \
   $GRADLE :app:assembleGithubRelease :app:assemblePlayRelease $GRADLE_ARGS
 
+step "Release APK licence texts"
+python3 scripts/check_packaged_licenses.py
+
 if [ "$INSTRUMENTED" -eq 0 ]; then
   echo ""; echo "=== instrumented tests skipped (--no-instrumented) ==="
   echo "All non-instrumented gates passed."

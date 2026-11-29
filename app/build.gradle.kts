@@ -63,6 +63,37 @@ fun resolveVersion(): ResolvedVersion {
 
 val resolvedVersion = resolveVersion()
 
+@CacheableTask
+abstract class CopyProjectLicenses : DefaultTask() {
+    @get:InputFile
+    @get:PathSensitive(PathSensitivity.NONE)
+    abstract val lgpl: RegularFileProperty
+
+    @get:InputFile
+    @get:PathSensitive(PathSensitivity.NONE)
+    abstract val gpl: RegularFileProperty
+
+    @get:OutputDirectory
+    abstract val destination: DirectoryProperty
+
+    @TaskAction
+    fun copyTexts() {
+        val folder = destination.get().dir("licenses/trivia").asFile
+        folder.mkdirs()
+        lgpl.get().asFile.copyTo(folder.resolve("LGPL-3.0.txt"), overwrite = true)
+        gpl.get().asFile.copyTo(folder.resolve("GPL-3.0.txt"), overwrite = true)
+    }
+}
+
+androidComponents.onVariants { variant ->
+    val licenseAssets =
+        tasks.register<CopyProjectLicenses>("copy${variant.name.replaceFirstChar(Char::titlecase)}ProjectLicenses") {
+            lgpl.set(rootProject.layout.projectDirectory.file("LICENSE"))
+            gpl.set(rootProject.layout.projectDirectory.file("COPYING.GPL3"))
+        }
+    variant.sources.assets?.addGeneratedSourceDirectory(licenseAssets, CopyProjectLicenses::destination)
+}
+
 android {
     namespace = "com.tinkernorth.trivia"
     compileSdk = 37
