@@ -4,12 +4,15 @@
 package com.tinkernorth.trivia.ui.packs
 
 import com.tinkernorth.trivia.architecture.testing.MainDispatcherRule
+import com.tinkernorth.trivia.core.model.PackEntry
 import com.tinkernorth.trivia.source.catalog.CatalogFetch
 import com.tinkernorth.trivia.source.catalog.CatalogGateway
 import com.tinkernorth.trivia.source.catalog.CatalogProblem
 import com.tinkernorth.trivia.source.catalog.CatalogSource
 import com.tinkernorth.trivia.source.session.CoordinatorRig
 import com.tinkernorth.trivia.source.session.NIGHT_ENTRY
+import com.tinkernorth.trivia.source.session.SavedPackQuality
+import com.tinkernorth.trivia.source.session.SavedPackStore
 import com.tinkernorth.trivia.source.session.SessionCoordinator
 import com.tinkernorth.trivia.source.session.SessionPhase
 import com.tinkernorth.trivia.source.session.phase
@@ -17,6 +20,7 @@ import com.tinkernorth.trivia.source.store.DEFAULT_SERVER
 import com.tinkernorth.trivia.source.store.ServerStore
 import com.tinkernorth.trivia.source.store.mapBackedPrefs
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runCurrent
@@ -54,15 +58,97 @@ class PackListViewModelTest {
     private fun TestScope.screen(
         language: Locale = Locale.ENGLISH,
         kept: Boolean = false,
+        saved: Map<String, SavedPackQuality> = emptyMap(),
+        entries: List<PackEntry> = emptyList(),
     ): Screen {
         val rig = CoordinatorRig(this, folder.newFolder())
         val coordinator = if (kept) rig.ready() else rig.coordinator()
         val catalog = CatalogSource(servers, gateway, backgroundScope)
-        val viewModel = PackListViewModel(catalog, servers, rig.store, coordinator, { language })
+        val viewModel =
+            PackListViewModel(
+                catalog,
+                servers,
+                rig.store,
+                coordinator,
+                { language },
+                MutableStateFlow(saved),
+                MutableStateFlow(mapOf(servers.state.value.catalogUrl to entries)),
+                { rig.now },
+            )
         backgroundScope.launch { viewModel.uiState.collect {} }
         runCurrent()
         return Screen(viewModel, rig, coordinator)
     }
+
+    private fun Screen.show(id: String) = ShowRequest(id, servers.state.value.catalogUrl, rig.now + 60_000)
+
+    private fun Screen.start(id: String) = viewModel.start(show(id))
+
+    @Test
+    fun `bundled questions are immediately playable before any catalog request`() =
+        runTest {
+            val screen = screen()
+            assertEquals(
+                listOf(STARTER_ID),
+                screen.viewModel.uiState.value.cards
+                    .map(PackCard::id),
+            )
+            assertEquals(StartResult.Started, screen.start(STARTER_ID))
+            assertTrue(gateway.requested.isEmpty())
+        }
+
+    @Test
+    fun `a local copy survives a missing server list and is scoped to that server`() =
+        runTest {
+            val pack = entry("local")
+            val key = SavedPackStore.key(DEFAULT_SERVER.catalogUrl, pack)
+            val screen = screen(saved = mapOf(key to SavedPackQuality.Prepared), entries = listOf(pack))
+            val savedRow =
+                screen.viewModel.uiState.value.savedOnly
+                    .single()
+            assertEquals(StartResult.Started, screen.start(savedRow.id))
+            runCurrent()
+            assertEquals(
+                pack,
+                screen.rig.preparations.requests
+                    .single()
+                    .entry,
+            )
+            assertTrue(
+                screen.rig.preparations.requests
+                    .single()
+                    .catalog.fromDisk,
+            )
+            servers.setAddress("https://other.example")
+            runCurrent()
+            assertTrue(
+                screen.viewModel.uiState.value.savedOnly
+                    .isEmpty(),
+            )
+            assertEquals(
+                StartResult.Unavailable,
+                screen.viewModel.start(
+                    ShowRequest(
+                        savedRow.id,
+                        DEFAULT_SERVER.catalogUrl,
+                        screen.rig.now + 1,
+                    ),
+                ),
+            )
+        }
+
+    @Test
+    fun `an expired movie time cannot replace a saved show`() =
+        runTest {
+            val screen = screen(kept = true)
+            val old = screen.rig.storedId
+            val request = screen.show(STARTER_ID).copy(movieStartsAtMs = screen.rig.now + 1)
+            assertEquals(StartResult.Confirm, screen.viewModel.start(request))
+            screen.rig.advance(1)
+            assertEquals(StartResult.Expired, screen.viewModel.confirmReplace())
+            assertEquals(StartResult.Expired, screen.viewModel.start(request))
+            assertEquals(old, screen.rig.storedId)
+        }
 
     @Test
     fun `the list loads once the screen asks, and shows the packs the server lists`() =
@@ -102,7 +188,7 @@ class PackListViewModelTest {
             screen.viewModel.refresh()
             runCurrent()
 
-            assertTrue(screen.viewModel.pick("space"))
+            assertEquals(StartResult.Started, screen.start("space"))
             runCurrent()
 
             val request =
@@ -110,7 +196,9 @@ class PackListViewModelTest {
                     .single()
             assertEquals("space", request.entry.id)
             assertEquals(catalog, request.catalog)
-            assertEquals(SessionPhase.Ready, screen.coordinator.phase)
+            assertFalse(screen.coordinator.onHostStarted())
+            assertEquals(SessionPhase.Playing, screen.coordinator.phase)
+            assertEquals(screen.show("space").movieStartsAtMs, screen.rig.stored?.movieStartsAtMs)
         }
 
     @Test
@@ -121,8 +209,8 @@ class PackListViewModelTest {
             screen.viewModel.refresh()
             runCurrent()
 
-            assertFalse(screen.viewModel.pick("new"))
-            assertFalse(screen.viewModel.pick("elsewhere"))
+            assertEquals(StartResult.Unavailable, screen.start("new"))
+            assertEquals(StartResult.Unavailable, screen.start("elsewhere"))
             runCurrent()
 
             assertEquals(emptyList<Any>(), screen.rig.preparations.requests)
@@ -133,26 +221,28 @@ class PackListViewModelTest {
         runTest {
             gateway.answers[DEFAULT_SERVER.catalogUrl] = CatalogFetch.Failed(CatalogProblem.Unreachable)
             val screen = screen()
-            assertFalse(screen.viewModel.pick("night"))
+            assertEquals(StartResult.Unavailable, screen.start("night"))
 
             screen.viewModel.refresh()
             runCurrent()
 
             assertTrue(screen.content is PackListContent.Failed)
-            assertFalse(screen.viewModel.pick("night"))
+            assertEquals(StartResult.Unavailable, screen.start("night"))
             assertEquals(emptyList<Any>(), screen.rig.preparations.requests)
         }
 
     @Test
-    fun `a stale list can still be played from`() =
+    fun `a stale list permits locally saved questions and keeps other downloads unavailable`() =
         runTest {
-            gateway.answers[DEFAULT_SERVER.catalogUrl] = CatalogFetch.Stale(catalogOf(entry("night")), CatalogProblem.Unreachable)
-            val screen = screen()
+            gateway.answers[DEFAULT_SERVER.catalogUrl] =
+                CatalogFetch.Stale(catalogOf(entry("night"), entry("online")), CatalogProblem.Unreachable)
+            val screen = screen(saved = mapOf(SavedPackStore.key(DEFAULT_SERVER.catalogUrl, entry("night")) to SavedPackQuality.Questions))
             screen.viewModel.refresh()
             runCurrent()
 
             assertTrue((screen.content as PackListContent.Ready).stale)
-            assertTrue(screen.viewModel.pick("night"))
+            assertEquals(StartResult.Unavailable, screen.start("online"))
+            assertEquals(StartResult.Started, screen.start("night"))
         }
 
     @Test
@@ -183,10 +273,10 @@ class PackListViewModelTest {
             screen.viewModel.refresh()
             runCurrent()
 
-            assertFalse(screen.viewModel.pick("space"))
+            assertEquals(StartResult.Confirm, screen.start("space"))
             runCurrent()
 
-            assertEquals(ReplaceRequest("space", NIGHT_ENTRY.title), screen.viewModel.uiState.value.replace)
+            assertEquals(ReplaceRequest(screen.show("space"), NIGHT_ENTRY.title), screen.viewModel.uiState.value.replace)
             assertEquals(
                 listOf(NIGHT_ENTRY.id),
                 screen.rig.preparations.requests
@@ -202,7 +292,7 @@ class PackListViewModelTest {
             val keptId = screen.rig.storedId
             screen.viewModel.refresh()
             runCurrent()
-            screen.viewModel.pick("space")
+            screen.start("space")
 
             screen.viewModel.keepCurrent()
             runCurrent()
@@ -221,9 +311,9 @@ class PackListViewModelTest {
             val keptId = screen.rig.storedId
             screen.viewModel.refresh()
             runCurrent()
-            screen.viewModel.pick("space")
+            screen.start("space")
 
-            assertTrue(screen.viewModel.confirmReplace())
+            assertEquals(StartResult.Started, screen.viewModel.confirmReplace())
             runCurrent()
 
             assertNull(screen.viewModel.uiState.value.replace)
@@ -245,11 +335,11 @@ class PackListViewModelTest {
             val screen = screen(kept = true)
             screen.viewModel.refresh()
             runCurrent()
-            screen.viewModel.pick("space")
+            screen.start("space")
             screen.viewModel.useDefaultServer()
             runCurrent()
 
-            assertFalse(screen.viewModel.confirmReplace())
+            assertEquals(StartResult.Unavailable, screen.viewModel.confirmReplace())
             runCurrent()
 
             assertNull(screen.viewModel.uiState.value.replace)
@@ -264,7 +354,7 @@ class PackListViewModelTest {
             screen.viewModel.refresh()
             runCurrent()
 
-            assertFalse(screen.viewModel.confirmReplace())
+            assertEquals(StartResult.Unavailable, screen.viewModel.confirmReplace())
             assertEquals(emptyList<Any>(), screen.rig.preparations.requests)
         }
 

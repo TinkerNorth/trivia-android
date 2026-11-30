@@ -36,6 +36,7 @@ data class SessionMetadata(
     val createdAtMs: Long,
     // The slide theme choice the session was prepared with.
     val themeChoice: String,
+    val movieStartsAtMs: Long? = null,
 )
 
 /**
@@ -57,6 +58,9 @@ data class SessionSnapshot(
     val answerSeconds: Int,
     val createdAtMs: Long,
     val themeChoice: String,
+    val movieStartsAtMs: Long? = null,
+    val questionCycle: Int = 0,
+    val slideLimitMs: Long? = null,
 )
 
 /**
@@ -66,7 +70,8 @@ data class SessionSnapshot(
 fun snapshotFrom(state: SlideshowState): SessionSnapshot? {
     val session = state.session ?: return null
     val status = statusOf(state.phase) ?: return null
-    val questionIndex = state.slides.getOrNull(state.index)?.questionIndex ?: return null
+    if (state.index !in state.slides.indices) return null
+    val questionSlide = questionIndexOfSlide(state.index) * SLIDES_PER_QUESTION
     return SessionSnapshot(
         sessionId = session.sessionId,
         packId = session.packId,
@@ -76,10 +81,13 @@ fun snapshotFrom(state: SlideshowState): SessionSnapshot? {
         slideIndex = state.index,
         slideElapsedMs = state.elapsedBeforeMs,
         status = status,
-        questionSeconds = secondsOf(state.slides, questionIndex, SlideKind.Question),
-        answerSeconds = secondsOf(state.slides, questionIndex, SlideKind.Answer),
+        questionSeconds = secondsAt(state.slides, questionSlide),
+        answerSeconds = secondsAt(state.slides, questionSlide + 1),
         createdAtMs = session.createdAtMs,
         themeChoice = session.themeChoice,
+        movieStartsAtMs = session.movieStartsAtMs,
+        questionCycle = (state.slides as? MovieSlides)?.cycle ?: 0,
+        slideLimitMs = state.slideLimitMs,
     )
 }
 
@@ -92,6 +100,7 @@ fun metadataOf(snapshot: SessionSnapshot): SessionMetadata =
         packVersionHash = snapshot.packVersionHash,
         createdAtMs = snapshot.createdAtMs,
         themeChoice = snapshot.themeChoice,
+        movieStartsAtMs = snapshot.movieStartsAtMs,
     )
 
 /** Whether [id] can name a session's folder: 1 to 64 ASCII letters, digits, '-' or '_', so never a path. */
@@ -132,13 +141,9 @@ private fun statusOf(phase: SlideshowPhase): SessionStatus? =
         SlideshowPhase.Preparing, SlideshowPhase.Stopped -> null
     }
 
-private fun secondsOf(
+private fun secondsAt(
     slides: List<Slide>,
-    questionIndex: Int,
-    kind: SlideKind,
-): Int {
-    val slide = slides.firstOrNull { it.questionIndex == questionIndex && it.kind == kind }
-    return ((slide?.durationMs ?: 0L) / MS_PER_SECOND).toInt()
-}
+    index: Int,
+): Int = ((slides.getOrNull(index)?.durationMs ?: 0L) / MS_PER_SECOND).toInt()
 
 private val SESSION_ID = Regex("[A-Za-z0-9_-]{1,64}")

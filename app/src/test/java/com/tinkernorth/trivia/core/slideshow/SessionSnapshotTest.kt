@@ -32,12 +32,20 @@ class SessionSnapshotTest {
 
     @Test
     fun `the stored names of every field and status stay as they are`() {
-        assertEquals(STORED_FIELDS, storedObject().keys)
+        assertEquals(STORED_FIELDS + setOf("movieStartsAtMs", "questionCycle", "slideLimitMs"), storedObject().keys)
         val words =
             SessionStatus.entries.map { status ->
                 storedObject(snapshot.copy(status = status)).getValue("status").jsonPrimitive.content
             }
         assertEquals(listOf("READY", "PLAYING", "PAUSED", "FINISHED"), words)
+    }
+
+    @Test
+    fun `already installed builds keep their authored sessions across the upgrade`() {
+        val legacy = JsonObject(storedObject() - "movieStartsAtMs" - "questionCycle" - "slideLimitMs").toString()
+        assertEquals(snapshot, decodeSessionSnapshot(legacy, APP_JSON))
+        val timed = snapshot.copy(movieStartsAtMs = 1_800_000_000_000L, questionCycle = 3)
+        assertEquals(timed, decodeSessionSnapshot(encodeSessionSnapshot(timed, APP_JSON), APP_JSON))
     }
 
     @Test

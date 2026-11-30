@@ -45,7 +45,7 @@
         <item quantity="many">%1$d segundos</item>
         <item quantity="other">%1$d segundos</item>
     </plurals>
-    <string name="settings_end">Al terminar la trivia</string>
+    <string name="settings_end">Al terminar un paquete completo</string>
     <string name="settings_end_show">Mostrar la pantalla final</string>
     <string name="settings_end_start_over">Empezar de nuevo</string>
     <string name="settings_slide_theme">Tema de las diapositivas</string>

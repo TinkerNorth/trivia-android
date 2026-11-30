@@ -3,6 +3,7 @@
 
 package com.tinkernorth.trivia.source.session
 
+import com.tinkernorth.trivia.architecture.testing.appModuleDir
 import com.tinkernorth.trivia.core.content.APP_JSON
 import com.tinkernorth.trivia.core.content.APP_VERSION
 import com.tinkernorth.trivia.core.content.parseCatalog
@@ -26,7 +27,9 @@ import com.tinkernorth.trivia.core.session.decodeSessionAssets
 import com.tinkernorth.trivia.core.session.mediaFileName
 import com.tinkernorth.trivia.core.session.readyLineParts
 import com.tinkernorth.trivia.core.session.sha256Hex
+import com.tinkernorth.trivia.core.slideshow.MovieSlides
 import com.tinkernorth.trivia.core.slideshow.SlideThemeChoice
+import com.tinkernorth.trivia.source.catalog.BundledPack
 import com.tinkernorth.trivia.source.portrait.FakeSegmentation
 import com.tinkernorth.trivia.source.portrait.HeaderMasks
 import com.tinkernorth.trivia.source.portrait.PortraitMaker
@@ -68,6 +71,8 @@ class PreparationCoordinatorTest {
     private var segmentation = FakeSegmentation()
     private val glyphs = FakeGlyphs(missing = setOf("🐻🍯🎈"))
     private var localNetworkAllowed = true
+    private var now = WALL_CLOCK_MS
+    private val saved by lazy { SavedPackStore({ File(folder.root, "saved") }, APP_JSON, { a, b -> a.copyTo(b) }) }
     private var sessions = 0
     private var mediaPlayable = true
 
@@ -87,8 +92,10 @@ class PreparationCoordinatorTest {
                     builtInTheme = ::builtInTheme,
                     canPlay = { _, _ -> mediaPlayable },
                     newSessionId = { "session-${++sessions}" },
-                    wallClockMs = { WALL_CLOCK_MS },
+                    wallClockMs = { now },
+                    bundledPack = { File(appModuleDir(), "src/main/res/raw/movie_night_mix.json").readBytes() },
                 ),
+            savedPacks = saved,
         )
     }
 
@@ -125,7 +132,118 @@ class PreparationCoordinatorTest {
         server.close()
     }
 
+    @Test
+    fun `the shipped mix can be played and restored without contacting a server`() =
+        runTest {
+            val request = PreparationRequest(BundledPack.entry, BundledPack.catalog, movieStartsAtMs = now + 60_000)
+            val result = preparedWithSlides(request)
+            val session = result.session
+            assertEquals(BundledPack.entry.questionCount, session.pack.questions.size)
+            assertEquals(BundledPack.entry.title, session.metadata.packTitle)
+            assertEquals(request.movieStartsAtMs, session.metadata.movieStartsAtMs)
+            assertTrue(result.slides is MovieSlides)
+            assertNull(result.loadMedia)
+            assertTrue(sample.requested.isEmpty())
+            assertEquals(
+                session,
+                com.tinkernorth.trivia.core.session.keptSessionOf(
+                    session.metadata,
+                    File(session.folder, PACK_FILE).readBytes(),
+                    File(session.folder, ASSETS_FILE).readBytes(),
+                    session.folder,
+                    APP_JSON,
+                    allowCleartext = true,
+                ),
+            )
+        }
+
+    @Test
+    fun `timed questions survive before media arrives and the next launch repairs only missing files`() =
+        runTest {
+            val origin = url("catalog.json")
+            val request = request(MOVIE_NIGHT).copy(catalog = catalog.copy(sourceUrl = origin), movieStartsAtMs = now + 60_000)
+            val key = SavedPackStore.key(origin, request.entry)
+            val first = preparedWithSlides(request)
+            assertTrue(
+                first.session.assets.files
+                    .isEmpty(),
+            )
+            assertEquals(listOf("/v1/packs/sample-movie-night.json"), sample.requested)
+            assertEquals(SavedPackQuality.Questions, saved.available.value[key])
+
+            val offline = preparedWithSlides(request.copy(catalog = request.catalog.copy(fromDisk = true)))
+            assertEquals(first.session.pack, offline.session.pack)
+            assertEquals(1, sample.requested.size)
+            assertNull(offline.loadMedia)
+
+            val partial = checkNotNull(first.loadMedia).invoke()
+            assertTrue(
+                partial.session.assets.files
+                    .isNotEmpty(),
+            )
+            assertEquals(SavedPackQuality.Questions, saved.available.value[key])
+            sample.requested.clear()
+            val missing = "/v1/media/movie-night/missing-castle.png"
+            val replacement = File(sampleDir(), "v1/media/movie-night/fish.png").readBytes()
+            sample.extra[missing] = MockResponse.Builder().body(okio.Buffer().write(replacement)).build()
+            val retry = preparedWithSlides(request)
+            val repaired = checkNotNull(retry.loadMedia).invoke()
+            val expected = partial.session.assets.files.keys + url("media/movie-night/missing-castle.png")
+            assertEquals(expected, repaired.session.assets.files.keys)
+            assertEquals(SavedPackQuality.Prepared, saved.available.value[key])
+            assertEquals(2, sample.requested.size)
+            assertTrue(sample.requested.first().endsWith("sample-movie-night.json"))
+        }
+
+    @Test
+    fun `a full pack survives another show and expires into a single conditional fetch`() =
+        runTest {
+            val origin = url("catalog.json")
+            val raw = """{"schemaVersion":1,"questions":[{"id":"one","type":"true_false","statement":"A?","answer":true}]}"""
+            val path = "/v1/packs/sample-movie-night.json"
+            val etag = "last-good"
+            sample.extra[path] =
+                MockResponse
+                    .Builder()
+                    .body(raw)
+                    .addHeader("ETag", etag)
+                    .build()
+            val request = request(MOVIE_NIGHT).copy(catalog = catalog.copy(sourceUrl = origin))
+            val key = SavedPackStore.key(origin, request.entry)
+            val first = prepared(request)
+            assertEquals(SavedPackQuality.Prepared, saved.available.value[key])
+            prepared(PreparationRequest(BundledPack.entry, BundledPack.catalog))
+            files.delete(first.metadata.sessionId)
+            assertEquals(first.pack, prepared(request).pack)
+            assertEquals(1, sample.requested.size)
+
+            now += TimeUnit.DAYS.toMillis(2)
+            sample.extra[path] = MockResponse.Builder().code(304).build()
+            assertEquals(first.pack, prepared(request).pack)
+            assertEquals(first.pack, prepared(request).pack)
+            assertEquals(2, sample.requested.size)
+            server.takeRequest(1, TimeUnit.SECONDS)
+            assertEquals(etag, server.takeRequest(1, TimeUnit.SECONDS)?.headers["If-None-Match"])
+        }
+
     // ── The movie night sample ──────────────────────────────────────────────
+
+    @Test
+    fun `a timed show can play its saved questions before the first media request`() =
+        runTest {
+            val prepared = preparedWithSlides(request(MOVIE_NIGHT).copy(movieStartsAtMs = WALL_CLOCK_MS + 60_000))
+            val session = prepared.session
+            assertEquals(11, session.pack.questions.size)
+            assertTrue(prepared.slides is MovieSlides)
+            assertTrue(session.assets.files.isEmpty())
+            assertEquals(session.assets, decodeSessionAssets(File(session.folder, ASSETS_FILE).readBytes(), APP_JSON))
+            assertEquals(listOf("/v1/packs/sample-movie-night.json"), sample.requested.toList())
+
+            val enhanced = requireNotNull(prepared.loadMedia).invoke().session
+            assertEquals(session.metadata.sessionId, enhanced.metadata.sessionId)
+            assertTrue(enhanced.assets.files.isNotEmpty())
+            assertEquals(enhanced.assets, decodeSessionAssets(File(session.folder, ASSETS_FILE).readBytes(), APP_JSON))
+        }
 
     @Test
     fun `the movie night sample is prepared with its questions, its skip and its one missing picture`() =

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="player_movie_starts_at">Le film commence à %1$s</string>
+    <string name="player_timed_question">Question %1$d</string>
+    <string name="player_movie_time">Place au film</string>
+</resources>

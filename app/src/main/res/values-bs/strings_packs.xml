@@ -2,10 +2,6 @@
 <resources>
     <!-- Lista paketa (activity_pack_list.xml). -->
     <string name="packs_title">Odaberite paket pitanja</string>
-    <string name="packs_loading">Učitavanje paketa…</string>
-    <!-- Iznad liste kad server nije odgovorio, a lista je posljednja koju je Trivia uspjela pročitati s
-         njega, pa možda nije ažurna. -->
-    <string name="packs_stale">Prikazana je posljednja lista koju smo uspjeli učitati</string>
 
     <!-- Kartica paketa (item_pack.xml). Njen red s detaljima glasi „Od 6 godina · 12 pitanja ·
          francuski“: publika onako kako je server napiše, koliko pitanja paket ima i jezik paketa kad
@@ -18,8 +14,6 @@
     <!-- Na kartici paketa koji ova verzija aplikacije Trivia ne može pokrenuti. -->
     <string name="packs_needs_newer_app">Potrebna je novija verzija aplikacije Trivia</string>
 
-    <!-- Kad se lista ne može učitati: naslov, pa razlog. -->
-    <string name="packs_failed_title">Paketi se nisu mogli učitati</string>
     <string name="packs_failed_no_trivia">Na ovoj adresi nema kviza.</string>
     <string name="packs_failed_access_refused">Server je odbio pristup.</string>
     <string name="packs_failed_unreachable">Server nije dostupan. Provjerite vezu, pa pokušajte ponovo.</string>
@@ -29,9 +23,6 @@
     <string name="packs_failed_local_network">Trivia treba dozvolu za pristup uređajima u vašoj lokalnoj mreži. Dozvolite to u postavkama sistema, pa pokušajte ponovo.</string>
     <string name="packs_failed_unexpected">Server je poslao nešto što Trivia nije očekivala.</string>
 
-    <!-- Kad server ne nudi nijedan paket. -->
-    <string name="packs_empty_title">Ovdje još nema paketa</string>
-    <string name="packs_empty_message">Ovaj server ne nudi nijedan paket pitanja. Drugi server možete odabrati u postavkama.</string>
 
     <!-- Pita se kad se odabere paket dok je neki drugi kviz sačuvan za kasnije; %1$s je paket tog kviza.
          Novi paket počinje tek kad je spreman, tako da sačuvani kviz ostaje ako priprema ne uspije. -->

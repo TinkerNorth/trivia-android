@@ -63,6 +63,10 @@ class PlayerViewModel
 
         fun cancelPreparation() = coordinator.cancelPreparation()
 
+        fun onHostStarted(): Boolean = coordinator.onHostStarted()
+
+        fun onClockChanged() = coordinator.onClockChanged()
+
         /** The player went out of sight (Home, another app, the TV turned off): the show pauses where it is. */
         fun onHostStopped() = coordinator.onHostStopped()
 

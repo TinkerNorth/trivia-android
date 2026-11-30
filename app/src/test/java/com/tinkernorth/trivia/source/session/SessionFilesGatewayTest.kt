@@ -210,6 +210,17 @@ class SessionFilesGatewayTest {
     }
 
     @Test
+    fun `the active show keeps its in-flight optional media until preparation releases it`() {
+        preparingSession(ACTIVE)
+        File(root, "$ACTIVE/$PARTIAL").writeBytes(PACK_BYTES)
+        files.sweep { setOf(ACTIVE) }
+        assertTrue(File(root, "$ACTIVE/$PARTIAL").exists())
+        files.release(ACTIVE)
+        files.sweep { setOf(ACTIVE) }
+        assertFalse(File(root, "$ACTIVE/$PARTIAL").exists())
+    }
+
+    @Test
     fun `a released folder is swept like any other`() {
         keptSession(PREPARING)
 

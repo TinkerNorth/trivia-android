@@ -45,7 +45,7 @@
         <item quantity="many">%1$d secondes</item>
         <item quantity="other">%1$d secondes</item>
     </plurals>
-    <string name="settings_end">À la fin du quiz</string>
+    <string name="settings_end">À la fin d’un pack complet</string>
     <string name="settings_end_show">Afficher l\'écran de fin</string>
     <string name="settings_end_start_over">Recommencer</string>
     <string name="settings_slide_theme">Thème des diapositives</string>

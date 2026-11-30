@@ -64,6 +64,7 @@ class SessionEnvironment internal constructor(
     val json: Json,
     val allowCleartext: Boolean,
     val builtInTheme: (String) -> SlideTheme?,
+    val wallNowMs: () -> Long = System::currentTimeMillis,
 ) {
     @Inject
     constructor(

@@ -3,9 +3,14 @@
 
 package com.tinkernorth.trivia.ui.menu
 
+import android.content.BroadcastReceiver
+import android.content.Context
+import android.content.Intent
+import android.content.IntentFilter
 import android.os.Bundle
 import androidx.activity.viewModels
 import androidx.appcompat.app.AlertDialog
+import androidx.core.content.ContextCompat
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.core.view.isVisible
 import com.tinkernorth.trivia.databinding.ActivityMainBinding
@@ -44,6 +49,14 @@ class MainActivity : BaseScreenActivity() {
     private var showedResume: Boolean? = null
     private var confirmation: AlertDialog? = null
 
+    private val clockChanges =
+        object : BroadcastReceiver() {
+            override fun onReceive(
+                context: Context,
+                intent: Intent,
+            ) = viewModel.onClockChanged()
+        }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         // Must run before super.onCreate so core-splashscreen can swap Theme.App.Starting
         // (declared in the manifest) for Theme.Trivia (postSplashScreenTheme) before any view
@@ -55,6 +68,17 @@ class MainActivity : BaseScreenActivity() {
         donatePill = DonatePill(binding.donatePill, onSupport = nav::toDonate, onNotNow = ::putOffSupportReminder)
         updatePill = UpdatePill(binding.updatePill, onDownload = { openUpdate(it) }, onSkip = ::skipUpdate)
         observeWhileStarted(viewModel.uiState, ::render)
+    }
+
+    override fun onStart() {
+        super.onStart()
+        ContextCompat.registerReceiver(this, clockChanges, IntentFilter(Intent.ACTION_TIME_CHANGED), ContextCompat.RECEIVER_NOT_EXPORTED)
+        viewModel.onClockChanged()
+    }
+
+    override fun onStop() {
+        unregisterReceiver(clockChanges)
+        super.onStop()
     }
 
     override fun onDestroy() {
@@ -79,6 +103,7 @@ class MainActivity : BaseScreenActivity() {
         val focusOnKept = binding.rowResume.hasFocus() || binding.cardStop.hasFocus()
         binding.rowResume.isVisible = resume != null
         binding.cardStop.isVisible = resume != null
+        binding.cardStartOver.isVisible = resume?.canStartOver == true
         val strings = ContextStringLookup(this)
         binding.resumeDetails.tvResumePack.text = resume?.packTitle
         binding.resumeDetails.tvResumeStatus.text = resume?.status?.resolve(strings)

@@ -3,28 +3,68 @@
 
 package com.tinkernorth.trivia.ui.packs
 
+import androidx.annotation.StringRes
 import com.tinkernorth.trivia.R
 import com.tinkernorth.trivia.core.model.PackEntry
+import com.tinkernorth.trivia.source.catalog.BundledPack
 import com.tinkernorth.trivia.source.catalog.CatalogProblem
 import com.tinkernorth.trivia.source.catalog.CatalogState
+import com.tinkernorth.trivia.source.session.SavedPackQuality
+import com.tinkernorth.trivia.source.session.SavedPackStore
 import com.tinkernorth.trivia.ui.common.UiText
 import com.tinkernorth.trivia.ui.common.dotJoined
 import java.util.Locale
 
-/**
- * What the pack list shows, and the question it is asking: whether to replace the trivia kept for later
- * with the pack just picked.
- */
+/** The starter stays available under every server state, including the first load. */
 data class PackListUiState(
-    val content: PackListContent = PackListContent.Loading,
-    val replace: ReplaceRequest? = null,
+    val content: PackListContent,
+    val starter: PackCard,
+    val savedOnly: List<PackCard>,
+    val source: UiText,
+    val problem: UiText?,
+    val replace: ReplaceRequest?,
+) {
+    val cards: List<PackCard> get() = listOf(starter) + savedOnly + (content as? PackListContent.Ready)?.cards.orEmpty()
+}
+
+data class ShowRequest(
+    val packId: String,
+    val catalogUrl: String,
+    val movieStartsAtMs: Long,
 )
 
-/** The pack with [packId] was picked while the trivia of [keptTitle] is kept for later. */
 data class ReplaceRequest(
-    val packId: String,
+    val show: ShowRequest,
     val keptTitle: String,
 )
+
+// A server ID cannot contain a colon. Even a remote pack called movie-night-mix remains a separate choice.
+internal const val STARTER_ID = "app:starter"
+
+internal fun savedRowId(key: String): String = "app:saved:$key"
+
+internal fun savedCards(
+    entries: List<PackEntry>,
+    listed: List<PackEntry>,
+    catalogUrl: String,
+    saved: Map<String, SavedPackQuality>,
+    language: Locale,
+): List<PackCard> {
+    val listedKeys = listed.mapTo(mutableSetOf()) { SavedPackStore.key(catalogUrl, it) }
+    return entries.mapNotNull { entry ->
+        val key = SavedPackStore.key(catalogUrl, entry)
+        val quality = saved[key]
+        if (quality == null || key in listedKeys) {
+            null
+        } else {
+            packCardOf(entry, language, coverSpace = false, catalogUrl, quality).copy(id = savedRowId(key))
+        }
+    }
+}
+
+internal fun starterCard(language: Locale): PackCard =
+    packCardOf(BundledPack.entry, language, coverSpace = false, catalogUrl = "")
+        .copy(id = STARTER_ID, availability = R.string.pack_included)
 
 sealed interface PackListContent {
     // The catalog is on its way.
@@ -65,6 +105,8 @@ data class PackCard(
     val coverSpace: Boolean,
     // False for a pack that needs a newer version of the app: listed, but it cannot be played.
     val playable: Boolean,
+    @param:StringRes val availability: Int,
+    val catalogUrl: String,
 )
 
 /**
@@ -75,6 +117,8 @@ fun packListContentOf(
     state: CatalogState,
     serverIsDefault: Boolean,
     language: Locale,
+    catalogUrl: String = "",
+    saved: Map<String, SavedPackQuality> = emptyMap(),
 ): PackListContent =
     when (state) {
         CatalogState.Idle, CatalogState.Loading -> PackListContent.Loading
@@ -82,7 +126,14 @@ fun packListContentOf(
             if (state.catalog.packs.isEmpty()) {
                 PackListContent.Empty(state.stale)
             } else {
-                PackListContent.Ready(packCardsOf(state.catalog.packs, language), state.stale)
+                val entries = state.catalog.packs
+                val coverSpace = entries.any { it.cover != null }
+                val cards =
+                    entries.sortedBy { languageRankOf(it.language, language) }.map { entry ->
+                        val quality = saved[SavedPackStore.key(catalogUrl, entry)]
+                        packCardOf(entry, language, coverSpace, catalogUrl, quality, state.stale)
+                    }
+                PackListContent.Ready(cards, state.stale)
             }
         is CatalogState.Failed ->
             PackListContent.Failed(
@@ -91,18 +142,6 @@ fun packListContentOf(
                 canUseDefault = !serverIsDefault,
             )
     }
-
-/**
- * The cards for [entries]: packs in [language] first, then packs that do not say their language, then
- * the rest, each group in the catalog's own order.
- */
-fun packCardsOf(
-    entries: List<PackEntry>,
-    language: Locale,
-): List<PackCard> {
-    val coverSpace = entries.any { it.cover != null }
-    return entries.sortedBy { languageRankOf(it.language, language) }.map { packCardOf(it, language, coverSpace) }
-}
 
 /** What the host is told when the catalog cannot be shown this way (docs/api.md, "Responses"). */
 fun catalogProblemMessageOf(problem: CatalogProblem): UiText =
@@ -139,6 +178,9 @@ private fun packCardOf(
     entry: PackEntry,
     language: Locale,
     coverSpace: Boolean,
+    catalogUrl: String,
+    saved: SavedPackQuality? = null,
+    stale: Boolean = false,
 ): PackCard =
     PackCard(
         id = entry.id,
@@ -147,7 +189,16 @@ private fun packCardOf(
         details = detailsOf(entry, language),
         cover = entry.cover,
         coverSpace = coverSpace,
-        playable = !entry.disabled,
+        catalogUrl = catalogUrl,
+        playable = !entry.disabled && (!stale || saved != null),
+        availability =
+            when {
+                entry.disabled -> R.string.packs_needs_newer_app
+                saved == SavedPackQuality.Prepared -> R.string.pack_offline
+                saved == SavedPackQuality.Questions -> R.string.pack_questions_saved
+                stale -> R.string.pack_needs_connection
+                else -> R.string.pack_download
+            },
     )
 
 private fun detailsOf(

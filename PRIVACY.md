@@ -1,6 +1,6 @@
 # Trivia Android: privacy policy
 
-**Effective date:** 2026-11-05.
+**Effective date:** 2026-11-29.
 **Hosted copy:** [`https://trivia.tinkernorth.com/privacy/`](https://trivia.tinkernorth.com/privacy/).
 The hosted copy at that URL is the canonical version; this file mirrors it
 in the repository so the code and the policy ship together. Google Play
@@ -15,13 +15,14 @@ you have over it. "We" means TinkerNorth, which makes Trivia.
 
 ## 1. Short version
 
-- Trivia plays trivia packs that it downloads from a server: TinkerNorth's
-  own, `trivia.tinkernorth.com`, unless you enter another in Settings. It
-  asks for the list of packs, the pack you pick and its media. The list,
+- Trivia includes a pack that plays offline. It also checks a server for
+  additional packs when you open the list. The default is
+  `trivia.tinkernorth.com`, and you can choose another in Settings.
+  Choosing a server pack can fetch its questions and media. The list,
   each pack and redirects can point to other hosts. Each host receives
   your IP address and the requested URL, including any supplied query.
-- Trivia saves your settings, the show in progress and the files it needs
-  on your device. Android can back up your preferences. When a mystery star has to be
+- Trivia saves your settings, the show in progress and recently played
+  packs on your device. Android can back up your preferences. When a mystery star has to be
   cut out of a photo, the app does it on the device, and the result never
   leaves it.
 - We do not sell, share, or rent your data. We do not show ads, track which
@@ -57,9 +58,10 @@ transactions, as described in section 2.4.
 | When you last picked *Not now* on the support reminder | Same file | Keeping the reminder away for a day. Included in backup. |
 | Update settings (GitHub build only): the *Check for updates automatically* switch, a version you skipped, and when the last check ran | Same file | Deciding whether and when to ask GitHub for a newer release (section 2.5). Included in backup. |
 | Your monthly plan (Google Play build only): whether a monthly plan is active, the purchase token Google Play gave it, the amount you picked, and a change of plan under way | Same file | Keeping the support reminder away while you support Trivia monthly, and showing your plan (section 2.4). Included in backup. |
-| The trivia in progress: the pack's id and title, where the show stands, whether it is paused, the seconds per slide in effect, the slide theme, and when it was prepared | App-private SharedPreferences (`session_store.xml`) | Picking up where you left off. Excluded from cloud backup and device transfer, because the files it points at are never backed up. |
+| The trivia in progress: the pack's id and title, the selected movie time and information needed to reconstruct the question order, where the show stands, whether it is paused, the seconds per slide in effect, the slide theme, and when it was prepared | App-private SharedPreferences (`session_store.xml`) | Picking up where you left off. Excluded from cloud backup and device transfer, because the files it points at are never backed up. |
 | The pack you play: the pack as downloaded, its pictures, fonts and music, and the mystery star cut-outs made on the device | The app's no-backup files folder (`sessions/`) | Playing it without the network. Deleted when you stop the trivia, start another one, or leave the end screen through *Main menu*; anything left behind is deleted the next time the app starts. Never backed up. |
 | The last list of packs each server sent, for up to four servers, the ones heard from last | The app's no-backup files folder (`catalog_cache/`) | Showing the pack list when the server cannot be reached, and asking the server only whether its list changed. Never backed up. |
+| Recently played packs and their available media, indexed by catalog and pack address | The app's no-backup files folder (`saved_packs/`) | Replaying packs offline. The cache keeps up to six packs and 256 MiB of pack data, removing the least recently used copies first. Never backed up. |
 | Pack covers | The app's cache folder (`covers/`) | Showing the pack list. Android may clear it at any time. Never backed up. |
 
 ### 2.2 Sent to trivia and media hosts
@@ -71,17 +73,18 @@ another.
 **What the app asks for.** Only `GET` requests: the catalog, which lists
 the packs, when the pack list opens or you check the connection in
 Settings; the covers of the packs on the list; and, once you pick a pack,
-the pack itself with every picture, font and music track it uses, all
-downloaded while the pack is prepared. Nothing is fetched while it plays.
+the pack itself and its pictures, fonts and music as needed. Optional
+media can finish downloading while a timed show plays. The chosen movie
+time and question order stay on the device.
 
 **What the requests carry.** Each host sees your IP address and the
 requested path and query. A catalog, pack or redirect can supply a URL
 on another host. The app preserves any query in that URL. It sends a
 `User-Agent` header of the form
 `Trivia/<version> (Android; +https://github.com/TinkerNorth/trivia-android)`,
-and `Accept-Encoding: identity`. On a catalog request only, the `ETag` that
-the app received at that exact catalog URL, so the server can confirm
-that the saved copy is current. The app adds no query parameters, device
+and `Accept-Encoding: identity`. When revalidating a saved catalog or
+pack, the app can send the `ETag` received at that document URL to ask
+whether the saved copy is current. The app adds no query parameters, device
 identifiers, cookies, language, settings or usage data.
 
 **Nothing is uploaded.** The app never sends a trivia server anything but
@@ -310,10 +313,11 @@ or comparable laws in other jurisdictions.
   another trivia server, and *Use the default server* brings back
   `trivia.tinkernorth.com`.
 - **Delete the trivia in progress:** *Stop trivia* on the main menu
-  deletes the session, its record and every file downloaded for it.
+  deletes its session record and working files. The saved pack remains
+  available for another night until evicted.
 - **Wipe everything:** uninstall the app. Android removes all of its
   private storage: your settings, the trivia in progress and its files,
-  and the saved lists of packs. Android's backup of the app's preferences
+  and the saved packs and lists. Android's backup of the app's preferences
   is managed in your device's backup settings.
 
 ---

@@ -40,6 +40,19 @@ finds the token.
 
 ---
 
+## Choosing a show
+
+The home screen invites the host to choose a pack. The picker keeps the
+included pack in reach while the catalog loads, and distinguishes a
+saved list from a saved, playable pack. Use text as well as colour for
+source, availability and retry. A background refresh keeps the host's
+selection and D-pad focus.
+
+After a pack is chosen, the Android time picker uses the device's clock
+format and shows today or tomorrow alongside the start action. The
+player uses this same local time on pause. The end screen gives focus to
+the main menu when it is time for the movie.
+
 ## Tokens
 
 ### Colours

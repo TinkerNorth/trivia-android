@@ -29,6 +29,7 @@ data class ResumeCard(
     val packTitle: String,
     val status: UiText,
     val position: UiText?,
+    val canStartOver: Boolean = true,
 )
 
 /** The main menu for [state], with the support reminder decided at [nowMs] on the wall clock. */
@@ -37,12 +38,24 @@ fun mainMenuUiStateOf(
     nowMs: Long,
 ): MainMenuUiState =
     MainMenuUiState(
-        resume = state.kept?.let(::resumeCardOf),
+        resume = state.kept?.let { resumeCardOf(it, nowMs) },
         supportReminder = donatePillShown(state.reminderDismissedAtMs, state.supporter, nowMs),
         update = updatePillCopy(state.update),
     )
 
-private fun resumeCardOf(kept: KeptTrivia): ResumeCard {
+private fun resumeCardOf(
+    kept: KeptTrivia,
+    nowMs: Long,
+): ResumeCard? {
+    kept.movieStartsAtMs?.let { deadline ->
+        if (deadline <= nowMs || kept.progress == KeptProgress.Finished) return null
+        return ResumeCard(
+            kept.packTitle,
+            UiText.Res(progressWordOf(kept.progress)),
+            UiText.Res(R.string.menu_movie_at, listOf(UiText.ClockTime(deadline))),
+            canStartOver = false,
+        )
+    }
     val position = UiText.Res(R.string.menu_resume_position, listOf(kept.questionNumber, kept.questionCount))
     val slide =
         when {

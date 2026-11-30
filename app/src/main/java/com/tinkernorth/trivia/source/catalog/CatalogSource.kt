@@ -97,7 +97,17 @@ class CatalogSource
                 load?.cancel()
                 val shown = state.value as? CatalogState.Ready
                 setState(if (keepShown && shown != null) shown.copy(refreshing = true) else CatalogState.Loading)
-                load = scope.launch { publish(gateway.fetchCatalog(catalogUrl)) }
+                load =
+                    scope.launch {
+                        if (state.value == CatalogState.Loading) {
+                            gateway.savedCatalog(catalogUrl)?.let { cached ->
+                                synchronized(lock) {
+                                    if (isActive) setState(CatalogState.Ready(cached, refreshing = true))
+                                }
+                            }
+                        }
+                        publish(gateway.fetchCatalog(catalogUrl))
+                    }
             }
         }
 

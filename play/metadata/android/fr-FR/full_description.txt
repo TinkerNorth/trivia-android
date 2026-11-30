@@ -2,11 +2,11 @@ Trivia transforme votre téléviseur en jeu télévisé pour vos soirées ciné.
 
 COMMENT ÇA MARCHE SUR UNE TV
 
-• Lancez Trivia depuis l'écran d'accueil de votre TV et choisissez un pack avec la télécommande.
-• Avant le début du quiz, Trivia télécharge chaque image, police et musique du pack, pour que rien ne se charge en plein milieu.
-• Questions et réponses s'enchaînent toutes seules, 30 secondes chacune, sauf si le pack ou vos paramètres en décident autrement.
-• Mettez en pause, passez, revenez en arrière ou recommencez avec la croix directionnelle ou les touches multimédias de la télécommande.
-• Choisissez « Reprendre plus tard » pour garder votre place. Reprenez depuis le menu principal, même après avoir fermé l’appli.
+• Ouvrez Trivia, choisissez un pack et indiquez à quelle heure commence le film. Le jeu se termine à cette heure-là.
+• Jouez hors connexion avec le pack inclus ou choisissez un pack sur votre serveur. La liste indique les packs enregistrés sur cet appareil.
+• Trivia tire les questions au fil du jeu et affiche chaque réponse. Une question peut revenir une fois toutes les questions du tour passées.
+• Utilisez les flèches ou les touches multimédias de la télécommande pour faire une pause, avancer ou revenir en arrière.
+• Avant le début du film, vous pouvez reprendre la partie là où vous en étiez, même après avoir fermé l’application.
 • Gros caractères, marges à l'écart des bords de l'écran, et chaque écran s'utilise avec la seule croix directionnelle.
 • Les liens s'affichent sous forme de codes QR à scanner avec votre téléphone, car la plupart des téléviseurs n'ont pas de navigateur.
 
@@ -24,7 +24,7 @@ NEUF TYPES DE MANCHES
 FAITES-EN VOTRE SPECTACLE
 
 • Volume de la musique, secondes par diapositive et thème sombre ou clair pour les diapositives
-• Un écran de fin avec les crédits du pack, ou recommencez et continuez toute la soirée
+• À l’heure du film, la musique s’arrête et les crédits du pack s’affichent.
 • Les packs peuvent apporter leurs propres couleurs, polices et musiques
 
 HÉBERGEZ VOTRE PROPRE SERVEUR

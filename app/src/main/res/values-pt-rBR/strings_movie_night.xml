@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="pack_included">Incluído no app</string>
+    <string name="pack_offline">Disponível off-line</string>
+    <string name="pack_questions_saved">Perguntas salvas neste dispositivo</string>
+    <string name="pack_download">Baixado ao iniciar o quiz</string>
+    <string name="pack_needs_connection">É preciso se conectar para baixar</string>
+    <string name="pack_source_refresh">Verificando atualizações da lista salva de %1$s…</string>
+    <string name="pack_source_saved">Lista salva de %1$s</string>
+    <string name="pack_source_failed">Não foi possível carregar os pacotes de %1$s</string>
+    <string name="pack_source_empty">Ainda não há pacotes em %1$s</string>
+    <string name="pack_source_live">Pacotes on-line de %1$s</string>
+    <string name="pack_source_loading">Procurando pacotes em %1$s…</string>
+    <string name="pack_changed">Este pacote não está mais disponível. Escolha outro ou tente novamente.</string>
+    <string name="movie_time_title">A que horas o filme começa?</string>
+    <string name="movie_time_start">Iniciar quiz</string>
+    <string name="movie_time_today">Jogue até %1$s de hoje.</string>
+    <string name="movie_time_tomorrow">Jogue até %1$s de amanhã.</string>
+    <string name="movie_time_passed">Esse horário já passou. Escolha outro horário de início do filme.</string>
+    <string name="menu_movie_at">Filme às %1$s</string>
+    <string name="menu_choose_hint">Jogue até o filme começar.</string>
+    <string name="movie_time_date">Jogue até %1$s em %2$s.</string>
+</resources>

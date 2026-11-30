@@ -13,6 +13,7 @@ internal fun next(
     return when {
         s.phase != SlideshowPhase.Playing && s.phase != SlideshowPhase.Paused -> SlideshowReduction(s)
         !isLast -> moveTo(s, s.index + 1, nowMs)
+        s.slides is MovieSlides -> moveTo(s.copy(slides = s.slides.atCycle(s.slides.cycle + 1)), 0, nowMs)
         s.endBehaviour == EndBehaviour.ShowEnd -> finish(s)
         s.phase == SlideshowPhase.Playing -> playFrom(s, 0, sinceMs = nowMs, music = SlideshowEffect.MusicRestart)
         else -> moveTo(s, 0, nowMs)
@@ -25,7 +26,12 @@ internal fun previous(
     nowMs: Long,
 ): SlideshowReduction =
     if (s.phase == SlideshowPhase.Playing || s.phase == SlideshowPhase.Paused) {
-        moveTo(s, (s.index - 1).coerceAtLeast(0), nowMs)
+        val slides = s.slides
+        if (s.index == 0 && slides is MovieSlides && slides.cycle > 0) {
+            moveTo(s.copy(slides = slides.atCycle(slides.cycle - 1)), slides.lastIndex, nowMs)
+        } else {
+            moveTo(s, (s.index - 1).coerceAtLeast(0), nowMs)
+        }
     } else {
         SlideshowReduction(s)
     }
@@ -37,6 +43,6 @@ private fun moveTo(
     nowMs: Long,
 ): SlideshowReduction {
     if (s.phase == SlideshowPhase.Playing) return playFrom(s, index, sinceMs = nowMs)
-    val moved = s.copy(index = index, elapsedBeforeMs = 0)
+    val moved = s.copy(index = index, elapsedBeforeMs = 0, slideLimitMs = null)
     return SlideshowReduction(moved, showing(index) + persisting(moved))
 }

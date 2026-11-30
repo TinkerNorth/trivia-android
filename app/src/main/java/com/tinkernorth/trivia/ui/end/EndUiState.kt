@@ -21,6 +21,7 @@ data class EndUiState(
     val credits: List<String> = emptyList(),
     val music: UiText? = null,
     val supportReminder: Boolean = false,
+    val movieTime: Boolean = false,
 )
 
 /**
@@ -34,11 +35,18 @@ fun endUiStateOf(
     nowMs: Long,
 ): EndUiState {
     val session = model.session
+    val movieTime = session?.metadata?.movieStartsAtMs != null
     return EndUiState(
         phase = model.phase,
-        title = session?.let { UiText.Res(R.string.player_end_title, listOf(it.metadata.packTitle)) },
+        title =
+            when {
+                movieTime -> UiText.Res(R.string.player_movie_time)
+                session != null -> UiText.Res(R.string.player_end_title, listOf(session.metadata.packTitle))
+                else -> null
+            },
         credits = session?.pack?.credits.orEmpty(),
         music = session?.let { musicCreditOf(it.music) },
-        supportReminder = donatePillShown(reminderDismissedAtMs, supporter, nowMs),
+        supportReminder = !movieTime && donatePillShown(reminderDismissedAtMs, supporter, nowMs),
+        movieTime = movieTime,
     )
 }

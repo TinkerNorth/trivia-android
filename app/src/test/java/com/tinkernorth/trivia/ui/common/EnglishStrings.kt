@@ -7,6 +7,8 @@ import com.tinkernorth.trivia.R
 import com.tinkernorth.trivia.architecture.testing.appModuleDir
 import org.w3c.dom.Element
 import java.io.File
+import java.text.DateFormat
+import java.util.Date
 import java.util.Locale
 import javax.xml.parsers.DocumentBuilderFactory
 
@@ -45,6 +47,8 @@ internal class EnglishStrings : StringLookup {
         val form = checkNotNull(forms[if (count == 1) "one" else "other"]) { "plurals $id has no form for $count" }
         return String.format(locale, form, *args)
     }
+
+    override fun clockTime(epochMs: Long): String = DateFormat.getTimeInstance(DateFormat.SHORT, locale).format(Date(epochMs))
 
     override fun fileSize(bytes: Long): String = "${bytes / BYTES_PER_MEGABYTE} MB"
 

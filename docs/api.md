@@ -188,20 +188,24 @@ Every request is a plain `GET` with these headers:
 |---|---|
 | `User-Agent` | `Trivia/<version> (Android; +https://github.com/TinkerNorth/trivia-android)` |
 | `Accept-Encoding` | `identity` |
-| `If-None-Match` | the catalog's last `ETag`, only at the URL that issued it |
+| `If-None-Match` | the document's last `ETag`, only at the URL that issued it |
 
 For example `Trivia/1.0.0 (Android; +https://github.com/TinkerNorth/trivia-android)`.
 The app adds no cookies, query parameters, `Accept-Language` or device
 identifiers. A document or redirect can name another host. Each host
 receives the requested URL, including its server-supplied query, and the
-device's IP address. The app downloads a pack's media during preparation.
+device's IP address. In a timed show, optional media can download after playback starts.
 
 ### Responses
+
+When a request fails, the app can show a saved catalog or play the last
+readable copy of the pack. The failure messages below apply when there is
+no usable copy.
 
 | Response to a document request | What the app does |
 |---|---|
 | `200` | Reads the body. |
-| `304` to a catalog request with `If-None-Match` | Uses its saved copy. |
+| `304` to a document request with `If-None-Match` | Uses its saved copy. |
 | `404` or `410` for the catalog | Shows "No trivia found at this address". |
 | `401` or `403` | Shows "The server refused access". |
 | `408`, `429`, any `5xx`, a timeout or a dropped connection | Tries once more after 2 seconds, then offers a Retry button. |
@@ -218,10 +222,10 @@ does not decode, counts as a missing file.
 
 The app ignores `Content-Type` and `Cache-Control`. It recognises every
 format from the bytes themselves, so a static host needs no configuration.
-It keeps the catalog's `ETag` exactly as sent, weak or strong, and sends it
+It keeps a saved document's `ETag` exactly as sent, weak or strong, and sends it
 back in `If-None-Match`. An `ETag` that is not printable ASCII, or is
 longer than 1024 characters, cannot travel back in a request header, so
-the app does not keep it and fetches that catalog in full each time.
+the app does not keep it and fetches that document in full when refreshing it.
 
 The app also keeps the last catalog it could read from each server. When
 the server fails, or sends something that is not a catalog, the pack list
@@ -243,7 +247,7 @@ storage. Here 1 MB is 1,048,576 bytes.
 | An audio track | 25 MB | Counts as missing. |
 | Everything one pack downloads | 250 MB | Media past the limit count as missing. |
 
-Before it downloads anything, the app also makes sure the device has room
+Before preparing all media, the app also makes sure the device has room
 for the pack plus 50 MB. A file's size is known only once it arrives, so
 the app counts every file the pack uses at its limit (8 MB for an image,
 2 MB for a font, 25 MB for the music), up to the 250 MB a pack may
@@ -251,7 +255,8 @@ download. Questions with identical portrait sources and focus share their
 generated files. After downloading, the app checks the remaining room
 before making each new pair of portrait PNGs and before saving the asset
 index. If a write could consume the reserve, preparation stops and
-removes its temporary session.
+removes its temporary session. A timed show with saved questions can
+continue with built-in media.
 
 Images are PNG, JPEG or WebP; anything else counts as missing. Fonts are
 TrueType or OpenType. Audio is Ogg Vorbis, Ogg Opus, MP3 or AAC in M4A.
@@ -406,7 +411,7 @@ letters or digits, 35 characters at most.
 | Field | Type | Required | Meaning |
 |---|---|---|---|
 | `schemaVersion` | integer | yes | Always `1`. |
-| `questions` | array of [questions](#questions) | yes | 1 to 500 questions, played in this order. At least one must be of a type this version knows. |
+| `questions` | array of [questions](#questions) | yes | 1 to 500 questions. The array gives the authored order for a full pack. At least one must be of a type this version knows. |
 | `id` | pack id | no | For reference only: when it differs from the catalog entry's `id`, the entry wins. |
 | `title` | text, up to 60 | no | The pack's name; the catalog entry's `title` is used when it is absent. |
 | `questionSeconds` | integer, 5 to 300 | no | How long each question shows. Default 30. |
@@ -414,6 +419,10 @@ letters or digits, 35 characters at most.
 | `theme` | theme id | no | The look of the slides. |
 | `audio` | audio track id | no | The music. |
 | `credits` | array of text, up to 50 items of up to 200 | no | Shown under "About this pack" on the pause screen and on the end screen. Credit everything that asks for it here. |
+
+A timed show draws question-and-answer pairs as it plays, using every
+question before another round. Its movie start time is a local playback
+choice and adds no field to the pack or URL.
 
 The host can override every duration with "Seconds per slide" in Settings.
 
@@ -812,10 +821,10 @@ recovers from as much as it can, at the smallest level that works:
 
 | Level | When | What the host sees |
 |---|---|---|
-| Catalog rejected | The catalog is over 2 MB or not JSON, its `schemaVersion` is missing or not 1, or `packs` is not an array. | An error. For a `schemaVersion` above 1: "This server needs a newer version of Trivia". Otherwise the error offers Retry, Use the default server and Open settings. |
-| Catalog entry skipped | An entry's `id`, `title` or `url` is missing or invalid. | The entry is hidden. A catalog with no entries left shows an empty pack list, not an error. |
+| Catalog rejected | The catalog is over 2 MB or not JSON, its `schemaVersion` is missing or not 1, or `packs` is not an array. | The picker explains the server error and shows its last readable list when available. The included pack and saved choices remain available. A `schemaVersion` above 1 shows "This server needs a newer version of Trivia". |
+| Catalog entry skipped | An entry's `id`, `title` or `url` is missing or invalid. | The entry is hidden. If all entries are skipped, the picker still offers the included pack and saved choices. |
 | Catalog entry disabled | `minAppVersion` is newer than the app. | The entry shows, disabled, with "Needs a newer version of Trivia". |
-| Pack rejected | The pack is over 2 MB or not JSON, its `schemaVersion` is missing or not 1, `questions` is missing, or no question is left after skipping. | An error on the prepare screen, with Retry. |
+| Pack rejected | The pack is over 2 MB or not JSON, its `schemaVersion` is missing or not 1, `questions` is missing, or no question is left after skipping. | A saved copy plays if available. Otherwise the player offers Retry. |
 | Question skipped | An unknown `type`, a required field missing or of the wrong type, an answer out of range, a broken length or count limit, or a repeated `id`. | The question is left out and counted. |
 | Field defaulted | An optional field is invalid: a colour, a URL, an unknown `round`, a number out of range. | That field takes its default. |
 | Media degraded | A download, size, dimension or decoding failure. | A placeholder, the theme's colours alone, the built-in fonts or the built-in track. |
@@ -907,8 +916,9 @@ lists such fields as defaulted. In detail:
 
 ### The Ready line
 
-When a pack is prepared, its Ready card says "Ready." and, when something
-was skipped or degraded, adds what:
+For an untimed session, the Ready card says "Ready." and lists anything
+that was skipped or degraded. Timed shows start as soon as their questions
+are ready and the player is visible.
 
 | Part | What it counts |
 |---|---|

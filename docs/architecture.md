@@ -29,10 +29,10 @@ trivia server: catalog.json, packs, pictures, fonts, music
   PlayerViewModel  ───►  PlayerActivity: the slide, the overlays, the music
 ```
 
-Everything above the session coordinator happens before the show starts:
-preparing a pack downloads every file it uses, so nothing is fetched while
-it plays. The session coordinator runs the show for the whole process,
-and the player screen only draws what it says.
+A timed show starts when its questions and initial asset index are on disk.
+Optional media can arrive while it plays. The session coordinator runs
+the show for the whole process and publishes each updated session to the
+player screen.
 
 ## Top-level packages
 
@@ -132,8 +132,11 @@ debug/                   (debug builds) DebugLaunchActivity, which sets a
   straight through `TriviaHttpClient`, because a missing file only
   degrades a slide.
 - `CatalogCache` is not a role but a helper of `HttpCatalogGateway`: the
-  last catalog each server sent, kept so the pack list has something to
-  show when the server cannot be reached.
+  last readable catalog for each server. The picker displays it while
+  refreshing. Its presence alone says nothing about which packs can play.
+- `SavedPackStore` retains recently played questions and validated media
+  per catalog and pack. The picker reports the saved content separately
+  from the connection status. A small pack ships in the app.
 
 ### Sessions
 
@@ -159,8 +162,9 @@ backup and device transfer.
   but the clock, dispatcher and content rules it is given as one.
 - `PreparationCoordinator` turns a pack the host picked into a session
   folder: it fetches and reads the pack, chooses its theme and music,
-  checks for room, downloads every file three at a time, has each mystery
-  star's portrait made and writes `assets.json`. Its progress lives in
+  checks for room and writes `assets.json`. A timed show can start with
+  questions and a basic manifest while optional media are prepared. Its
+  progress lives in
   the coordinator, so a recreated screen shows it at once, and a
   preparation that is cancelled or fails deletes its own folder.
 - `PortraitMaker` makes each mystery star's portrait during preparation,
@@ -390,7 +394,8 @@ snapshot on disk, deleting the session.
 |---|---|---|
 | Preparing | Prepared: a pack is ready | Ready |
 | Preparing | Restore: a kept session is read back | Paused, or Ready or Finished if it stood there |
-| Ready | Start | Playing |
+| Ready | Start, or a timed show becomes visible | Playing |
+| Ready, Playing or Paused | The chosen movie time arrives | Finished |
 | Playing | Pause, the screen going out of sight, the audio lost | Paused |
 | Paused | Resume | Playing |
 | Playing or Paused | The last slide runs out, or Next on it, with the end screen on | Finished |
@@ -399,7 +404,8 @@ snapshot on disk, deleting the session.
 
 - **Preparing**: nothing to show yet, while a pack is prepared or a kept
   session is read back. A pack prepared makes the session **Ready**: the
-  ready card, with the Ready line, waits for Start.
+  ready card waits for Start for an untimed session. A timed show starts
+  as soon as it is ready and visible.
 - **Playing**: one tick timer per slide end moves the show on. Next and
   Previous start their slide from the top and keep playing. Pause, the
   player screen going out of sight (Home or another app, not a turned
@@ -410,7 +416,8 @@ snapshot on disk, deleting the session.
 - **Finished**: the last slide ran out, or Next was pressed on it, while
   Settings say "Show the end screen": the music stops and the end screen
   takes over. With "Start over" the show goes back to its first slide
-  instead, with the music from the top, and never finishes.
+  instead, with the music from the top. A movie start time takes
+  precedence over both end settings, including while paused.
 - **Stopped**: Stop (on the main menu, in the leave dialog, or the end
   screen's Main menu) deletes the session's folder and its snapshot, and
   every later event is ignored.
@@ -431,17 +438,22 @@ leaves the old session as it was.
 
 ## The preparation pipeline
 
-`PreparationCoordinator.prepare`, in order:
+For a timed show, saved questions or the included pack can start the
+session immediately. On a first download, preparation saves the validated
+questions and a basic asset index before handing the session to the
+player. The active session can then gain optional media in the
+background. Cancelling that work leaves the questions playable. The full
+preparation pipeline also serves untimed sessions:
 
 1. **Fetch the pack** through `DocumentGateway` (one retry after 2
    seconds for a failure that may pass). A server on the local network is
    asked nothing until the app holds the local network permission where
    Android enforces it.
 2. **Read it** with `parsePack`: questions skipped, fields defaulted, text
-   shortened, as `docs/api.md` says. A pack that cannot be fetched or
-   read fails the preparation, as do too little room and a disk that
-   cannot be written: the player says why and offers Retry. Everything
-   else only degrades.
+   shortened, as `docs/api.md` says. If the response fails, a readable saved
+   copy of that pack can play. Without one, the player gives the reason
+   and offers Retry. Too little room to save the questions also stops
+   preparation.
 3. **Choose the theme and the music**: the pack's, else its catalog
    entry's, else the catalog's default, each looked up among the
    catalog's definitions and then the built-in ids (`ThemeAndMusic.kt`);
@@ -471,17 +483,22 @@ The coordinator then adopts the session (the section above). The stages
 (`FetchingPack`, `Downloading`, `CuttingOut`, `Finishing`, `Done`) and
 their counts live in `PreparationCoordinator.progress`, so a screen made
 again shows them at once. A preparation can be cancelled between any two
-steps: a download under way is interrupted, a cut-out under way ends after
-its model run, and the folder is deleted.
+steps. A download in progress is interrupted and a cut-out finishes its
+current model run. An unadopted working folder is deleted. An adopted
+timed show keeps its last complete manifest.
 
 ## Timing rules
 
-- **One monotonic clock.** Every time the slideshow works with is
-  `SystemClock.elapsedRealtime` (`MonotonicClock`), so a TV that sets its
-  clock after it boots never stretches or skips a slide. The snapshot
-  stores durations only (the slide and the time spent in it), never a
-  clock reading, because that clock starts again with the device; its
-  wall-clock date is for display only.
+- **Slide timing and movie time.** The monotonic clock measures time spent
+  on each slide. A timed show also stores the chosen movie time as an
+  instant. It stops at that time while running and checks for expiry
+  when restored. A pause preserves both the place and the original end
+  time.
+- **Question order.** A timed show draws pairs as needed. Within a round
+  each question appears once. The selection survives previous/next and a
+  process restart. When the last pair would overrun the movie, the
+  player shortens the question and answer in proportion to their normal
+  durations. Untimed sessions follow the pack's authored order.
 - **Two slides per question.** Each question shows a question slide, then
   an answer slide. Each lasts the host's *Seconds per slide* when one is
   chosen (15, 20, 30, 45 or 60), else the question's own `questionSeconds`
@@ -549,6 +566,7 @@ its model run, and the folder is deleted.
 | `session_store.xml`: the snapshot of the session on the go | SharedPreferences | No: the backup rules exclude it |
 | `sessions/<session id>/`: `pack.json` as downloaded, `assets.json`, the media named by the SHA-256 of their URL, and the masks and cut-outs made for mystery stars (`<question id>.mask.png`, `<question id>.cutout.png`) | The no-backup files folder | Never |
 | `catalog_cache/`: the last catalog each server sent that the app could read, for up to four servers | The no-backup files folder | Never |
+| `saved_packs/`: recent questions and validated media, keyed by catalog and pack | The no-backup files folder | Never |
 | `covers/`: the covers on the pack list | The cache folder, which Android may clear | Never |
 
 - **Keys are a schema.** The preferences travel through backups to other
@@ -591,11 +609,9 @@ pack list or stacks a second menu.
 
 ## Where Trivia departs from Dish
 
-- Dish keeps everything in `SharedPreferences`. Trivia keeps whole files
-  too, all under the no-backup files folder: each session's folder, and
-  the last catalog each server sent. Both can be fetched again, so neither
-  belongs in a backup, and the system never clears that folder to free
-  space the way it clears the cache.
+- Trivia also keeps session folders, recently played packs and server
+  catalogs in the app's no-backup files directory. These files survive
+  Android's routine cache cleanup.
 - Dish passes a class's seams (its clock, its dispatcher) one parameter
   each. `PreparationCoordinator` and `SessionCoordinator` need more of
   them than detekt allows a constructor, so each takes its small ones as

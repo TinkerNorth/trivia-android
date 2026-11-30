@@ -4,8 +4,9 @@
 package com.tinkernorth.trivia.ui.packs
 
 import android.os.Bundle
-import android.view.View
+import android.view.MenuItem
 import android.widget.TextView
+import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
 import androidx.appcompat.app.AlertDialog
@@ -29,19 +30,7 @@ import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
-/**
- * The current server's trivia packs, reached from Start new trivia on the main menu. Opening it fetches
- * the list afresh; the cards, or the spinner, or a message with what to do instead, follow
- * PackListViewModel's state. Picking a pack opens the player on its preparation (after asking, when a
- * trivia is kept for later), and leaving the player while it prepares comes back here.
- *
- * A server elsewhere on the local network needs the host's permission on Android 17 and later, so it
- * is asked for before the list loads and again on Retry; refused, the list says how to allow it.
- *
- * The focus goes where the state that just came up puts it: the first card once the list first shows,
- * Retry when the list cannot load (or the first button left when trying again cannot help), and Open
- * settings when the server lists nothing.
- */
+/** Choose a pack, then a movie start time. The starter and saved questions stay usable during a server refresh. */
 @AndroidEntryPoint
 class PackListActivity : BaseScreenActivity() {
     @Inject lateinit var covers: CoverLoader
@@ -50,7 +39,8 @@ class PackListActivity : BaseScreenActivity() {
     private val nav by lazy { TriviaNavigator(this) }
     private lateinit var binding: ActivityPackListBinding
     private lateinit var packs: PackAdapter
-    private var shownContent: Class<out PackListContent>? = null
+    private lateinit var defaultServer: MenuItem
+    private var listFocused = false
     private var replaceDialog: AlertDialog? = null
 
     // Whatever the host answers, the list loads: refused, it says why and how to allow it.
@@ -67,8 +57,11 @@ class PackListActivity : BaseScreenActivity() {
             ?.setSingleLine(false)
         bindList()
         bindButtons()
-        // Opened rather than made again: the list is fetched afresh (revalidated, so usually a 304).
-        if (savedInstanceState == null) loadPacks()
+        supportFragmentManager.setFragmentResultListener(MovieTimeDialog.RESULT, this) { _, result ->
+            handleStart(viewModel.start(MovieTimeDialog.request(result)))
+        }
+        // A process-restored screen also needs to open the disk catalog if its source is new.
+        if (savedInstanceState == null || viewModel.uiState.value.content == PackListContent.Loading) viewModel.refresh()
         observeWhileStarted(viewModel.uiState, ::render)
     }
 
@@ -85,8 +78,12 @@ class PackListActivity : BaseScreenActivity() {
     }
 
     private fun bindButtons() {
+        defaultServer = binding.toolbar.menu.add(R.string.action_use_default_server)
+        defaultServer.setOnMenuItemClickListener {
+            viewModel.useDefaultServer()
+            true
+        }
         binding.btnRetry.setOnClickListener { loadPacks() }
-        binding.btnUseDefault.setOnClickListener { viewModel.useDefaultServer() }
         binding.btnOpenSettings.setOnClickListener { nav.toSettings() }
     }
 
@@ -99,26 +96,38 @@ class PackListActivity : BaseScreenActivity() {
     }
 
     private fun pick(card: PackCard) {
-        if (viewModel.pick(card.id)) nav.toPlayer()
+        if (supportFragmentManager.findFragmentByTag(MovieTimeDialog.RESULT) == null) {
+            MovieTimeDialog.forPack(card).show(supportFragmentManager, MovieTimeDialog.RESULT)
+        }
     }
 
-    private fun replace() {
-        if (viewModel.confirmReplace()) nav.toPlayer()
+    private fun handleStart(result: StartResult) {
+        when (result) {
+            StartResult.Started -> nav.toPlayer()
+            StartResult.Confirm -> Unit
+            StartResult.Expired -> Toast.makeText(this, R.string.movie_time_passed, Toast.LENGTH_LONG).show()
+            StartResult.Unavailable -> Toast.makeText(this, R.string.pack_changed, Toast.LENGTH_LONG).show()
+        }
     }
 
     private fun render(state: PackListUiState) {
-        val content = state.content
-        val cameUp = content.javaClass != shownContent
-        shownContent = content.javaClass
-        binding.stateLoading.isVisible = content is PackListContent.Loading
-        binding.packList.isVisible = content is PackListContent.Ready
-        binding.stateMessage.isVisible = content is PackListContent.Failed || content is PackListContent.Empty
-        binding.tvStale.isVisible = isStale(content)
-        when (content) {
-            PackListContent.Loading -> Unit
-            is PackListContent.Ready -> renderReady(content, cameUp)
-            is PackListContent.Empty -> renderEmpty(cameUp)
-            is PackListContent.Failed -> renderFailed(content, cameUp)
+        val strings = ContextStringLookup(this)
+        val failed = state.content as? PackListContent.Failed
+        val stale = (state.content as? PackListContent.Ready)?.stale == true || (state.content as? PackListContent.Empty)?.stale == true
+        binding.tvSource.text = state.source.resolve(strings)
+        binding.tvProblem.text = state.problem?.resolve(strings)
+        binding.tvProblem.isVisible = state.problem != null
+        defaultServer.isVisible = failed?.canUseDefault == true
+        binding.recovery.isVisible = failed != null || stale || state.content is PackListContent.Empty
+        binding.btnRetry.isVisible = failed?.canRetry ?: true
+        packs.submitList(state.cards) {
+            if (!listFocused) {
+                listFocused = true
+                focusFirstCard()
+            }
+        }
+        if (state.content is PackListContent.Ready) {
+            lifecycleScope.launch { covers.retain(state.content.cards.mapNotNull(PackCard::cover)) }
         }
         renderReplace(state.replace)
     }
@@ -128,36 +137,8 @@ class PackListActivity : BaseScreenActivity() {
             replaceDialog?.dismiss()
             replaceDialog = null
         } else if (replaceDialog?.isShowing != true) {
-            replaceDialog = showReplaceDialog(request.keptTitle, ::replace, viewModel::keepCurrent)
+            replaceDialog = showReplaceDialog(request.keptTitle, { handleStart(viewModel.confirmReplace()) }, viewModel::keepCurrent)
         }
-    }
-
-    private fun renderReady(
-        ready: PackListContent.Ready,
-        cameUp: Boolean,
-    ) {
-        packs.submitList(ready.cards) { if (cameUp) focusFirstCard() }
-        // The covers of packs no longer listed go, and the ones that failed are tried again.
-        lifecycleScope.launch { covers.retain(ready.cards.mapNotNull(PackCard::cover)) }
-    }
-
-    private fun renderEmpty(cameUp: Boolean) {
-        binding.tvMessageTitle.setText(R.string.packs_empty_title)
-        binding.tvMessageBody.setText(R.string.packs_empty_message)
-        binding.btnRetry.isVisible = false
-        binding.btnUseDefault.isVisible = false
-        if (cameUp) binding.btnOpenSettings.requestFocus()
-    }
-
-    private fun renderFailed(
-        failed: PackListContent.Failed,
-        cameUp: Boolean,
-    ) {
-        binding.tvMessageTitle.setText(R.string.packs_failed_title)
-        binding.tvMessageBody.text = failed.message.resolve(ContextStringLookup(this))
-        binding.btnRetry.isVisible = failed.canRetry
-        binding.btnUseDefault.isVisible = failed.canUseDefault
-        if (cameUp) firstShown(binding.btnRetry, binding.btnUseDefault, binding.btnOpenSettings).requestFocus()
     }
 
     // The cards are laid out a frame after the list arrives, so the first one may not exist yet.
@@ -171,12 +152,3 @@ class PackListActivity : BaseScreenActivity() {
         }
     }
 }
-
-private fun isStale(content: PackListContent): Boolean =
-    when (content) {
-        is PackListContent.Ready -> content.stale
-        is PackListContent.Empty -> content.stale
-        PackListContent.Loading, is PackListContent.Failed -> false
-    }
-
-private fun firstShown(vararg views: View): View = views.first { it.isVisible }

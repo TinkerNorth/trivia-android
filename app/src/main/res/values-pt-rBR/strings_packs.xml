@@ -2,10 +2,6 @@
 <resources>
     <!-- Lista de pacotes (activity_pack_list.xml). -->
     <string name="packs_title">Escolha um pacote de quiz</string>
-    <string name="packs_loading">Carregando os pacotes…</string>
-    <!-- Acima da lista quando o servidor falhou e a lista é a última que o Trivia conseguiu ler dele, por
-         isso pode estar desatualizada. -->
-    <string name="packs_stale">Mostrando a última lista que conseguimos carregar</string>
 
     <!-- O cartão de um pacote (item_pack.xml). A linha de detalhes diz “A partir de 6 anos · 12
          perguntas · Francês”: o público como o servidor escreve, quantas perguntas o pacote tem e o
@@ -19,8 +15,6 @@
     <!-- No cartão de um pacote que esta versão do Trivia não consegue reproduzir. -->
     <string name="packs_needs_newer_app">Precisa de uma versão mais recente do Trivia</string>
 
-    <!-- Quando a lista não pode ser carregada: o título e depois o motivo. -->
-    <string name="packs_failed_title">Não foi possível carregar os pacotes</string>
     <string name="packs_failed_no_trivia">Nenhum quiz encontrado neste endereço.</string>
     <string name="packs_failed_access_refused">O servidor recusou o acesso.</string>
     <string name="packs_failed_unreachable">Não foi possível acessar o servidor. Verifique a conexão e tente de novo.</string>
@@ -30,9 +24,6 @@
     <string name="packs_failed_local_network">O Trivia precisa de permissão para acessar dispositivos na sua rede local. Permita nas configurações do sistema e tente de novo.</string>
     <string name="packs_failed_unexpected">O servidor enviou algo que o Trivia não esperava.</string>
 
-    <!-- Quando o servidor não oferece nenhum pacote. -->
-    <string name="packs_empty_title">Ainda não há pacotes aqui</string>
-    <string name="packs_empty_message">Este servidor não oferece nenhum pacote de quiz. Você pode escolher outro servidor nas Configurações.</string>
 
     <!-- Perguntado quando um pacote é escolhido enquanto outro quiz está guardado para depois; %1$s é o
          pacote desse quiz. O pacote novo só começa quando está pronto, então o quiz guardado continua se

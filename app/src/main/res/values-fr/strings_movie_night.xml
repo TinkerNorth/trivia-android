@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="pack_included">Inclus dans l’application</string>
+    <string name="pack_offline">Disponible hors connexion</string>
+    <string name="pack_questions_saved">Questions enregistrées sur cet appareil</string>
+    <string name="pack_download">Se télécharge au démarrage</string>
+    <string name="pack_needs_connection">Connexion requise pour le téléchargement</string>
+    <string name="pack_source_refresh">Vérification de la liste enregistrée sur %1$s…</string>
+    <string name="pack_source_saved">Liste enregistrée depuis %1$s</string>
+    <string name="pack_source_failed">Impossible de charger les packs de %1$s</string>
+    <string name="pack_source_empty">Aucun pack pour le moment sur %1$s</string>
+    <string name="pack_source_live">Packs en ligne sur %1$s</string>
+    <string name="pack_source_loading">Recherche de packs sur %1$s…</string>
+    <string name="pack_changed">Ce pack n’est plus disponible. Choisissez-en un autre ou réessayez.</string>
+    <string name="movie_time_title">À quelle heure commence le film ?</string>
+    <string name="movie_time_start">Lancer le quiz</string>
+    <string name="movie_time_today">Jouez jusqu’à %1$s aujourd’hui.</string>
+    <string name="movie_time_tomorrow">Jouez jusqu’à %1$s demain.</string>
+    <string name="movie_time_passed">Cette heure est passée. Choisissez une nouvelle heure de début du film.</string>
+    <string name="menu_movie_at">Film à %1$s</string>
+    <string name="menu_choose_hint">Jouez jusqu’au début du film.</string>
+    <string name="movie_time_date">Jouez jusqu’à %1$s le %2$s.</string>
+</resources>

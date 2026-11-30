@@ -54,11 +54,20 @@ fun keptSessionOf(
     folder: File,
     json: Json,
     allowCleartext: Boolean,
+): LoadedSession? = keptSessionOf(metadataOf(snapshot), packBytes, assetsBytes, folder, json, allowCleartext)
+
+internal fun keptSessionOf(
+    metadata: SessionMetadata,
+    packBytes: ByteArray?,
+    assetsBytes: ByteArray?,
+    folder: File,
+    json: Json,
+    allowCleartext: Boolean,
 ): LoadedSession? {
-    if (packBytes == null || assetsBytes == null || sha256Hex(packBytes) != snapshot.packVersionHash) return null
+    if (packBytes == null || assetsBytes == null || sha256Hex(packBytes) != metadata.packVersionHash) return null
     val assets = decodeSessionAssets(assetsBytes, json) ?: return null
     val content = keptContentOf(packBytes, assets, json, allowCleartext) ?: return null
-    return LoadedSession(metadataOf(snapshot), content.pack, content.theme, content.music, assets, folder)
+    return LoadedSession(metadata, content.pack, content.theme, content.music, assets, folder)
 }
 
 private class KeptContent(

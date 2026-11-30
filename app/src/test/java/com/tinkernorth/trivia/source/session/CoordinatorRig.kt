@@ -43,6 +43,9 @@ internal class CoordinatorRig(
     val preparations = FakePreparations(files)
     private var process: CoroutineScope? = null
 
+    var wallAdjustmentMs = 0L
+    val wallNow: Long get() = now + wallAdjustmentMs
+
     val now: Long get() = T0 + test.testScheduler.currentTime
 
     fun coordinator(): SessionCoordinator {
@@ -56,6 +59,7 @@ internal class CoordinatorRig(
                 json = APP_JSON,
                 allowCleartext = true,
                 builtInTheme = ::builtInTheme,
+                wallNowMs = { wallNow },
             )
         return SessionCoordinator(store, files, preparations::prepare, music, { folder, pictures ->
             prefetched +=

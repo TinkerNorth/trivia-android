@@ -59,7 +59,7 @@ class PackAdapter(
         binding.metadata.tvPackDescription.text = card.description
         binding.metadata.tvPackDetails.isVisible = card.details != null
         binding.metadata.tvPackDetails.text = card.details?.resolve(strings)
-        binding.metadata.tvPackNotice.isVisible = !card.playable
+        binding.metadata.tvPackNotice.setText(card.availability)
         binding.packContent.alpha = if (card.playable) 1f else UNPLAYABLE_ALPHA
         bindCover(holder, card)
         bindPick(binding, card)

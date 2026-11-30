@@ -2,10 +2,6 @@
 <resources>
     <!-- Liste des packs (activity_pack_list.xml). -->
     <string name="packs_title">Choisissez un pack de quiz</string>
-    <string name="packs_loading">Chargement des packs…</string>
-    <!-- Au-dessus de la liste quand le serveur a échoué et que la liste est la dernière que Trivia a pu
-         lire chez lui, donc peut-être plus à jour. -->
-    <string name="packs_stale">Voici la dernière liste que nous avons pu charger</string>
 
     <!-- La carte d'un pack (item_pack.xml). Sa ligne de détails donne « Dès 6 ans · 12 questions ·
          Anglais » : le public tel que le serveur l'écrit, le nombre de questions du pack et sa langue
@@ -19,8 +15,6 @@
     <!-- Sur la carte d'un pack que cette version de Trivia ne peut pas jouer. -->
     <string name="packs_needs_newer_app">Nécessite une version plus récente de Trivia</string>
 
-    <!-- Quand la liste ne peut pas être chargée : le titre, puis la raison. -->
-    <string name="packs_failed_title">Impossible de charger les packs</string>
     <string name="packs_failed_no_trivia">Aucun quiz trouvé à cette adresse.</string>
     <string name="packs_failed_access_refused">Le serveur a refusé l\'accès.</string>
     <string name="packs_failed_unreachable">Impossible de joindre le serveur. Vérifiez la connexion, puis réessayez.</string>
@@ -30,9 +24,6 @@
     <string name="packs_failed_local_network">Trivia a besoin de l\'autorisation d\'accéder aux appareils de votre réseau local. Accordez-la dans les paramètres du système, puis réessayez.</string>
     <string name="packs_failed_unexpected">Le serveur a envoyé quelque chose que Trivia n\'attendait pas.</string>
 
-    <!-- Quand le serveur ne propose aucun pack. -->
-    <string name="packs_empty_title">Aucun pack pour l\'instant</string>
-    <string name="packs_empty_message">Ce serveur ne propose aucun pack de quiz. Vous pouvez choisir un autre serveur dans les Paramètres.</string>
 
     <!-- Demandé quand un pack est choisi alors qu'un autre quiz est gardé pour plus tard ; %1$s est le
          pack de ce quiz. Le nouveau pack ne démarre qu'une fois prêt, donc le quiz gardé reste si la

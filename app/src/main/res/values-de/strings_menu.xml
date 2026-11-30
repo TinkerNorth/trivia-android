@@ -4,7 +4,7 @@
          ein Quiz für später aufgehoben ist. -->
     <string name="menu_resume">Fortsetzen</string>
     <string name="menu_start_over">Neu starten</string>
-    <string name="menu_start_new">Neues Quiz starten</string>
+    <string name="menu_start_new">Quiz auswählen</string>
     <string name="menu_stop">Quiz beenden</string>
     <string name="menu_settings">Einstellungen</string>
     <string name="menu_support">Unterstützen</string>

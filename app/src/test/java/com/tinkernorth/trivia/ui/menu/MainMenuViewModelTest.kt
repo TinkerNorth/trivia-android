@@ -105,6 +105,26 @@ class MainMenuViewModelTest {
         }
 
     @Test
+    fun `a clock correction rechecks a paused movie and rearms its deadline`() =
+        runTest {
+            val menu = menu { pausedAtSecondQuestion(it) }
+            val deadline = clockMs + 1_000L
+            menu.rig.store.write(checkNotNull(menu.rig.stored).copy(movieStartsAtMs = deadline))
+            runCurrent()
+            assertFalse(checkNotNull(menu.viewModel.uiState.value.resume).canStartOver)
+
+            clockMs -= 1_000L
+            menu.viewModel.onClockChanged()
+            menu.rig.advance(1_000L)
+            assertFalse(checkNotNull(menu.viewModel.uiState.value.resume).canStartOver)
+
+            clockMs = deadline
+            menu.viewModel.onClockChanged()
+            runCurrent()
+            assertNull(menu.viewModel.uiState.value.resume)
+        }
+
+    @Test
     fun `a trivia still on its ready card is ready to start`() =
         runTest {
             val menu =

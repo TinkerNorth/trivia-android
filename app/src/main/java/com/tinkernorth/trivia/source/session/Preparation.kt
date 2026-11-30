@@ -24,6 +24,7 @@ data class PreparationRequest(
     val catalog: Catalog,
     val themeChoice: SlideThemeChoice = SlideThemeChoice.PackDefault,
     val secondsPerSlide: Int? = null,
+    val movieStartsAtMs: Long? = null,
 )
 
 /**
@@ -34,6 +35,8 @@ data class PreparationRequest(
 data class PreparedSession(
     val session: LoadedSession,
     val slides: List<Slide>,
+    /** Optional media for a timed show whose questions can already play from disk. */
+    val loadMedia: (suspend () -> PreparedSession)? = null,
 )
 
 sealed interface PreparationResult {
@@ -51,6 +54,8 @@ sealed interface PreparationResult {
  * and Rejected documents), as a kind rather than words. Everything short of these degrades instead.
  */
 sealed interface PreparationFailure {
+    data object MovieStarted : PreparationFailure
+
     // 401 or 403: "The server refused access".
     data object AccessRefused : PreparationFailure
 

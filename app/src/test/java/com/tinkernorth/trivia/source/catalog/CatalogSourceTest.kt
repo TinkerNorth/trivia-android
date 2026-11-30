@@ -12,6 +12,7 @@ import com.tinkernorth.trivia.source.store.mapBackedPrefs
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.withContext
@@ -28,6 +29,19 @@ class CatalogSourceTest {
     private val serverStore = ServerStore(mapBackedPrefs().first, allowCleartext = false)
 
     private fun TestScope.source(): CatalogSource = CatalogSource(serverStore, gateway, backgroundScope)
+
+    @Test
+    fun `a saved catalog is shown before a cold network request answers`() =
+        runTest {
+            gateway.cached = NIGHT.copy(sourceUrl = DEFAULT_URL, fromDisk = true)
+            val source = source()
+            source.refresh()
+            gateway.awaitRequested(DEFAULT_URL)
+            assertEquals(CatalogState.Ready(checkNotNull(gateway.cached), refreshing = true), source.state.value)
+            gateway.answer(DEFAULT_URL, CatalogFetch.Fresh(SPACE))
+            source.state.first { it.isSettled }
+            assertEquals(CatalogState.Ready(SPACE), source.state.value)
+        }
 
     @Test
     fun `nothing loads until someone asks`() =
@@ -277,6 +291,10 @@ class CatalogSourceTest {
     // dispatcher, so the helpers yield until the request they act on has been made.
     private class FakeCatalogGateway : CatalogGateway {
         val requested = mutableListOf<String>()
+        var cached: Catalog? = null
+
+        override suspend fun savedCatalog(catalogUrl: String): Catalog? = cached
+
         var finishesEvenWhenCancelled = false
         private val waiting = mutableListOf<Pair<String, CompletableDeferred<CatalogFetch>>>()
         private val cancelled = mutableListOf<String>()

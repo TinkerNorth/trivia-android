@@ -2,10 +2,6 @@
 <resources>
     <!-- Pack list (activity_pack_list.xml). -->
     <string name="packs_title">Pick a trivia pack</string>
-    <string name="packs_loading">Loading the packs…</string>
-    <!-- Above the list when the server failed and the list is the last one Trivia could read
-         from it, so it may be out of date. -->
-    <string name="packs_stale">Showing the last list we could load</string>
 
     <!-- A pack's card (item_pack.xml). Its details line reads "Ages 6 and up · 12 questions ·
          French": the audience as the server writes it, how many questions the pack has, and the
@@ -17,8 +13,6 @@
     <!-- On the card of a pack this version of Trivia cannot play. -->
     <string name="packs_needs_newer_app">Needs a newer version of Trivia</string>
 
-    <!-- When the list cannot be loaded: the title, then why. -->
-    <string name="packs_failed_title">Couldn\'t load the packs</string>
     <string name="packs_failed_no_trivia">No trivia found at this address.</string>
     <string name="packs_failed_access_refused">The server refused access.</string>
     <string name="packs_failed_unreachable">The server couldn\'t be reached. Check the connection, then try again.</string>
@@ -28,9 +22,6 @@
     <string name="packs_failed_local_network">Trivia needs permission to reach devices on your local network. Allow it in the system settings, then try again.</string>
     <string name="packs_failed_unexpected">The server sent something Trivia didn\'t expect.</string>
 
-    <!-- When the server lists no packs. -->
-    <string name="packs_empty_title">No packs here yet</string>
-    <string name="packs_empty_message">This server doesn\'t list any trivia packs. You can pick another server in Settings.</string>
 
     <!-- Asked when a pack is picked while another trivia is kept for later; %1$s is that trivia's
          pack. The new pack starts only once it is ready, so the kept one stays if it fails. -->

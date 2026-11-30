@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="pack_included">Uključeno u aplikaciju</string>
+    <string name="pack_offline">Dostupno van mreže</string>
+    <string name="pack_questions_saved">Pitanja sačuvana na ovom uređaju</string>
+    <string name="pack_download">Preuzima se kada pokreneš kviz</string>
+    <string name="pack_needs_connection">Za preuzimanje je potrebna veza</string>
+    <string name="pack_source_refresh">Provjera ažuriranja sačuvanog spiska na %1$s…</string>
+    <string name="pack_source_saved">Prikazan je sačuvani spisak sa %1$s</string>
+    <string name="pack_source_failed">Učitavanje paketa sa %1$s nije uspjelo</string>
+    <string name="pack_source_empty">Na %1$s još nema paketa</string>
+    <string name="pack_source_live">Paketi dostupni na %1$s</string>
+    <string name="pack_source_loading">Provjera paketa na %1$s…</string>
+    <string name="pack_changed">Ovaj paket više nije dostupan. Odaberi drugi ili pokušaj ponovo.</string>
+    <string name="movie_time_title">Kada počinje film?</string>
+    <string name="movie_time_start">Pokreni kviz</string>
+    <string name="movie_time_today">Igra traje do %1$s danas.</string>
+    <string name="movie_time_tomorrow">Igra traje do %1$s sutra.</string>
+    <string name="movie_time_passed">To vrijeme je prošlo. Odaberi novo vrijeme početka filma.</string>
+    <string name="menu_movie_at">Film počinje u %1$s</string>
+    <string name="menu_choose_hint">Igraj dok ne počne film.</string>
+    <string name="movie_time_date">Igra traje do %1$s, %2$s.</string>
+</resources>

@@ -3,15 +3,19 @@
 
 package com.tinkernorth.trivia.ui.player
 
+import com.tinkernorth.trivia.R
 import com.tinkernorth.trivia.core.model.TINKERNORTH_SLIDE_THEME
+import com.tinkernorth.trivia.core.slideshow.SlideKind
 import com.tinkernorth.trivia.core.slideshow.SlideshowState
 import com.tinkernorth.trivia.core.slideshow.questionCount
+import com.tinkernorth.trivia.core.slideshow.questionIndexOfSlide
 import com.tinkernorth.trivia.core.slideshow.remainingTotalMs
 import com.tinkernorth.trivia.core.slideshow.totalMs
 import com.tinkernorth.trivia.source.session.PreparationProgress
 import com.tinkernorth.trivia.source.session.SessionPhase
 import com.tinkernorth.trivia.source.session.SessionUiModel
 import com.tinkernorth.trivia.ui.common.UiText
+import com.tinkernorth.trivia.ui.common.dotJoined
 
 /**
  * Everything the player screen draws: the session's [phase], the [look] the artboard is drawn in, the
@@ -53,6 +57,7 @@ sealed interface PlayerOverlay {
     data class Failed(
         val message: UiText,
         val canRetry: Boolean,
+        val title: UiText = UiText.Res(R.string.player_failed_title),
     ) : PlayerOverlay
 
     // The ready card: "<pack> · 60 questions · About 60 minutes", then the ready line.
@@ -105,7 +110,7 @@ private fun overlayOf(
         // A finished show hands over to the end screen, which is a screen of its own.
         SessionPhase.None, SessionPhase.Restoring, SessionPhase.Playing, SessionPhase.Finished -> PlayerOverlay.None
         SessionPhase.Preparing -> preparingOverlayOf(progress)
-        SessionPhase.Failed -> model.failure?.let { PlayerOverlay.Failed(failureMessageOf(it), canRetry(it)) }
+        SessionPhase.Failed -> model.failure?.let { PlayerOverlay.Failed(failureMessageOf(it), canRetry(it), failureTitleOf(it)) }
         SessionPhase.Ready -> readyOverlayOf(model)
         SessionPhase.Paused -> if (leavingPlayingShow) null else pausedOverlayOf(model, nowMs)
     } ?: PlayerOverlay.None
@@ -116,8 +121,10 @@ private fun preparingOverlayOf(progress: PreparationProgress): PlayerOverlay =
 private fun readyOverlayOf(model: SessionUiModel): PlayerOverlay? {
     val session = model.session ?: return null
     val slides = model.slideshow.slides
+    val title = session.metadata.packTitle
+    val summary = session.metadata.movieStartsAtMs?.let { dotJoined(listOf(UiText.Verbatim(title), movieTimeOf(it))) }
     return PlayerOverlay.Ready(
-        summary = readySummaryOf(session.metadata.packTitle, slides.questionCount(), slides.totalMs()),
+        summary = summary ?: readySummaryOf(title, slides.questionCount(), slides.totalMs()),
         line = readyLineOf(session.assets.report),
     )
 }
@@ -129,13 +136,25 @@ private fun pausedOverlayOf(
     val session = model.session ?: return null
     val show = model.slideshow
     val slide = show.slides.getOrNull(show.index) ?: return null
+    val status =
+        session.metadata.movieStartsAtMs?.let { deadline ->
+            dotJoined(
+                listOfNotNull(
+                    UiText.Res(R.string.player_timed_question, listOf(questionIndexOfSlide(show.index) + 1)),
+                    UiText.Res(R.string.player_position_answer).takeIf { slide.kind == SlideKind.Answer },
+                    movieTimeOf(deadline),
+                ),
+            )
+        }
     return PlayerOverlay.Paused(
         packTitle = session.metadata.packTitle,
-        status = pauseStatusOf(slide.questionIndex + 1, show.slides.questionCount(), slide.kind, remainingTotalMs(show, nowMs)),
+        status = status ?: pauseStatusOf(slide.questionIndex + 1, show.slides.questionCount(), slide.kind, remainingTotalMs(show, nowMs)),
         credits = creditsOf(session.pack.credits),
         music = musicCreditOf(session.music),
     )
 }
+
+private fun movieTimeOf(deadline: Long): UiText = UiText.Res(R.string.player_movie_starts_at, listOf(UiText.ClockTime(deadline)))
 
 // The pack's credits as one paragraph, in the pack's order; none when it lists none.
 private fun creditsOf(credits: List<String>): String? = credits.joinToString(separator = " ").ifEmpty { null }

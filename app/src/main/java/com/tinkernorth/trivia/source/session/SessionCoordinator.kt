@@ -16,13 +16,18 @@ import com.tinkernorth.trivia.core.session.effectiveTheme
 import com.tinkernorth.trivia.core.session.encodeSessionAssets
 import com.tinkernorth.trivia.core.session.keptSessionOf
 import com.tinkernorth.trivia.core.session.pictureFilesOf
+import com.tinkernorth.trivia.core.slideshow.MovieSlides
 import com.tinkernorth.trivia.core.slideshow.MusicLevel
 import com.tinkernorth.trivia.core.slideshow.SessionSnapshot
+import com.tinkernorth.trivia.core.slideshow.SessionStatus
 import com.tinkernorth.trivia.core.slideshow.Slide
 import com.tinkernorth.trivia.core.slideshow.SlideshowEffect
 import com.tinkernorth.trivia.core.slideshow.SlideshowEvent
 import com.tinkernorth.trivia.core.slideshow.SlideshowPhase
+import com.tinkernorth.trivia.core.slideshow.SlideshowReduction
 import com.tinkernorth.trivia.core.slideshow.SlideshowState
+import com.tinkernorth.trivia.core.slideshow.finish
+import com.tinkernorth.trivia.core.slideshow.fitMovieWindow
 import com.tinkernorth.trivia.core.slideshow.musicVolume
 import com.tinkernorth.trivia.core.slideshow.questionDurationsOf
 import com.tinkernorth.trivia.core.slideshow.reduce
@@ -93,9 +98,13 @@ class SessionCoordinator internal constructor(
     private var loaded: LoadedSession? = null
     private var shownSlide: Int? = null
     private var tick: Job? = null
+    private var deadline: Job? = null
+    private var hostVisible = false
+    private var playWhenVisible: ((Long) -> SlideshowEvent)? = null
     private var restoring = false
     private var afterRestore: ((Long) -> SlideshowEvent)? = null
     private var preparation: Job? = null
+    private var mediaPreparation: Job? = null
     private var lastRequest: PreparationRequest? = null
     private var failure: PreparationFailure? = null
 
@@ -113,9 +122,10 @@ class SessionCoordinator internal constructor(
     fun start(
         entry: PackEntry,
         catalog: Catalog,
+        movieStartsAtMs: Long? = null,
     ) {
         val settings = preferences.value
-        startPreparing(PreparationRequest(entry, catalog, settings.slideTheme, settings.secondsPerSlide))
+        startPreparing(PreparationRequest(entry, catalog, settings.slideTheme, settings.secondsPerSlide, movieStartsAtMs))
     }
 
     fun retry() {
@@ -129,6 +139,8 @@ class SessionCoordinator internal constructor(
             preparation?.cancel()
             preparation = null
             failure = null
+            playWhenVisible = null
+            scheduleDeadlineLocked()
             publishLocked()
         }
     }
@@ -148,8 +160,40 @@ class SessionCoordinator internal constructor(
     /** Another app or the assistant took the audio: the show pauses, as if the host had paused it. */
     fun onFocusLost() = dispatch(SlideshowEvent::FocusLost)
 
+    /** A player opened after its movie started returns directly to the menu. */
+    fun onHostStarted(): Boolean =
+        synchronized(lock) {
+            val kept = store.state.value
+            val ended = kept?.movieStartsAtMs?.let { it <= environment.wallNowMs() || kept.status == SessionStatus.Finished } == true
+            val expiredAway = !hostVisible && preparation == null && failure == null && ended
+            hostVisible = true
+            reconcileMovieTimeLocked()
+            startIfVisibleLocked()
+            publishLocked()
+            expiredAway
+        }
+
+    /** Android adjusted the wall clock while the player was open. */
+    fun onClockChanged() {
+        synchronized(lock) {
+            reconcileMovieTimeLocked()
+            if (machine.phase == SlideshowPhase.Playing && machine.session?.movieStartsAtMs != null) {
+                dispatchLocked(SlideshowEvent.DurationsChanged(machine.slides, environment.nowMs()))
+            }
+            publishLocked()
+        }
+    }
+
     /** The player screen went out of sight (Home, another app): the show pauses, and its exact place is saved. */
-    fun onHostStopped() = dispatch(SlideshowEvent::Pause)
+    fun onHostStopped() {
+        synchronized(lock) {
+            hostVisible = false
+            afterRestore = null
+            playWhenVisible = null
+            dispatchLocked(SlideshowEvent.Pause(environment.nowMs()))
+            publishLocked()
+        }
+    }
 
     /** Ends the trivia: the session, its snapshot and its folder go, and so does a preparation in progress. */
     fun stop() {
@@ -158,6 +202,8 @@ class SessionCoordinator internal constructor(
             preparation = null
             failure = null
             afterRestore = null
+            playWhenVisible = null
+            deadline?.cancel()
             if (loaded != null) dispatchLocked(SlideshowEvent.Stop) else forgetStoredLocked()
             publishLocked()
         }
@@ -177,12 +223,37 @@ class SessionCoordinator internal constructor(
 
     // A command from the main menu may come before the kept session is read back: it is applied once it is.
     private fun dispatchOrRestore(event: (Long) -> SlideshowEvent) {
-        val needsRestore = synchronized(lock) { loaded == null && store.state.value != null }
-        if (needsRestore) restore(then = event) else dispatch(event)
+        synchronized(lock) {
+            val snapshot = store.state.value
+            val defer = !hostVisible && snapshot?.movieStartsAtMs != null
+            if (defer) playWhenVisible = event
+            if (loaded == null && snapshot != null) {
+                restore(then = event.takeUnless { defer })
+            } else if (!defer) {
+                dispatchLocked(event(environment.nowMs()))
+                publishLocked()
+            }
+        }
     }
 
     private fun dispatchLocked(event: SlideshowEvent) {
+        if (event != SlideshowEvent.Stop && expireShowLocked()) return
         val reduction = reduce(machine, event)
+        val movieTime = reduction.next.session?.movieStartsAtMs
+        applyLocked(
+            if (movieTime == null) reduction else reduction.fitMovieWindow(movieTime - environment.wallNowMs(), environment.nowMs()),
+        )
+    }
+
+    private fun expireShowLocked(): Boolean {
+        val movieTime = machine.session?.movieStartsAtMs ?: return false
+        if (machine.phase == SlideshowPhase.Finished) return true
+        if (movieTime > environment.wallNowMs()) return false
+        applyLocked(finish(machine))
+        return true
+    }
+
+    private fun applyLocked(reduction: SlideshowReduction) {
         machine = reduction.next
         reduction.effects.forEach(::runLocked)
     }
@@ -198,7 +269,10 @@ class SessionCoordinator internal constructor(
             is SlideshowEffect.Prefetch -> prefetchLocked(effect.fromIndex)
             is SlideshowEffect.ScheduleTick -> scheduleTickLocked(effect.atMs)
             SlideshowEffect.CancelTick -> cancelTickLocked()
-            SlideshowEffect.ShowEnd -> shownSlide = null
+            SlideshowEffect.ShowEnd -> {
+                mediaPreparation?.cancel()
+                shownSlide = null
+            }
             SlideshowEffect.DeleteSession -> deleteSessionLocked()
         }
     }
@@ -228,16 +302,60 @@ class SessionCoordinator internal constructor(
         }
     }
 
+    private fun startIfVisibleLocked() {
+        if (!hostVisible || preparation != null || failure != null || machine.session?.movieStartsAtMs == null) return
+        val event = playWhenVisible?.invoke(environment.nowMs()) ?: return
+        playWhenVisible = null
+        // Resume from the main menu also plays a freshly prepared show that the host left before it started.
+        val start = event is SlideshowEvent.Resume && machine.phase == SlideshowPhase.Ready
+        dispatchLocked(if (start) SlideshowEvent.Start(environment.nowMs()) else event)
+    }
+
+    // Wall time gates only the end of the evening; slide progress and pauses keep their monotonic clock.
+    private fun reconcileMovieTimeLocked() {
+        expireShowLocked()
+        val pending = pendingMovieTimeLocked()
+        if (pending != null && pending <= environment.wallNowMs()) {
+            preparation?.cancel()
+            preparation = null
+            failure = PreparationFailure.MovieStarted
+            playWhenVisible = null
+        }
+        scheduleDeadlineLocked()
+    }
+
+    private fun pendingMovieTimeLocked(): Long? =
+        lastRequest?.movieStartsAtMs?.takeIf { preparation != null || (failure != null && failure != PreparationFailure.MovieStarted) }
+
+    private fun scheduleDeadlineLocked() {
+        deadline?.cancel()
+        val playingUntil = machine.session?.movieStartsAtMs?.takeUnless { machine.phase == SlideshowPhase.Finished }
+        val until = listOfNotNull(playingUntil, pendingMovieTimeLocked()).minOrNull() ?: return
+        deadline =
+            scope.launch {
+                delay((until - environment.wallNowMs()).coerceAtLeast(0))
+                synchronized(lock) {
+                    if (isActive) {
+                        reconcileMovieTimeLocked()
+                        publishLocked()
+                    }
+                }
+            }
+    }
+
     // ── Preparing and adopting ──────────────────────────────────────────────
 
     private fun startPreparing(request: PreparationRequest) {
         synchronized(lock) {
             preparation?.cancel()
+            mediaPreparation?.cancel()
             lastRequest = request
+            playWhenVisible = request.movieStartsAtMs?.let { SlideshowEvent::Start }
             failure = null
             // A playing session waits, paused, until the new one is ready or the host gives up on it.
             dispatchLocked(SlideshowEvent.Pause(environment.nowMs()))
             preparation = scope.launch { prepareAndAdopt(request) }
+            reconcileMovieTimeLocked()
             publishLocked()
         }
     }
@@ -245,12 +363,18 @@ class SessionCoordinator internal constructor(
     private suspend fun prepareAndAdopt(request: PreparationRequest) {
         val job = currentCoroutineContext().job
         when (val result = prepare(request)) {
-            is PreparationResult.Prepared -> adopt(result.session, job)
+            is PreparationResult.Prepared -> {
+                val prepared = result.session
+                val session = prepared.session
+                val metadata = session.metadata.copy(movieStartsAtMs = request.movieStartsAtMs)
+                adopt(prepared.copy(session = session.copy(metadata = metadata)), job)
+            }
             is PreparationResult.Failed ->
                 synchronized(lock) {
                     if (preparation !== job) return
                     preparation = null
                     failure = result.failure
+                    reconcileMovieTimeLocked()
                     publishLocked()
                 }
         }
@@ -261,7 +385,16 @@ class SessionCoordinator internal constructor(
         job: Job,
     ) {
         val newId = prepared.session.metadata.sessionId
-        val replaced = synchronized(lock) { if (preparation === job) switchToLocked(prepared) else Abandoned }
+        val replaced =
+            synchronized(lock) {
+                if (preparation === job) reconcileMovieTimeLocked()
+                if (preparation === job) {
+                    switchToLocked(prepared)
+                } else {
+                    publishLocked()
+                    Abandoned
+                }
+            }
         withContext(NonCancellable + environment.io) {
             when (replaced) {
                 // Cancelled as it finished: the folder it handed over goes.
@@ -271,9 +404,37 @@ class SessionCoordinator internal constructor(
                     val durable = store.flush()
                     val oldId = replaced.sessionId
                     if (durable && oldId != null && oldId != newId) files.delete(oldId)
-                    files.release(newId)
+                    finishMedia(prepared)
                 }
             }
+        }
+    }
+
+    private fun finishMedia(prepared: PreparedSession) {
+        val id = prepared.session.metadata.sessionId
+        val fetch = prepared.loadMedia
+        synchronized(lock) {
+            if (fetch == null || loaded?.metadata?.sessionId != id || preparation != null || machine.phase == SlideshowPhase.Finished) {
+                files.release(id)
+                return
+            }
+            mediaPreparation =
+                scope
+                    .launch(environment.io) {
+                        try {
+                            val enhanced = fetch().session
+                            synchronized(lock) {
+                                val current = loaded
+                                if (isActive && current?.metadata?.sessionId == id) {
+                                    load(current.copy(assets = enhanced.assets, music = enhanced.music))
+                                    shownSlide?.let(::prefetchLocked)
+                                    publishLocked()
+                                }
+                            }
+                        } catch (_: IOException) {
+                            Log.w(TAG, "Optional media unavailable; continuing with saved questions")
+                        }
+                    }.also { job -> job.invokeOnCompletion { files.release(id) } }
         }
     }
 
@@ -286,6 +447,8 @@ class SessionCoordinator internal constructor(
         load(prepared.session)
         machine = SlideshowState(endBehaviour = applied.endBehaviour)
         dispatchLocked(SlideshowEvent.Prepared(slidesOf(prepared.session), prepared.session.metadata))
+        reconcileMovieTimeLocked()
+        startIfVisibleLocked()
         publishLocked()
         Log.i(TAG, "session ready: ${prepared.session.pack.questions.size} questions")
         return Replaced(previous)
@@ -327,8 +490,10 @@ class SessionCoordinator internal constructor(
                 else -> {
                     load(kept)
                     machine = SlideshowState(endBehaviour = applied.endBehaviour)
-                    dispatchLocked(SlideshowEvent.Restore(snapshot, slidesOf(kept)))
+                    dispatchLocked(SlideshowEvent.Restore(snapshot, slidesOf(kept, snapshot.questionCycle)))
+                    reconcileMovieTimeLocked()
                     afterRestore?.let { dispatchLocked(it(environment.nowMs())) }
+                    startIfVisibleLocked()
                     Log.i(TAG, "session restored at slide ${machine.index}")
                 }
             }
@@ -389,7 +554,17 @@ class SessionCoordinator internal constructor(
         }
     }
 
-    private fun slidesOf(session: LoadedSession): List<Slide> = timelineFor(questionDurationsOf(session.pack), applied.secondsPerSlide)
+    private fun slidesOf(
+        session: LoadedSession,
+        cycle: Int = (machine.slides as? MovieSlides)?.cycle ?: 0,
+    ): List<Slide> {
+        val questions = questionDurationsOf(session.pack)
+        return if (session.metadata.movieStartsAtMs == null) {
+            timelineFor(questions, applied.secondsPerSlide)
+        } else {
+            MovieSlides(questions, applied.secondsPerSlide, session.metadata.sessionId, cycle.coerceAtLeast(0))
+        }
+    }
 
     private fun themeOf(session: LoadedSession): SlideTheme = effectiveTheme(applied.slideTheme, session.packTheme, builtInThemes::get)
 
@@ -405,6 +580,8 @@ class SessionCoordinator internal constructor(
     }
 
     private fun deleteSessionLocked() {
+        mediaPreparation?.cancel()
+        mediaPreparation = null
         val id = loaded?.metadata?.sessionId ?: store.state.value?.sessionId
         loaded = null
         shownSlide = null
