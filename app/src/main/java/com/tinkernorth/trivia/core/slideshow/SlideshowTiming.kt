@@ -8,7 +8,7 @@ fun slideElapsedMs(
     state: SlideshowState,
     nowMs: Long,
 ): Long {
-    val durationMs = state.slides.getOrNull(state.index)?.durationMs ?: return 0
+    val durationMs = state.slideDurationMs()
     val sinceMs = state.runningSinceMs
     val runningMs = if (state.phase == SlideshowPhase.Playing && sinceMs != null) nowMs - sinceMs else 0
     return (state.elapsedBeforeMs + runningMs).coerceIn(0, durationMs)
@@ -22,7 +22,8 @@ internal fun playFrom(
     elapsedMs: Long = 0,
     music: SlideshowEffect? = null,
 ): SlideshowReduction {
-    val playing = s.copy(phase = SlideshowPhase.Playing, index = index, elapsedBeforeMs = elapsedMs, runningSinceMs = sinceMs)
+    val playing =
+        s.copy(phase = SlideshowPhase.Playing, index = index, elapsedBeforeMs = elapsedMs, runningSinceMs = sinceMs, slideLimitMs = null)
     val endMs = sinceMs + s.slides[index].durationMs - elapsedMs
     return SlideshowReduction(playing, listOfNotNull(music, SlideshowEffect.ScheduleTick(endMs)) + showing(index) + persisting(playing))
 }
@@ -33,19 +34,19 @@ internal fun tick(
 ): SlideshowReduction {
     val sinceMs = s.runningSinceMs
     if (s.phase != SlideshowPhase.Playing || sinceMs == null) return SlideshowReduction(s)
-    val endMs = sinceMs + s.slides[s.index].durationMs - s.elapsedBeforeMs
+    val endMs = sinceMs + s.slideDurationMs() - s.elapsedBeforeMs
     // An early or spurious wake-up only re-arms the timer for the same end.
     return if (nowMs < endMs) SlideshowReduction(s, listOf(SlideshowEffect.ScheduleTick(endMs))) else advance(s, endMs, nowMs)
 }
 
 /** The end of the show: the last slide stays complete behind the end screen, and the music stops. */
 internal fun finish(s: SlideshowState): SlideshowReduction {
-    val last = s.slides.lastIndex
+    val last = if (s.slides is MovieSlides) s.index else s.slides.lastIndex
     val finished =
         s.copy(
             phase = SlideshowPhase.Finished,
             index = last,
-            elapsedBeforeMs = s.slides[last].durationMs,
+            elapsedBeforeMs = if (s.slides is MovieSlides) s.slideDurationMs() else s.slides[last].durationMs,
             runningSinceMs = null,
         )
     val effects = listOf(SlideshowEffect.MusicStop, SlideshowEffect.CancelTick, SlideshowEffect.ShowEnd) + persisting(finished)
@@ -83,10 +84,10 @@ internal fun durationsChanged(
     val durationMs = event.slides[s.index].durationMs
     val elapsedMs = slideElapsedMs(s, event.nowMs).coerceAtMost(durationMs)
     if (s.phase != SlideshowPhase.Playing) {
-        val kept = s.copy(slides = event.slides, elapsedBeforeMs = elapsedMs)
+        val kept = s.copy(slides = event.slides, elapsedBeforeMs = elapsedMs, slideLimitMs = null)
         return SlideshowReduction(kept, persisting(kept))
     }
-    val playing = s.copy(slides = event.slides, elapsedBeforeMs = elapsedMs, runningSinceMs = event.nowMs)
+    val playing = s.copy(slides = event.slides, elapsedBeforeMs = elapsedMs, runningSinceMs = event.nowMs, slideLimitMs = null)
     val effects = listOf(SlideshowEffect.ScheduleTick(event.nowMs + durationMs - elapsedMs)) + persisting(playing)
     return SlideshowReduction(playing, effects)
 }
@@ -99,22 +100,29 @@ private fun advance(
     endedAtMs: Long,
     nowMs: Long,
 ): SlideshowReduction {
+    var current = s
     var index = s.index
     var startMs = endedAtMs
     var restarted = false
     var steps = 0
     while (true) {
         val isLast = index == s.slides.lastIndex
-        if (isLast && s.endBehaviour == EndBehaviour.ShowEnd) return finish(s)
-        restarted = restarted || isLast
+        if (isLast) {
+            val movie = current.slides as? MovieSlides
+            when {
+                movie != null -> current = current.copy(slides = movie.atCycle(movie.cycle + 1))
+                s.endBehaviour == EndBehaviour.ShowEnd -> return finish(s)
+                else -> restarted = true
+            }
+        }
         index = if (isLast) 0 else index + 1
         steps += 1
-        val endMs = startMs + s.slides[index].durationMs
+        val endMs = startMs + current.slides[index].durationMs
         val holdsNow = nowMs < endMs
         if (holdsNow || steps == s.slides.size) break
         startMs = endMs
     }
-    return playFrom(s, index, sinceMs = startMs, music = SlideshowEffect.MusicRestart.takeIf { restarted })
+    return playFrom(current, index, sinceMs = startMs, music = SlideshowEffect.MusicRestart.takeIf { restarted })
 }
 
 private val LIVE_PHASES = setOf(SlideshowPhase.Ready, SlideshowPhase.Playing, SlideshowPhase.Paused, SlideshowPhase.Finished)

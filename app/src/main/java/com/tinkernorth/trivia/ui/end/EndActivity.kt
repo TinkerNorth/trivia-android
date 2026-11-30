@@ -45,7 +45,9 @@ class EndActivity : BaseScreenActivity() {
         val credits = binding.endCredits
         if (credits != null) binding.endCreditsPanel?.scrollsTextWithDpad(credits)
         donatePill = DonatePill(binding.donatePill, onSupport = nav::toDonate, onNotNow = ::putOffSupportReminder)
-        onBackPressedDispatcher.addCallback(this) { nav.toMainMenu() }
+        onBackPressedDispatcher.addCallback(this) {
+            if (viewModel.uiState.value.movieTime) mainMenu() else nav.toMainMenu()
+        }
         observeWhileStarted(viewModel.uiState, ::render)
     }
 
@@ -57,6 +59,7 @@ class EndActivity : BaseScreenActivity() {
         }
         val strings = ContextStringLookup(this)
         binding.endTitle.text = state.title?.resolve(strings)
+        binding.btnPlayAgain.isVisible = !state.movieTime
         binding.endCreditsText.isVisible = state.credits.isNotEmpty()
         binding.endCreditsText.text = state.credits.joinToString(separator = "\n")
         binding.endMusic.isVisible = state.music != null
@@ -64,9 +67,9 @@ class EndActivity : BaseScreenActivity() {
         binding.endAboutLabel.isVisible = state.credits.isNotEmpty() || state.music != null
         donatePill.render(state.supportReminder)
         // focusedByDefault places the first focus from API 26 only.
-        if (!focused) {
+        if (!focused && state.title != null) {
             focused = true
-            binding.btnPlayAgain.requestFocus()
+            if (state.movieTime) binding.btnMainMenu.requestFocus() else binding.btnPlayAgain.requestFocus()
         }
     }
 

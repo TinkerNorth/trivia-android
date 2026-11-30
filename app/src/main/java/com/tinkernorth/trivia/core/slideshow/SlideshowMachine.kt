@@ -41,6 +41,8 @@ data class SlideshowState(
     val endBehaviour: EndBehaviour = EndBehaviour.ShowEnd,
     // Brought by Prepared or Restore, so every Persist carries a whole snapshot.
     val session: SessionMetadata? = null,
+    // The current slide shortened to leave room for the final answer before the movie.
+    val slideLimitMs: Long? = null,
 )
 
 sealed interface SlideshowEvent {
@@ -207,7 +209,9 @@ private fun restore(
     if (s.phase != SlideshowPhase.Preparing || event.slides.isEmpty()) return SlideshowReduction(s)
     val snapshot = event.snapshot
     val index = snapshot.slideIndex.coerceIn(0, event.slides.lastIndex)
-    val elapsed = snapshot.slideElapsedMs.coerceIn(0, event.slides[index].durationMs)
+    val duration = event.slides[index].durationMs
+    val limit = snapshot.slideLimitMs?.coerceIn(0, duration)
+    val elapsed = snapshot.slideElapsedMs.coerceIn(0, limit ?: duration)
     val restored =
         s.copy(
             slides = event.slides,
@@ -215,6 +219,7 @@ private fun restore(
             elapsedBeforeMs = elapsed,
             runningSinceMs = null,
             session = metadataOf(snapshot),
+            slideLimitMs = limit,
         )
     return when (snapshot.status) {
         SessionStatus.Ready -> SlideshowReduction(restored.copy(phase = SlideshowPhase.Ready), listOf(SlideshowEffect.Prefetch(index)))
@@ -229,7 +234,12 @@ private fun startOver(
 ): SlideshowReduction =
     when (s.phase) {
         SlideshowPhase.Ready, SlideshowPhase.Playing, SlideshowPhase.Paused, SlideshowPhase.Finished ->
-            playFrom(s, 0, sinceMs = nowMs, music = SlideshowEffect.MusicRestart)
+            playFrom(
+                s.copy(slides = (s.slides as? MovieSlides)?.atCycle(0) ?: s.slides),
+                0,
+                sinceMs = nowMs,
+                music = SlideshowEffect.MusicRestart,
+            )
         SlideshowPhase.Preparing, SlideshowPhase.Stopped -> SlideshowReduction(s)
     }
 

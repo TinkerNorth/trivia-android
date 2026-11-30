@@ -40,6 +40,18 @@ class EndUiStateTest {
     }
 
     @Test
+    fun `movie time ends the show with the credits and no support reminder`() {
+        val pack = sessionOf(credits = CREDITS)
+        val session = pack.copy(metadata = pack.metadata.copy(movieStartsAtMs = NOW_MS))
+        val state = endUiStateOf(SessionUiModel(SessionPhase.Finished, session = session), 0, false, NOW_MS)
+
+        assertEquals("Time for the movie", state.title.english())
+        assertTrue(state.movieTime)
+        assertFalse(state.supportReminder)
+        assertEquals(CREDITS, state.credits)
+    }
+
+    @Test
     fun `every credit the pack lists is shown whole, in the pack's order`() {
         val long = "Photo: ".padEnd(200, 'x')
         val credits = List(50) { if (it == 7) long else "Credit ${it + 1}" }

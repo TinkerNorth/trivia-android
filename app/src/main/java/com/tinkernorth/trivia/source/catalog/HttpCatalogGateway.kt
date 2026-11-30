@@ -62,6 +62,11 @@ class HttpCatalogGateway internal constructor(
         localNetworkAllowed = { hasLocalNetworkPermission(context) },
     )
 
+    override suspend fun savedCatalog(catalogUrl: String): Catalog? =
+        withContext(io) {
+            (cache.read(catalogUrl)?.let(::read) as? Parsed.Ok)?.model?.copy(sourceUrl = catalogUrl, fromDisk = true)
+        }
+
     override suspend fun fetchCatalog(catalogUrl: String): CatalogFetch =
         withContext(io) {
             val cached = cache.read(catalogUrl)
@@ -73,7 +78,11 @@ class HttpCatalogGateway internal constructor(
                     outcomeOf(catalogUrl, documents.fetch(catalogUrl, validator), cached)
                 }
             Log.i(TAG, "catalog: ${fetch.summary()}")
-            fetch
+            when (fetch) {
+                is CatalogFetch.Fresh -> fetch.copy(catalog = fetch.catalog.copy(sourceUrl = catalogUrl))
+                is CatalogFetch.Stale -> fetch.copy(catalog = fetch.catalog.copy(sourceUrl = catalogUrl, fromDisk = true))
+                is CatalogFetch.Failed -> fetch
+            }
         }
 
     private suspend fun outcomeOf(

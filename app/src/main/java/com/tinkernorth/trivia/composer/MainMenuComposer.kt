@@ -50,6 +50,7 @@ data class KeptTrivia(
     val questionCount: Int,
     val onAnswer: Boolean,
     val progress: KeptProgress,
+    val movieStartsAtMs: Long? = null,
 )
 
 /** How far a kept trivia got. */
@@ -108,6 +109,7 @@ private fun keptTriviaOf(snapshot: SessionSnapshot): KeptTrivia =
         questionNumber = questionIndexOfSlide(snapshot.slideIndex) + 1,
         questionCount = snapshot.questionCount,
         onAnswer = slideKindOf(snapshot.slideIndex) == SlideKind.Answer,
+        movieStartsAtMs = snapshot.movieStartsAtMs,
         progress =
             when (snapshot.status) {
                 SessionStatus.Ready -> KeptProgress.NotStarted

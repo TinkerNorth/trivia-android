@@ -14,6 +14,9 @@ data class Catalog(
     // The catalog's `defaults`: used when neither a pack nor its entry names a theme or a track.
     val defaultTheme: String?,
     val defaultAudio: String?,
+    // The requested catalogue URL scopes saved packs, even when two servers share a media host.
+    val sourceUrl: String? = null,
+    val fromDisk: Boolean = false,
 )
 
 /**

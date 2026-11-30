@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="pack_included">Incluido en la aplicación</string>
+    <string name="pack_offline">Disponible sin conexión</string>
+    <string name="pack_questions_saved">Preguntas guardadas en este dispositivo</string>
+    <string name="pack_download">Se descarga al empezar</string>
+    <string name="pack_needs_connection">Se necesita conexión para descargarlo</string>
+    <string name="pack_source_refresh">Buscando cambios en la lista guardada de %1$s…</string>
+    <string name="pack_source_saved">Lista guardada de %1$s</string>
+    <string name="pack_source_failed">No se pudieron cargar los paquetes de %1$s</string>
+    <string name="pack_source_empty">Aún no hay paquetes en %1$s</string>
+    <string name="pack_source_live">Paquetes en línea de %1$s</string>
+    <string name="pack_source_loading">Buscando paquetes en %1$s…</string>
+    <string name="pack_changed">Este paquete ya no está disponible. Elige otro o vuelve a intentarlo.</string>
+    <string name="movie_time_title">¿A qué hora empieza la película?</string>
+    <string name="movie_time_start">Empezar la trivia</string>
+    <string name="movie_time_today">Juega hasta las %1$s de hoy.</string>
+    <string name="movie_time_tomorrow">Juega hasta las %1$s de mañana.</string>
+    <string name="movie_time_passed">Esa hora ya pasó. Elige otra hora de inicio para la película.</string>
+    <string name="menu_movie_at">La película empieza a las %1$s</string>
+    <string name="menu_choose_hint">Juega hasta que empiece la película.</string>
+    <string name="movie_time_date">Juega hasta las %1$s del %2$s.</string>
+</resources>

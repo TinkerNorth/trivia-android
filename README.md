@@ -4,18 +4,16 @@
 [![Security](https://github.com/TinkerNorth/trivia-android/actions/workflows/security.yml/badge.svg)](https://github.com/TinkerNorth/trivia-android/actions/workflows/security.yml)
 [![CodeQL](https://github.com/TinkerNorth/trivia-android/actions/workflows/codeql.yml/badge.svg)](https://github.com/TinkerNorth/trivia-android/actions/workflows/codeql.yml)
 
-Turns a TV into a movie-night trivia slideshow. Pick a pack of questions
-and Trivia plays it like a video: each question for 30 seconds, then its
-answer for 30 seconds, with a countdown bar draining across the slide and
-music looping underneath, and no one needed at the remote. It is made for
-Android TV and Google TV and their remotes, and runs on phones and
-tablets too. Packs come from a trivia server: TinkerNorth's, at
-`https://trivia.tinkernorth.com`, unless you point the app at your own,
-which can be nothing more than a folder of static files.
+Pick a trivia pack, set the time your movie starts, and let Trivia host
+the room until then. Each question is followed by its answer. The app
+draws a new question as the show goes along and stops the music at movie
+time. Play with a remote on Android TV or Google TV, or use a phone or
+tablet. A starter pack comes with the app. Browse more packs from
+TinkerNorth or connect your own static server in Settings.
 
 ## Screenshots
 
-![The two sample trivia packs on Android TV](play/metadata/android/en-US/images/tvScreenshots/02_pack_list.png)
+![The included movie-night pack and packs from a server on Android TV](play/metadata/android/en-US/images/tvScreenshots/02_pack_list.png)
 
 ![A movie trivia question with four possible answers](play/metadata/android/en-US/images/tvScreenshots/03_question.png)
 
@@ -35,9 +33,9 @@ which can be nothing more than a folder of static files.
   who said it (multiple choice), true or false, finish the line, mixed-up
   titles, emoji movies, and the mystery star, a silhouette to guess and a
   photo to reveal
-- Prepares a pack before it plays: every picture, font and music track is
-  downloaded and checked first, so nothing loads mid-show, and the ready
-  card says what was skipped or could not be used
+- Starts when the questions are ready. Pictures and other optional media
+  can arrive during play. Recent packs stay available for another night,
+  and the picker shows which ones can play offline
 - Mystery stars from a silhouette and a cut-out, from a cut-out alone, or
   cut out of an ordinary photo on the device, with on-device image
   segmentation (LiteRT and the MediaPipe selfie segmentation model)
@@ -54,30 +52,18 @@ which can be nothing more than a folder of static files.
 
 ## How it works
 
-```
-trivia server ──► prepare ──► play
- catalog.json      download every file the pack uses,
- packs, media      check it, cut out the mystery stars
-                   ──► a session folder on the device ──► the slideshow
-```
-
-1. **The server.** A trivia server is a folder of static files: a catalog
-   at `/v1/catalog.json` that lists the packs, the packs themselves, and
-   the pictures, fonts and music they use. There are no logins, no
-   cookies and no server code. The app reads TinkerNorth's server,
-   `https://trivia.tinkernorth.com`, until the host enters another in
-   Settings.
-2. **Prepare.** Picking a pack downloads it, and every file it uses, into
-   a folder of its own on the device. The app trusts nothing a server
-   sends: it checks every document and file against the limits of the
-   content API, skips a question it cannot read, puts a placeholder where
-   a picture is missing, and says on the ready card what it left out. Only
-   a pack it cannot read at all, or a device without room for it, stops
-   the show.
-3. **Play.** The slideshow runs from that folder, without the network,
-   on the device's monotonic clock, so a slide never stretches or skips.
-   It survives a turned phone, the TV switching display modes and the app
-   being closed: the trivia comes back paused where it stood.
+1. **Choose a pack.** Open the pack picker. The included pack always
+   works. The list shows when it is refreshing, which server supplied it,
+   and which packs are saved on this device. A saved list can also
+   contain packs that still need their first download.
+2. **Set movie time.** Choose the local time the movie will start and
+   confirm to begin trivia now. The picker shows whether the chosen time
+   falls today or tomorrow. A timed show starts as soon as it has the
+   questions. It uses the app's built-in media where needed.
+3. **Play until then.** Each draw keeps the question with its answer and
+   uses all the questions before repeating a round. Going back revisits
+   slides you have seen. Pausing or leaving the app keeps your place and
+   the movie's original start time.
 
 The content API is [`docs/api.md`](docs/api.md), and
 [`docs/contract.md`](docs/contract.md) maps it onto the code. The rest of
@@ -130,7 +116,7 @@ To run Trivia:
 
 - Android 7.0 (API 24) or newer, on a TV, a phone or a tablet with an ARM
   (32 or 64-bit) or x86-64 processor
-- A network connection to a trivia server
+- A network connection to fetch additional packs. The included Movie night mix and saved packs play offline.
 
 To build it:
 

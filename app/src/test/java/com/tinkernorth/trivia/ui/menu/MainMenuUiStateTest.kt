@@ -39,6 +39,14 @@ class MainMenuUiStateTest {
     }
 
     @Test
+    fun `timed shows offer resume until the deadline and never offer start over`() {
+        val paused = kept(progress = KeptProgress.Paused).copy(movieStartsAtMs = NOW_MS + 1)
+        assertFalse(cardOf(paused).canStartOver)
+        assertNull(mainMenuUiStateOf(MainMenuState(paused), NOW_MS + 1).resume)
+        assertNull(mainMenuUiStateOf(MainMenuState(paused.copy(progress = KeptProgress.Finished)), NOW_MS).resume)
+    }
+
+    @Test
     fun `a paused answer has a separate status and position with the slide kind`() {
         val card = cardOf(kept(progress = KeptProgress.Paused, onAnswer = true))
 

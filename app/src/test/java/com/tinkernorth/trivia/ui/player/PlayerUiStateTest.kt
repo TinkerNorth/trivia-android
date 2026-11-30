@@ -134,6 +134,17 @@ class PlayerUiStateTest {
     }
 
     @Test
+    fun `a timed show reports the local movie time and its current question`() {
+        val deadline = 1_800_000_000_000L
+        val timed = session.copy(metadata = session.metadata.copy(movieStartsAtMs = deadline))
+        val time = english.clockTime(deadline)
+        val ready = ui(model(SessionPhase.Ready, show(SlideshowPhase.Ready), loaded = timed)).overlay as PlayerOverlay.Ready
+        assertEquals("Movie night · Movie starts at $time", ready.summary.english())
+        val paused = ui(model(SessionPhase.Paused, show(SlideshowPhase.Paused, index = 3), 3, timed)).overlay as PlayerOverlay.Paused
+        assertEquals("Question 2 · Answer · Movie starts at $time", paused.status.english())
+    }
+
+    @Test
     fun `a pack without credits shows none`() {
         val plain = sessionOf()
         val state = ui(model(SessionPhase.Paused, show(SlideshowPhase.Paused), currentSlide = 0, loaded = plain))

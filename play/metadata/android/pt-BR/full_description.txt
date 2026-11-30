@@ -2,11 +2,11 @@ O Trivia transforma sua TV em um programa de perguntas para a noite de cinema. E
 
 COMO FUNCIONA NA TV
 
-• Abra o Trivia na tela inicial da sua TV e escolha um pacote com o controle remoto.
-• Antes de o show começar, o Trivia baixa todas as imagens, fontes e músicas que o pacote usa, para que nada carregue no meio do show.
-• Perguntas e respostas se alternam sozinhas, 30 segundos cada, a menos que o pacote ou suas configurações digam outra coisa.
-• Pause, pule, volte ou recomece com o direcional ou com as teclas de mídia do controle remoto.
-• Escolha “Pausar para depois” para guardar seu progresso. Retome pelo menu principal, mesmo depois de fechar o app.
+• Abra o Trivia, escolha um pacote e defina a hora em que o filme começa. O jogo termina nesse horário.
+• Jogue offline com o pacote incluído ou escolha um do seu servidor. A lista mostra o que está salvo neste dispositivo.
+• O Trivia sorteia as perguntas durante o jogo e mostra cada resposta. As perguntas só se repetem depois de uma rodada completa.
+• Use o direcional ou as teclas de mídia do controle remoto para pausar, pular ou voltar.
+• Antes da hora do filme, você pode continuar de onde parou mesmo depois de fechar o aplicativo.
 • Letras grandes, margens longe das bordas da tela, e todas as telas funcionam só com o direcional.
 • Os links aparecem como QR codes para escanear com o celular, porque a maioria das TVs não tem navegador.
 
@@ -24,7 +24,7 @@ NOVE TIPOS DE RODADA
 DO SEU JEITO
 
 • Volume da música, segundos por slide e um tema escuro ou claro para os slides
-• Uma tela final com os créditos do pacote, ou recomece e continue a noite toda
+• Na hora do filme, a música para e os créditos do pacote aparecem.
 • Os pacotes podem trazer suas próprias cores, fontes e músicas
 
 TENHA SEU PRÓPRIO SERVIDOR

@@ -2,11 +2,11 @@ Trivia convierte tu televisor en un concurso de cine para tus noches de películ
 
 CÓMO FUNCIONA EN UN TELEVISOR
 
-• Abre Trivia desde la pantalla de inicio de tu televisor y elige un paquete con el control remoto.
-• Antes de que empiece el show, Trivia descarga todas las imágenes, fuentes y pistas de música que usa el paquete, para que nada se cargue en mitad del show.
-• Las preguntas y las respuestas se turnan solas, 30 segundos cada una, salvo que el paquete o tus ajustes digan otra cosa.
-• Pausa, salta, retrocede o empieza de nuevo con el pad direccional o con las teclas multimedia del control remoto.
-• Elige «Pausar para después» para guardar tu partida. Podrás reanudarla desde el menú principal incluso después de cerrar la aplicación.
+• Abre Trivia, elige un paquete e indica a qué hora empieza la película. El juego terminará a esa hora.
+• Juega sin conexión con el paquete incluido o elige uno de tu servidor. La lista indica qué paquetes están guardados en el dispositivo.
+• Trivia elige las preguntas sobre la marcha y muestra cada respuesta. Las preguntas solo se repiten una vez terminada la ronda.
+• Usa la cruceta o las teclas multimedia del mando para pausar, saltar o retroceder.
+• Antes de que empiece la película, puedes retomar la partida donde la dejaste, incluso después de cerrar la aplicación.
 • Letra grande, márgenes lejos de los bordes del televisor, y cada pantalla funciona solo con el pad direccional.
 • Los enlaces aparecen como códigos QR para escanear con tu teléfono, porque la mayoría de los televisores no tienen navegador.
 
@@ -24,7 +24,7 @@ NUEVE TIPOS DE RONDA
 HAZ TU PROPIO SHOW
 
 • Volumen de la música, segundos por diapositiva y un tema oscuro o claro para las diapositivas
-• Una pantalla final con los créditos del paquete, o empezar de nuevo y seguir toda la noche
+• A la hora de la película se detiene la música y aparecen los créditos del paquete.
 • Los paquetes pueden traer sus propios colores, fuentes y música
 
 TEN TU PROPIO SERVIDOR

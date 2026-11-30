@@ -59,6 +59,7 @@ class PlayerOverlays(
     }
 
     private fun renderFailed(overlay: PlayerOverlay.Failed) {
+        binding.overlayFailure.failureTitle.text = overlay.title.resolve(strings)
         binding.overlayFailure.failureMessage.text = overlay.message.resolve(strings)
         binding.overlayFailure.btnRetry.isVisible = overlay.canRetry
     }

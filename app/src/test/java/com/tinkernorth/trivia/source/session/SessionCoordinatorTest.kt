@@ -33,6 +33,63 @@ class SessionCoordinatorTest {
     private fun TestScope.rig() = CoordinatorRig(this, File(folder.root, "sessions"))
 
     @Test
+    fun `optional media can arrive during a show without moving the slide or restarting playback`() =
+        runTest {
+            val rig = rig()
+            val mediaReady = CompletableDeferred<Unit>()
+            rig.preparations.behaviour = {
+                val complete = rig.preparations.prepareNight(it).session
+                val questions = complete.session.copy(music = null, assets = complete.session.assets.copy(music = null, files = emptyMap()))
+                PreparationResult.Prepared(
+                    complete.copy(session = questions, loadMedia = {
+                        mediaReady.await()
+                        complete
+                    }),
+                )
+            }
+            val coordinator = rig.ready()
+            coordinator.startPrepared()
+            coordinator.next()
+            val slide = coordinator.slide
+            val snapshot = rig.stored
+            assertNull(rig.music.currentTrack)
+            mediaReady.complete(Unit)
+            runCurrent()
+
+            assertEquals(SessionPhase.Playing, coordinator.phase)
+            assertEquals(slide, coordinator.slide)
+            assertEquals(snapshot, rig.stored)
+            assertEquals(CHIME_FILE, rig.music.currentTrack?.name)
+        }
+
+    @Test
+    fun `replacing a show cancels its outstanding media`() =
+        runTest {
+            val rig = rig()
+            val mediaReady = CompletableDeferred<PreparedSession>()
+            val mediaStopped = CompletableDeferred<Unit>()
+            rig.preparations.behaviour = {
+                val complete = rig.preparations.prepareNight(it).session
+                PreparationResult.Prepared(
+                    complete.copy(loadMedia = {
+                        try {
+                            mediaReady.await()
+                        } finally {
+                            mediaStopped.complete(Unit)
+                        }
+                    }),
+                )
+            }
+            val coordinator = rig.ready()
+            rig.preparations.behaviour = rig.preparations::prepareNight
+            coordinator.start(NIGHT_ENTRY, NIGHT_CATALOG)
+            runCurrent()
+
+            assertEquals(true, mediaStopped.isCompleted)
+            assertEquals("session-2", coordinator.sessionId)
+        }
+
+    @Test
     fun `starting prepares the pack and waits on the ready card, its snapshot saved`() =
         runTest {
             val rig = rig()

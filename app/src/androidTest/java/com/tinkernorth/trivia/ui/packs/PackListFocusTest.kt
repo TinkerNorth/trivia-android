@@ -3,25 +3,27 @@
 
 package com.tinkernorth.trivia.ui.packs
 
-import android.content.Context
 import android.view.KeyEvent
 import android.view.View
-import androidx.core.content.edit
+import android.widget.TimePicker
+import androidx.lifecycle.ViewModelProvider
 import androidx.recyclerview.widget.RecyclerView
 import androidx.test.core.app.ActivityScenario
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.tinkernorth.trivia.R
-import com.tinkernorth.trivia.source.store.ServerStore
 import com.tinkernorth.trivia.ui.awaitScreen
 import com.tinkernorth.trivia.ui.focusWalk
 import com.tinkernorth.trivia.ui.leaveTouchMode
+import com.tinkernorth.trivia.ui.settings.SettingsActivity
+import com.tinkernorth.trivia.ui.settings.SettingsViewModel
 import mockwebserver3.Dispatcher
 import mockwebserver3.MockResponse
 import mockwebserver3.MockWebServer
 import mockwebserver3.RecordedRequest
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -35,7 +37,7 @@ import java.net.InetAddress
  */
 @RunWith(AndroidJUnit4::class)
 class PackListFocusTest {
-    private val context = InstrumentationRegistry.getInstrumentation().targetContext
+    private var previousServer: String? = null
     private val server = MockWebServer()
 
     @Before
@@ -45,11 +47,20 @@ class PackListFocusTest {
 
     @After
     fun stopServer() {
-        server.close()
+        try {
+            previousServer?.let { previous -> withSettings { it.changeServer(previous) } }
+        } finally {
+            server.close()
+        }
     }
 
-    // Starts the server answering the catalog with [catalog] and makes it the app's server. The server
-    // store reads its file when it is first made, which is when the screen first needs it.
+    private fun withSettings(block: (SettingsViewModel) -> Unit) {
+        ActivityScenario.launch(SettingsActivity::class.java).use { scenario ->
+            scenario.onActivity { block(ViewModelProvider(it)[SettingsViewModel::class.java]) }
+        }
+    }
+
+    // Select the loopback through Settings so an existing ServerStore and a new process both see it.
     private fun serve(catalog: MockResponse) {
         server.dispatcher =
             object : Dispatcher() {
@@ -57,9 +68,10 @@ class PackListFocusTest {
                     if (request.url.encodedPath == CATALOG_PATH) catalog else MockResponse.Builder().code(NOT_FOUND).build()
             }
         server.start(InetAddress.getByName(LOOPBACK), 0)
-        context
-            .getSharedPreferences(ServerStore.PREFS_NAME, Context.MODE_PRIVATE)
-            .edit(commit = true) { putString(ServerStore.KEY_SERVER_ADDRESS, "http://$LOOPBACK:${server.port}") }
+        withSettings { settings ->
+            previousServer = settings.uiState.value.server.address
+            settings.changeServer("http://$LOOPBACK:${server.port}")
+        }
     }
 
     @Test
@@ -67,41 +79,53 @@ class PackListFocusTest {
         serve(MockResponse.Builder().body(catalogOf(PACKS)).build())
 
         ActivityScenario.launch(PackListActivity::class.java).use { scenario ->
-            scenario.awaitScreen("the first card") { it.currentFocus?.id == R.id.cardPack }
+            scenario.awaitScreen("the starter and remote packs") {
+                it.currentFocus?.id == R.id.cardPack && it.findViewById<RecyclerView>(R.id.packList).adapter?.itemCount == PACKS + 1
+            }
 
             val walk = scenario.focusWalk(List(PACKS + 1) { KeyEvent.KEYCODE_DPAD_DOWN }, ::positionInList)
 
-            assertEquals((0 until PACKS).toList() + listOf(PACKS - 1, PACKS - 1), walk)
+            assertEquals((0..PACKS).toList() + PACKS, walk)
         }
     }
 
     @Test
-    fun pack_list_that_cannot_load_starts_on_retry_and_keeps_the_focus_on_its_buttons() {
+    fun failed_catalog_keeps_the_starter_focused_and_retry_reachable() {
         serve(MockResponse.Builder().code(NOT_FOUND).build())
-
         ActivityScenario.launch(PackListActivity::class.java).use { scenario ->
-            scenario.awaitScreen("Retry") { it.currentFocus?.id == R.id.btnRetry }
-
-            val keys =
-                listOf(KeyEvent.KEYCODE_DPAD_DOWN, KeyEvent.KEYCODE_DPAD_RIGHT, KeyEvent.KEYCODE_DPAD_RIGHT, KeyEvent.KEYCODE_DPAD_DOWN)
-            val walk = scenario.focusWalk(keys, View::getId)
-
-            assertEquals(listOf(R.id.btnRetry, R.id.btnRetry, R.id.btnUseDefault, R.id.btnOpenSettings, R.id.btnOpenSettings), walk)
+            scenario.awaitScreen("starter beside recovery actions") {
+                it.currentFocus?.id == R.id.cardPack && it.findViewById<View>(R.id.btnRetry).isShown
+            }
+            val walk = scenario.focusWalk(listOf(KeyEvent.KEYCODE_DPAD_UP, KeyEvent.KEYCODE_DPAD_DOWN), View::getId)
+            assertTrue(walk[1] == R.id.btnRetry || walk[1] == R.id.btnOpenSettings)
+            assertEquals(R.id.cardPack, walk.last())
         }
     }
 
     @Test
-    fun pack_list_with_no_packs_starts_on_open_settings() {
+    fun empty_catalog_still_opens_the_time_picker_and_rotating_preserves_the_choice() {
         serve(MockResponse.Builder().body(catalogOf(0)).build())
-
         ActivityScenario.launch(PackListActivity::class.java).use { scenario ->
-            scenario.awaitScreen("Open settings") { it.currentFocus?.id == R.id.btnOpenSettings }
-
-            val walk = scenario.focusWalk(listOf(KeyEvent.KEYCODE_DPAD_DOWN, KeyEvent.KEYCODE_DPAD_UP), View::getId)
-
-            assertEquals(List(3) { R.id.btnOpenSettings }, walk)
+            scenario.awaitScreen("starter") { it.currentFocus?.id == R.id.cardPack }
+            InstrumentationRegistry.getInstrumentation().sendKeyDownUpSync(KeyEvent.KEYCODE_DPAD_CENTER)
+            scenario.awaitScreen("movie start time") { movieTimeIn(it) != null }
+            scenario.onActivity {
+                requireNotNull(movieTimeIn(it)).apply {
+                    hour = 19
+                    minute = 45
+                }
+            }
+            scenario.recreate()
+            scenario.awaitScreen("restored movie start time") { movieTimeIn(it)?.minute == 45 && movieTimeIn(it)?.hour == 19 }
+            InstrumentationRegistry.getInstrumentation().sendKeyDownUpSync(KeyEvent.KEYCODE_BACK)
+            scenario.awaitScreen("pack picker") { movieTimeIn(it) == null && it.currentFocus?.id == R.id.cardPack }
         }
     }
+
+    private fun movieTimeIn(screen: PackListActivity): TimePicker? =
+        (screen.supportFragmentManager.findFragmentByTag(MovieTimeDialog.RESULT) as? MovieTimeDialog)
+            ?.dialog
+            ?.findViewById(R.id.movieTime)
 
     private companion object {
         const val LOOPBACK = "127.0.0.1"

@@ -4,10 +4,12 @@
 package com.tinkernorth.trivia.ui.common
 
 import android.content.Context
+import android.text.format.DateFormat
 import android.text.format.Formatter
 import androidx.annotation.PluralsRes
 import androidx.annotation.StringRes
 import com.tinkernorth.trivia.R
+import java.util.Date
 import java.util.Locale
 
 /**
@@ -38,6 +40,10 @@ sealed interface UiText {
         val text: UiText,
     ) : UiText
 
+    data class ClockTime(
+        val epochMs: Long,
+    ) : UiText
+
     // A number of bytes, as the device writes file sizes ("250 MB").
     data class FileSize(
         val bytes: Long,
@@ -62,6 +68,8 @@ interface StringLookup {
         vararg args: Any,
     ): String
 
+    fun clockTime(epochMs: Long): String
+
     fun fileSize(bytes: Long): String
 }
 
@@ -79,6 +87,7 @@ fun UiText.resolve(lookup: StringLookup): String =
         is UiText.Plural -> lookup.plural(id, count, *resolvedArgs(args, lookup))
         is UiText.Verbatim -> text
         is UiText.SentenceStart -> text.resolve(lookup).replaceFirstChar { it.titlecase(lookup.locale) }
+        is UiText.ClockTime -> lookup.clockTime(epochMs)
         is UiText.FileSize -> lookup.fileSize(bytes)
     }
 
@@ -103,6 +112,8 @@ class ContextStringLookup(
         count: Int,
         vararg args: Any,
     ): String = context.resources.getQuantityString(id, count, *args)
+
+    override fun clockTime(epochMs: Long): String = DateFormat.getTimeFormat(context).format(Date(epochMs))
 
     override fun fileSize(bytes: Long): String = Formatter.formatShortFileSize(context, bytes)
 }

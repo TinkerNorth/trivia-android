@@ -168,9 +168,8 @@ outlines are part of the pictures, and no font file ships for them.
 anyone who builds one. Its documents, and the media made for it, are
 dedicated to the public domain under
 [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) along with
-the rest of the contract ([`api/README.md`](api/README.md#licence)). It is
-not part of the app, apart from the space pack's pictures, which the
-instrumented tests' APK carries to test on-device segmentation. Each sample
+the rest of the contract ([`api/README.md`](api/README.md#licence)). The app's built-in Movie night mix adapts twelve text questions from the two sample packs.
+The instrumented tests' APK also carries the space pack's pictures to test on-device segmentation. Each sample
 pack's `credits` carry the attributions below, and the app shows them.
 
 - **Drawn and synthesised for the sample** by

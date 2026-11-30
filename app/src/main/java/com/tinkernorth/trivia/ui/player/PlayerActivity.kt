@@ -3,6 +3,10 @@
 
 package com.tinkernorth.trivia.ui.player
 
+import android.content.BroadcastReceiver
+import android.content.Context
+import android.content.Intent
+import android.content.IntentFilter
 import android.os.Bundle
 import android.view.KeyEvent
 import android.view.LayoutInflater
@@ -10,6 +14,7 @@ import android.view.WindowManager
 import androidx.activity.addCallback
 import androidx.activity.viewModels
 import androidx.appcompat.app.AlertDialog
+import androidx.core.content.ContextCompat
 import androidx.lifecycle.lifecycleScope
 import com.tinkernorth.trivia.R
 import com.tinkernorth.trivia.databinding.ActivityPlayerBinding
@@ -58,6 +63,14 @@ class PlayerActivity : BaseImmersiveActivity() {
     private var leaveDialog: AlertDialog? = null
     private var startOverDialog: AlertDialog? = null
 
+    private val clockChanges =
+        object : BroadcastReceiver() {
+            override fun onReceive(
+                context: Context,
+                intent: Intent,
+            ) = viewModel.onClockChanged()
+        }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         binding = setImmersiveContent(ActivityPlayerBinding::inflate)
@@ -79,9 +92,12 @@ class PlayerActivity : BaseImmersiveActivity() {
     override fun onStart() {
         super.onStart()
         music.attach(this)
+        ContextCompat.registerReceiver(this, clockChanges, IntentFilter(Intent.ACTION_TIME_CHANGED), ContextCompat.RECEIVER_NOT_EXPORTED)
+        if (viewModel.onHostStarted()) TriviaNavigator(this).toMainMenu()
     }
 
     override fun onStop() {
+        unregisterReceiver(clockChanges)
         music.detach()
         if (!isChangingConfigurations) viewModel.onHostStopped()
         super.onStop()

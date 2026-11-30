@@ -2,10 +2,6 @@
 <resources>
     <!-- Paketliste (activity_pack_list.xml). -->
     <string name="packs_title">Wähle ein Quizpaket</string>
-    <string name="packs_loading">Pakete werden geladen…</string>
-    <!-- Über der Liste, wenn der Server nicht antwortet und die Liste die letzte ist, die Trivia von ihm
-         lesen konnte, sie also veraltet sein kann. -->
-    <string name="packs_stale">Die zuletzt geladene Liste wird angezeigt</string>
 
     <!-- Die Karte eines Pakets (item_pack.xml). Ihre Detailzeile lautet „Ab 6 Jahren · 12 Fragen ·
          Französisch“: das Publikum, wie der Server es schreibt, wie viele Fragen das Paket hat und seine
@@ -18,8 +14,6 @@
     <!-- Auf der Karte eines Pakets, das diese Version von Trivia nicht abspielen kann. -->
     <string name="packs_needs_newer_app">Braucht eine neuere Version von Trivia</string>
 
-    <!-- Wenn die Liste nicht geladen werden kann: der Titel, dann der Grund. -->
-    <string name="packs_failed_title">Die Pakete konnten nicht geladen werden</string>
     <string name="packs_failed_no_trivia">Unter dieser Adresse wurde kein Quiz gefunden.</string>
     <string name="packs_failed_access_refused">Der Server hat den Zugriff verweigert.</string>
     <string name="packs_failed_unreachable">Der Server ist nicht erreichbar. Prüfe die Verbindung und versuche es dann erneut.</string>
@@ -29,9 +23,6 @@
     <string name="packs_failed_local_network">Trivia braucht die Berechtigung, Geräte in deinem lokalen Netzwerk zu erreichen. Erlaube sie in den Systemeinstellungen und versuche es dann erneut.</string>
     <string name="packs_failed_unexpected">Der Server hat etwas geschickt, das Trivia nicht erwartet hat.</string>
 
-    <!-- Wenn der Server keine Pakete auflistet. -->
-    <string name="packs_empty_title">Hier gibt es noch keine Pakete</string>
-    <string name="packs_empty_message">Dieser Server listet keine Quizpakete auf. In den Einstellungen kannst du einen anderen Server wählen.</string>
 
     <!-- Wird gefragt, wenn ein Paket gewählt wird, während ein anderes Quiz für später aufgehoben ist;
          %1$s ist das Paket dieses Quiz. Das neue Paket startet erst, wenn es bereit ist, sodass das

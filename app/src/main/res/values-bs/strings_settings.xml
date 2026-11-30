@@ -41,7 +41,7 @@
         <item quantity="few">%1$d sekunde</item>
         <item quantity="other">%1$d sekundi</item>
     </plurals>
-    <string name="settings_end">Kad se kviz završi</string>
+    <string name="settings_end">Na kraju cijelog paketa</string>
     <string name="settings_end_show">Prikaži završni ekran</string>
     <string name="settings_end_start_over">Počni ispočetka</string>
     <string name="settings_slide_theme">Tema slajdova</string>

@@ -3,6 +3,8 @@
 
 package com.tinkernorth.trivia.core.slideshow
 
+internal fun SlideshowState.slideDurationMs(): Long = slideLimitMs ?: slides.getOrNull(index)?.durationMs ?: 0
+
 /**
  * How much of the current slide has run at [nowMs], from 0 to 1, for the countdown bar: 0 before the
  * show starts, frozen while paused, and 1 once the show has finished.
@@ -11,7 +13,7 @@ fun progressAt(
     state: SlideshowState,
     nowMs: Long,
 ): Float {
-    val durationMs = state.slides.getOrNull(state.index)?.durationMs ?: 0
+    val durationMs = state.slideDurationMs()
     if (durationMs <= 0) return 0f
     return when (state.phase) {
         SlideshowPhase.Playing, SlideshowPhase.Paused -> slideElapsedMs(state, nowMs).toFloat() / durationMs
@@ -25,7 +27,7 @@ fun remainingInSlideMs(
     state: SlideshowState,
     nowMs: Long,
 ): Long {
-    val durationMs = state.slides.getOrNull(state.index)?.durationMs ?: return 0
+    val durationMs = state.slideDurationMs()
     return if (state.phase in UNDERWAY) durationMs - slideElapsedMs(state, nowMs) else 0
 }
 

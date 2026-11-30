@@ -68,8 +68,9 @@ concept lands in the code, and what the client does to keep to it.
 - **ETag cache.** The catalog's `ETag` is kept exactly as sent, weak or
   strong, and sent back in `If-None-Match`; a `304` serves the saved copy,
   read against the URL the `304` came from. An `ETag` that cannot travel
-  in a request header is not kept. Packs are not revalidated: each
-  preparation fetches its pack in full.
+  in a request header is not kept. A saved pack can use its own validator
+  when refreshing. Its local identity includes the catalog URL, entry ID
+  and pack URL.
 - **Stale on error.** The last catalog each server sent that the app could
   read (up to four servers) stands in, marked as the last list the app
   could load, when the server fails or sends something that is not a

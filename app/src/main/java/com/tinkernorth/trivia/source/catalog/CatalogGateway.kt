@@ -62,6 +62,8 @@ sealed interface CatalogFetch {
 
 /** The boundary to a server's catalog: fetched, revalidated, or the last good copy when the server fails. */
 interface CatalogGateway {
+    suspend fun savedCatalog(catalogUrl: String): Catalog? = null
+
     suspend fun fetchCatalog(catalogUrl: String): CatalogFetch
 }
 

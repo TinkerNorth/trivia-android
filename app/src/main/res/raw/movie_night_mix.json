@@ -1,0 +1,143 @@
+{
+  "schemaVersion": 1,
+  "id": "movie-night-mix",
+  "title": "Movie night mix",
+  "credits": [
+    "Questions adapted from the Trivia sample, CC0 1.0."
+  ],
+  "questions": [
+    {
+      "id": "nemo-fish",
+      "type": "multiple_choice",
+      "round": "standard",
+      "prompt": "In Finding Nemo, what kind of fish is Nemo?",
+      "options": [
+        "A clownfish",
+        "A blue tang",
+        "A pufferfish",
+        "A goldfish"
+      ],
+      "answer": 0,
+      "funFact": "Real clownfish make their homes in stinging sea anemones.",
+      "movie": "Finding Nemo"
+    },
+    {
+      "id": "dwarfs-odd-one-out",
+      "type": "multiple_choice",
+      "round": "odd_one_out",
+      "prompt": "Which of these is not one of the Seven Dwarfs in Snow White?",
+      "options": [
+        "Sleepy",
+        "Sneezy",
+        "Snowy",
+        "Bashful"
+      ],
+      "answer": 2,
+      "funFact": "Snow White and the Seven Dwarfs, from 1937, was Disney's first full-length animated film.",
+      "movie": "Snow White and the Seven Dwarfs"
+    },
+    {
+      "id": "ratatouille-city",
+      "type": "multiple_choice",
+      "round": "where_in_the_world",
+      "prompt": "In Ratatouille, Remy the rat cooks in a famous restaurant in which city?",
+      "options": [
+        "Rome",
+        "Paris",
+        "London",
+        "Madrid"
+      ],
+      "answer": 1,
+      "funFact": "Ratatouille is also a real dish: a vegetable stew from the south of France.",
+      "movie": "Ratatouille"
+    },
+    {
+      "id": "buzz-quote",
+      "type": "multiple_choice",
+      "round": "who_said_it",
+      "prompt": "To infinity and beyond!",
+      "options": [
+        "Woody",
+        "Rex",
+        "Jessie",
+        "Buzz Lightyear"
+      ],
+      "answer": 3,
+      "funFact": "Toy Story, from 1995, was the first feature film made entirely with computer animation.",
+      "movie": "Toy Story"
+    },
+    {
+      "id": "lion-king-father",
+      "type": "true_false",
+      "statement": "In The Lion King, Simba's father is named Mufasa.",
+      "answer": true,
+      "funFact": "Mufasa's younger brother is Scar.",
+      "movie": "The Lion King"
+    },
+    {
+      "id": "up-kites",
+      "type": "true_false",
+      "statement": "In Up, Carl's house is lifted into the sky by kites.",
+      "answer": false,
+      "funFact": "It is lifted by thousands of balloons.",
+      "movie": "Up"
+    },
+    {
+      "id": "frozen-snowman",
+      "type": "finish_the_line",
+      "line": "Do you want to build a ____?",
+      "answer": "snowman",
+      "fullLine": "Do you want to build a snowman?",
+      "speaker": "Anna",
+      "funFact": "Anna sings it to her sister Elsa through a closed door.",
+      "movie": "Frozen"
+    },
+    {
+      "id": "moana-title",
+      "type": "mixed_up_title",
+      "title": "MOANA",
+      "scrambled": "NAMOA",
+      "hint": "She sails across the ocean with Maui",
+      "movie": "Moana"
+    },
+    {
+      "id": "incredibles-title",
+      "type": "mixed_up_title",
+      "title": "THE INCREDIBLES",
+      "hint": "A family of superheroes",
+      "funFact": "The family's last name is Parr.",
+      "movie": "The Incredibles"
+    },
+    {
+      "id": "cars-emoji",
+      "type": "emoji",
+      "emoji": "🏎️⚡",
+      "answer": "Cars",
+      "funFact": "The race car at the heart of the film is called Lightning McQueen.",
+      "movie": "Cars"
+    },
+    {
+      "id": "pooh-emoji",
+      "type": "emoji",
+      "emoji": "🐻🍯🎈",
+      "answer": "Winnie the Pooh",
+      "funFact": "Winnie the Pooh first appeared in books by A. A. Milne in the 1920s.",
+      "movie": "Winnie the Pooh"
+    },
+    {
+      "id": "walle-cubes",
+      "type": "multiple_choice",
+      "round": "standard",
+      "prompt": "In WALL-E, what does the little robot squash into neat cubes?",
+      "options": [
+        "Rocks",
+        "Trash",
+        "Snow",
+        "Toys"
+      ],
+      "answer": 1,
+      "funFact": "WALL-E stands for Waste Allocation Load Lifter: Earth-Class.",
+      "movie": "WALL-E"
+    }
+  ]
+}

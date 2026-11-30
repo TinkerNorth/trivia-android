@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="player_movie_starts_at">Film počinje u %1$s</string>
+    <string name="player_timed_question">Pitanje %1$d</string>
+    <string name="player_movie_time">Vrijeme je za film</string>
+</resources>

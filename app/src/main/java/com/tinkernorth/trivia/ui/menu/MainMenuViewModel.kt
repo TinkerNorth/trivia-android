@@ -10,10 +10,14 @@ import com.tinkernorth.trivia.source.session.SessionCoordinator
 import com.tinkernorth.trivia.source.store.DonatePillStore
 import com.tinkernorth.trivia.source.update.UpdateNotices
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.transformLatest
 import javax.inject.Inject
 
 /**
@@ -39,10 +43,25 @@ class MainMenuViewModel internal constructor(
         updates: UpdateNotices,
     ) : this(composer, coordinator, reminder, updates, System::currentTimeMillis)
 
+    private val clockChanged = MutableStateFlow(nowMs())
+
+    @OptIn(ExperimentalCoroutinesApi::class)
     val uiState: StateFlow<MainMenuUiState> =
-        composer.state
-            .map { mainMenuUiStateOf(it, nowMs()) }
-            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), mainMenuUiStateOf(composer.state.value, nowMs()))
+        combine(composer.state, clockChanged) { state, _ -> state }
+            .transformLatest { state ->
+                var now = nowMs()
+                emit(mainMenuUiStateOf(state, now))
+                val deadline = state.kept?.movieStartsAtMs
+                while (deadline != null && now < deadline) {
+                    delay(deadline - now)
+                    now = nowMs()
+                    emit(mainMenuUiStateOf(state, now))
+                }
+            }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), mainMenuUiStateOf(composer.state.value, nowMs()))
+
+    fun onClockChanged() {
+        clockChanged.value = nowMs()
+    }
 
     /** Resume: a paused trivia plays on from where it stood; one not started shows its ready card. */
     fun resume() = coordinator.resume()

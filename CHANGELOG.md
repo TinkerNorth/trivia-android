@@ -10,6 +10,12 @@ release.
 
 ## [Unreleased]
 
+- Choose a pack and the time the movie starts. Trivia begins immediately,
+  draws question-and-answer pairs as you play, and ends at movie time.
+- Play the included pack on a first launch without a connection. The
+  picker identifies saved packs, packs that need internet access and
+  the server that supplied the list. Optional media can load during play.
+
 ## [1.0.0]
 
 The first release of Trivia: a movie-night trivia slideshow for Android

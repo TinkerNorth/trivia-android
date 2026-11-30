@@ -43,7 +43,7 @@
         <item quantity="one">%1$d Sekunde</item>
         <item quantity="other">%1$d Sekunden</item>
     </plurals>
-    <string name="settings_end">Wenn das Quiz endet</string>
+    <string name="settings_end">Am Ende eines vollständigen Pakets</string>
     <string name="settings_end_show">Endbildschirm zeigen</string>
     <string name="settings_end_start_over">Neu starten</string>
     <string name="settings_slide_theme">Folien-Design</string>

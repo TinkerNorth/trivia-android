@@ -27,8 +27,6 @@ import androidx.test.runner.lifecycle.Stage
 import com.tinkernorth.trivia.R
 import com.tinkernorth.trivia.TriviaApplication
 import com.tinkernorth.trivia.core.session.PictureSlot
-import com.tinkernorth.trivia.core.slideshow.SessionSnapshot
-import com.tinkernorth.trivia.core.slideshow.SessionStatus
 import com.tinkernorth.trivia.core.slideshow.SlideKind
 import com.tinkernorth.trivia.debug.DebugLaunchActivity
 import com.tinkernorth.trivia.ui.awaitScreen
@@ -83,28 +81,13 @@ class TriviaScreenshots {
     fun shot01_main_menu() {
         val store = app.sessionStore.get()
         val previous = store.state.value
-        store.write(
-            SessionSnapshot(
-                sessionId = "listing-movie-night",
-                packId = MOVIE,
-                packTitle = "Sample: movie night",
-                packVersionHash = "0".repeat(64),
-                questionCount = 11,
-                slideIndex = 8,
-                slideElapsedMs = 0,
-                status = SessionStatus.Paused,
-                questionSeconds = 30,
-                answerSeconds = 30,
-                createdAtMs = 0,
-                themeChoice = "pack",
-            ),
-        )
+        store.clear()
         try {
             ActivityScenario.launch(MainActivity::class.java).use { screen ->
                 orient(landscape = false)
-                screen.awaitScreen("the kept trivia") {
-                    val resume = it.findViewById<View>(R.id.cardResume)
-                    resume.isShown && (!television || resume.hasFocus()) && !it.findViewById<View>(R.id.donatePill).isShown
+                screen.awaitScreen("the start of a new show") {
+                    val start = it.findViewById<View>(R.id.cardStartNew)
+                    start.isShown && (!television || start.hasFocus()) && !it.findViewById<View>(R.id.donatePill).isShown
                 }
                 capture("01_main_menu")
             }
@@ -120,9 +103,9 @@ class TriviaScreenshots {
         }
         ActivityScenario.launch(PackListActivity::class.java).use { screen ->
             orient(landscape = false)
-            screen.awaitScreen("both sample covers") {
+            screen.awaitScreen("the included pack and sample server packs") {
                 val list = it.findViewById<RecyclerView>(R.id.packList)
-                list.childCount == 2 && list.children.all { card -> card.findViewById<ImageView>(R.id.ivCover).drawable != null }
+                list.adapter?.itemCount == 3 && list.children.any { card -> card.findViewById<ImageView>(R.id.ivCover).drawable != null }
             }
             screen.onActivity {
                 val toolbar = it.findViewById<Toolbar>(R.id.toolbar)
@@ -131,8 +114,8 @@ class TriviaScreenshots {
                 val complete = (0 until layout.lineCount).all { line -> layout.getEllipsisCount(line) == 0 }
                 check(complete) { "The pack picker title is truncated" }
                 val list = it.findViewById<RecyclerView>(R.id.packList).layoutManager as LinearLayoutManager
-                check(list.findFirstCompletelyVisibleItemPosition() == 0 && list.findLastCompletelyVisibleItemPosition() == 1) {
-                    "Both sample cards must fit in the listing capture"
+                check(list.findFirstCompletelyVisibleItemPosition() == 0 && list.findLastCompletelyVisibleItemPosition() >= 1) {
+                    "The included pack and first server pack must fit in the listing capture"
                 }
             }
             capture("02_pack_list")

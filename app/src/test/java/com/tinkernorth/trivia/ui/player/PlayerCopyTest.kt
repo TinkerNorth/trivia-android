@@ -164,9 +164,11 @@ class PlayerCopyTest {
     }
 
     @Test
-    fun `retry is offered unless the pack needs a newer version of the app`() {
+    fun `retry is offered when the same request can still start the show`() {
+        assertFalse(canRetry(PreparationFailure.MovieStarted))
         assertFalse(canRetry(PreparationFailure.NeedsNewerApp))
-        assertTrue(FAILURES.filterNot { it == PreparationFailure.NeedsNewerApp }.all(::canRetry))
+        val permanent = setOf(PreparationFailure.MovieStarted, PreparationFailure.NeedsNewerApp)
+        assertTrue(FAILURES.filterNot { it in permanent }.all(::canRetry))
     }
 
     // ── Credits ─────────────────────────────────────────────────────────────
@@ -202,6 +204,7 @@ class PlayerCopyTest {
 
         val FAILURES =
             listOf(
+                PreparationFailure.MovieStarted,
                 PreparationFailure.AccessRefused,
                 PreparationFailure.Unreachable,
                 PreparationFailure.InsecureConnection,

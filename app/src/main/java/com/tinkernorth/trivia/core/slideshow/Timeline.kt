@@ -79,9 +79,9 @@ fun List<Slide>.totalMs(): Long = sumOf(Slide::durationMs)
 fun List<Slide>.remainingAfter(index: Int): Long = drop((index + 1).coerceAtLeast(0)).sumOf(Slide::durationMs)
 
 /** How many questions the show holds. */
-fun List<Slide>.questionCount(): Int = count { it.kind == SlideKind.Question }
+fun List<Slide>.questionCount(): Int = if (this is MovieSlides) size / SLIDES_PER_QUESTION else count { it.kind == SlideKind.Question }
 
 internal const val MS_PER_SECOND = 1_000L
 
 // timelineFor gives every question its question slide and then its answer slide.
-private const val SLIDES_PER_QUESTION = 2
+internal const val SLIDES_PER_QUESTION = 2

@@ -2,11 +2,11 @@ Trivia macht deinen Fernseher zur Quizshow für den Filmabend. Wähle ein Paket,
 
 SO FUNKTIONIERT ES AUF DEM FERNSEHER
 
-• Starte Trivia auf dem Startbildschirm deines Fernsehers und wähle mit der Fernbedienung ein Paket.
-• Bevor die Show beginnt, lädt Trivia jedes Bild, jede Schrift und jeden Musiktitel des Pakets herunter, damit mitten in der Show nichts nachlädt.
-• Fragen und Antworten wechseln sich von selbst ab, je 30 Sekunden, sofern das Paket oder deine Einstellungen nichts anderes vorgeben.
-• Pausieren, überspringen, zurückgehen oder neu starten mit dem Steuerkreuz oder den Medientasten der Fernbedienung.
-• Mit „Für später pausieren“ bleibt dein Platz gespeichert. Im Hauptmenü kannst du weiterspielen, auch nachdem du die App geschlossen hast.
+• Öffne Trivia, wähle ein Paket und stelle die Uhrzeit für den Filmstart ein. Bis dahin läuft das Quiz.
+• Spiele das mitgelieferte Paket offline oder wähle eines von deinem Server. Die Liste zeigt, was auf dem Gerät gespeichert ist.
+• Trivia zieht die Fragen während des Spiels und zeigt nach jeder Frage die Antwort. Erst nach einer ganzen Runde können Fragen erneut vorkommen.
+• Mit dem Steuerkreuz oder den Medientasten kannst du pausieren, überspringen oder zurückgehen.
+• Bis zum Filmstart kannst du an derselben Stelle weiterspielen, auch nach dem Schließen der App.
 • Große Schrift, Ränder mit Abstand zum Bildschirmrand, und jeder Bildschirm lässt sich allein mit dem Steuerkreuz bedienen.
 • Links erscheinen als QR-Codes, die du mit deinem Handy scannst, denn die meisten Fernseher haben keinen Browser.
 
@@ -24,7 +24,7 @@ NEUN ARTEN VON RUNDEN
 MACH ES ZU DEINER SHOW
 
 • Lautstärke der Musik, Sekunden pro Folie und ein dunkles oder helles Folien-Design
-• Ein Endbildschirm mit den Quellenangaben des Pakets, oder neu starten und den ganzen Abend weiterspielen
+• Zum Filmstart verstummt die Musik und der Abspann des Pakets erscheint.
 • Pakete können eigene Farben, Schriften und Musik mitbringen
 
 BETREIBE DEINEN EIGENEN SERVER

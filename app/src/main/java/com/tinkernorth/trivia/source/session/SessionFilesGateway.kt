@@ -160,8 +160,8 @@ class SessionFilesGateway internal constructor(
             val active = keptIds()
             root.listFiles().orEmpty().forEach { entry ->
                 when {
-                    entry.isRealDirectory() && entry.name in active -> deletePartialFiles(entry)
                     entry.isRealDirectory() && entry.name in inUse -> Unit
+                    entry.isRealDirectory() && entry.name in active -> deletePartialFiles(entry)
                     else -> entry.deleteTree()
                 }
             }
