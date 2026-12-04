@@ -1,11 +1,11 @@
 [versions]
-agp = "9.4.1"
-kotlin = "2.4.20"
-ksp = "2.3.12"
+agp = "9.5.3"
+kotlin = "2.4.21"
+ksp = "2.3.14"
 hilt = "2.60.1"
 ktlint = "14.2.0"
 detekt = "1.23.8"
-googleServices = "4.5.0"
+googleServices = "4.6.0"
 crashlyticsPlugin = "3.0.8"
 
 # App
@@ -19,12 +19,12 @@ activity = "1.13.0"
 lifecycle = "2.11.0"
 navigation = "2.10.2"
 coroutines = "1.11.0"
-serialization = "1.11.0"
+serialization = "1.13.0"
 profileinstaller = "1.4.1"
 media3 = "1.11.1"
 # A LiteRT bump needs more than this line: see "Updating dependencies" in CONTRIBUTING.md.
 litert = "2.3.0"
-guava = "33.7.2-android"
+guava = "33.8.0-android"
 zxing = "3.5.4"
 firebaseBom = "34.19.0"
 
@@ -33,11 +33,11 @@ billing = "9.1.0"
 
 # Test
 junit = "4.13.2"
-mockk = "1.14.11"
+mockk = "1.14.12"
 turbine = "1.2.1"
-okhttp = "5.5.0"
-okio = "3.18.1"
-jsonSchemaValidator = "3.0.8"
+okhttp = "5.5.1"
+okio = "3.18.2"
+jsonSchemaValidator = "3.0.9"
 
 # Instrumented test
 androidxTestExtJunit = "1.3.0"
